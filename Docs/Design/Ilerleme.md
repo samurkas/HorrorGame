@@ -216,3 +216,9 @@ Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Pla
 - **Aramalar için ses yok:** altyazı + üretilmiş çalma/parazit; ElevenLabs üretimi kredi onayı bekliyor (ID listesi `Diyaloglar.md`).
 - **Ayar noktaları:** `TensionDirector` (`_baseInterval`, `_relaxSeconds`), gece asset'inde `TensionPace` / `PhoneSignal`, havuz olayı asset'lerinde `PoolWeight/MinTension/MaxTension/Cooldown`.
 - **Yapılmadı:** telefon el animasyonu, gerçek zil/parazit sesi, çekim noktaları için yardımcı ipucu (gerekirse oyun testinden sonra).
+
+### Aşama 6 düzeltmeleri (2026-12-13, oyun testi geri bildirimi)
+- **Dışarıda beyaz sis:** buzlanma katmanı (`ColdUI`) soğukta ekranı örtüyordu; en fazla %12 şeffaflık, merkez daha açık.
+- **Can dolmuyordu:** ocak yanıkken içeride can her zaman yenilenir (üşüyorsan yavaş, ısınınca hızlı); içeride can kaybı yalnızca ocak sönükken.
+- **`OutdoorStalker`:** oyuncu dışarı çıkıp ~4 sn sonra yaratık uzakta (≈26 m) belirir, eve doğru yürür (bakılırken yavaşlar), 9 m kala kaybolur; içeri girince de kaybolur. İlk görüşte altyazı, gerilime +fright. İlk çıkışta her seferinde, sonra %60 olasılık.
+- **Telefon:** elde görünür (`PhoneView`, yukarı kayar, ekran ışığı), eski tip zil sesi, Gece 1'de doğma noktasında çekim yok (yalnız kapının dibinde).

@@ -358,3 +358,4 @@ phone.N07_FAKE_02 | Open the door. I'm cold. | Aç kapıyı. Üşüdüm.
 phone.N07_FAKE_03 | Why won't you answer me? Are you going too? | Neden cevap vermiyorsun? Sen de mi gidiyorsun?
 phone.N11_UNKNOWN_01 | (Slow breathing on the line.) | (Hatta yavaş bir nefes.)
 phone.N11_UNKNOWN_02 | (Far away, something scrapes like iron on wool.) | (Çok uzakta, yün üstünde demir sürtünüyor gibi bir ses.)
+sys.stalker | Far out in the snow, something is walking toward the house. | Karların içinde, uzakta bir şey eve doğru yürüyor.

@@ -111,7 +111,7 @@ public class PhoneSystem : MonoBehaviour
         {
             _ringSource.PlayOneShot(_ringClip);
             if (_hands != null) _hands.FearTremble = Mathf.Max(_hands.FearTremble, 0.15f);
-            float wait = 2.4f;
+            float wait = 2.7f;
             while (wait > 0f && _state == PhoneState.Ringing) { wait -= Time.deltaTime; t += Time.deltaTime; yield return null; }
         }
         if (_state == PhoneState.Ringing)

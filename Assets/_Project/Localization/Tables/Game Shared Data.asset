@@ -1247,6 +1247,10 @@ MonoBehaviour:
     m_Key: phone.N11_UNKNOWN_02
     m_Metadata:
       m_Items: []
+  - m_Id: 73572172161024
+    m_Key: sys.stalker
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

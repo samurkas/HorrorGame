@@ -1250,6 +1250,10 @@ MonoBehaviour:
     m_Localized: "(\xC7ok uzakta, y\xFCn \xFCst\xFCnde demir s\xFCrt\xFCn\xFCyor gibi bir ses.)"
     m_Metadata:
       m_Items: []
+  - m_Id: 73572172161024
+    m_Localized: "Karlar\u0131n i\xE7inde, uzakta bir \u015Fey eve do\u011Fru y\xFCr\xFCyor."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

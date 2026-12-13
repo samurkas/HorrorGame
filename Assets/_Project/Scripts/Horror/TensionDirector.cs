@@ -51,6 +51,9 @@ public class TensionDirector : MonoBehaviour
 
     /// <summary>0 (relaxed) .. 1 (terrified).</summary>
     public float Tension => _tension;
+
+    /// <summary>Other systems (the outdoor creature) add a burst of fright that fades over time.</summary>
+    public void AddFright(float amount) => _fright = Mathf.Clamp01(_fright + amount);
     public Phase CurrentPhase => _phase;
 
     private void Awake()

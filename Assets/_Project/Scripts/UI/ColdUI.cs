@@ -12,10 +12,11 @@ public class ColdUI : MonoBehaviour
     [SerializeField] private ColdSystem _cold;
     [SerializeField] private Image _frost;
     [SerializeField] private Volume _volume;
-    [SerializeField] private Color _frostColor = new Color(0.75f, 0.88f, 1f, 1f);
+    [SerializeField] private Color _frostColor = new Color(0.5f, 0.62f, 0.78f, 1f);
     [SerializeField] private float _maxFrostAlpha = 0.6f;
     [SerializeField] private float _extraVignette = 0.3f;
 
+    private const float FrostAlphaCap = 0.12f;
     private Vignette _vignette;
     private float _baseVignette;
     private Texture2D _tex;
@@ -44,7 +45,7 @@ public class ColdUI : MonoBehaviour
         float cold = Mathf.Clamp01((_cold.Coldness - 0.15f) / 0.85f);
         float shaped = cold * cold;
         Color c = _frostColor;
-        c.a = shaped * _maxFrostAlpha;
+        c.a = shaped * Mathf.Min(_maxFrostAlpha, FrostAlphaCap);   // never a white-out: the yard must stay readable
         _frost.color = c;
         if (_vignette != null) _vignette.intensity.value = Mathf.Clamp01(_baseVignette + shaped * _extraVignette);
     }
@@ -62,7 +63,7 @@ public class ColdUI : MonoBehaviour
                 float dx = (x + 0.5f) / size * 2f - 1f;
                 float dy = (y + 0.5f) / size * 2f - 1f;
                 float r = Mathf.Sqrt(dx * dx + dy * dy);
-                float a = Mathf.SmoothStep(0.55f, 1.3f, r);
+                float a = Mathf.SmoothStep(0.8f, 1.6f, r);
                 px[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(a) * 255f));
             }
         }

@@ -1335,6 +1335,10 @@ MonoBehaviour:
     m_Localized: (Far away, something scrapes like iron on wool.)
     m_Metadata:
       m_Items: []
+  - m_Id: 73572172161024
+    m_Localized: Far out in the snow, something is walking toward the house.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

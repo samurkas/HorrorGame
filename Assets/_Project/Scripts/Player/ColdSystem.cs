@@ -79,9 +79,15 @@ public class ColdSystem : MonoBehaviour
         }
         _warmth = Mathf.Clamp01(_warmth + rate * dt);
 
+        bool stoveLit = _stove != null && _stove.IsLit;
         if (_outdoors) _health -= _outdoorHealthDrain * ColdMultiplier * (1f + Coldness) * dt;
-        else if (_warmth < 0.2f) _health -= _coldHealthDrain * dt;
-        else if (_warmth > 0.4f) _health = Mathf.Min(1f, _health + _healthRegen * dt);
+        else if (_warmth < 0.2f && !stoveLit) _health -= _coldHealthDrain * dt;   // only a dead stove makes the house itself deadly
+        else
+        {
+            // Back indoors with the fire burning: health always recovers, faster the warmer you are.
+            float k = Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(0.2f, 0.5f, _warmth));
+            _health = Mathf.Min(1f, _health + _healthRegen * k * dt);
+        }
         if (_health <= 0f)
         {
             _health = 0f;

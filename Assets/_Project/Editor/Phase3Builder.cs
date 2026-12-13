@@ -214,7 +214,7 @@ public static class Phase3Builder
         l.type = LightType.Point; l.color = new Color(1f, 0.62f, 0.3f); l.intensity = 0.9f; l.range = 6f; l.shadows = LightShadows.None;
     }
 
-    private static GameObject BuildFigure(string name, Transform parent, Vector3 pos, float yaw, Material mat)
+    public static GameObject BuildFigure(string name, Transform parent, Vector3 pos, float yaw, Material mat)
     {
         GameObject root = new GameObject(name);
         root.transform.SetParent(parent, false);

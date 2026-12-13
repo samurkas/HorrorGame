@@ -207,17 +207,21 @@ public static class ProceduralAudio
         return Make("proc_creak", d);
     }
 
-    /// <summary>One phone ring burst (two-tone warble, 1.4 s with a gap at the end).</summary>
+    /// <summary>Old bell-style phone ring: two bursts of a fast-trembling two-tone bell, then a pause (2.6 s).</summary>
     public static AudioClip PhoneRing()
     {
-        float[] d = new float[(int)(2.4f * Rate)];
-        for (int i = 0; i < (int)(1.4f * Rate); i++)
+        float[] d = new float[(int)(2.6f * Rate)];
+        for (int i = 0; i < d.Length; i++)
         {
             float t = (float)i / Rate;
-            float f = (Mathf.Repeat(t, 0.25f) < 0.125f) ? 880f : 740f;
-            float gate = Mathf.Repeat(t, 0.7f) < 0.5f ? 1f : 0f;
-            float env = Mathf.Min(1f, t * 80f) * Mathf.Min(1f, (1.4f - t) * 80f);
-            d[i] = Mathf.Sin(2f * Mathf.PI * f * t) * gate * env * 0.35f;
+            float cycle = Mathf.Repeat(t, 1.3f);
+            float burst = cycle < 0.45f ? 1f : (cycle > 0.6f && cycle < 1.05f ? 1f : 0f);
+            if (burst <= 0f) continue;
+            float local = cycle < 0.45f ? cycle : cycle - 0.6f;
+            float env = Mathf.Min(1f, local * 120f) * Mathf.Min(1f, (0.45f - local) * 120f);
+            float trem = 0.55f + 0.45f * Mathf.Sin(2f * Mathf.PI * 26f * t);
+            float tone = Mathf.Sin(2f * Mathf.PI * 1380f * t) + 0.7f * Mathf.Sin(2f * Mathf.PI * 1720f * t) + 0.25f * Mathf.Sin(2f * Mathf.PI * 2760f * t);
+            d[i] = tone * trem * env * 0.22f;
         }
         return Make("proc_phonering", d);
     }

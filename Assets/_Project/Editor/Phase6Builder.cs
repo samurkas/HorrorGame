@@ -52,11 +52,14 @@ public static class Phase6Builder
         foreach (TensionDirector old in horror.GetComponents<TensionDirector>()) Object.DestroyImmediate(old);
         Object.DestroyImmediate(GameObject.Find("PhoneZones"));
         Object.DestroyImmediate(GameObject.Find("PhonePanel"));
+        Object.DestroyImmediate(GameObject.Find("PhoneView"));
+        Object.DestroyImmediate(GameObject.Find("Figure_Stalker"));
+        foreach (OutdoorStalker old in horror.GetComponents<OutdoorStalker>()) Object.DestroyImmediate(old);
 
-        // ---------- Signal zones: strong by the front door, weak elsewhere ----------
+        // ---------- Signal zones: strong only at the front door, weak at two windows ----------
         Transform zones = new GameObject("PhoneZones").transform;
         zones.SetParent(horror.transform, false);
-        Zone(zones, "Signal_FrontDoor", new Vector3(3f, 0f, 1.2f), 1.0f, 2.4f);
+        Zone(zones, "Signal_FrontDoor", new Vector3(3f, 0f, 0.45f), 1.0f, 1.1f);   // only right at the door; the spawn point has no signal
         Zone(zones, "Signal_KitchenWindow", new Vector3(9.0f, 0f, 2.0f), 0.5f, 1.8f);
         Zone(zones, "Signal_BedroomWindow", new Vector3(2.5f, 0f, 9.5f), 0.45f, 1.5f);
 
@@ -120,6 +123,8 @@ public static class Phase6Builder
         P(tension, "_input", input);
 
         BuildPhoneUi(hud.transform, phone, nights);
+        BuildPhoneView(phone);
+        BuildStalker(horror, player, cold, stove, hands, messages, tension);
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
@@ -179,6 +184,58 @@ public static class Phase6Builder
         arr.arraySize = bars.Length;
         for (int i = 0; i < bars.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = bars[i];
         so.ApplyModifiedProperties();
+    }
+
+    private static void BuildStalker(GameObject horror, GameObject player, ColdSystem cold, Stove stove, HandsRig hands, HudMessages hud, TensionDirector tension)
+    {
+        // Slightly self-lit so the silhouette can be read against the fog and the dark snow.
+        Material m = HouseBlockoutBuilder.Mat("Figure_Stalker", new Color(0.03f, 0.035f, 0.05f), 0.1f);
+        m.EnableKeyword("_EMISSION");
+        m.SetColor("_EmissionColor", new Color(0.16f, 0.2f, 0.3f));
+        EditorUtility.SetDirty(m);
+
+        GameObject fig = Phase3Builder.BuildFigure("Figure_Stalker", horror.transform, new Vector3(0f, -60f, 0f), 0f, m);
+        fig.SetActive(false);
+        OutdoorStalker st = horror.AddComponent<OutdoorStalker>();
+        P(st, "_cold", cold); P(st, "_player", player.transform); P(st, "_figure", fig.transform);
+        P(st, "_houseCenter", stove.transform); P(st, "_hands", hands); P(st, "_hud", hud); P(st, "_tension", tension);
+    }
+
+    private static void BuildPhoneView(PhoneSystem phone)
+    {
+        Transform camRoot = GameObject.Find("CameraRoot").transform;
+        GameObject root = new GameObject("PhoneView");
+        root.transform.SetParent(camRoot, false);
+
+        Material bodyM = HouseBlockoutBuilder.Mat("Phone_Body", new Color(0.04f, 0.04f, 0.05f), 0.5f);
+        Material screenM = HouseBlockoutBuilder.Mat("Phone_Screen", new Color(0.1f, 0.25f, 0.3f), 0.8f);
+        screenM.EnableKeyword("_EMISSION");
+        screenM.SetColor("_EmissionColor", new Color(0.07f, 0.2f, 0.3f));
+        EditorUtility.SetDirty(screenM);
+
+        GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        body.name = "PhoneBody";
+        body.transform.SetParent(root.transform, false);
+        body.transform.localScale = new Vector3(0.06f, 0.12f, 0.01f);
+        body.GetComponent<MeshRenderer>().sharedMaterial = bodyM;
+        Object.DestroyImmediate(body.GetComponent<Collider>());
+        GameObject screen = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        screen.name = "Screen";
+        screen.transform.SetParent(body.transform, false);
+        screen.transform.localScale = new Vector3(0.86f, 0.9f, 0.2f);
+        screen.transform.localPosition = new Vector3(0f, 0f, -0.5f);   // facing the player
+        screen.GetComponent<MeshRenderer>().sharedMaterial = screenM;
+        Object.DestroyImmediate(screen.GetComponent<Collider>());
+        foreach (MeshRenderer r in body.GetComponentsInChildren<MeshRenderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        GameObject lg = new GameObject("PhoneGlow");
+        lg.transform.SetParent(body.transform, false);
+        lg.transform.localPosition = new Vector3(0f, 0.2f, -3f);
+        Light glow = lg.AddComponent<Light>();
+        glow.type = LightType.Point; glow.range = 1.4f; glow.intensity = 0.3f; glow.color = new Color(0.55f, 0.8f, 1f); glow.shadows = LightShadows.None;
+
+        PhoneView view = root.AddComponent<PhoneView>();
+        P(view, "_phone", phone); P(view, "_body", body.transform); P(view, "_glow", glow);
     }
 
     // ---------- Data ----------
