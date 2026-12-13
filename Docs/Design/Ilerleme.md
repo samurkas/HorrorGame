@@ -228,3 +228,8 @@ Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Pla
 - Çekim bölgeleri, telefon ekranı ve T tuşu kaldırıldı (`PhoneUI`, `PhoneView`, `PhoneSignalZone` silindi).
 - Tüm telefon repliklerinin sesi ElevenLabs ile üretildi (11 replik; Muhtar için yeni ses). Deniz repliklerinin sesi yok (altyazı).
 - Bebek ağlaması: ev içi ses kaynaklarının `maxDistance` değeri 14 m idi, uzak odalardaki sesler (kiler/kömürlük/kiler odası) başlangıç noktasından neredeyse duyulmuyordu → 32 m. Havuz olayı (`AMB_BABY_CRY`) artık gerçek `baby_cry.mp3` kullanıyor, Gece 1'e de eklendi, ayrıca Gece 1'de 100. saniyede tek seferlik `N01_BABY` var.
+
+## Aşama 6 — Canavar, kan ve gizem dekoru
+- Canavar: OpenGameArt "3D Horror Game Monster" (CC0) — etli, kanlı, çıplak yaratık, Idle ve Run animasyonlu. `MonsterBuilder` (menü: Zemheri/Build/Monster Figures) dokuları (2K, sıkıştırılmış), malzemeyi ve animatör denetleyicilerini hazırlar; pencere, kapı, arkamda ve dışarıdaki yaratık figürlerinin hepsi artık bu model. Dışarıdaki yaratık koşu animasyonunu yavaş çalıyor değil, Idle/Run denetleyicisiyle gelir (ince ayar gerekirse `Monster_Run.controller`).
+- Dekor: `GoreDecorBuilder` (menü: Zemheri/Build/Gore and Mystery Decor) 26 dekal yerleştirir: ön kapıdan içeri sürüklenme izi, tırnak çizikleri, koridorda kanlı eller, mutfak/kiler/dede odasında kan gölleri ve sıçramaları, dede odasında ritüel dairesi, yatak odasında "uzun olan"ın çocuk çizimi, yırtık defter sayfaları, kapının dışında kanlı ayak izleri. Dokular kodla üretilir (`Assets/_Project/Textures/Decals/`).
+- Hata düzeltmesi: Phase 6 her çalıştırıldığında pasif `Figure_Stalker` bulunamadığı için kopya bırakıyordu; artık hepsi temizleniyor.

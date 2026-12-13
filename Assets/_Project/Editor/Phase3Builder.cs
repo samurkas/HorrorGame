@@ -214,12 +214,17 @@ public static class Phase3Builder
         l.type = LightType.Point; l.color = new Color(1f, 0.62f, 0.3f); l.intensity = 0.9f; l.range = 6f; l.shadows = LightShadows.None;
     }
 
-    public static GameObject BuildFigure(string name, Transform parent, Vector3 pos, float yaw, Material mat)
+    public static GameObject BuildFigure(string name, Transform parent, Vector3 pos, float yaw, Material mat, bool running = false)
     {
         GameObject root = new GameObject(name);
         root.transform.SetParent(parent, false);
         root.transform.position = pos;
         root.transform.eulerAngles = new Vector3(0f, yaw, 0f);
+        if (MonsterBuilder.Available)
+        {
+            MonsterBuilder.Attach(root.transform, running, 2.05f);
+            return root;
+        }
         GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Models/Karakoncolos.fbx");
         if (model != null)
         {

@@ -54,7 +54,9 @@ public static class Phase6Builder
         Object.DestroyImmediate(GameObject.Find("PhonePanel"));
         Object.DestroyImmediate(GameObject.Find("PhoneView"));
         Object.DestroyImmediate(GameObject.Find("Landline"));
-        Object.DestroyImmediate(GameObject.Find("Figure_Stalker"));
+        // GameObject.Find skips inactive objects, so every re-run used to leave one more hidden stalker behind.
+        foreach (Transform t in Resources.FindObjectsOfTypeAll<Transform>())
+            if (t != null && t.name == "Figure_Stalker" && t.gameObject.scene.IsValid()) Object.DestroyImmediate(t.gameObject);
         foreach (OutdoorStalker old in horror.GetComponents<OutdoorStalker>()) Object.DestroyImmediate(old);
 
         // ---------- Calls ----------
@@ -187,7 +189,7 @@ public static class Phase6Builder
         m.SetColor("_EmissionColor", new Color(0.16f, 0.2f, 0.3f));
         EditorUtility.SetDirty(m);
 
-        GameObject fig = Phase3Builder.BuildFigure("Figure_Stalker", horror.transform, new Vector3(0f, -60f, 0f), 0f, m);
+        GameObject fig = Phase3Builder.BuildFigure("Figure_Stalker", horror.transform, new Vector3(0f, -60f, 0f), 0f, m, true);
         fig.SetActive(false);
         OutdoorStalker st = horror.AddComponent<OutdoorStalker>();
         P(st, "_cold", cold); P(st, "_player", player.transform); P(st, "_figure", fig.transform);
