@@ -233,3 +233,15 @@ Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Pla
 - Canavar: OpenGameArt "3D Horror Game Monster" (CC0) — etli, kanlı, çıplak yaratık, Idle ve Run animasyonlu. `MonsterBuilder` (menü: Zemheri/Build/Monster Figures) dokuları (2K, sıkıştırılmış), malzemeyi ve animatör denetleyicilerini hazırlar; pencere, kapı, arkamda ve dışarıdaki yaratık figürlerinin hepsi artık bu model. Dışarıdaki yaratık koşu animasyonunu yavaş çalıyor değil, Idle/Run denetleyicisiyle gelir (ince ayar gerekirse `Monster_Run.controller`).
 - Dekor: `GoreDecorBuilder` (menü: Zemheri/Build/Gore and Mystery Decor) 26 dekal yerleştirir: ön kapıdan içeri sürüklenme izi, tırnak çizikleri, koridorda kanlı eller, mutfak/kiler/dede odasında kan gölleri ve sıçramaları, dede odasında ritüel dairesi, yatak odasında "uzun olan"ın çocuk çizimi, yırtık defter sayfaları, kapının dışında kanlı ayak izleri. Dokular kodla üretilir (`Assets/_Project/Textures/Decals/`).
 - Hata düzeltmesi: Phase 6 her çalıştırıldığında pasif `Figure_Stalker` bulunamadığı için kopya bırakıyordu; artık hepsi temizleniyor.
+
+## Denetim düzeltmeleri (2026-12-14)
+- **Build ayarları:** MainMenu (0) + House_Blockout (1). `AudioFixBuilder` (menü: Zemheri/Build/Audio Fixes) tekrar çalıştırılabilir.
+- **Sesler (ElevenLabs SFX):** kapı açma/kapama/kilitli, ev gıcırtısı (havuz olayları), fırtına rüzgârı döngüsü, soba çıtırtısı. `Door` artık kendi 3D ses kaynağını oluşturuyor.
+- **Ocak:** odun yokken "Ocağa odun lazım" mesajı, `FuelChanged` yalnız anlamlı değişimde tetiklenir, gece kartı sırasında yanmaz; `TutorialHints` odun ve kapı uyarısı (R/E) gösterir.
+- **Telefon:** kaçırılan arama 35 sn sonra iki kez daha çalar (yalnız son kaçırmada `missed_*` bayrağı); gerçek bir aramayı bitirmek ısı ve can verir (`ColdSystem.Comfort`); meşgulken gelen zil kuyruğa girer.
+- **Altyazı kuyruğu:** ipuçları sırayla gösterilir; konuşma satırları ve geri bildirimler hemen geçer (`ShowSubtitle(..., urgent)`).
+- **Yeniden deneme:** gece başında bayraklar kaydedilir, ölüm/başarısızlıkta geri yüklenir (`GameFlags.SnapshotNightStart/RestoreNightStart`).
+- **Dıştaki yaratık:** doğma yeri engellerden temiz seçilir, yürürken engelden kayar.
+- **Görsel:** kan dekalleri daha görünür/mat, tırnak izleri kalın, eller koyu yün eldiven, duvar/tavan için büyük "detail" haritası (tekrarı kırar), kar kaplı beşik çatı (`RoofBuilder`), gölge atlası 4096.
+- **Süreç:** `SceneHealthCheck` (Zemheri/Tools/Scene Health Check) kopya sistemleri, eksik scriptleri ve sessiz kapıları arar.
+- **Yapılmayanlar:** Audio Mixer/oda yankısı, İngilizce seslendirme (kredi onayı gerekir), baked ışık, yeni geceler/içerik.

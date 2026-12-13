@@ -249,7 +249,7 @@ public static class PlayerAndPropsBuilder
 
     public static void BuildHands(Transform camRoot, out Transform handsRoot, out Transform lightMount)
     {
-        Material skin = HouseBlockoutBuilder.Mat("Hands_Wool_Glove", new Color(0.2f, 0.17f, 0.15f), 0.05f);
+        Material skin = HouseBlockoutBuilder.Mat("Hands_Wool_Glove", new Color(0.10f, 0.085f, 0.075f), 0.03f);
         Material sleeve = HouseBlockoutBuilder.Mat("Hands_Sleeve", new Color(0.11f, 0.13f, 0.17f), 0.08f);
         Material metal = HouseBlockoutBuilder.Mat("Hands_Flashlight", new Color(0.13f, 0.13f, 0.14f), 0.55f);
         Material lens = HouseBlockoutBuilder.Mat("Hands_FlashlightLens", new Color(0.9f, 0.88f, 0.75f), 0.9f);
@@ -269,7 +269,7 @@ public static class PlayerAndPropsBuilder
         Part(PrimitiveType.Cylinder, "FlashlightBody", r.transform, new Vector3(0f, 0f, 0.07f), new Vector3(90f, 0f, 0f), new Vector3(0.052f, 0.09f, 0.052f), metal);
         Part(PrimitiveType.Cylinder, "FlashlightHead", r.transform, new Vector3(0f, 0f, 0.175f), new Vector3(90f, 0f, 0f), new Vector3(0.07f, 0.015f, 0.07f), metal);
         Part(PrimitiveType.Cylinder, "FlashlightLens", r.transform, new Vector3(0f, 0f, 0.192f), new Vector3(90f, 0f, 0f), new Vector3(0.06f, 0.002f, 0.06f), lens);
-        PointLight("HandFill", root.transform, camRoot.position + new Vector3(0f, -0.05f, 0.1f), new Color(1f, 0.8f, 0.6f), 0.35f, 1.3f, LightShadows.None);
+        PointLight("HandFill", root.transform, camRoot.position + new Vector3(0f, -0.05f, 0.1f), new Color(1f, 0.8f, 0.6f), 0.18f, 1.3f, LightShadows.None);
         GameObject mount = new GameObject("LightMount");
         mount.transform.SetParent(r.transform, false);
         mount.transform.localPosition = new Vector3(0f, 0f, 0.2f);

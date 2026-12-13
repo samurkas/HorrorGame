@@ -13,8 +13,8 @@ public static class GoreDecorBuilder
 {
     private const string TexDir = "Assets/_Project/Textures/Decals/";
     private const string MatDir = "Assets/_Project/Materials/";
-    private static readonly Color Blood = new Color(0.24f, 0.006f, 0.008f, 1f);
-    private static readonly Color BloodLight = new Color(0.36f, 0.015f, 0.012f, 1f);
+    private static readonly Color Blood = new Color(0.31f, 0.008f, 0.010f, 1f);
+    private static readonly Color BloodLight = new Color(0.46f, 0.02f, 0.014f, 1f);
 
     [MenuItem("Zemheri/Build/Gore and Mystery Decor")]
     public static void BuildStandalone()
@@ -33,9 +33,9 @@ public static class GoreDecorBuilder
             if (g != null && g.name == "Decals" && g.transform.parent == null) Object.DestroyImmediate(g);
         Transform root = new GameObject("Decals").transform;
 
-        Material pool = Decal("Decal_BloodPool", Paint(512, 512, PaintPool), 0.6f);
-        Material splat = Decal("Decal_BloodSplat", Paint(512, 512, PaintSplat), 0.6f);
-        Material drag = Decal("Decal_BloodDrag", Paint(256, 768, PaintDrag), 0.55f);
+        Material pool = Decal("Decal_BloodPool", Paint(512, 512, PaintPool), 0.3f);
+        Material splat = Decal("Decal_BloodSplat", Paint(512, 512, PaintSplat), 0.3f);
+        Material drag = Decal("Decal_BloodDrag", Paint(256, 768, PaintDrag), 0.3f);
         Material hand = Decal("Decal_Handprint", Paint(256, 256, PaintHand), 0.5f);
         Material foot = Decal("Decal_Footprint", Paint(128, 256, PaintFoot), 0.5f);
         Material claws = Decal("Decal_Claws", Paint(256, 384, PaintClaws), 0.1f);
@@ -300,7 +300,7 @@ public static class GoreDecorBuilder
             {
                 float t = y / (float)c.H;
                 float x = x0 + Mathf.Sin(t * 3.1f) * bend + (t - 0.5f) * 18f;
-                float w = 3.5f + Mathf.Sin(t * 3.14f) * 2.5f;
+                float w = 5.5f + Mathf.Sin(t * 3.14f) * 3f;
                 c.Disc(x + 4, y, w + 1.8f, new Color(0.08f, 0.05f, 0.03f, 1f), 0.1f);
                 c.Disc(x, y, w, new Color(0.72f, 0.58f, 0.4f, 1f), 0.25f);
             }
