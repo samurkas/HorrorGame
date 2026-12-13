@@ -210,6 +210,7 @@ public static class PlayerAndPropsBuilder
 
         Phase2Builder.Build();
         Phase3Builder.Build();
+        Phase4Builder.BuildPause();
 
         // Build settings: this scene first
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/_Project/Scenes/House_Blockout.unity", true) };

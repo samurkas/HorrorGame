@@ -585,6 +585,86 @@ MonoBehaviour:
       Iron strikes once, and the stove goes out.'
     m_Metadata:
       m_Items: []
+  - m_Id: 10940508508160
+    m_Localized: ZEMHERI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811328
+    m_Localized: A winter-night folk horror
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811329
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811330
+    m_Localized: Night {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811331
+    m_Localized: New Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811332
+    m_Localized: This erases your progress. Press New Game again to confirm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811333
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811334
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811335
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811336
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811337
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811338
+    m_Localized: Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811339
+    m_Localized: Mouse sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811340
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811341
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811342
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811343
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811344
+    m_Localized: Main Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811345
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811346
+    m_Localized: "ZEMHERI\n\nDesign, code and story: \u0130smail Samurka\u015F\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices: AI-generated voice performances (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\n\nBuilt with Unity.\n\nThank you for playing."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

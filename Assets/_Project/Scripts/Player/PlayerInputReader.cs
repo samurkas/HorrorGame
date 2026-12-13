@@ -24,6 +24,10 @@ public class PlayerInputReader : MonoBehaviour
     /// <summary>When false (e.g. while reading a note) movement and look are zeroed.</summary>
     public bool GameplayEnabled { get; set; } = true;
 
+    private float _sensitivity = 1f;
+    /// <summary>Re-reads the saved look sensitivity (called after the settings panel changes it).</summary>
+    public void ReloadSettings() => _sensitivity = GameSettings.Sensitivity;
+
     public Vector2 Move => GameplayEnabled ? _move.ReadValue<Vector2>() : Vector2.zero;
     /// <summary>Move stick/keys ignoring the gameplay lock (menu-style navigation).</summary>
     public Vector2 MoveRaw => _move.ReadValue<Vector2>();
@@ -38,7 +42,7 @@ public class PlayerInputReader : MonoBehaviour
             if (!GameplayEnabled) return Vector2.zero;
             Vector2 raw = _look.ReadValue<Vector2>();
             bool gamepad = _look.activeControl != null && _look.activeControl.device is Gamepad;
-            return gamepad ? raw * (_gamepadLookSpeed * Time.deltaTime) : raw * _mouseSensitivity;
+            return gamepad ? raw * (_gamepadLookSpeed * Time.deltaTime * _sensitivity) : raw * (_mouseSensitivity * _sensitivity);
         }
     }
 
@@ -49,6 +53,7 @@ public class PlayerInputReader : MonoBehaviour
 
     private void Awake()
     {
+        _sensitivity = GameSettings.Sensitivity;
         InputActionMap map = _actions.FindActionMap("Player", true);
         _move = map.FindAction("Move", true);
         _look = map.FindAction("Look", true);

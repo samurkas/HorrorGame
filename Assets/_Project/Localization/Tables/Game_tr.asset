@@ -526,6 +526,86 @@ MonoBehaviour:
     m_Localized: "Ad do\u011Fruydu. Gerisi de\u011Fildi.\nDemir bir kez vurur, ocak s\xF6ner."
     m_Metadata:
       m_Items: []
+  - m_Id: 10940508508160
+    m_Localized: "ZEMHER\u0130"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811328
+    m_Localized: "Bir k\u0131\u015F gecesi halk korkusu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811329
+    m_Localized: Devam Et
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811330
+    m_Localized: Gece {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811331
+    m_Localized: Yeni Oyun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811332
+    m_Localized: "\u0130lerlemen silinecek. Onaylamak i\xE7in Yeni Oyun'a tekrar bas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811333
+    m_Localized: Ayarlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811334
+    m_Localized: "Eme\u011Fi Ge\xE7enler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811335
+    m_Localized: "\xC7\u0131k\u0131\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811336
+    m_Localized: Geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811337
+    m_Localized: Ayarlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811338
+    m_Localized: Ses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811339
+    m_Localized: Fare hassasiyeti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811340
+    m_Localized: Dil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811341
+    m_Localized: "T\xFCrk\xE7e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811342
+    m_Localized: "Duraklat\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811343
+    m_Localized: Devam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811344
+    m_Localized: "Ana Men\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811345
+    m_Localized: "Eme\u011Fi Ge\xE7enler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811346
+    m_Localized: "ZEMHER\u0130\n\nTasar\u0131m, kod ve hik\xE2ye: \u0130smail Samurka\u015F\n\nAnadolu folklorundaki Karakoncolos inan\u0131\u015F\u0131ndan esinlenilmi\u015Ftir.\n\nSesler: Yapay zek\xE2 ile \xFCretilmi\u015F seslendirme (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\n\nUnity ile yap\u0131lm\u0131\u015Ft\u0131r.\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

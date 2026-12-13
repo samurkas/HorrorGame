@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public class NightManager : MonoBehaviour
 {
-    private const string NightIndexKey = "zemheri_night_index";
+    public const string NightIndexKey = "zemheri_night_index";
 
     [SerializeField] private List<NightData> _nights = new List<NightData>();
     [SerializeField] private ScareDirector _director;
@@ -78,6 +78,7 @@ public class NightManager : MonoBehaviour
         bool last = index >= _nights.Count - 1;
         yield return _hud.ShowCard(Loc.T(_night.Title) + " - " + Loc.T("#ui.survived"), Loc.T(_night.CompletedText) + (last ? "\n\n" + Loc.T("#ui.end_of_content") : string.Empty), 6f);
 
+        SteamService.Unlock("NIGHT_" + _night.NightNumber);
         PlayerPrefs.SetInt(NightIndexKey, last ? 0 : index + 1);
         PlayerPrefs.Save();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

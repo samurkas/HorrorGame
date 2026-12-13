@@ -8,6 +8,8 @@ public static class GameFlags
 {
     private const string Key = "zemheri_flags";
 
+    public static bool Any() => PlayerPrefs.GetString(Key, string.Empty).Length > 1;
+
     public static bool Has(string id)
     {
         if (string.IsNullOrEmpty(id)) return true;

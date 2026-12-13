@@ -126,19 +126,20 @@ public class InterrogationSystem : MonoBehaviour
         yield return new WaitForSeconds(0.6f);
         switch (chosen.Outcome)
         {
-            case AnswerOutcome.Self: Finish(_data.Self, true); yield break;
-            case AnswerOutcome.Brother: Finish(_data.Brother, true); yield break;
+            case AnswerOutcome.Self: Finish(_data.Self, true, "ENDING_DENIZ"); yield break;
+            case AnswerOutcome.Brother: Finish(_data.Brother, true, "ENDING_YUSUF"); yield break;
             case AnswerOutcome.Wrong: _failedLater = true; break;
         }
 
         _questionIndex++;
         if (_questionIndex < _data.Questions.Count) ShowQuestion();
-        else if (_failedLater) Finish(_data.Comb, false);
-        else Finish(_data.Good, true);
+        else if (_failedLater) Finish(_data.Comb, false, "ENDING_COMB");
+        else Finish(_data.Good, true, "ENDING_GOOD");
     }
 
-    private void Finish(InterrogationEndingText ending, bool resetProgress)
+    private void Finish(InterrogationEndingText ending, bool resetProgress, string achievement)
     {
+        SteamService.Unlock(achievement);
         _active = false;
         _panel.SetActive(false);
         _ending.Trigger(ending.TitleKey, ending.BodyKey, resetProgress);

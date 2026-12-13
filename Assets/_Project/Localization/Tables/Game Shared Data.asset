@@ -523,6 +523,86 @@ MonoBehaviour:
     m_Key: end.comb.body
     m_Metadata:
       m_Items: []
+  - m_Id: 10940508508160
+    m_Key: menu.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811328
+    m_Key: menu.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811329
+    m_Key: menu.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811330
+    m_Key: menu.night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811331
+    m_Key: menu.new_game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811332
+    m_Key: menu.new_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811333
+    m_Key: menu.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811334
+    m_Key: menu.credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811335
+    m_Key: menu.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811336
+    m_Key: ui.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811337
+    m_Key: settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811338
+    m_Key: settings.volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811339
+    m_Key: settings.sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811340
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811341
+    m_Key: settings.language_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811342
+    m_Key: pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811343
+    m_Key: pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811344
+    m_Key: pause.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811345
+    m_Key: credits.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10940579811346
+    m_Key: credits.body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

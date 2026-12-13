@@ -163,3 +163,25 @@ end.yusuf.title | Yusuf | Yusuf
 end.yusuf.body | You said the brother's name again.\nIt is forty years ago, and the night begins. | Kardeşin adını bir kez daha söyledin.\nKırk yıl öncesi, ve gece başlıyor.
 end.comb.title | The Comb | Tarak
 end.comb.body | The name was right. The rest was not.\nIron strikes once, and the stove goes out. | Ad doğruydu. Gerisi değildi.\nDemir bir kez vurur, ocak söner.
+
+# ---- Phase 4: menus, settings, credits ----
+menu.title | ZEMHERI | ZEMHERİ
+menu.subtitle | A winter-night folk horror | Bir kış gecesi halk korkusu
+menu.continue | Continue | Devam Et
+menu.night | Night {0} | Gece {0}
+menu.new_game | New Game | Yeni Oyun
+menu.new_confirm | This erases your progress. Press New Game again to confirm. | İlerlemen silinecek. Onaylamak için Yeni Oyun'a tekrar bas.
+menu.settings | Settings | Ayarlar
+menu.credits | Credits | Emeği Geçenler
+menu.quit | Quit | Çıkış
+ui.back | Back | Geri
+settings.title | Settings | Ayarlar
+settings.volume | Volume | Ses
+settings.sensitivity | Mouse sensitivity | Fare hassasiyeti
+settings.language | Language | Dil
+settings.language_name | English | Türkçe
+pause.title | Paused | Duraklatıldı
+pause.resume | Resume | Devam
+pause.menu | Main Menu | Ana Menü
+credits.title | Credits | Emeği Geçenler
+credits.body | ZEMHERI\n\nDesign, code and story: İsmail Samurkaş\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices: AI-generated voice performances (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\n\nBuilt with Unity.\n\nThank you for playing. | ZEMHERİ\n\nTasarım, kod ve hikâye: İsmail Samurkaş\n\nAnadolu folklorundaki Karakoncolos inanışından esinlenilmiştir.\n\nSesler: Yapay zekâ ile üretilmiş seslendirme (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\n\nUnity ile yapılmıştır.\n\nOynadığın için teşekkürler.
