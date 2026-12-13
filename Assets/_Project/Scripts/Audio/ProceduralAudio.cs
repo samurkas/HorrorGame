@@ -9,7 +9,8 @@ public enum ProceduralSound
     Knock,
     Thump,
     Scratch,
-    Creak
+    Creak,
+    BabyCry
 }
 
 /// <summary>
@@ -28,6 +29,7 @@ public static class ProceduralAudio
             case ProceduralSound.Thump: return Thump();
             case ProceduralSound.Scratch: return Scratch();
             case ProceduralSound.Creak: return Creak();
+            case ProceduralSound.BabyCry: return BabyCry();
             default: return null;
         }
     }
@@ -158,6 +160,37 @@ public static class ProceduralAudio
     }
 
     /// <summary>Old wood creaking: a slow falling pitch with harmonics.</summary>
+    /// <summary>Muffled infant cry: three falling wails with vibrato and a breath between them. Heard through walls.</summary>
+    public static AudioClip BabyCry()
+    {
+        float seconds = 5.2f;
+        int n = (int)(seconds * Rate);
+        float[] d = new float[n];
+        System.Random rng = new System.Random(23);
+        float phase = 0f, lp = 0f;
+        float[] starts = { 0.1f, 1.85f, 3.5f };
+        float[] lens = { 1.35f, 1.4f, 1.5f };
+        for (int w = 0; w < 3; w++)
+        {
+            int s0 = (int)(starts[w] * Rate), len = (int)(lens[w] * Rate);
+            float basePitch = 470f - w * 25f;
+            for (int i = 0; i < len && s0 + i < n; i++)
+            {
+                float t = (float)i / len;
+                float f = basePitch * (1.12f - 0.42f * t) * (1f + 0.035f * Mathf.Sin(2f * Mathf.PI * 6.5f * i / Rate));
+                phase += 2f * Mathf.PI * f / Rate;
+                float env = Mathf.Min(1f, t * 14f) * Mathf.Pow(1f - t, 0.6f);
+                float v = Mathf.Sin(phase) + 0.6f * Mathf.Sin(2f * phase) + 0.45f * Mathf.Sin(3f * phase) + 0.3f * Mathf.Sin(5f * phase + 0.8f);
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += 0.25f * (noise - lp);
+                d[s0 + i] += (v * 0.22f + lp * 0.12f) * env;
+            }
+        }
+        float m = 0f; for (int i = 0; i < n; i++) m = Mathf.Max(m, Mathf.Abs(d[i]));
+        if (m > 0f) for (int i = 0; i < n; i++) d[i] /= m * 1.3f;
+        return Make("proc_babycry", d);
+    }
+
     public static AudioClip Creak()
     {
         float seconds = 1.6f;

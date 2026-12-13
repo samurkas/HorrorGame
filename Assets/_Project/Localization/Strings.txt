@@ -191,3 +191,5 @@ tut.move | Move: W A S D   Look: mouse   Run: Shift   Crouch: Ctrl | Yürü: W A
 tut.flashlight | The house is dark. Flashlight: F | Ev karanlık. El feneri: F
 tut.interact | Look at things and press E to use them | Bir şeye bakıp E'ye basarak kullan
 tut.cold | You are getting cold. Stay near the stove and keep it burning | Üşüyorsun. Ocağa yakın dur ve yanık tut
+# ---- Baby cry ----
+sys.baby | Somewhere in the house, a baby is crying. There is no baby here. | Evin bir yerinde bir bebek ağlıyor. Bu evde bebek yok.

@@ -681,6 +681,10 @@ MonoBehaviour:
     m_Localized: You are getting cold. Stay near the stove and keep it burning
     m_Metadata:
       m_Items: []
+  - m_Id: 47431814209536
+    m_Localized: Somewhere in the house, a baby is crying. There is no baby here.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

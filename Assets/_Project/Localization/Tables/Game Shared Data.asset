@@ -619,6 +619,10 @@ MonoBehaviour:
     m_Key: tut.cold
     m_Metadata:
       m_Items: []
+  - m_Id: 47431814209536
+    m_Key: sys.baby
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

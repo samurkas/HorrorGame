@@ -622,6 +622,10 @@ MonoBehaviour:
     m_Localized: "\xDC\u015F\xFCyorsun. Oca\u011Fa yak\u0131n dur ve yan\u0131k tut"
     m_Metadata:
       m_Items: []
+  - m_Id: 47431814209536
+    m_Localized: "Evin bir yerinde bir bebek a\u011Fl\u0131yor. Bu evde bebek yok."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
