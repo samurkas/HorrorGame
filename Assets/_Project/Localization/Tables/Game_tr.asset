@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Game_tr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: tr
+  m_SharedData: {fileID: 11400000, guid: 7722d2b823fda474fb5ec5316bcb3295, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2996801536
+    m_Localized: Oku
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3080687616
+    m_Localized: "A\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076224
+    m_Localized: Kapat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076225
+    m_Localized: Kilitli
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076226
+    m_Localized: "Kilitli - anahtar laz\u0131m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076227
+    m_Localized: Al
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076228
+    m_Localized: Odun at
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076229
+    m_Localized: "Oca\u011Fa odun laz\u0131m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076230
+    m_Localized: Ocak dolu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076231
+    m_Localized: "Kiler Anahtar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076232
+    m_Localized: "K\xFC\xE7\xFCk bir demir anahtar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076233
+    m_Localized: "Demir Y\xFCn Tara\u011F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076234
+    m_Localized: "A\u011F\u0131r bir demir tarak. So\u011Fuk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076235
+    m_Localized: Odun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076236
+    m_Localized: "Yar\u0131lm\u0131\u015F bir k\xFCt\xFCk. Yanacak kadar kuru."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076237
+    m_Localized: Anne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076238
+    m_Localized: "Cevap verdin. Burada oldu\u011Funu biliyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076239
+    m_Localized: "Ses susar. Ayak sesleri kar\u0131n i\xE7inde kaybolur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076240
+    m_Localized: "Duvar boyunca bir \u015Fey s\xFCr\xFCkleniyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076241
+    m_Localized: "Ocak s\xF6nd\xFC. Biliyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076242
+    m_Localized: "Deniz... A\xE7 kap\u0131y\u0131. Benim. Yolda kald\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076243
+    m_Localized: Burada donuyorum. Neden cevap vermiyorsun?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076244
+    m_Localized: Deniz... Deniz... n'olur.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076245
+    m_Localized: "Kap\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076246
+    m_Localized: "Sevdi\u011Fin bir sese kap\u0131y\u0131 a\xE7t\u0131n.\nK\u0131\u015F kendi kendine i\xE7eri girdi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076247
+    m_Localized: Donma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076248
+    m_Localized: "Ocak s\xF6nd\xFC. So\u011Fuk seni sabahtan \xF6nce ald\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076249
+    m_Localized: Gece 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076250
+    m_Localized: Cenazeden sonra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076251
+    m_Localized: "Sabaha \xE7\u0131kt\u0131n.\nKar ya\u011Fmaya devam ediyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076252
+    m_Localized: Gece 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076253
+    m_Localized: Taraklar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076254
+    m_Localized: "Taraklar kilitlendi.\nD\u0131\u015Far\u0131daki bir \u015Fey h\xE2l\xE2 dinliyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076255
+    m_Localized: Gece 7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076256
+    m_Localized: Kuymak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076257
+    m_Localized: "Sabaha do\u011Fru e\u015Fikteki k\xE2se bo\u015F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076258
+    m_Localized: Gece 11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076259
+    m_Localized: Yusuf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076260
+    m_Localized: "Onun neyi verdi\u011Fini art\u0131k biliyorsun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076261
+    m_Localized: Gece 12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076262
+    m_Localized: Sorular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076263
+    m_Localized: "Ocak s\xF6nmek \xFCzere."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076264
+    m_Localized: Dedemin Defteri - 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076265
+    m_Localized: "Bunu okuyorsan ben gitmi\u015Fim, k\u0131\u015F da ba\u015Flam\u0131\u015F demektir.\n\nZemherinin geceleri uzundur. Oca\u011F\u0131 yan\u0131k tut. Sak\u0131n s\xF6nd\xFCrme.\n\nBiri kap\u0131dan ad\u0131n\u0131 \xE7a\u011F\u0131r\u0131rsa - sevdi\u011Fin bir ses olsa bile - a\xE7ma. Cevap verme.\n\nKilerin anahtar\u0131 mutfaktaki \xE7ekmecede.\n\n- H\xFCsrev"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076266
+    m_Localized: "Y\u0131rt\u0131k Sayfa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3089076267
+    m_Localized: "...k\u0131rk y\u0131l \xF6nce yanl\u0131\u015F cevab\u0131 verdim.\n\nBana ad\u0131m\u0131 sordu, ben de korktum.\n\n(sayfan\u0131n geri kalan\u0131 y\u0131rt\u0131lm\u0131\u015F)"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

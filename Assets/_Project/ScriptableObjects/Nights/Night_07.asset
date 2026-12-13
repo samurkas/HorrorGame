@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Night_07
   m_EditorClassIdentifier: Assembly-CSharp::NightData
   _nightNumber: 7
-  _title: Night 7
-  _subtitle: Kuymak
-  _completedText: '(Placeholder night: content arrives in Phase 3.)'
+  _title: '#night.07.title'
+  _subtitle: '#night.07.subtitle'
+  _completedText: '#night.07.done'
   _durationSeconds: 300
   _stormStart: 0.6
   _stormEnd: 1

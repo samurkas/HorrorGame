@@ -8,8 +8,7 @@ public class DoorVoiceLine
 {
     [Tooltip("Dialogue id from Docs/Lore/Diyaloglar.md, e.g. N01_DOOR_MOTHER_01")] public string Id;
     public AudioClip Clip;
-    [TextArea] public string TextEn;
-    [TextArea] public string TextTr;
+    [Tooltip("Localization key, e.g. #voice.N01_DOOR_MOTHER_01")] public string Text;
     [Tooltip("Seconds the line is shown when there is no clip.")] public float FallbackSeconds = 3.2f;
     [Tooltip("Silence after the line.")] public float PauseAfter = 2.0f;
 }
@@ -21,7 +20,7 @@ public class DoorVoiceLine
 [CreateAssetMenu(menuName = "Zemheri/Door Voice", fileName = "DoorVoice_")]
 public class DoorVoiceData : ScriptableObject
 {
-    [SerializeField] private string _speaker = "Mother";
+    [SerializeField] private string _speaker = "#speaker.mother";
     [SerializeField] private int _knockCount = 3;
     [SerializeField] private List<DoorVoiceLine> _lines = new List<DoorVoiceLine>();
     [Tooltip("After the last line the player has this long to keep quiet before the voice leaves.")]
@@ -32,10 +31,10 @@ public class DoorVoiceData : ScriptableObject
     [SerializeField, Range(0f, 1f)] private float _fearOnAnswer = 0.6f;
     [SerializeField] private float _fearSeconds = 45f;
     [SerializeField] private ScareEventData _onAnswer;
-    [SerializeField] private string _answeredSubtitle = "You answered. It heard you.";
-    [SerializeField] private string _endingTitle = "The Door";
-    [SerializeField, TextArea] private string _endingBody = "You opened the door to a voice you loved.";
-    [SerializeField] private string _resolvedSubtitle = "The voice goes quiet. Footsteps fade into the snow.";
+    [SerializeField] private string _answeredSubtitle = "#sys.answered";
+    [SerializeField] private string _endingTitle = "#end.door.title";
+    [SerializeField, TextArea] private string _endingBody = "#end.door.body";
+    [SerializeField] private string _resolvedSubtitle = "#sys.resolved";
 
     public string Speaker => _speaker;
     public int KnockCount => _knockCount;

@@ -12,8 +12,8 @@ public class EndingController : MonoBehaviour
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private ScareDirector _director;
     [SerializeField] private ColdSystem _cold;
-    [SerializeField] private string _frozenTitle = "Frozen";
-    [SerializeField, TextArea] private string _frozenBody = "The stove went out. The cold took you before the morning.";
+    [SerializeField] private string _frozenTitle = "#end.frozen.title";
+    [SerializeField, TextArea] private string _frozenBody = "#end.frozen.body";
     [SerializeField] private float _cardSeconds = 5.5f;
 
     private bool _running;

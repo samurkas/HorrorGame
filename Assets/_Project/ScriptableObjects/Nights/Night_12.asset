@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Night_12
   m_EditorClassIdentifier: Assembly-CSharp::NightData
   _nightNumber: 12
-  _title: Night 12
-  _subtitle: The questions
-  _completedText: '(Placeholder night: content arrives in Phase 3.)'
+  _title: '#night.12.title'
+  _subtitle: '#night.12.subtitle'
+  _completedText: '#night.12.done'
   _durationSeconds: 300
   _stormStart: 0.9
   _stormEnd: 1

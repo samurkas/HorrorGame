@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Item_Wood
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   _id: Item_Wood
-  _displayName: Firewood
-  _description: A split log. Dry enough to burn.
+  _displayName: '#item.wood'
+  _description: '#item.wood.desc'
   _icon: {fileID: 0}

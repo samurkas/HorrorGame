@@ -38,5 +38,5 @@ MonoBehaviour:
     Volume: 1
     Duration: 5
     Intensity: 0.5
-    Text: The stove is out. It knows.
+    Text: '#sys.stove_out'
     Voice: {fileID: 0}

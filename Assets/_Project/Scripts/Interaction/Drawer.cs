@@ -16,9 +16,9 @@ public class Drawer : MonoBehaviour, IInteractable
     [SerializeField] private ItemData _requiredKey;
 
     [Header("Prompts")]
-    [SerializeField] private string _openPrompt = "Open";
-    [SerializeField] private string _closePrompt = "Close";
-    [SerializeField] private string _lockedPrompt = "Locked";
+    [SerializeField] private string _openPrompt = "#ui.open";
+    [SerializeField] private string _closePrompt = "#ui.close";
+    [SerializeField] private string _lockedPrompt = "#ui.locked";
 
     private Vector3 _closedPos;
     private Quaternion _closedRot;

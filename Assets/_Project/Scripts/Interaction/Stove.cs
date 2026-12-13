@@ -23,9 +23,9 @@ public class Stove : MonoBehaviour, IInteractable
     [SerializeField] private AudioSource _crackle;
 
     [Header("Prompts")]
-    [SerializeField] private string _addWoodPrompt = "Add wood";
-    [SerializeField] private string _needWoodPrompt = "The stove needs wood";
-    [SerializeField] private string _fullPrompt = "The stove is full";
+    [SerializeField] private string _addWoodPrompt = "#ui.add_wood";
+    [SerializeField] private string _needWoodPrompt = "#ui.need_wood";
+    [SerializeField] private string _fullPrompt = "#ui.stove_full";
 
     private float _seed;
 

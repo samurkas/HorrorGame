@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Night_03
   m_EditorClassIdentifier: Assembly-CSharp::NightData
   _nightNumber: 3
-  _title: Night 3
-  _subtitle: The comb
-  _completedText: '(Placeholder night: content arrives in Phase 3.)'
+  _title: '#night.03.title'
+  _subtitle: '#night.03.subtitle'
+  _completedText: '#night.03.done'
   _durationSeconds: 300
   _stormStart: 0.5
   _stormEnd: 0.9

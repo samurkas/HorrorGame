@@ -12,17 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4635f312fa5d8504fa94656fda8379a6, type: 3}
   m_Name: Note_Journal_01
   m_EditorClassIdentifier: Assembly-CSharp::NoteData
-  _title: Grandfather's Notebook - 1
-  _body: 'If you are reading this, I am gone and the winter has started.
-
-
-    The nights of zemheri are long. Keep the stove burning. Never let it go out.
-
-
-    If someone calls your name from the door - even if it is a voice you love - do not open. Do not answer.
-
-
-    The key to the pantry is in the kitchen drawer.
-
-
-    - Husrev'
+  _title: '#note.journal01.title'
+  _body: '#note.journal01.body'

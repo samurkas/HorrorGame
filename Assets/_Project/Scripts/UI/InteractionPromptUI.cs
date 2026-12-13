@@ -17,6 +17,6 @@ public class InteractionPromptUI : MonoBehaviour
 
     private void OnPromptChanged(string prompt)
     {
-        _label.text = string.IsNullOrEmpty(prompt) ? string.Empty : "[E] " + prompt;
+        _label.text = string.IsNullOrEmpty(prompt) ? string.Empty : "[E] " + Loc.T(prompt);
     }
 }

@@ -55,9 +55,7 @@ public class DoorVoiceSystem : MonoBehaviour
         foreach (DoorVoiceLine line in _data.Lines)
         {
             if (_state != State.Calling) yield break;
-            // Subtitle follows the audible language: Turkish clip -> Turkish text, otherwise English.
-            string text = (line.Clip != null && !string.IsNullOrEmpty(line.TextTr)) ? line.TextTr : line.TextEn;
-            if (_hud != null) _hud.ShowSubtitle(_data.Speaker + ": " + text, line.Clip != null ? line.Clip.length : line.FallbackSeconds);
+            if (_hud != null) _hud.ShowSubtitle(Loc.T(_data.Speaker) + ": " + Loc.T(line.Text), line.Clip != null ? line.Clip.length : line.FallbackSeconds);
             if (line.Clip != null) _voiceSource.PlayOneShot(line.Clip);
             yield return new WaitForSeconds((line.Clip != null ? line.Clip.length : line.FallbackSeconds) + line.PauseAfter);
         }

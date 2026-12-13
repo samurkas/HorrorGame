@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Item_WoolComb
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   _id: Item_WoolComb
-  _displayName: Iron Wool Comb
-  _description: A heavy iron comb. It feels cold.
+  _displayName: '#item.comb'
+  _description: '#item.comb.desc'
   _icon: {fileID: 0}

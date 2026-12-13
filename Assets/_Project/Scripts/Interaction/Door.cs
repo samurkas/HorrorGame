@@ -15,9 +15,9 @@ public class Door : MonoBehaviour, IInteractable
     [SerializeField] private ItemData _requiredKey;
 
     [Header("Prompts")]
-    [SerializeField] private string _openPrompt = "Open";
-    [SerializeField] private string _closePrompt = "Close";
-    [SerializeField] private string _lockedPrompt = "Locked";
+    [SerializeField] private string _openPrompt = "#ui.open";
+    [SerializeField] private string _closePrompt = "#ui.close";
+    [SerializeField] private string _lockedPrompt = "#ui.locked";
 
     [Header("Audio (optional)")]
     [SerializeField] private AudioSource _audio;

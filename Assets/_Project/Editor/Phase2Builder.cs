@@ -55,7 +55,7 @@ public static class Phase2Builder
         Material particleMat = MakeParticleMaterial();
 
         // ---------- Stove + wood ----------
-        ItemData wood = HouseBlockoutBuilder.MakeItem("Item_Wood", "Firewood", "A split log. Dry enough to burn.");
+        ItemData wood = HouseBlockoutBuilder.MakeItem("Item_Wood", "#item.wood", "#item.wood.desc");
         Material woodM = HouseBlockoutBuilder.Mat("Wood_Log", new Color(0.3f, 0.2f, 0.12f), 0.1f);
         GameObject stoveGo = GameObject.Find("Ocak_Stove");
         Stove stove = stoveGo.AddComponent<Stove>();
@@ -76,7 +76,7 @@ public static class Phase2Builder
             GameObject log = HouseBlockoutBuilder.Box("Pickup_Wood_" + i, woodSpots[i], new Vector3(0.45f, 0.12f, 0.12f), woodM, props);
             log.transform.localEulerAngles = new Vector3(0f, 25f * i, 0f);
             P(log.AddComponent<PickupItem>(), "_item", wood);
-            P(log.GetComponent<PickupItem>(), "_promptPrefix", "Take");
+            P(log.GetComponent<PickupItem>(), "_promptPrefix", "#ui.take");
         }
 
         // ---------- Cold ----------
@@ -104,7 +104,7 @@ public static class Phase2Builder
         subtitle.color = new Color(1f, 1f, 1f, 0.92f);
         Image fade = MakeFullImage(hud.transform, "Fade", new Color(0f, 0f, 0f, 1f));
         TextMeshProUGUI cardTitle = MakeHudText(hud.transform, "CardTitle", 64f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(1500f, 120f));
-        TextMeshProUGUI cardBody = MakeHudText(hud.transform, "CardBody", 32f, TextAlignmentOptions.Top, new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(1300f, 300f));
+        TextMeshProUGUI cardBody = MakeHudText(hud.transform, "CardBody", 32f, TextAlignmentOptions.Top, new Vector2(0.5f, 0.5f), new Vector2(0f, -110f), new Vector2(1300f, 300f));
         cardBody.color = new Color(1f, 1f, 1f, 0.8f);
 
         HudMessages messages = hud.AddComponent<HudMessages>();
@@ -177,23 +177,22 @@ public static class Phase2Builder
         // Door voice: the mother (voice clips are added after ElevenLabs generation; see Diyaloglar.md)
         DoorVoiceData mother = LoadOrCreate<DoorVoiceData>(SoDir + "Voices/DoorVoice_Mother_N01.asset");
         SerializedObject vo = new SerializedObject(mother);
-        vo.FindProperty("_speaker").stringValue = "Mother";
+        vo.FindProperty("_speaker").stringValue = "#speaker.mother";
         vo.FindProperty("_knockCount").intValue = 3;
         vo.FindProperty("_patienceSeconds").floatValue = 9f;
         SerializedProperty lines = vo.FindProperty("_lines");
         string[,] data =
         {
-            { "N01_DOOR_MOTHER_01", "Deniz... open the door. It's me. I got stuck on the road.", "Deniz... aç kapıyı. Benim. Yolda kaldım." },
-            { "N01_DOOR_MOTHER_02", "I'm freezing out here. Why won't you answer me?", "Burada donuyorum. Neden cevap vermiyorsun?" },
-            { "N01_DOOR_MOTHER_03", "Deniz... Deniz... please.", "Deniz... Deniz... n'olur." }
+            { "N01_DOOR_MOTHER_01" },
+            { "N01_DOOR_MOTHER_02" },
+            { "N01_DOOR_MOTHER_03" }
         };
         lines.arraySize = data.GetLength(0);
         for (int i = 0; i < data.GetLength(0); i++)
         {
             SerializedProperty l = lines.GetArrayElementAtIndex(i);
             l.FindPropertyRelative("Id").stringValue = data[i, 0];
-            l.FindPropertyRelative("TextEn").stringValue = data[i, 1];
-            l.FindPropertyRelative("TextTr").stringValue = data[i, 2];
+            l.FindPropertyRelative("Text").stringValue = "#voice." + data[i, 0];
             l.FindPropertyRelative("FallbackSeconds").floatValue = 3.6f;
             l.FindPropertyRelative("PauseAfter").floatValue = 2.2f;
             AudioClip trClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/tr/" + data[i, 0] + ".mp3");
@@ -201,10 +200,10 @@ public static class Phase2Builder
         }
         vo.FindProperty("_fearOnAnswer").floatValue = 0.65f;
         vo.FindProperty("_fearSeconds").floatValue = 40f;
-        vo.FindProperty("_answeredSubtitle").stringValue = "You answered. It knows you are here.";
-        vo.FindProperty("_endingTitle").stringValue = "The Door";
-        vo.FindProperty("_endingBody").stringValue = "You opened the door to a voice you loved.\nThe winter let itself in.";
-        vo.FindProperty("_resolvedSubtitle").stringValue = "The voice goes quiet. Footsteps fade into the snow.";
+        vo.FindProperty("_answeredSubtitle").stringValue = "#sys.answered";
+        vo.FindProperty("_endingTitle").stringValue = "#end.door.title";
+        vo.FindProperty("_endingBody").stringValue = "#end.door.body";
+        vo.FindProperty("_resolvedSubtitle").stringValue = "#sys.resolved";
         vo.ApplyModifiedProperties();
         EditorUtility.SetDirty(mother);
 
@@ -216,7 +215,7 @@ public static class Phase2Builder
             A(ScareActionType.FlickerLights, 0.5f, "Kitchen", ProceduralSound.None, 1f, 3f));
         ScareEventData pantry = MakeScare("N01_PANTRY_SCRATCH", ScareTrigger.Zone, 0f, "Pantry", StoveCondition.Any, true, false,
             A(ScareActionType.PlaySound, 1.0f, "Pantry", ProceduralSound.Scratch, 0.9f),
-            A(ScareActionType.Subtitle, 0.5f, "", ProceduralSound.None, 1f, 4f, 0.5f, "Something is dragging along the wall."));
+            A(ScareActionType.Subtitle, 0.5f, "", ProceduralSound.None, 1f, 4f, 0.5f, "#sys.pantry_scratch"));
         ScareEventData afterAnswer = MakeScare("N01_AFTER_ANSWER", ScareTrigger.Manual, 0f, "", StoveCondition.Any, true, true,
             A(ScareActionType.DoorSlam, 1.0f, "Door_Bedroom", ProceduralSound.Thump, 1f),
             A(ScareActionType.LightsOut, 0.4f, "Kitchen", ProceduralSound.None, 1f, 8f),
@@ -225,15 +224,15 @@ public static class Phase2Builder
             A(ScareActionType.StartDoorVoice, 0f, "", ProceduralSound.None, 1f, 0f, 0f, "", mother));
         ScareEventData lateKnock = MakeScare("N01_LATE_KNOCK", ScareTrigger.NightTime, 330f, "", StoveCondition.Out, true, false,
             A(ScareActionType.Knock, 0f, "Door_Front", ProceduralSound.None, 1f, 0f, 5f),
-            A(ScareActionType.Subtitle, 0.5f, "", ProceduralSound.None, 1f, 5f, 0.5f, "The stove is out. It knows."));
+            A(ScareActionType.Subtitle, 0.5f, "", ProceduralSound.None, 1f, 5f, 0.5f, "#sys.stove_out"));
         SetObjectRef(mother, "_onAnswer", afterAnswer);
 
-        NightData n1 = MakeNight("Night_01", 1, "Night 1", "After the funeral", "You made it to the morning.\nThe snow keeps falling.", 420f, 0.3f, 0.85f, 1f, 1f, 1,
+        NightData n1 = MakeNight("Night_01", 1, "#night.01.title", "#night.01.subtitle", "#night.01.done", 420f, 0.3f, 0.85f, 1f, 1f, 1,
             new Object[] { creak, flicker, pantry, doorMother, lateKnock });
-        NightData n3 = MakeNight("Night_03", 3, "Night 3", "The comb", "(Placeholder night: content arrives in Phase 3.)", 300f, 0.5f, 0.9f, 1.1f, 1.1f, 1, new Object[0]);
-        NightData n7 = MakeNight("Night_07", 7, "Night 7", "Kuymak", "(Placeholder night: content arrives in Phase 3.)", 300f, 0.6f, 1f, 1.2f, 1.2f, 2, new Object[0]);
-        NightData n11 = MakeNight("Night_11", 11, "Night 11", "Yusuf", "(Placeholder night: content arrives in Phase 3.)", 300f, 0.7f, 1f, 1.3f, 1.3f, 2, new Object[0]);
-        NightData n12 = MakeNight("Night_12", 12, "Night 12", "The questions", "(Placeholder night: content arrives in Phase 3.)", 300f, 0.9f, 1f, 1.3f, 1.4f, 2, new Object[0]);
+        NightData n3 = MakeNight("Night_03", 3, "#night.03.title", "#night.03.subtitle", "#night.03.done", 300f, 0.5f, 0.9f, 1.1f, 1.1f, 1, new Object[0]);
+        NightData n7 = MakeNight("Night_07", 7, "#night.07.title", "#night.07.subtitle", "#night.07.done", 300f, 0.6f, 1f, 1.2f, 1.2f, 2, new Object[0]);
+        NightData n11 = MakeNight("Night_11", 11, "#night.11.title", "#night.11.subtitle", "#night.11.done", 300f, 0.7f, 1f, 1.3f, 1.3f, 2, new Object[0]);
+        NightData n12 = MakeNight("Night_12", 12, "#night.12.title", "#night.12.subtitle", "#night.12.done", 300f, 0.9f, 1f, 1.3f, 1.4f, 2, new Object[0]);
 
         SerializedObject so = new SerializedObject(nights);
         SerializedProperty list = so.FindProperty("_nights");

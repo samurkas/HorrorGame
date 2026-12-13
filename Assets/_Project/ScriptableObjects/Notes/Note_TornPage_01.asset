@@ -12,11 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4635f312fa5d8504fa94656fda8379a6, type: 3}
   m_Name: Note_TornPage_01
   m_EditorClassIdentifier: Assembly-CSharp::NoteData
-  _title: Torn Page
-  _body: '...forty years ago I gave the wrong answer.
-
-
-    He asked my name, and I was afraid.
-
-
-    (the rest of the page is torn away)'
+  _title: '#note.torn01.title'
+  _body: '#note.torn01.body'

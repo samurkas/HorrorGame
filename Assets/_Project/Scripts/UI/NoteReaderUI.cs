@@ -11,6 +11,7 @@ public class NoteReaderUI : MonoBehaviour
     [SerializeField] private GameObject _panel;
     [SerializeField] private TMP_Text _title;
     [SerializeField] private TMP_Text _body;
+    [SerializeField] private TMP_Text _closeHint;
 
     private bool _open;
     private int _openedFrame;
@@ -34,8 +35,9 @@ public class NoteReaderUI : MonoBehaviour
 
     public void Show(NoteData note)
     {
-        _title.text = note.Title;
-        _body.text = note.Body;
+        _title.text = Loc.T(note.Title);
+        _body.text = Loc.T(note.Body);
+        if (_closeHint != null) _closeHint.text = "[E] " + Loc.T("#ui.close");
         _panel.SetActive(true);
         _open = true;
         _openedFrame = Time.frameCount;

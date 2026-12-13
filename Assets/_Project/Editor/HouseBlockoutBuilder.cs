@@ -39,15 +39,10 @@ public static class HouseBlockoutBuilder
         Mat("Blockout_Key", new Color(0.8f, 0.65f, 0.2f), 0.6f);
         Mat("Blockout_Comb", new Color(0.45f, 0.45f, 0.5f), 0.5f);
 
-        MakeNote("Note_Journal_01", "Grandfather's Notebook - 1",
-            "If you are reading this, I am gone and the winter has started.\n\n" +
-            "The nights of zemheri are long. Keep the stove burning. Never let it go out.\n\n" +
-            "If someone calls your name from the door - even if it is a voice you love - do not open. Do not answer.\n\n" +
-            "The key to the pantry is in the kitchen drawer.\n\n- Husrev");
-        MakeNote("Note_TornPage_01", "Torn Page",
-            "...forty years ago I gave the wrong answer.\n\nHe asked my name, and I was afraid.\n\n(the rest of the page is torn away)");
-        ItemData keyItem = MakeItem("Item_PantryKey", "Pantry Key", "A small iron key.");
-        MakeItem("Item_WoolComb", "Iron Wool Comb", "A heavy iron comb. It feels cold.");
+        MakeNote("Note_Journal_01", "#note.journal01.title", "#note.journal01.body");
+        MakeNote("Note_TornPage_01", "#note.torn01.title", "#note.torn01.body");
+        ItemData keyItem = MakeItem("Item_PantryKey", "#item.pantry_key", "#item.pantry_key.desc");
+        MakeItem("Item_WoolComb", "#item.comb", "#item.comb.desc");
         AssetDatabase.SaveAssets();
 
         DestroyIfExists("Blockout");
@@ -70,10 +65,10 @@ public static class HouseBlockoutBuilder
         Box("Floor", new Vector3(6f, -0.1f, 5.5f), new Vector3(12.4f, 0.2f, 11.4f), floorM, blockout.transform).isStatic = true;
         Box("Ceiling", new Vector3(6f, 2.7f, 5.5f), new Vector3(12.4f, 0.2f, 11.4f), ceilM, blockout.transform).isStatic = true;
 
-        MakeDoor(doorsRoot, doorM, "Door_Front", 0f, 3f, true, null, "Locked");
-        MakeDoor(doorsRoot, doorM, "Door_Bedroom", 7f, 2.5f, false, null, "Locked");
-        MakeDoor(doorsRoot, doorM, "Door_Pantry", 7f, 6.75f, true, keyItem, "Locked - needs a key");
-        MakeDoor(doorsRoot, doorM, "Door_Grandfather", 7f, 10.25f, false, null, "Locked");
+        MakeDoor(doorsRoot, doorM, "Door_Front", 0f, 3f, true, null, "#ui.locked");
+        MakeDoor(doorsRoot, doorM, "Door_Bedroom", 7f, 2.5f, false, null, "#ui.locked");
+        MakeDoor(doorsRoot, doorM, "Door_Pantry", 7f, 6.75f, true, keyItem, "#ui.locked_key");
+        MakeDoor(doorsRoot, doorM, "Door_Grandfather", 7f, 10.25f, false, null, "#ui.locked");
 
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         Debug.Log("[Zemheri] House blockout built.");

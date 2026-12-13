@@ -115,14 +115,14 @@ public static class PlayerAndPropsBuilder
         prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one; prt.offsetMin = Vector2.zero; prt.offsetMax = Vector2.zero;
         TextMeshProUGUI title = MakeText(panel.transform, "Title", "", 52f, TextAlignmentOptions.Center, new Vector2(0f, 330f), new Vector2(1300f, 90f));
         TextMeshProUGUI body = MakeText(panel.transform, "Body", "", 32f, TextAlignmentOptions.TopLeft, new Vector2(0f, -10f), new Vector2(1200f, 600f));
-        TextMeshProUGUI closeHint = MakeText(panel.transform, "CloseHint", "[E] Close", 26f, TextAlignmentOptions.Center, new Vector2(0f, -470f), new Vector2(600f, 50f));
+        TextMeshProUGUI closeHint = MakeText(panel.transform, "CloseHint", "", 26f, TextAlignmentOptions.Center, new Vector2(0f, -470f), new Vector2(600f, 50f));
         closeHint.color = new Color(1f, 1f, 1f, 0.5f);
         panel.SetActive(false);
 
         InteractionPromptUI promptUi = hud.AddComponent<InteractionPromptUI>();
         P(promptUi, "_interactor", interactor); P(promptUi, "_label", prompt);
         NoteReaderUI reader = hud.AddComponent<NoteReaderUI>();
-        P(reader, "_input", input); P(reader, "_panel", panel); P(reader, "_title", title); P(reader, "_body", body);
+        P(reader, "_input", input); P(reader, "_panel", panel); P(reader, "_title", title); P(reader, "_body", body); P(reader, "_closeHint", closeHint);
 
         // ---------- Props ----------
         GameObject props = new GameObject("Props");

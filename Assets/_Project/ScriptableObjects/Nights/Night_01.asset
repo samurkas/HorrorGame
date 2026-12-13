@@ -13,11 +13,9 @@ MonoBehaviour:
   m_Name: Night_01
   m_EditorClassIdentifier: Assembly-CSharp::NightData
   _nightNumber: 1
-  _title: Night 1
-  _subtitle: After the funeral
-  _completedText: 'You made it to the morning.
-
-    The snow keeps falling.'
+  _title: '#night.01.title'
+  _subtitle: '#night.01.subtitle'
+  _completedText: '#night.01.done'
   _durationSeconds: 420
   _stormStart: 0.3
   _stormEnd: 0.85

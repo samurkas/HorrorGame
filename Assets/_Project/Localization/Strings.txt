@@ -1,0 +1,62 @@
+# ZEMHERI player-visible texts. Format:  key | English | Turkce      ("\n" = line break, lines starting with # are comments)
+# Run menu Zemheri/Build/Localization Tables after editing. In data/code, refer to a key as "#key".
+
+# --- UI prompts ---
+ui.read | Read | Oku
+ui.open | Open | Aç
+ui.close | Close | Kapat
+ui.locked | Locked | Kilitli
+ui.locked_key | Locked - needs a key | Kilitli - anahtar lazım
+ui.take | Take | Al
+ui.add_wood | Add wood | Odun at
+ui.need_wood | The stove needs wood | Ocağa odun lazım
+ui.stove_full | The stove is full | Ocak dolu
+
+# --- Items ---
+item.pantry_key | Pantry Key | Kiler Anahtarı
+item.pantry_key.desc | A small iron key. | Küçük bir demir anahtar.
+item.comb | Iron Wool Comb | Demir Yün Tarağı
+item.comb.desc | A heavy iron comb. It feels cold. | Ağır bir demir tarak. Soğuk.
+item.wood | Firewood | Odun
+item.wood.desc | A split log. Dry enough to burn. | Yarılmış bir kütük. Yanacak kadar kuru.
+
+# --- Speakers / system lines ---
+speaker.mother | Mother | Anne
+sys.answered | You answered. It knows you are here. | Cevap verdin. Burada olduğunu biliyor.
+sys.resolved | The voice goes quiet. Footsteps fade into the snow. | Ses susar. Ayak sesleri karın içinde kaybolur.
+sys.pantry_scratch | Something is dragging along the wall. | Duvar boyunca bir şey sürükleniyor.
+sys.stove_out | The stove is out. It knows. | Ocak söndü. Biliyor.
+
+# --- Door voices (ids match Docs/Lore/Diyaloglar.md) ---
+voice.N01_DOOR_MOTHER_01 | Deniz... open the door. It's me. I got stuck on the road. | Deniz... Aç kapıyı. Benim. Yolda kaldım.
+voice.N01_DOOR_MOTHER_02 | I'm freezing out here. Why won't you answer me? | Burada donuyorum. Neden cevap vermiyorsun?
+voice.N01_DOOR_MOTHER_03 | Deniz... Deniz... please. | Deniz... Deniz... n'olur.
+
+# --- Endings ---
+end.door.title | The Door | Kapı
+end.door.body | You opened the door to a voice you loved.\nThe winter let itself in. | Sevdiğin bir sese kapıyı açtın.\nKış kendi kendine içeri girdi.
+end.frozen.title | Frozen | Donma
+end.frozen.body | The stove went out. The cold took you before the morning. | Ocak söndü. Soğuk seni sabahtan önce aldı.
+
+# --- Nights ---
+night.01.title | Night 1 | Gece 1
+night.01.subtitle | After the funeral | Cenazeden sonra
+night.01.done | You made it to the morning.\nThe snow keeps falling. | Sabaha çıktın.\nKar yağmaya devam ediyor.
+night.03.title | Night 3 | Gece 3
+night.03.subtitle | The combs | Taraklar
+night.03.done | The combs are locked away.\nSomething outside is still listening. | Taraklar kilitlendi.\nDışarıdaki bir şey hâlâ dinliyor.
+night.07.title | Night 7 | Gece 7
+night.07.subtitle | Kuymak | Kuymak
+night.07.done | The bowl on the doorstep is empty by morning. | Sabaha doğru eşikteki kâse boş.
+night.11.title | Night 11 | Gece 11
+night.11.subtitle | Yusuf | Yusuf
+night.11.done | Now you know what he gave away. | Onun neyi verdiğini artık biliyorsun.
+night.12.title | Night 12 | Gece 12
+night.12.subtitle | The questions | Sorular
+night.12.done | The stove is nearly out. | Ocak sönmek üzere.
+
+# --- Notes ---
+note.journal01.title | Grandfather's Notebook - 1 | Dedemin Defteri - 1
+note.journal01.body | If you are reading this, I am gone and the winter has started.\n\nThe nights of zemheri are long. Keep the stove burning. Never let it go out.\n\nIf someone calls your name from the door - even if it is a voice you love - do not open. Do not answer.\n\nThe key to the pantry is in the kitchen drawer.\n\n- Hüsrev | Bunu okuyorsan ben gitmişim, kış da başlamış demektir.\n\nZemherinin geceleri uzundur. Ocağı yanık tut. Sakın söndürme.\n\nBiri kapıdan adını çağırırsa - sevdiğin bir ses olsa bile - açma. Cevap verme.\n\nKilerin anahtarı mutfaktaki çekmecede.\n\n- Hüsrev
+note.torn01.title | Torn Page | Yırtık Sayfa
+note.torn01.body | ...forty years ago I gave the wrong answer.\n\nHe asked my name, and I was afraid.\n\n(the rest of the page is torn away) | ...kırk yıl önce yanlış cevabı verdim.\n\nBana adımı sordu, ben de korktum.\n\n(sayfanın geri kalanı yırtılmış)

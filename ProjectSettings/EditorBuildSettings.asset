@@ -9,5 +9,7 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/House_Blockout.unity
     guid: 9b21ec688d3b2b045ae4799d4322ed52
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: d17d8621e00dab143b855d32554b32be, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: 2da1e6b3eaebbf249a462ef10d9c5b8f, type: 2}

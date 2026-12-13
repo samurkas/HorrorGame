@@ -5,7 +5,7 @@ public class NoteInteractable : MonoBehaviour, IInteractable
 {
     [SerializeField] private NoteData _note;
     [SerializeField] private NoteReaderUI _reader;
-    [SerializeField] private string _prompt = "Read";
+    [SerializeField] private string _prompt = "#ui.read";
 
     public string GetPrompt() => _prompt;
 

@@ -32,7 +32,7 @@ public class HudMessages : MonoBehaviour
 
     private IEnumerator SubtitleRoutine(string text, float seconds)
     {
-        _subtitle.text = text;
+        _subtitle.text = Loc.T(text);
         yield return new WaitForSeconds(seconds);
         _subtitle.text = string.Empty;
         _subtitleRoutine = null;
@@ -58,8 +58,8 @@ public class HudMessages : MonoBehaviour
 
     public void SetCard(string title, string body)
     {
-        _cardTitle.text = title;
-        _cardBody.text = body;
+        _cardTitle.text = Loc.T(title);
+        _cardBody.text = Loc.T(body);
     }
 
     public IEnumerator ShowCard(string title, string body, float hold)

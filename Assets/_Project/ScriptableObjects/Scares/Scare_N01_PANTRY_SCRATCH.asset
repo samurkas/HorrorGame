@@ -38,5 +38,5 @@ MonoBehaviour:
     Volume: 1
     Duration: 4
     Intensity: 0.5
-    Text: Something is dragging along the wall.
+    Text: '#sys.pantry_scratch'
     Voice: {fileID: 0}

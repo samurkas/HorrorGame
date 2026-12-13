@@ -4,9 +4,9 @@ using UnityEngine;
 public class PickupItem : MonoBehaviour, IInteractable
 {
     [SerializeField] private ItemData _item;
-    [SerializeField] private string _promptPrefix = "Take";
+    [SerializeField] private string _promptPrefix = "#ui.take";
 
-    public string GetPrompt() => _item != null ? _promptPrefix + " " + _item.DisplayName : _promptPrefix;
+    public string GetPrompt() => _item != null ? Loc.T(_promptPrefix) + " " + Loc.T(_item.DisplayName) : Loc.T(_promptPrefix);
 
     public void Interact(PlayerInteractor interactor)
     {
