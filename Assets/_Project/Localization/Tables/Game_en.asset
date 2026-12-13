@@ -1264,7 +1264,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999433
-    m_Localized: The phone is ringing. Press T to answer. Signal is best by the front door
+    m_Localized: The phone is ringing somewhere in the house. Follow the sound and press E to answer
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999434
@@ -1337,6 +1337,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 73572172161024
     m_Localized: Far out in the snow, something is walking toward the house.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76669535641600
+    m_Localized: Answer the phone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76669627916288
+    m_Localized: Hang up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76669627916289
+    m_Localized: Call mother
     m_Metadata:
       m_Items: []
   references:

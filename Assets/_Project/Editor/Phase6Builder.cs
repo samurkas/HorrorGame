@@ -53,15 +53,9 @@ public static class Phase6Builder
         Object.DestroyImmediate(GameObject.Find("PhoneZones"));
         Object.DestroyImmediate(GameObject.Find("PhonePanel"));
         Object.DestroyImmediate(GameObject.Find("PhoneView"));
+        Object.DestroyImmediate(GameObject.Find("Landline"));
         Object.DestroyImmediate(GameObject.Find("Figure_Stalker"));
         foreach (OutdoorStalker old in horror.GetComponents<OutdoorStalker>()) Object.DestroyImmediate(old);
-
-        // ---------- Signal zones: strong only at the front door, weak at two windows ----------
-        Transform zones = new GameObject("PhoneZones").transform;
-        zones.SetParent(horror.transform, false);
-        Zone(zones, "Signal_FrontDoor", new Vector3(3f, 0f, 0.45f), 1.0f, 1.1f);   // only right at the door; the spawn point has no signal
-        Zone(zones, "Signal_KitchenWindow", new Vector3(9.0f, 0f, 2.0f), 0.5f, 1.8f);
-        Zone(zones, "Signal_BedroomWindow", new Vector3(2.5f, 0f, 9.5f), 0.45f, 1.5f);
 
         // ---------- Calls ----------
         PhoneCallData mother1 = MakeCall("Call_Mother_N01", "N01_MOTHER", "#speaker.mother", 0.35f, "call_mother_1", false, 0f, null,
@@ -102,19 +96,28 @@ public static class Phase6Builder
             Phase2Builder.A(ScareActionType.FlickerLights, 0f, "Kitchen", ProceduralSound.None, 1f, 2.5f));
         ScareEventData stutter = Pool("AMB_FLASH_STUTTER", 0.7f, 0.25f, 0.85f, 90f, 0.12f,
             Phase2Builder.A(ScareActionType.FlickerFlashlight, 0f, "", ProceduralSound.None, 1f, 2.5f, 0.6f));
-        ScareEventData baby = Pool("AMB_BABY_CRY", 0.6f, 0.3f, 0.75f, 150f, 0.3f,
-            Phase2Builder.A(ScareActionType.PlaySound, 0f, "Pantry", ProceduralSound.BabyCry, 0.7f));
+        AudioClip babyClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/baby_cry.mp3");
+        if (babyClip == null) Debug.LogWarning("[Zemheri] baby_cry.mp3 not found; the synthesized cry is used.");
+        ScareEventData baby = Pool("AMB_BABY_CRY", 0.6f, 0.2f, 0.9f, 120f, 0.3f,
+            Phase2Builder.A(ScareActionType.PlaySound, 0f, "Pantry", ProceduralSound.BabyCry, 1f));
+        SetClip(baby, babyClip);
+        // Night 1 hook: a scripted, faint cry from the pantry a few minutes in (the player should hear it at least once).
+        ScareEventData baby1 = Phase2Builder.MakeScare("N01_BABY", ScareTrigger.NightTime, 100f, "", StoveCondition.Any, true, false,
+            Phase2Builder.A(ScareActionType.PlaySound, 0f, "Pantry", ProceduralSound.BabyCry, 1f),
+            Phase2Builder.A(ScareActionType.Subtitle, 1.5f, "", ProceduralSound.None, 1f, 5f, 0.5f, "#sys.baby"));
+        SetClip(baby1, babyClip);
 
-        SetNight("Night_01", new[] { ringMother }, new[] { creakBed, creakGrand, creakKitchen, attic, stutter }, 0.7f, 1f);
+        SetNight("Night_01", new[] { ringMother, baby1 }, new[] { creakBed, creakGrand, creakKitchen, attic, stutter, baby }, 0.7f, 1f);
         SetNight("Night_03", new[] { ringMuhtar }, new[] { creakBed, creakGrand, creakKitchen, attic, stutter, scratch, knock, baby }, 0.9f, 1f);
         SetNight("Night_07", new[] { ringFake }, new[] { creakBed, creakGrand, creakKitchen, attic, stutter, scratch, knock, baby, lights }, 1.1f, 1f);
         SetNight("Night_11", new[] { ringUnknown }, new[] { creakBed, creakGrand, creakKitchen, attic, stutter, scratch, knock, baby, lights }, 1.3f, 1f);
         SetNight("Night_12", new ScareEventData[0], new[] { creakBed, creakGrand, creakKitchen, attic, stutter, scratch, knock, lights }, 1f, 0f);
 
         // ---------- Components ----------
-        PhoneSystem phone = horror.AddComponent<PhoneSystem>();
-        P(phone, "_input", input); P(phone, "_hud", messages); P(phone, "_hands", hands); P(phone, "_night", nights);
-        P(phone, "_director", director); P(phone, "_doorVoice", doorVoice); P(phone, "_player", player.transform); P(phone, "_checkCall", check);
+        PhoneSystem phone = BuildLandline();
+        P(phone, "_hud", messages); P(phone, "_hands", hands); P(phone, "_night", nights);
+        P(phone, "_director", director); P(phone, "_doorVoice", doorVoice); P(phone, "_checkCall", check);
+        P(phone, "_handset", phone.transform.parent.Find("Handset"));
         P(director, "_phone", phone);
 
         TensionDirector tension = horror.AddComponent<TensionDirector>();
@@ -122,8 +125,6 @@ public static class Phase6Builder
         P(tension, "_flashlight", flash); P(tension, "_hands", hands); P(tension, "_doorVoice", doorVoice); P(tension, "_phone", phone);
         P(tension, "_input", input);
 
-        BuildPhoneUi(hud.transform, phone, nights);
-        BuildPhoneView(phone);
         BuildStalker(horror, player, cold, stove, hands, messages, tension);
 
         AssetDatabase.SaveAssets();
@@ -132,59 +133,6 @@ public static class Phase6Builder
     }
 
     // ---------- Scene ----------
-
-    private static void Zone(Transform parent, string name, Vector3 pos, float strength, float radius)
-    {
-        GameObject g = new GameObject(name);
-        g.transform.SetParent(parent, false);
-        g.transform.position = pos;
-        PhoneSignalZone z = g.AddComponent<PhoneSignalZone>();
-        P(z, "_strength", strength); P(z, "_radius", radius);
-    }
-
-    private static void BuildPhoneUi(Transform hud, PhoneSystem phone, NightManager nights)
-    {
-        GameObject panel = new GameObject("PhonePanel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(PhoneUI));
-        panel.transform.SetParent(hud, false);
-        RectTransform rt = panel.GetComponent<RectTransform>();
-        rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
-        rt.pivot = new Vector2(1f, 0f);
-        rt.anchoredPosition = new Vector2(-40f, 40f);
-        rt.sizeDelta = new Vector2(320f, 150f);
-        Image bg = panel.GetComponent<Image>();
-        bg.color = new Color(0.03f, 0.05f, 0.08f, 0.82f);
-        bg.raycastTarget = false;
-
-        TextMeshProUGUI clock = Phase2Builder.MakeHudText(panel.transform, "Clock", 30f, TextAlignmentOptions.Left, new Vector2(0f, 1f), new Vector2(90f, -45f), new Vector2(150f, 40f));
-        clock.color = new Color(0.8f, 0.95f, 1f, 1f);
-        TextMeshProUGUI title = Phase2Builder.MakeHudText(panel.transform, "Caller", 34f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(300f, 44f));
-        title.color = Color.white;
-        TextMeshProUGUI status = Phase2Builder.MakeHudText(panel.transform, "Status", 22f, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(300f, 60f));
-        status.color = new Color(0.7f, 0.85f, 0.95f, 0.9f);
-
-        Image[] bars = new Image[4];
-        for (int i = 0; i < 4; i++)
-        {
-            GameObject b = new GameObject("Bar" + i, typeof(RectTransform), typeof(Image));
-            b.transform.SetParent(panel.transform, false);
-            RectTransform br = b.GetComponent<RectTransform>();
-            br.anchorMin = br.anchorMax = new Vector2(1f, 1f);
-            br.pivot = new Vector2(1f, 0f);
-            br.anchoredPosition = new Vector2(-24f - (3 - i) * 20f, -52f);
-            br.sizeDelta = new Vector2(14f, 12f + i * 7f);
-            b.GetComponent<Image>().raycastTarget = false;
-            bars[i] = b.GetComponent<Image>();
-        }
-
-        PhoneUI ui = panel.GetComponent<PhoneUI>();
-        P(ui, "_phone", phone); P(ui, "_night", nights); P(ui, "_group", panel.GetComponent<CanvasGroup>());
-        P(ui, "_clock", clock); P(ui, "_title", title); P(ui, "_status", status);
-        SerializedObject so = new SerializedObject(ui);
-        SerializedProperty arr = so.FindProperty("_bars");
-        arr.arraySize = bars.Length;
-        for (int i = 0; i < bars.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = bars[i];
-        so.ApplyModifiedProperties();
-    }
 
     private static void BuildStalker(GameObject horror, GameObject player, ColdSystem cold, Stove stove, HandsRig hands, HudMessages hud, TensionDirector tension)
     {
@@ -201,41 +149,57 @@ public static class Phase6Builder
         P(st, "_houseCenter", stove.transform); P(st, "_hands", hands); P(st, "_hud", hud); P(st, "_tension", tension);
     }
 
-    private static void BuildPhoneView(PhoneSystem phone)
+    // The fixed corridor phone: bakelite body, handset on the cradle, 3D ring/voice source (PhoneSystem adds it).
+    private static PhoneSystem BuildLandline()
     {
-        Transform camRoot = GameObject.Find("CameraRoot").transform;
-        GameObject root = new GameObject("PhoneView");
-        root.transform.SetParent(camRoot, false);
+        Material stand = HouseBlockoutBuilder.Mat("Landline_Stand", new Color(0.2f, 0.12f, 0.07f), 0.3f);
+        Material bake = HouseBlockoutBuilder.Mat("Landline_Bakelite", new Color(0.05f, 0.045f, 0.045f), 0.7f);
+        Material brass = HouseBlockoutBuilder.Mat("Landline_Brass", new Color(0.45f, 0.33f, 0.12f), 0.6f);
 
-        Material bodyM = HouseBlockoutBuilder.Mat("Phone_Body", new Color(0.04f, 0.04f, 0.05f), 0.5f);
-        Material screenM = HouseBlockoutBuilder.Mat("Phone_Screen", new Color(0.1f, 0.25f, 0.3f), 0.8f);
-        screenM.EnableKeyword("_EMISSION");
-        screenM.SetColor("_EmissionColor", new Color(0.07f, 0.2f, 0.3f));
-        EditorUtility.SetDirty(screenM);
+        GameObject root = new GameObject("Landline");
+        root.transform.position = new Vector3(6f, 0f, 5.35f);
+
+        HouseBlockoutBuilder.Box("PhoneStand", new Vector3(6f, 0.375f, 5.35f), new Vector3(0.55f, 0.75f, 0.4f), stand, root.transform);
 
         GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
         body.name = "PhoneBody";
         body.transform.SetParent(root.transform, false);
-        body.transform.localScale = new Vector3(0.06f, 0.12f, 0.01f);
-        body.GetComponent<MeshRenderer>().sharedMaterial = bodyM;
-        Object.DestroyImmediate(body.GetComponent<Collider>());
-        GameObject screen = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        screen.name = "Screen";
-        screen.transform.SetParent(body.transform, false);
-        screen.transform.localScale = new Vector3(0.86f, 0.9f, 0.2f);
-        screen.transform.localPosition = new Vector3(0f, 0f, -0.5f);   // facing the player
-        screen.GetComponent<MeshRenderer>().sharedMaterial = screenM;
-        Object.DestroyImmediate(screen.GetComponent<Collider>());
-        foreach (MeshRenderer r in body.GetComponentsInChildren<MeshRenderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        body.transform.position = new Vector3(6f, 0.75f + 0.04f, 5.35f);
+        body.transform.localScale = new Vector3(0.26f, 0.08f, 0.2f);
+        body.GetComponent<MeshRenderer>().sharedMaterial = bake;
 
-        GameObject lg = new GameObject("PhoneGlow");
-        lg.transform.SetParent(body.transform, false);
-        lg.transform.localPosition = new Vector3(0f, 0.2f, -3f);
-        Light glow = lg.AddComponent<Light>();
-        glow.type = LightType.Point; glow.range = 1.4f; glow.intensity = 0.3f; glow.color = new Color(0.55f, 0.8f, 1f); glow.shadows = LightShadows.None;
+        GameObject dial = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        dial.name = "Dial";
+        dial.transform.SetParent(body.transform, false);
+        dial.transform.localPosition = new Vector3(0f, 0.56f, 0.1f);
+        dial.transform.localScale = new Vector3(0.45f, 0.06f, 0.6f);
+        dial.GetComponent<MeshRenderer>().sharedMaterial = brass;
+        Object.DestroyImmediate(dial.GetComponent<Collider>());
 
-        PhoneView view = root.AddComponent<PhoneView>();
-        P(view, "_phone", phone); P(view, "_body", body.transform); P(view, "_glow", glow);
+        GameObject handset = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        handset.name = "Handset";
+        handset.transform.SetParent(root.transform, false);
+        handset.transform.position = new Vector3(6f, 0.75f + 0.1f, 5.35f - 0.05f);
+        handset.transform.localScale = new Vector3(0.3f, 0.04f, 0.06f);
+        handset.GetComponent<MeshRenderer>().sharedMaterial = bake;
+        Object.DestroyImmediate(handset.GetComponent<Collider>());
+        MakeEnd(handset.transform, -0.5f, bake);
+        MakeEnd(handset.transform, 0.5f, bake);
+
+        PhoneSystem phone = body.AddComponent<PhoneSystem>();
+        return phone;
+    }
+
+    private static Transform MakeEnd(Transform handset, float x, Material m)
+    {
+        GameObject e = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        e.name = "HandsetEnd";
+        e.transform.SetParent(handset, false);
+        e.transform.localPosition = new Vector3(x, -0.6f, 0f);
+        e.transform.localScale = new Vector3(0.2f, 2.2f, 1.6f);
+        e.GetComponent<MeshRenderer>().sharedMaterial = m;
+        Object.DestroyImmediate(e.GetComponent<Collider>());
+        return e.transform;
     }
 
     // ---------- Data ----------
@@ -281,6 +245,15 @@ public static class Phase6Builder
         so.ApplyModifiedProperties();
         EditorUtility.SetDirty(e);
         return e;
+    }
+
+    private static void SetClip(ScareEventData e, AudioClip clip)
+    {
+        if (clip == null) return;
+        SerializedObject so = new SerializedObject(e);
+        so.FindProperty("_actions").GetArrayElementAtIndex(0).FindPropertyRelative("Clip").objectReferenceValue = clip;
+        so.ApplyModifiedProperties();
+        EditorUtility.SetDirty(e);
     }
 
     private static ScareEventData Pool(string id, float weight, float min, float max, float cooldown, float fright, params Phase2Builder.Act[] actions)

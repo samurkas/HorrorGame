@@ -96,3 +96,8 @@ Ses kimlikleri: Anne (`6aPWuEzqMuo2yGu0TqKS`), Dede/Muhtar için yeni ses tasar�
 | `N03_MUHTAR_01..03` | Muhtar | Yol kapalı; defteri oku, tarakları sandığa kilitle; kim gelirse gelsin açma. |
 | `N07_FAKE_01..03` | Taklit (Anne sesi) | Deniz... ben yoldayım. Kapının önündeyim. / Aç kapıyı. Üşüdüm. / Neden cevap vermiyorsun? |
 | `N11_UNKNOWN_01..02` | — | Nefes ve tarak sesi (ses efekti; ElevenLabs SFX ile üretilecek). |
+
+## Telefon repliklerinin ses kayıtları (ElevenLabs, 2026-12-13, model eleven_v4, 1 üretim)
+- Anne sesi `6aPWuEzqMuo2yGu0TqKS`: N01_MOTHER_01/03/04, N01_CHECK_01/03 (ton etiketleri: warm/tired/softly/sleepy/alarmed). N07_FAKE_01..03 aynı ses, `[eerie, flat/cold/hollow]` etiketleriyle.
+- Muhtar sesi (yeni, Voice Design) `YHb6hJAXV0V0OhWg9UQu` "Zemheri - Muhtar": N03_MUHTAR_01..03.
+- Dosyalar: `Assets/_Project/Audio/Voice/tr/<ID>.mp3`. Harcanan: ~440 kredi. Deniz replikleri ve N11_UNKNOWN (nefes/tarak sesi) seslendirilmedi.

@@ -340,7 +340,7 @@ phone.redial | Call dropped - press T near a signal to call back | Arama koptu -
 phone.nosignal | No signal. Try near the front door | Çekim yok. Ön kapının yanını dene
 phone.dropped | The line drops. | Hat koptu.
 phone.missed | The phone stops ringing. | Telefon susar.
-tut.phone | The phone is ringing. Press T to answer. Signal is best by the front door | Telefon çalıyor. Açmak için T'ye bas. Çekim en çok ön kapının yanında
+tut.phone | The phone is ringing somewhere in the house. Follow the sound and press E to answer | Evin bir yerinde telefon çalıyor. Sesi takip et, açmak için E'ye bas
 phone.check_hint | The voice at the door is not your mother. | Kapıdaki ses annen değil.
 phone.N01_MOTHER_01 | Deniz? Hello? Can you hear me? How did the funeral go? | Deniz? Alo? Sesim geliyor mu? Cenaze nasıl geçti?
 phone.N01_MOTHER_02 | It's over. Everyone left. The storm started and the road is closed. | Geçti. Herkes gitti. Tipi başladı, yol kapanmış.
@@ -359,3 +359,6 @@ phone.N07_FAKE_03 | Why won't you answer me? Are you going too? | Neden cevap ve
 phone.N11_UNKNOWN_01 | (Slow breathing on the line.) | (Hatta yavaş bir nefes.)
 phone.N11_UNKNOWN_02 | (Far away, something scrapes like iron on wool.) | (Çok uzakta, yün üstünde demir sürtünüyor gibi bir ses.)
 sys.stalker | Far out in the snow, something is walking toward the house. | Karların içinde, uzakta bir şey eve doğru yürüyor.
+ui.phone_answer | Answer the phone | Telefonu aç
+ui.phone_hangup | Hang up | Telefonu kapat
+ui.phone_call_mother | Call mother | Annemi ara

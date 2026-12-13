@@ -42,6 +42,8 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | Anne sesi: N01_DOOR_MOTHER_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Anne" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
 | Dede sesi: N07_DOOR_GRANDFATHER_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Dede" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
 | Karakoncolos sesi: N12_QUESTION_KARAKONCOLOS_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Karakoncolos" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
+| Anne sesi (telefon): N01_MOTHER_01/03/04, N01_CHECK_01/03, N07_FAKE_01..03 (TR) | ElevenLabs TTS (eleven_v4), voice "Zemheri - Anne" | ElevenLabs ücretli abonelik (starter), 2026-12-13 | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
+| Muhtar sesi (telefon): N03_MUHTAR_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Muhtar" | ElevenLabs ücretli abonelik (starter), 2026-12-13 | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
 
 ## Genel teşekkür satırları (oyun içi credits ekranı için)
 - Poly Haven API kullanıldıysa: "Powered by Poly Haven" (polyhaven.com)

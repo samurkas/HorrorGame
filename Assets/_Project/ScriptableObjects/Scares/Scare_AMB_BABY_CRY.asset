@@ -23,16 +23,16 @@ MonoBehaviour:
   - Type: 1
     Delay: 0
     AnchorId: Pantry
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 47a68030bee17574cb512e0d6fd62d85, type: 3}
     Placeholder: 5
-    Volume: 0.7
+    Volume: 1
     Duration: 3
     Intensity: 0.5
     Text: 
     Voice: {fileID: 0}
     Call: {fileID: 0}
   _poolWeight: 0.6
-  _minTension: 0.3
-  _maxTension: 0.75
-  _cooldown: 150
+  _minTension: 0.2
+  _maxTension: 0.9
+  _cooldown: 120
   _fright: 0.3

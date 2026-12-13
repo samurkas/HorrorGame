@@ -17,7 +17,7 @@ MonoBehaviour:
   _lines:
   - Id: N01_CHECK_01
     Text: '#phone.N01_CHECK_01'
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 87f4ff8407724644192cce71bb44e9b5, type: 3}
     FallbackSeconds: 4.2
     PauseAfter: 1.1
     FromPlayer: 0
@@ -29,7 +29,7 @@ MonoBehaviour:
     FromPlayer: 1
   - Id: N01_CHECK_03
     Text: '#phone.N01_CHECK_03'
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 608aed5fdf45e1248b624c1a3e440280, type: 3}
     FallbackSeconds: 4.4
     PauseAfter: 1.1
     FromPlayer: 0

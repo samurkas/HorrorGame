@@ -51,7 +51,7 @@ public class ScareDirector : MonoBehaviour
             src.playOnAwake = false;
             src.spatialBlend = 1f;
             src.minDistance = 1.5f;
-            src.maxDistance = 14f;
+            src.maxDistance = 32f;   // the house is ~15 m x 1.25 across; a far room must still be audible (was 14 m: baby cry inaudible from the spawn)
             src.rolloffMode = AudioRolloffMode.Linear;
             _sources[a.Id] = src;
         }

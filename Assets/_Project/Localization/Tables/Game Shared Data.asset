@@ -1251,6 +1251,18 @@ MonoBehaviour:
     m_Key: sys.stalker
     m_Metadata:
       m_Items: []
+  - m_Id: 76669535641600
+    m_Key: ui.phone_answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76669627916288
+    m_Key: ui.phone_hangup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76669627916289
+    m_Key: ui.phone_call_mother
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

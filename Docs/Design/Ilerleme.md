@@ -222,3 +222,9 @@ Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Pla
 - **Can dolmuyordu:** ocak yanıkken içeride can her zaman yenilenir (üşüyorsan yavaş, ısınınca hızlı); içeride can kaybı yalnızca ocak sönükken.
 - **`OutdoorStalker`:** oyuncu dışarı çıkıp ~4 sn sonra yaratık uzakta (≈26 m) belirir, eve doğru yürür (bakılırken yavaşlar), 9 m kala kaybolur; içeri girince de kaybolur. İlk görüşte altyazı, gerilime +fright. İlk çıkışta her seferinde, sonra %60 olasılık.
 - **Telefon:** elde görünür (`PhoneView`, yukarı kayar, ekran ışığı), eski tip zil sesi, Gece 1'de doğma noktasında çekim yok (yalnız kapının dibinde).
+
+## Aşama 6 — Sabit telefon, telefon sesleri, bebek sesi
+- Telefon artık elde değil: koridorda (ön oda ile mutfak arasında, kuzey duvarı dibinde) sabit bir **ahize telefon** (`Landline`). Çalarken sesi evin o noktasından gelir (3D, doğrusal azalma: yaklaştıkça yükselir). **E** ile açılır/kapanır. Kapıdaki ses çağırırken telefona E → gerçek anneyi arama.
+- Çekim bölgeleri, telefon ekranı ve T tuşu kaldırıldı (`PhoneUI`, `PhoneView`, `PhoneSignalZone` silindi).
+- Tüm telefon repliklerinin sesi ElevenLabs ile üretildi (11 replik; Muhtar için yeni ses). Deniz repliklerinin sesi yok (altyazı).
+- Bebek ağlaması: ev içi ses kaynaklarının `maxDistance` değeri 14 m idi, uzak odalardaki sesler (kiler/kömürlük/kiler odası) başlangıç noktasından neredeyse duyulmuyordu → 32 m. Havuz olayı (`AMB_BABY_CRY`) artık gerçek `baby_cry.mp3` kullanıyor, Gece 1'e de eklendi, ayrıca Gece 1'de 100. saniyede tek seferlik `N01_BABY` var.

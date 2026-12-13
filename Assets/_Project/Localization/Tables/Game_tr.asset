@@ -1179,7 +1179,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999433
-    m_Localized: "Telefon \xE7al\u0131yor. A\xE7mak i\xE7in T'ye bas. \xC7ekim en \xE7ok \xF6n kap\u0131n\u0131n yan\u0131nda"
+    m_Localized: "Evin bir yerinde telefon \xE7al\u0131yor. Sesi takip et, a\xE7mak i\xE7in E'ye bas"
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999434
@@ -1252,6 +1252,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 73572172161024
     m_Localized: "Karlar\u0131n i\xE7inde, uzakta bir \u015Fey eve do\u011Fru y\xFCr\xFCyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76669535641600
+    m_Localized: "Telefonu a\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76669627916288
+    m_Localized: Telefonu kapat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76669627916289
+    m_Localized: Annemi ara
     m_Metadata:
       m_Items: []
   references:
