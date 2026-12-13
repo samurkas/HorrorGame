@@ -53,10 +53,10 @@ Durum işaretlerini (☐ / ☑) her aşama bitince güncelle.
 - ☑ Final sorgusu ve sonlar
 
 **Aşama 4 — Yayın hazırlığı**
-- ☐ Ana menü, ayarlar, kayıt sistemi (gece başında otomatik kayıt)
-- ☐ Yerelleştirme kontrolü, performans, build
-- ☐ Steamworks entegrasyonu (başarımlar), Steam sayfası metinleri
-- ☐ Credits ekranı ve lisans kontrolü (`Docs/Credits.md`)
+- ☑ Ana menü, ayarlar, kayıt sistemi (gece başında otomatik kayıt)
+- ☑ Yerelleştirme kontrolü, build (FPS ölçümü İsmail'in makinesinde yapılacak)
+- ☐ Steamworks entegrasyonu: `SteamService` + metin taslağı hazır; Steamworks.NET paketi ve AppID bekliyor (`Docs/Design/Steam_Sayfasi.md`)
+- ☑ Credits ekranı ve lisans kontrolü (`Docs/Credits.md`)
 
 ## Teknik yığın
 

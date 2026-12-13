@@ -143,3 +143,26 @@ kareleri yavaş ilerler (`runInBackground` açıldı).
 
 ### Henüz yapılmadı (Aşama 3 sonrası/isteğe bağlı)
 - EN sesler; gerçek ses efektleri (şimdilik sentez); Gece 7/11/12 ince ayar (insan testi).
+
+---
+
+## Aşama 4 — Yayın hazırlığı
+
+Plan: `Docs/Design/Plan_Asama4.md`
+
+### Yapıldı
+- **Ana menü** (`MainMenu.unity`, Build Settings'te 0. sahne): Devam Et (kayıt varsa, "Gece N" ile), Yeni Oyun (kayıt varsa onay ister), Ayarlar, Credits, Çıkış.
+- **Duraklatma menüsü:** Esc → Devam / Ayarlar / Ana Menü; zaman ve ses donar. Not, sorgu ve geçiş sahnelerinde açılmaz.
+- **Ayarlar:** ses, fare hassasiyeti, dil (EN/TR, canlı değişir). `GameSettings` PlayerPrefs'e yazar.
+- **Kayıt:** `SaveSystem` = gece indeksi + hikâye bayrakları; gece bitince otomatik yazılır (zaten NightManager yapıyordu).
+- **Credits ekranı** (yerelleştirilmiş, yapay zekâ ve Poly Haven beyanı dahil).
+- **SteamService:** `STEAMWORKS_NET` tanımı yokken no-op. Başarım ID'leri: NIGHT_1/3/7/11, ENDING_GOOD/DENIZ/YUSUF/COMB.
+- **Yerelleştirme taraması:** kullanılan tüm `#anahtar`'lar tanımlı (147 anahtar, boş TR yok).
+- **Windows build:** `Builds/Windows/Zemheri.exe` (~180 MB, git'e girmez) açılıp 25 sn hatasız çalıştı. Ürün adı "Zemheri".
+- Steam sayfası taslağı: `Docs/Design/Steam_Sayfasi.md` (yapay zekâ beyanı dahil).
+
+### Sırada (İsmail'in adımları)
+1. Steamworks hesabı/AppID (Steam Direct ücreti — para kararı sana ait), Steamworks.NET paketi, `STEAMWORKS_NET` define, başarımların panelde tanımlanması.
+2. Steam görselleri, ekran görüntüleri, fragman.
+3. Build'i kendi makinende oynayıp FPS ölç (hedef 1080p/60), ince ayar ve hata listesi.
+4. İsteğe bağlı: EN sesler, gerçek ses efektleri, ana menü arka planı (şimdi düz renk).
