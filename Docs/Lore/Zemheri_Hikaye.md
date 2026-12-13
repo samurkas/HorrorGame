@@ -108,3 +108,11 @@ Hedef süre: 1–3 saat.
 - **Bebek ağlaması:** Gece 3, 7, 11'de duvarların ardından; Karakoncolos'un taklit ettiği ilk ses (defterde Gece 7 sayfasında açıklanacak).
 - **Sahte izler:** oyuncu yanlış çıkarım yapabilir ("Yusuf'un intikamı"); Gece 11'de kırılır.
 - **Planlanan (henüz yapılmadı):** 14 yeni belge, 7 yeni bulmaca (sandık şifresi, duvar saati, yırtık fotoğraf parçaları, ses kasetleri, tarak–isim eşleştirme, kiler etiketleri, mezar haritası), gece başına 8–10 dk. Ayrıntı: `Docs/Design/Gizem_Genisleme.md`.
+
+### Avlu kararı (v0.3)
+- **Ön kapı** (Door_Front) Gece 12'ye kadar **kilitli** kalır; "kapıyı açma" kuralı bozulmaz.
+- Koridorun batı ucunda **avlu kapısı** (Door_Yard) vardır; Dede'nin odun/kuyu işleri için kullandığı arka çıkış. Her gece açıktır.
+- Avluda odun yığını, kuyu ve sundurma lambası vardır. Sınır: evin etrafında yaklaşık 4–6 m; ötesi görünmez çitle kapalı (orman yalnızca silüet).
+- **Dışarısı ölümcül soğuktur:** ocağın etkisi yoktur, oyuncu yaklaşık 70 saniyede donar. Avlu kısa, riskli görevler içindir (odun, kuyu, ipucu), karakoncolos'a sahip çıkma yeri değil.
+- **Avlu görevi (v0.3):** Evdeki odun azdır (2 kütük). Ocağı yanık tutmak için asıl odun avludaki odun yığınındadır (5 kütük). Kuyu başında Hüsrev'in notu (Gece 3'ten itibaren) durur: kuyu, seslenenin kendi sesiyle cevap verir.
+- **Can çubuğu:** Dışarıda soğuk hızla işler ve can azalır (≈1 dakikada ölüm); içeride, ısınınca can yavaşça yenilenir. Çubuk yalnızca dışarıdayken veya can eksikken görünür.

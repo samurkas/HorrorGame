@@ -1122,6 +1122,134 @@ MonoBehaviour:
     m_Localized: "\xDC\xE7te durdu. Geceyi saym\u0131yor ki gece onu saymas\u0131n."
     m_Metadata:
       m_Items: []
+  - m_Id: 59215719686144
+    m_Localized: Can
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59215816155136
+    m_Localized: "Kuyu Ba\u015F\u0131ndaki Not"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59215816155137
+    m_Localized: "Her k\u0131\u015F kuyunun ba\u015F\u0131na bir kova b\u0131rak\u0131r\u0131m, su donunca bir daha d\u0131\u015Far\u0131 \xE7\u0131kmam.\nBir kez Yusuf'un ad\u0131n\u0131 kuyuya seslendim. Kuyu bana cevap verdi, benim sesimle.\n\n\xC7\u0131kman gerekirse \xE7abuk ol. So\u011Fuk \xF6nce nefesi al\u0131r, sonra gerisini."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59215816155138
+    m_Localized: "Kuyu, seslenenin kendi sesiyle cevap veriyor. H\xFCsrev bunu zor yoldan \xF6\u011Frenmi\u015F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390386393088
+    m_Localized: Deniz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999424
+    m_Localized: Muhtar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999425
+    m_Localized: Bilinmeyen numara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999426
+    m_Localized: Gelen arama - T'ye bas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999427
+    m_Localized: "Ba\u011Fl\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999428
+    m_Localized: "\xC7ekim zay\u0131f..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999429
+    m_Localized: "Arama koptu - \xE7ekim olan yerde T'ye bas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999430
+    m_Localized: "\xC7ekim yok. \xD6n kap\u0131n\u0131n yan\u0131n\u0131 dene"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999431
+    m_Localized: Hat koptu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999432
+    m_Localized: Telefon susar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999433
+    m_Localized: "Telefon \xE7al\u0131yor. A\xE7mak i\xE7in T'ye bas. \xC7ekim en \xE7ok \xF6n kap\u0131n\u0131n yan\u0131nda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999434
+    m_Localized: "Kap\u0131daki ses annen de\u011Fil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999435
+    m_Localized: "Deniz? Alo? Sesim geliyor mu? Cenaze nas\u0131l ge\xE7ti?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999436
+    m_Localized: "Ge\xE7ti. Herkes gitti. Tipi ba\u015Flad\u0131, yol kapanm\u0131\u015F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999437
+    m_Localized: "Biliyorum, haberlerde dediler. Ben \u0130stanbul'day\u0131m, bu h\xE2lde yola \xE7\u0131kamam. Sabah arar\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999438
+    m_Localized: "Oca\u011F\u0131 s\xF6n\xFCk b\u0131rakma. Ve o evde... neyse. Kendine dikkat et."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999439
+    m_Localized: "Deniz? Saat ka\xE7 \u015Fimdi... Ben evdeyim, yataktay\u0131m. \u0130yi misin?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999440
+    m_Localized: "Yani yolda de\u011Filsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999441
+    m_Localized: "Ne yolu? Tipide kim yola \xE7\u0131kar? Deniz, ne oluyor orada?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999442
+    m_Localized: "Hi\xE7bir \u015Fey. Uyumana devam et. Sabah arar\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999443
+    m_Localized: "Evlad\u0131m, ben muhtar. Yol h\xE2l\xE2 kapal\u0131, kep\xE7e en erken \xF6b\xFCr g\xFCn gelir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999444
+    m_Localized: "H\xFCsrev'in defteri evde mi? Oku onu. Taraklar\u0131 da... sand\u0131\u011Fa kilitle. Telefonda fazla konu\u015Fmayay\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999445
+    m_Localized: "...gece kap\u0131ya kim gelirse gelsin, a\xE7ma. Allah yard\u0131mc\u0131n olsun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999446
+    m_Localized: "Deniz... Deniz... ben yolday\u0131m. Kap\u0131n\u0131n \xF6n\xFCndeyim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999447
+    m_Localized: "A\xE7 kap\u0131y\u0131. \xDC\u015F\xFCd\xFCm."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999448
+    m_Localized: Neden cevap vermiyorsun? Sen de mi gidiyorsun?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999449
+    m_Localized: "(Hatta yava\u015F bir nefes.)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999450
+    m_Localized: "(\xC7ok uzakta, y\xFCn \xFCst\xFCnde demir s\xFCrt\xFCn\xFCyor gibi bir ses.)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

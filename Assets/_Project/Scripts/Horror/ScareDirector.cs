@@ -26,6 +26,7 @@ public class ScareDirector : MonoBehaviour
     [SerializeField] private HudMessages _hud;
     [SerializeField] private DoorVoiceSystem _doorVoice;
     [SerializeField] private InterrogationSystem _interrogation;
+    [SerializeField] private PhoneSystem _phone;
 
     private readonly Dictionary<string, AudioSource> _sources = new Dictionary<string, AudioSource>();
     private readonly Dictionary<ProceduralSound, AudioClip> _clips = new Dictionary<ProceduralSound, AudioClip>();
@@ -36,6 +37,9 @@ public class ScareDirector : MonoBehaviour
     private bool _running;
 
     public float NightTime => _time;
+
+    /// <summary>Raised whenever an event actually starts (scripted or from the ambient pool).</summary>
+    public event Action<ScareEventData> EventFired;
 
     private void Awake()
     {
@@ -102,6 +106,7 @@ public class ScareDirector : MonoBehaviour
             _jumpScareBudget--;
         }
         _fired.Add(e.Id);
+        EventFired?.Invoke(e);
         StartCoroutine(Run(e));
     }
 
@@ -164,6 +169,9 @@ public class ScareDirector : MonoBehaviour
                 break;
             case ScareActionType.StartInterrogation:
                 if (_interrogation != null) _interrogation.Begin();
+                break;
+            case ScareActionType.RingPhone:
+                if (_phone != null && a.Call != null) _phone.Ring(a.Call);
                 break;
         }
     }

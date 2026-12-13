@@ -68,8 +68,7 @@ public static class Phase2Builder
         Transform props = GameObject.Find("Props").transform;
         Vector3[] woodSpots =
         {
-            new Vector3(0.4f, 0.46f, 1.2f), new Vector3(11.4f, 0.1f, 4.5f), new Vector3(1.0f, 0.1f, 6.3f),
-            new Vector3(7.2f, 0.1f, 10.5f), new Vector3(4.0f, 0.1f, 10.7f), new Vector3(5.5f, 0.1f, 3.5f)
+            new Vector3(0.4f, 0.46f, 1.2f), new Vector3(11.4f, 0.1f, 4.5f)   // the rest of the firewood lies in the yard
         };
         for (int i = 0; i < woodSpots.Length; i++)
         {

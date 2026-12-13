@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEngine;
 
 /// <summary>
@@ -22,12 +23,23 @@ public class FirstPersonController : MonoBehaviour
     [SerializeField] private float _eyeOffsetFromTop = 0.12f;
     [SerializeField] private float _crouchLerp = 10f;
     [SerializeField] private float _gravity = -18f;
+    [Header("Camera bob")]
+    [SerializeField] private float _bobHeight = 0.014f;
+    [SerializeField] private float _bobSway = 0.007f;
+    [SerializeField] private float _strideFrequency = 1.7f;   // steps per metre walked
     [SerializeField] private LayerMask _ceilingMask = ~0;
+    [Header("Sprint FOV")]
+    [SerializeField] private float _sprintFovBoost = 5f;
+    [SerializeField] private float _fovLerp = 6f;
 
     private CharacterController _cc;
     private Vector3 _horizontalVelocity;
     private float _verticalVelocity;
     private bool _crouching;
+    private float _bobPhase;
+    private Vector3 _bobOffset;
+    private CinemachineCamera _vcam;
+    private float _baseFov;
 
     public bool IsCrouching => _crouching;
     public float CurrentSpeed => _horizontalVelocity.magnitude;
@@ -37,10 +49,14 @@ public class FirstPersonController : MonoBehaviour
         _cc = GetComponent<CharacterController>();
         _cc.height = _standHeight;
         _cc.center = new Vector3(0f, _standHeight * 0.5f, 0f);
+        _vcam = GetComponentInChildren<CinemachineCamera>();
+        if (_vcam != null) _baseFov = _vcam.Lens.FieldOfView;
     }
 
     private void Update()
     {
+        UpdateBob();
+        UpdateFov();
         UpdateCrouch();
         UpdateMovement();
     }
@@ -59,8 +75,29 @@ public class FirstPersonController : MonoBehaviour
         {
             Vector3 p = _cameraRoot.localPosition;
             p.y = _cc.height - _eyeOffsetFromTop;
-            _cameraRoot.localPosition = p;
+            _cameraRoot.localPosition = p + _bobOffset;
         }
+    }
+
+    // Subtle head bob: a dip per footstep plus a sideways sway, scaled by how fast we walk.
+    private void UpdateBob()
+    {
+        float speed = _cc.isGrounded ? _horizontalVelocity.magnitude : 0f;
+        float amount = Mathf.Clamp01(speed / _sprintSpeed);
+        _bobPhase += speed * _strideFrequency * Mathf.PI * Time.deltaTime;
+        Vector3 target = new Vector3(Mathf.Sin(_bobPhase) * _bobSway, -Mathf.Abs(Mathf.Sin(_bobPhase)) * _bobHeight, 0f) * amount;
+        _bobOffset = Vector3.Lerp(_bobOffset, target, 1f - Mathf.Exp(-14f * Time.deltaTime));
+    }
+
+    // Widen the FOV slightly while actually sprinting; eases back when slowing down.
+    private void UpdateFov()
+    {
+        if (_vcam == null) return;
+        bool sprinting = !_crouching && _horizontalVelocity.magnitude > _walkSpeed + 0.4f;
+        float target = _baseFov + (sprinting ? _sprintFovBoost : 0f);
+        var lens = _vcam.Lens;
+        lens.FieldOfView = Mathf.Lerp(lens.FieldOfView, target, 1f - Mathf.Exp(-_fovLerp * Time.deltaTime));
+        _vcam.Lens = lens;
     }
 
     private bool CanStand()

@@ -20,6 +20,7 @@ public class PlayerInputReader : MonoBehaviour
     private InputAction _flashlight;
     private InputAction _cancel;
     private InputAction _answer;
+    private InputAction _phone;
 
     /// <summary>When false (e.g. while reading a note) movement and look are zeroed.</summary>
     public bool GameplayEnabled { get; set; } = true;
@@ -50,6 +51,7 @@ public class PlayerInputReader : MonoBehaviour
     public event Action FlashlightPressed;
     public event Action CancelPressed;
     public event Action AnswerPressed;
+    public event Action PhonePressed;
 
     private void Awake()
     {
@@ -63,6 +65,7 @@ public class PlayerInputReader : MonoBehaviour
         _flashlight = map.FindAction("Flashlight", true);
         _cancel = map.FindAction("Cancel", true);
         _answer = map.FindAction("Answer", true);
+        _phone = map.FindAction("Phone", true);
     }
 
     private void OnEnable()
@@ -71,6 +74,7 @@ public class PlayerInputReader : MonoBehaviour
         _flashlight.performed += OnFlashlight;
         _cancel.performed += OnCancel;
         _answer.performed += OnAnswer;
+        _phone.performed += OnPhone;
         _actions.FindActionMap("Player", true).Enable();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -82,6 +86,7 @@ public class PlayerInputReader : MonoBehaviour
         _flashlight.performed -= OnFlashlight;
         _cancel.performed -= OnCancel;
         _answer.performed -= OnAnswer;
+        _phone.performed -= OnPhone;
         _actions.FindActionMap("Player", true).Disable();
     }
 
@@ -91,6 +96,10 @@ public class PlayerInputReader : MonoBehaviour
     private void OnAnswer(InputAction.CallbackContext _)
     {
         if (GameplayEnabled) AnswerPressed?.Invoke();
+    }
+    private void OnPhone(InputAction.CallbackContext _)
+    {
+        if (GameplayEnabled) PhonePressed?.Invoke();
     }
     private void OnFlashlight(InputAction.CallbackContext _)
     {

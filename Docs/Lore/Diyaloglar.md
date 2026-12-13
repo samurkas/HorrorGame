@@ -78,3 +78,21 @@ Doğru cevaplar (ipucu bayrağı gerektirir): Hüsrev (`clue_name`, dedenin son 
 | Tarih | Ne | Kredi |
 |---|---|---|
 | 2026-12-13 | Voice Design Dede + Karakoncolos; `N07_DOOR_GRANDFATHER_01..03`, `N12_QUESTION_KARAKONCOLOS_01..03` (TR, 1 take) | ~76 kredi (konuşma) + tasarım |
+
+## Telefon aramaları (Aşama 6) — henüz seslendirilmedi
+
+Metinler `Assets/_Project/Localization/Strings.txt` içinde (`phone.<ID>`), altyazı olarak çalışır. Ses dosyası
+`Assets/_Project/Audio/Voice/tr/<ID>.mp3` olarak eklenirse `Phase6Builder` otomatik bağlar (menü: Zemheri/Build/Phase 6).
+Ses kimlikleri: Anne (`6aPWuEzqMuo2yGu0TqKS`), Dede/Muhtar için yeni ses tasarımı gerekir. Üretim öncesi kredi onayı alınacak.
+
+| ID | Konuşan | TR |
+|---|---|---|
+| `N01_MOTHER_01` | Anne | Deniz? Alo? Sesim geliyor mu? Cenaze nasıl geçti? |
+| `N01_MOTHER_02` | Deniz (sessiz) | Geçti. Herkes gitti. Tipi başladı, yol kapanmış. |
+| `N01_MOTHER_03` | Anne | Biliyorum, haberlerde dediler. Ben İstanbul'dayım, bu hâlde yola çıkamam. Sabah ararım. |
+| `N01_MOTHER_04` | Anne | Ocağı sönük bırakma. Ve o evde... neyse. Kendine dikkat et. |
+| `N01_CHECK_01` | Anne (uykulu) | Deniz? Saat kaç şimdi... Ben evdeyim, yataktayım. İyi misin? |
+| `N01_CHECK_03` | Anne | Ne yolu? Tipide kim yola çıkar? Deniz, ne oluyor orada? |
+| `N03_MUHTAR_01..03` | Muhtar | Yol kapalı; defteri oku, tarakları sandığa kilitle; kim gelirse gelsin açma. |
+| `N07_FAKE_01..03` | Taklit (Anne sesi) | Deniz... ben yoldayım. Kapının önündeyim. / Aç kapıyı. Üşüdüm. / Neden cevap vermiyorsun? |
+| `N11_UNKNOWN_01..02` | — | Nefes ve tarak sesi (ses efekti; ElevenLabs SFX ile üretilecek). |

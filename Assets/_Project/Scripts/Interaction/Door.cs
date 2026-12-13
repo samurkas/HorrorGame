@@ -26,8 +26,9 @@ public class Door : MonoBehaviour, IInteractable
     [SerializeField] private AudioClip _lockedClip;
 
     private Quaternion _closedRot;
-    private Quaternion _openRot;
     private bool _open;
+    private float _angle;           // current swing angle in degrees (0 = closed)
+    private float _angleVelocity;
 
     public bool IsOpen => _open;
     public bool IsLocked => _locked;
@@ -38,7 +39,6 @@ public class Door : MonoBehaviour, IInteractable
     private void Awake()
     {
         _closedRot = transform.localRotation;
-        _openRot = _closedRot * Quaternion.Euler(0f, _openAngle, 0f);
     }
 
     public string GetPrompt() => _locked ? _lockedPrompt : (_open ? _closePrompt : _openPrompt);
@@ -75,9 +75,12 @@ public class Door : MonoBehaviour, IInteractable
 
     private void Update()
     {
-        Quaternion target = _open ? _openRot : _closedRot;
-        if (Quaternion.Angle(transform.localRotation, target) < 0.01f) return;
-        transform.localRotation = Quaternion.RotateTowards(transform.localRotation, target, _speed * Time.deltaTime);
+        // Eased swing: slow start (heavy old door), fast middle, soft settle (SmoothDamp instead of a constant turn rate).
+        float target = _open ? _openAngle : 0f;
+        if (Mathf.Approximately(_angle, target) && Mathf.Abs(_angleVelocity) < 0.01f) return;
+        _angle = Mathf.SmoothDamp(_angle, target, ref _angleVelocity, _open ? 0.38f : 0.3f, _speed * 2f);
+        if (Mathf.Abs(_angle - target) < 0.05f && Mathf.Abs(_angleVelocity) < 0.5f) { _angle = target; _angleVelocity = 0f; }
+        transform.localRotation = _closedRot * Quaternion.Euler(0f, _angle, 0f);
     }
 
     private void Play(AudioClip clip)

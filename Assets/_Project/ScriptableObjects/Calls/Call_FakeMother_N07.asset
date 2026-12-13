@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdcd0bd1633851f42928ff5b2047d27e, type: 3}
+  m_Name: Call_FakeMother_N07
+  m_EditorClassIdentifier: Assembly-CSharp::PhoneCallData
+  _id: N07_FAKE
+  _caller: '#speaker.mother'
+  _lines:
+  - Id: N07_FAKE_01
+    Text: '#phone.N07_FAKE_01'
+    Clip: {fileID: 0}
+    FallbackSeconds: 3.6
+    PauseAfter: 1.1
+    FromPlayer: 0
+  - Id: N07_FAKE_02
+    Text: '#phone.N07_FAKE_02'
+    Clip: {fileID: 0}
+    FallbackSeconds: 2.8
+    PauseAfter: 1.1
+    FromPlayer: 0
+  - Id: N07_FAKE_03
+    Text: '#phone.N07_FAKE_03'
+    Clip: {fileID: 0}
+    FallbackSeconds: 3.6
+    PauseAfter: 1.1
+    FromPlayer: 0
+  _minSignal: 0
+  _dropSeconds: 6
+  _ringSeconds: 25
+  _doneFlag: call_fake_7
+  _isFake: 1
+  _fearOnAnswer: 0.6
+  _fearSeconds: 25
+  _onAnswer: {fileID: 11400000, guid: 44f0dc2073b0dcd4fa10727b1810a86e, type: 2}
+  _missedText: '#phone.missed'

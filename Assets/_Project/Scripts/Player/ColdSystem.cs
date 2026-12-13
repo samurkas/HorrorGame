@@ -18,11 +18,19 @@ public class ColdSystem : MonoBehaviour
     [SerializeField] private float _coolRate = 0.010f;          // away from a lit stove
     [SerializeField] private float _stoveOutCoolRate = 0.022f;  // stove dead: the whole house is cold
     [SerializeField] private float _freezeGraceSeconds = 18f;
+    [SerializeField] private float _outdoorCoolRate = 0.03f;    // out in the yard: no stove helps
+    [Header("Health")]
+    [SerializeField] private float _outdoorHealthDrain = 0.012f;   // per second outside
+    [SerializeField] private float _coldHealthDrain = 0.006f;      // per second when nearly frozen anywhere
+    [SerializeField] private float _healthRegen = 0.02f;           // per second indoors and warm
 
     [SerializeField, Range(0f, 1f)] private float _warmth = 0.95f;
 
     private float _timeAtZero;
     private bool _frozen;
+    private float _health = 1f;
+    private IndoorVolume[] _volumes;
+    private bool _outdoors;
 
     /// <summary>Night data scales cooling (&gt;1 = colder nights).</summary>
     public float ColdMultiplier { get; set; } = 1f;
@@ -32,13 +40,33 @@ public class ColdSystem : MonoBehaviour
     public float Coldness => 1f - _warmth;
     public event Action OnFrozen;
 
+    public bool IsOutdoors => _outdoors;
+    /// <summary>0 (dead) .. 1 (healthy). Drains in the yard and when freezing, regenerates by the fire.</summary>
+    public float Health => _health;
+
+    private void Start() => _volumes = FindObjectsByType<IndoorVolume>(FindObjectsSortMode.None);
+
+    private bool ComputeOutdoors()
+    {
+        if (_volumes == null || _volumes.Length == 0) return false;
+        Vector3 p = transform.position + Vector3.up;
+        for (int i = 0; i < _volumes.Length; i++)
+            if (_volumes[i].Contains(p)) return false;
+        return true;
+    }
+
     private void Update()
     {
         if (_frozen) return;
         float dt = Time.deltaTime;
+        _outdoors = ComputeOutdoors();
 
         float rate;
-        if (_stove != null && _stove.IsLit)
+        if (IsOutdoors)
+        {
+            rate = -_outdoorCoolRate * ColdMultiplier;
+        }
+        else if (_stove != null && _stove.IsLit)
         {
             float dist = Vector3.Distance(transform.position, _stove.transform.position);
             float reach = Mathf.Lerp(2f, _warmRadius, Mathf.Clamp01(_stove.Fuel * 1.6f));
@@ -50,6 +78,17 @@ public class ColdSystem : MonoBehaviour
             rate = -_stoveOutCoolRate * ColdMultiplier;
         }
         _warmth = Mathf.Clamp01(_warmth + rate * dt);
+
+        if (_outdoors) _health -= _outdoorHealthDrain * ColdMultiplier * (1f + Coldness) * dt;
+        else if (_warmth < 0.2f) _health -= _coldHealthDrain * dt;
+        else if (_warmth > 0.4f) _health = Mathf.Min(1f, _health + _healthRegen * dt);
+        if (_health <= 0f)
+        {
+            _health = 0f;
+            _frozen = true;
+            OnFrozen?.Invoke();
+            return;
+        }
 
         if (_warmth <= 0.001f)
         {

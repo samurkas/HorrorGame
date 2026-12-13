@@ -27,7 +27,13 @@ public class Stove : MonoBehaviour, IInteractable
     [SerializeField] private string _needWoodPrompt = "#ui.need_wood";
     [SerializeField] private string _fullPrompt = "#ui.stove_full";
 
+    [Header("Colour")]
+    [SerializeField] private Color _emberColor = new Color(1f, 0.25f, 0.07f);
+    [SerializeField] private Color _flameColor = new Color(1f, 0.58f, 0.22f);
+
     private float _seed;
+    private float _flare;            // brief brightness burst after adding wood
+    private AudioClip _logThump;
 
     /// <summary>0..1; night data scales how fast it burns (&gt;1 = faster).</summary>
     public float BurnMultiplier { get; set; } = 1f;
@@ -39,6 +45,7 @@ public class Stove : MonoBehaviour, IInteractable
     private void Awake()
     {
         _seed = UnityEngine.Random.value * 50f;
+        _logThump = ProceduralAudio.Thump();
         if (_crackle != null)
         {
             _crackle.clip = ProceduralAudio.Crackle();
@@ -63,6 +70,8 @@ public class Stove : MonoBehaviour, IInteractable
         if (inv == null || !inv.Remove(_woodItem)) return;
         _fuel = Mathf.Min(1f, _fuel + _fuelPerWood);
         FuelChanged?.Invoke(_fuel);
+        _flare = 1f;
+        if (_crackle != null) _crackle.PlayOneShot(_logThump, 0.7f);
     }
 
     /// <summary>Used by hints: prompt when the player has no wood.</summary>
@@ -81,8 +90,10 @@ public class Stove : MonoBehaviour, IInteractable
         {
             float noise = Mathf.PerlinNoise(_seed, Time.time * _flickerSpeed);
             _light.enabled = _fuel > 0.01f;
-            _light.intensity = _maxIntensity * level * (0.82f + 0.3f * noise);
+            _flare = Mathf.MoveTowards(_flare, 0f, Time.deltaTime * 0.8f);
+            _light.intensity = _maxIntensity * level * (0.82f + 0.3f * noise + 0.5f * _flare);
             _light.range = Mathf.Lerp(3.5f, _maxRange, level);
+            _light.color = Color.Lerp(_emberColor, _flameColor, level);   // dying fire turns deep red
         }
         if (_crackle != null) _crackle.volume = level * 0.6f;
     }

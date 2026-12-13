@@ -12,7 +12,8 @@
                 { "name": "Interact", "type": "Button", "id": "a1b2c3d4-0002-4000-8000-000000000005", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Flashlight", "type": "Button", "id": "a1b2c3d4-0002-4000-8000-000000000006", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Cancel", "type": "Button", "id": "a1b2c3d4-0002-4000-8000-000000000007", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "Answer", "type": "Button", "id": "a1b2c3d4-0002-4000-8000-000000000008", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+                { "name": "Answer", "type": "Button", "id": "a1b2c3d4-0002-4000-8000-000000000008", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Phone", "type": "Button", "id": "a1b2c3d4-0002-4000-8000-000000000009", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
             ],
             "bindings": [
                 { "name": "WASD", "id": "a1b2c3d4-0003-4000-8000-000000000001", "path": "2DVector", "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": true, "isPartOfComposite": false },
@@ -34,7 +35,9 @@
                 { "name": "", "id": "a1b2c3d4-0003-4000-8000-000000000017", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Cancel", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-0003-4000-8000-000000000018", "path": "<Gamepad>/buttonNorth", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Cancel", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "a1b2c3d4-0003-4000-8000-000000000019", "path": "<Keyboard>/r", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Answer", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "a1b2c3d4-0003-4000-8000-000000000020", "path": "<Gamepad>/rightShoulder", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Answer", "isComposite": false, "isPartOfComposite": false }
+                { "name": "", "id": "a1b2c3d4-0003-4000-8000-000000000020", "path": "<Gamepad>/rightShoulder", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Answer", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-0003-4000-8000-000000000021", "path": "<Keyboard>/t", "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "Phone", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a1b2c3d4-0003-4000-8000-000000000022", "path": "<Gamepad>/dpad/up", "interactions": "", "processors": "", "groups": "Gamepad", "action": "Phone", "isComposite": false, "isPartOfComposite": false }
             ]
         }
     ],

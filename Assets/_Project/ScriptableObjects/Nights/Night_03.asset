@@ -34,3 +34,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3765a9ff9e7d16e4e9b8c6ad9d65b23f, type: 2}
   - {fileID: 11400000, guid: dbf846042e5112342886e71c82d4e236, type: 2}
   - {fileID: 11400000, guid: c8668d44093c7f1428ea495e542f1159, type: 2}
+  - {fileID: 11400000, guid: 60cbd7ed7c9615945a32fec4c619581c, type: 2}
+  _ambientPool:
+  - {fileID: 11400000, guid: 4d95915dc74ea694e8f5757932a92027, type: 2}
+  - {fileID: 11400000, guid: bcb73e2eea332fc449892a19f91879e2, type: 2}
+  - {fileID: 11400000, guid: 35ba3f98b98697844ab73a7ebe1a4a61, type: 2}
+  - {fileID: 11400000, guid: d4385072e01581a4b99c59278ed87674, type: 2}
+  - {fileID: 11400000, guid: 8de471863c74da1458e3cddf9b64013a, type: 2}
+  - {fileID: 11400000, guid: e6793491303b61c428c350504ecac870, type: 2}
+  - {fileID: 11400000, guid: 9eb3cf5bec399d2429c5083095a595f5, type: 2}
+  - {fileID: 11400000, guid: 5900b7bcfa883d24eb5f29a4e298fd5b, type: 2}
+  _tensionPace: 0.9
+  _phoneSignal: 1

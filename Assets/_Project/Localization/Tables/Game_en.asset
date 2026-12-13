@@ -1202,6 +1202,139 @@ MonoBehaviour:
     m_Localized: Stopped at three. It does not count the night, so the night cannot count him.
     m_Metadata:
       m_Items: []
+  - m_Id: 59215719686144
+    m_Localized: Health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59215816155136
+    m_Localized: Note at the Well
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59215816155137
+    m_Localized: 'Every winter I set a bucket by the well and never go out after the water freezes.
+
+      Once I called Yusuf''s name down into it. The well answered, in my own voice.
+
+
+      If you must go out, be quick. The cold takes the breath first, then the rest.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59215816155138
+    m_Localized: "The well answers in the speaker's own voice. H\xFCsrev learned this the hard way."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390386393088
+    m_Localized: Deniz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999424
+    m_Localized: Headman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999425
+    m_Localized: Unknown number
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999426
+    m_Localized: Incoming call - press T
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999427
+    m_Localized: Connected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999428
+    m_Localized: Weak signal...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999429
+    m_Localized: Call dropped - press T near a signal to call back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999430
+    m_Localized: No signal. Try near the front door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999431
+    m_Localized: The line drops.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999432
+    m_Localized: The phone stops ringing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999433
+    m_Localized: The phone is ringing. Press T to answer. Signal is best by the front door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999434
+    m_Localized: The voice at the door is not your mother.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999435
+    m_Localized: Deniz? Hello? Can you hear me? How did the funeral go?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999436
+    m_Localized: It's over. Everyone left. The storm started and the road is closed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999437
+    m_Localized: I know, it was on the news. I'm in Istanbul, I can't set out in this. I'll call in the morning.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999438
+    m_Localized: Don't let the stove go out. And in that house... never mind. Take care of yourself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999439
+    m_Localized: Deniz? What time is it... I'm home, in bed. Are you all right?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999440
+    m_Localized: So you are not on the road.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999441
+    m_Localized: What road? Who sets out in a storm? Deniz, what is going on there?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999442
+    m_Localized: Nothing. Go back to sleep. I'll call in the morning.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999443
+    m_Localized: Child, it's the headman. The road is still closed; the plow will come the day after tomorrow at best.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999444
+    m_Localized: "Is H\xFCsrev's notebook in the house? Read it. And the combs... lock them in the chest. I shouldn't say more on the phone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999445
+    m_Localized: ...whoever comes to the door at night, don't open it. God help you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999446
+    m_Localized: Deniz... Deniz... I'm on my way. I'm at your door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999447
+    m_Localized: Open the door. I'm cold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999448
+    m_Localized: Why won't you answer me? Are you going too?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999449
+    m_Localized: (Slow breathing on the line.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999450
+    m_Localized: (Far away, something scrapes like iron on wool.)
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,0 +1,176 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Pacing brain. Measures how tense the player is right now (cold, dark, stove out, outside, storm, a voice
+/// at the door, recent scares) and decides when the night's ambient pool may play: sakin player gets
+/// pressure, a player already on edge gets room to breathe. Story events (door voices, the interrogation,
+/// scheduled scares) are never touched; it only adds small pool events and a heartbeat.
+/// Cycle: Build (calm time accumulates) -> Peak (something just played) -> Relax (nothing from the pool).
+/// </summary>
+public class TensionDirector : MonoBehaviour
+{
+    public enum Phase { Build, Peak, Relax }
+
+    [Header("Systems")]
+    [SerializeField] private NightManager _night;
+    [SerializeField] private ScareDirector _director;
+    [SerializeField] private ColdSystem _cold;
+    [SerializeField] private Stove _stove;
+    [SerializeField] private Flashlight _flashlight;
+    [SerializeField] private HandsRig _hands;
+    [SerializeField] private DoorVoiceSystem _doorVoice;
+    [SerializeField] private PhoneSystem _phone;
+    [SerializeField] private PlayerInputReader _input;
+
+    [Header("Pacing")]
+    [Tooltip("Typical calm seconds before an ambient event at medium tension and pace 1.")]
+    [SerializeField] private float _baseInterval = 40f;
+    [SerializeField] private float _peakSeconds = 6f;
+    [SerializeField] private float _relaxSeconds = 25f;
+    [SerializeField] private float _frightDecayPerSecond = 0.035f;
+
+    [Header("Heartbeat")]
+    [SerializeField] private float _heartbeatStart = 0.4f;
+
+    [Header("Debug (read only)")]
+    [SerializeField, Range(0f, 1f)] private float _tension;
+    [SerializeField] private Phase _phase = Phase.Build;
+
+    private readonly Dictionary<ScareEventData, float> _lastPlayed = new Dictionary<ScareEventData, float>();
+    private readonly List<ScareEventData> _candidates = new List<ScareEventData>();
+    private IReadOnlyList<ScareEventData> _pool;
+    private AudioSource _heart;
+    private AudioClip _heartClip;
+    private ScareEventData _poolPick;
+    private float _fright;
+    private float _calm;
+    private float _phaseTimer;
+    private float _nextAt;
+    private float _heartTimer;
+
+    /// <summary>0 (relaxed) .. 1 (terrified).</summary>
+    public float Tension => _tension;
+    public Phase CurrentPhase => _phase;
+
+    private void Awake()
+    {
+        _heart = gameObject.AddComponent<AudioSource>();
+        _heart.playOnAwake = false;
+        _heart.spatialBlend = 0f;
+        _heartClip = ProceduralAudio.Heartbeat();
+    }
+
+    private void OnEnable() => _director.EventFired += OnEventFired;
+    private void OnDisable() => _director.EventFired -= OnEventFired;
+
+    private void OnEventFired(ScareEventData e)
+    {
+        _fright = Mathf.Clamp01(_fright + e.Fright);
+        _phase = Phase.Peak;
+        _phaseTimer = 0f;
+        _calm = 0f;
+        _lastPlayed[e] = Time.time;
+        if (e == _poolPick)
+        {
+            _poolPick = null;
+            PlaytestLog.Write("tension_event", _night.CurrentNight.NightNumber, _night.NightSeconds, e.Id + " tension=" + _tension.ToString("0.00"));
+        }
+    }
+
+    private void Update()
+    {
+        if (_night.CurrentNight == null) return;
+        if (_pool == null) { _pool = _night.CurrentNight.AmbientPool; ScheduleNext(); }
+
+        UpdateTension();
+        UpdateHeartbeat();
+        if (!_input.GameplayEnabled) return;   // title cards, notes and the ending pause the pacing
+
+        _fright = Mathf.MoveTowards(_fright, 0f, _frightDecayPerSecond * Time.deltaTime);
+        _phaseTimer += Time.deltaTime;
+        switch (_phase)
+        {
+            case Phase.Peak:
+                if (_phaseTimer >= _peakSeconds) { _phase = Phase.Relax; _phaseTimer = 0f; }
+                break;
+            case Phase.Relax:
+                if (_phaseTimer >= _relaxSeconds) { _phase = Phase.Build; _phaseTimer = 0f; ScheduleNext(); }
+                break;
+            default:
+                if (Quiet()) _calm += Time.deltaTime;
+                if (_calm >= _nextAt) TryPlayPoolEvent();
+                break;
+        }
+    }
+
+    // Nothing important is going on, so an ambient event would not step on a story beat.
+    private bool Quiet()
+    {
+        if (_doorVoice != null && _doorVoice.EncounterActive) return false;
+        if (_phone != null && _phone.Busy) return false;
+        return true;
+    }
+
+    private void ScheduleNext()
+    {
+        float pace = Mathf.Max(0.05f, _night.CurrentNight.TensionPace);
+        _nextAt = _baseInterval / pace * Mathf.Lerp(0.6f, 1.2f, _tension) * Random.Range(0.75f, 1.25f);
+        _calm = 0f;
+    }
+
+    private void TryPlayPoolEvent()
+    {
+        if (_pool == null || _pool.Count == 0 || _night.CurrentNight.TensionPace <= 0f) { ScheduleNext(); return; }
+
+        _candidates.Clear();
+        float total = 0f;
+        for (int i = 0; i < _pool.Count; i++)
+        {
+            ScareEventData e = _pool[i];
+            if (e == null || e.PoolWeight <= 0f) continue;
+            if (_tension < e.MinTension || _tension > e.MaxTension) continue;
+            if (_lastPlayed.TryGetValue(e, out float last) && Time.time - last < e.Cooldown) continue;
+            _candidates.Add(e);
+            total += e.PoolWeight;
+        }
+        if (_candidates.Count == 0) { _calm = _nextAt * 0.6f; return; }   // try again soon, tension may change
+
+        float roll = Random.value * total;
+        ScareEventData pick = _candidates[_candidates.Count - 1];
+        for (int i = 0; i < _candidates.Count; i++)
+        {
+            roll -= _candidates[i].PoolWeight;
+            if (roll <= 0f) { pick = _candidates[i]; break; }
+        }
+        _poolPick = pick;
+        _director.Fire(pick);
+        if (_poolPick != null) { _poolPick = null; ScheduleNext(); }   // Fire refused (stove condition etc.)
+    }
+
+    private void UpdateTension()
+    {
+        NightData night = _night.CurrentNight;
+        float storm = Mathf.Lerp(night.StormStart, night.StormEnd, _night.NightProgress);
+        float t = 0.25f * _cold.Coldness
+                + (_stove != null && !_stove.IsLit ? 0.2f : 0f)
+                + (_cold.IsOutdoors ? 0.25f : 0f)
+                + (_flashlight != null && !_flashlight.IsOn ? 0.08f : 0f)
+                + 0.15f * storm
+                + (_doorVoice != null && _doorVoice.EncounterActive ? 0.35f : 0f)
+                + 0.3f * (1f - _cold.Health)
+                + _fright;
+        _tension = Mathf.Lerp(_tension, Mathf.Clamp01(t), 1f - Mathf.Exp(-0.8f * Time.deltaTime));
+        if (_hands != null) _hands.TensionTremble = Mathf.Max(0f, _tension - 0.55f) * 0.35f;
+    }
+
+    private void UpdateHeartbeat()
+    {
+        if (_tension < _heartbeatStart || !_input.GameplayEnabled) return;
+        _heartTimer -= Time.deltaTime;
+        if (_heartTimer > 0f) return;
+        float k = Mathf.InverseLerp(_heartbeatStart, 1f, _tension);
+        _heart.PlayOneShot(_heartClip, Mathf.Lerp(0.15f, 0.8f, k));
+        _heartTimer = Mathf.Lerp(1.25f, 0.5f, k);
+    }
+}

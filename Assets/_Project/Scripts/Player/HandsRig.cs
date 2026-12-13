@@ -34,13 +34,22 @@ public class HandsRig : MonoBehaviour
     /// <summary>Tremble 0..1 from fear (written by scare events).</summary>
     public float FearTremble { get; set; }
 
+    /// <summary>Small constant tremble 0..1 from overall tension (written by TensionDirector).</summary>
+    public float TensionTremble { get; set; }
+
     private Transform _handR, _handL;
     private Renderer[] _rendR, _rendL;
     private Vector3 _baseR, _baseL;
     private float _revealR, _revealL, _showTimer;
 
     /// <summary>Brings both hands into view for a moment (picking up, opening, reading).</summary>
-    public void ShowFor(float seconds) => _showTimer = Mathf.Max(_showTimer, seconds);
+    public void ShowFor(float seconds)
+    {
+        _showTimer = Mathf.Max(_showTimer, seconds);
+        _reach = 1f;   // restart the little reach-forward gesture
+    }
+
+    private float _reach;
 
     private float _bobPhase;
     private Vector3 _swayOffset;
@@ -77,14 +86,17 @@ public class HandsRig : MonoBehaviour
         swayTarget = Vector3.ClampMagnitude(swayTarget, 0.04f);
         _swayOffset = Vector3.Lerp(_swayOffset, swayTarget, 1f - Mathf.Exp(-_smoothing * dt));
 
-        float tremble = Mathf.Clamp01(_baseTremble + Tremble + FearTremble);
+        float tremble = Mathf.Clamp01(_baseTremble + Tremble + FearTremble + TensionTremble);
         Vector3 shakePos = new Vector3(Noise(_seedA, t), Noise(_seedB, t), Noise(_seedC, t)) * (_trembleMoveMeters * tremble);
         Quaternion shakeRot = Quaternion.Euler(
             Noise(_seedB + 7f, t) * _trembleDegrees * tremble,
             Noise(_seedC + 3f, t) * _trembleDegrees * tremble,
             Noise(_seedA + 5f, t) * _trembleDegrees * tremble);
 
-        Vector3 targetPos = _restPosition + bob + breath + _swayOffset + shakePos;
+        _reach = Mathf.MoveTowards(_reach, 0f, dt * 3.2f);
+        float reachCurve = Mathf.Sin((1f - _reach) * Mathf.PI) * (_reach > 0f ? 1f : 0f);
+        Vector3 reach = new Vector3(0f, 0.015f, 0.08f) * reachCurve;
+        Vector3 targetPos = _restPosition + bob + breath + _swayOffset + shakePos + reach;
         _hands.localPosition = Vector3.Lerp(_hands.localPosition, targetPos, 1f - Mathf.Exp(-_smoothing * 2f * dt));
         _hands.localRotation = shakeRot;
         UpdateReveal(dt);

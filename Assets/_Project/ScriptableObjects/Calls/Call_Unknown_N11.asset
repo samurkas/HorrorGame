@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdcd0bd1633851f42928ff5b2047d27e, type: 3}
+  m_Name: Call_Unknown_N11
+  m_EditorClassIdentifier: Assembly-CSharp::PhoneCallData
+  _id: N11_UNKNOWN
+  _caller: '#speaker.unknown'
+  _lines:
+  - Id: N11_UNKNOWN_01
+    Text: '#phone.N11_UNKNOWN_01'
+    Clip: {fileID: 0}
+    FallbackSeconds: 5
+    PauseAfter: 1.1
+    FromPlayer: 0
+  - Id: N11_UNKNOWN_02
+    Text: '#phone.N11_UNKNOWN_02'
+    Clip: {fileID: 0}
+    FallbackSeconds: 5
+    PauseAfter: 1.1
+    FromPlayer: 0
+  _minSignal: 0
+  _dropSeconds: 6
+  _ringSeconds: 25
+  _doneFlag: call_unknown_11
+  _isFake: 1
+  _fearOnAnswer: 0.4
+  _fearSeconds: 25
+  _onAnswer: {fileID: 0}
+  _missedText: '#phone.missed'

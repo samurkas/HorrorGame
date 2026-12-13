@@ -207,6 +207,55 @@ public static class ProceduralAudio
         return Make("proc_creak", d);
     }
 
+    /// <summary>One phone ring burst (two-tone warble, 1.4 s with a gap at the end).</summary>
+    public static AudioClip PhoneRing()
+    {
+        float[] d = new float[(int)(2.4f * Rate)];
+        for (int i = 0; i < (int)(1.4f * Rate); i++)
+        {
+            float t = (float)i / Rate;
+            float f = (Mathf.Repeat(t, 0.25f) < 0.125f) ? 880f : 740f;
+            float gate = Mathf.Repeat(t, 0.7f) < 0.5f ? 1f : 0f;
+            float env = Mathf.Min(1f, t * 80f) * Mathf.Min(1f, (1.4f - t) * 80f);
+            d[i] = Mathf.Sin(2f * Mathf.PI * f * t) * gate * env * 0.35f;
+        }
+        return Make("proc_phonering", d);
+    }
+
+    /// <summary>Looping radio / line static used when the phone signal is bad.</summary>
+    public static AudioClip StaticNoise(float seconds = 3f)
+    {
+        float[] d = new float[(int)(seconds * Rate)];
+        System.Random rng = new System.Random(77);
+        float lp = 0f;
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = (float)i / Rate;
+            float n = (float)(rng.NextDouble() * 2.0 - 1.0);
+            lp += (n - lp) * 0.55f;
+            float crackle = rng.NextDouble() < 0.0008 ? (float)(rng.NextDouble() * 2.0 - 1.0) * 2f : 0f;
+            float swell = 0.55f + 0.45f * Mathf.Sin(t * 5.3f) * Mathf.Sin(t * 1.7f);
+            d[i] = (lp * 0.5f + crackle) * swell * 0.4f;
+        }
+        CrossfadeLoop(d, (int)(0.15f * Rate));
+        return Make("proc_static", d);
+    }
+
+    /// <summary>Single heartbeat (lub-dub) of about 0.9 s; the tension system loops and speeds it up.</summary>
+    public static AudioClip Heartbeat()
+    {
+        float[] d = new float[(int)(0.9f * Rate)];
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = (float)i / Rate;
+            float lub = Mathf.Sin(2f * Mathf.PI * 52f * t) * Mathf.Exp(-t * 22f);
+            float t2 = t - 0.24f;
+            float dub = t2 > 0f ? Mathf.Sin(2f * Mathf.PI * 44f * t2) * Mathf.Exp(-t2 * 26f) * 0.7f : 0f;
+            d[i] = (lub + dub) * 0.9f;
+        }
+        return Make("proc_heartbeat", d);
+    }
+
     private static void CrossfadeLoop(float[] d, int fade)
     {
         // Blend the tail into the head so the loop point has no click.

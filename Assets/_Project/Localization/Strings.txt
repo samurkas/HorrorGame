@@ -323,3 +323,38 @@ card.chest.title | The Chest | Sandık
 card.chest.body | Opens with the year it took him. Whatever it holds, Hüsrev wanted his blood to find it. | Onu aldığı yılla açılır. İçindekini Hüsrev kanının bulmasını istemiş.
 card.clock.title | The Clock | Saat
 card.clock.body | Stopped at three. It does not count the night, so the night cannot count him. | Üçte durdu. Geceyi saymıyor ki gece onu saymasın.
+# ---- Yard: health bar and well note ----
+ui.health | Health | Can
+note.well.title | Note at the Well | Kuyu Başındaki Not
+note.well.body | Every winter I set a bucket by the well and never go out after the water freezes.\nOnce I called Yusuf's name down into it. The well answered, in my own voice.\n\nIf you must go out, be quick. The cold takes the breath first, then the rest. | Her kış kuyunun başına bir kova bırakırım, su donunca bir daha dışarı çıkmam.\nBir kez Yusuf'un adını kuyuya seslendim. Kuyu bana cevap verdi, benim sesimle.\n\nÇıkman gerekirse çabuk ol. Soğuk önce nefesi alır, sonra gerisini.
+case.c28 | The well answers in the speaker's own voice. Hüsrev learned this the hard way. | Kuyu, seslenenin kendi sesiyle cevap veriyor. Hüsrev bunu zor yoldan öğrenmiş.
+
+# --- Phone (Aşama 6) ---
+speaker.you | Deniz | Deniz
+speaker.muhtar | Headman | Muhtar
+speaker.unknown | Unknown number | Bilinmeyen numara
+phone.incoming | Incoming call - press T | Gelen arama - T'ye bas
+phone.connected | Connected | Bağlı
+phone.weak | Weak signal... | Çekim zayıf...
+phone.redial | Call dropped - press T near a signal to call back | Arama koptu - çekim olan yerde T'ye bas
+phone.nosignal | No signal. Try near the front door | Çekim yok. Ön kapının yanını dene
+phone.dropped | The line drops. | Hat koptu.
+phone.missed | The phone stops ringing. | Telefon susar.
+tut.phone | The phone is ringing. Press T to answer. Signal is best by the front door | Telefon çalıyor. Açmak için T'ye bas. Çekim en çok ön kapının yanında
+phone.check_hint | The voice at the door is not your mother. | Kapıdaki ses annen değil.
+phone.N01_MOTHER_01 | Deniz? Hello? Can you hear me? How did the funeral go? | Deniz? Alo? Sesim geliyor mu? Cenaze nasıl geçti?
+phone.N01_MOTHER_02 | It's over. Everyone left. The storm started and the road is closed. | Geçti. Herkes gitti. Tipi başladı, yol kapanmış.
+phone.N01_MOTHER_03 | I know, it was on the news. I'm in Istanbul, I can't set out in this. I'll call in the morning. | Biliyorum, haberlerde dediler. Ben İstanbul'dayım, bu hâlde yola çıkamam. Sabah ararım.
+phone.N01_MOTHER_04 | Don't let the stove go out. And in that house... never mind. Take care of yourself. | Ocağı sönük bırakma. Ve o evde... neyse. Kendine dikkat et.
+phone.N01_CHECK_01 | Deniz? What time is it... I'm home, in bed. Are you all right? | Deniz? Saat kaç şimdi... Ben evdeyim, yataktayım. İyi misin?
+phone.N01_CHECK_02 | So you are not on the road. | Yani yolda değilsin.
+phone.N01_CHECK_03 | What road? Who sets out in a storm? Deniz, what is going on there? | Ne yolu? Tipide kim yola çıkar? Deniz, ne oluyor orada?
+phone.N01_CHECK_04 | Nothing. Go back to sleep. I'll call in the morning. | Hiçbir şey. Uyumana devam et. Sabah ararım.
+phone.N03_MUHTAR_01 | Child, it's the headman. The road is still closed; the plow will come the day after tomorrow at best. | Evladım, ben muhtar. Yol hâlâ kapalı, kepçe en erken öbür gün gelir.
+phone.N03_MUHTAR_02 | Is Hüsrev's notebook in the house? Read it. And the combs... lock them in the chest. I shouldn't say more on the phone. | Hüsrev'in defteri evde mi? Oku onu. Tarakları da... sandığa kilitle. Telefonda fazla konuşmayayım.
+phone.N03_MUHTAR_03 | ...whoever comes to the door at night, don't open it. God help you. | ...gece kapıya kim gelirse gelsin, açma. Allah yardımcın olsun.
+phone.N07_FAKE_01 | Deniz... Deniz... I'm on my way. I'm at your door. | Deniz... Deniz... ben yoldayım. Kapının önündeyim.
+phone.N07_FAKE_02 | Open the door. I'm cold. | Aç kapıyı. Üşüdüm.
+phone.N07_FAKE_03 | Why won't you answer me? Are you going too? | Neden cevap vermiyorsun? Sen de mi gidiyorsun?
+phone.N11_UNKNOWN_01 | (Slow breathing on the line.) | (Hatta yavaş bir nefes.)
+phone.N11_UNKNOWN_02 | (Far away, something scrapes like iron on wool.) | (Çok uzakta, yün üstünde demir sürtünüyor gibi bir ses.)

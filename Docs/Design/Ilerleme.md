@@ -199,3 +199,20 @@ Not: oyun builder'ları yalnızca `House_Blockout` sahnesi açıkken çalıştı
 - Yeni belgeler (14), kaset teyibi + 3 kaset (ElevenLabs sesli), sandık şifresi (1985), duvar saati (0300), 4 parçalı fotoğraf.
 - Çözüm yolu: sandık → Zarf (Gece 1) + Doktor raporu + Odun defteri'nden "1985"; saat → Odun defteri kenarındaki "üç". Hepsi evde tablolarda.
 - Sırada: gerçek bebek ağlaması (SFX), 12 kart daha, kafa karıştırıcı sahte izlerin içeriği, oynanış testi/denge.
+
+- Ev iç hacmi 1,25x büyütüldü (`HouseScaler`); builder koordinatları değişmedi.
+- Avlu eklendi: batı uçta `Door_Yard`, odun yığını, kuyu, sundurma ışığı, görünmez çit; dışarıda ocak etkisiz, `ColdSystem` dış soğuk (`IndoorVolume`).
+- Avlu görevi: odun yığınından 5 kütük (evde sadece 2), kuyu başı notu; `HealthBarUI` + `ColdSystem` canı (dışarıda azalır, içeride yenilenir).
+- Varlık izleri (ilk adım): avluda kardaki ayak izleri; Gece 3 kapıya son adımlar, Gece 7 ormandan tam iz, Gece 11 kuyuya uzanan iz (`Trail_*`, `NightOnly`).
+- Animasyon/his cilası: kapılar yumuşak (SmoothDamp) açılıp kapanır, eşyalar ele doğru uçar, etkileşimde el öne uzanır (`HandsRig.ShowFor`), kamera yürürken hafif sallanır (`FirstPersonController.UpdateBob`). Kar levhaları ev tabanına oturtuldu, ön kapı önüne zemin eklendi.
+
+## Aşama 6 — Gerilim yönetmeni + Telefon (2026-12-13)
+
+Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Play modunda denendi (ring → açma → çekim kaybıyla kopma → geri arama, havuz olayı).
+
+- **Oyun hissi cilası:** koşarken FOV (+5°), çekmece/sandık gıcırtı + kapanış sesi, ocakta odun sesi/parlama ve ölürken kızıl ışık, fener yumuşak açılış.
+- **`TensionDirector`:** gerilim 0..1 (soğuk, ocak, dışarısı, karanlık, fırtına, kapı sesi, can, korku olayı kalıntısı); Build/Peak/Relax döngüsü; her gecenin `AmbientPool` olayları gerilim penceresine göre seçilir; kalp atışı + hafif el titremesi. Hikâye olayları değişmez.
+- **Telefon (`T` / D-pad yukarı):** `PhoneSystem`, `PhoneCallData`, `PhoneSignalZone`, `PhoneUI`. Çekim en çok ön kapının yanında (kapı sesi sırasında anneyi arama = "kapıdaki annen değil" ipucu). Aramalar: G1 anne, G3 muhtar, G7 sahte anne (çekimsiz bile ses gelir), G11 bilinmeyen numara, G12 telefon ölü.
+- **Aramalar için ses yok:** altyazı + üretilmiş çalma/parazit; ElevenLabs üretimi kredi onayı bekliyor (ID listesi `Diyaloglar.md`).
+- **Ayar noktaları:** `TensionDirector` (`_baseInterval`, `_relaxSeconds`), gece asset'inde `TensionPace` / `PhoneSignal`, havuz olayı asset'lerinde `PoolWeight/MinTension/MaxTension/Cooldown`.
+- **Yapılmadı:** telefon el animasyonu, gerçek zil/parazit sesi, çekim noktaları için yardımcı ipucu (gerekirse oyun testinden sonra).

@@ -34,6 +34,18 @@ public class NightData : ScriptableObject
     [SerializeField] private int _maxJumpScares = 1;
     [SerializeField] private List<ScareEventData> _events = new List<ScareEventData>();
 
+    [Header("Tension director + phone")]
+    [Tooltip("Small ambient events the TensionDirector may play when it suits the player's state.")]
+    [SerializeField] private List<ScareEventData> _ambientPool = new List<ScareEventData>();
+    [Tooltip("Frequency multiplier for pool events (1 = normal, 0 = none).")]
+    [SerializeField, Range(0f, 3f)] private float _tensionPace = 1f;
+    [Tooltip("Scales phone signal for the whole night (0 = the phone is dead).")]
+    [SerializeField, Range(0f, 1f)] private float _phoneSignal = 1f;
+
+    public IReadOnlyList<ScareEventData> AmbientPool => _ambientPool;
+    public float TensionPace => _tensionPace;
+    public float PhoneSignal => _phoneSignal;
+
     public int NightNumber => _nightNumber;
     public string Title => _title;
     public string Subtitle => _subtitle;

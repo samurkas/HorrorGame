@@ -1,0 +1,267 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Phase 6: the tension director (ambient scare pool per night) and the phone (signal zones, calls,
+/// HUD panel). Runs at the end of "Phase 5 Polish" and has its own menu item that rebuilds just this part
+/// in the existing scene (un-scales the house first and scales it again afterwards).
+/// </summary>
+public static class Phase6Builder
+{
+    private const string So = "Assets/_Project/ScriptableObjects/";
+    private static void P(Object o, string prop, object v) => HouseBlockoutBuilder.SetProp(o, prop, v);
+
+    [MenuItem("Zemheri/Build/Phase 6 Tension + Phone")]
+    public static void BuildStandalone()
+    {
+        HouseScaler.Unflatten();
+        Build();
+        HouseScaler.Flatten(false);
+        EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        EditorSceneManager.SaveOpenScenes();
+    }
+
+    public static void Build()
+    {
+        GameObject horror = GameObject.Find("Horror");
+        GameObject player = GameObject.Find("Player");
+        GameObject hud = GameObject.Find("HUD");
+        if (horror == null || player == null || hud == null)
+        {
+            Debug.LogWarning("[Zemheri] Build 'Player, Props and HUD' first.");
+            return;
+        }
+        Phase2Builder.EnsureFolder(So + "Calls");
+
+        NightManager nights = horror.GetComponent<NightManager>();
+        ScareDirector director = horror.GetComponent<ScareDirector>();
+        DoorVoiceSystem doorVoice = horror.GetComponent<DoorVoiceSystem>();
+        HudMessages messages = hud.GetComponent<HudMessages>();
+        PlayerInputReader input = player.GetComponent<PlayerInputReader>();
+        HandsRig hands = player.GetComponent<HandsRig>();
+        ColdSystem cold = player.GetComponent<ColdSystem>();
+        Stove stove = Object.FindAnyObjectByType<Stove>();
+        Flashlight flash = Object.FindAnyObjectByType<Flashlight>();
+
+        // ---------- Clean old pieces so the builder can be re-run ----------
+        foreach (PhoneSystem old in horror.GetComponents<PhoneSystem>()) Object.DestroyImmediate(old);
+        foreach (TensionDirector old in horror.GetComponents<TensionDirector>()) Object.DestroyImmediate(old);
+        Object.DestroyImmediate(GameObject.Find("PhoneZones"));
+        Object.DestroyImmediate(GameObject.Find("PhonePanel"));
+
+        // ---------- Signal zones: strong by the front door, weak elsewhere ----------
+        Transform zones = new GameObject("PhoneZones").transform;
+        zones.SetParent(horror.transform, false);
+        Zone(zones, "Signal_FrontDoor", new Vector3(3f, 0f, 1.2f), 1.0f, 2.4f);
+        Zone(zones, "Signal_KitchenWindow", new Vector3(9.0f, 0f, 2.0f), 0.5f, 1.8f);
+        Zone(zones, "Signal_BedroomWindow", new Vector3(2.5f, 0f, 9.5f), 0.45f, 1.5f);
+
+        // ---------- Calls ----------
+        PhoneCallData mother1 = MakeCall("Call_Mother_N01", "N01_MOTHER", "#speaker.mother", 0.35f, "call_mother_1", false, 0f, null,
+            L("N01_MOTHER_01", false, 3.8f), L("N01_MOTHER_02", true, 3.4f), L("N01_MOTHER_03", false, 5.2f), L("N01_MOTHER_04", false, 4.6f));
+        PhoneCallData check = MakeCall("Call_Check_Mother", "N01_CHECK", "#speaker.mother", 0.35f, "mother_checked", false, 0.5f, null,
+            L("N01_CHECK_01", false, 4.2f), L("N01_CHECK_02", true, 2.6f), L("N01_CHECK_03", false, 4.4f), L("N01_CHECK_04", true, 3f));
+        PhoneCallData muhtar = MakeCall("Call_Muhtar_N03", "N03_MUHTAR", "#speaker.muhtar", 0.35f, "call_muhtar_3", false, 0f, null,
+            L("N03_MUHTAR_01", false, 5f), L("N03_MUHTAR_02", false, 6f), L("N03_MUHTAR_03", false, 4.4f));
+
+        ScareEventData fakeAfter = Phase2Builder.MakeScare("N07_FAKE_CALL_AFTER", ScareTrigger.Manual, 0f, "", StoveCondition.Any, true, false,
+            Phase2Builder.A(ScareActionType.Knock, 1.5f, "Door_Front", ProceduralSound.None, 1f, 0f, 3f),
+            Phase2Builder.A(ScareActionType.FlickerLights, 2f, "Kitchen", ProceduralSound.None, 1f, 3f),
+            Phase2Builder.A(ScareActionType.PlaySound, 3.5f, "Ceiling_Living", ProceduralSound.Thump, 0.9f));
+        PhoneCallData fake = MakeCall("Call_FakeMother_N07", "N07_FAKE", "#speaker.mother", 0f, "call_fake_7", true, 0.6f, fakeAfter,
+            L("N07_FAKE_01", false, 3.6f), L("N07_FAKE_02", false, 2.8f), L("N07_FAKE_03", false, 3.6f));
+        PhoneCallData unknown = MakeCall("Call_Unknown_N11", "N11_UNKNOWN", "#speaker.unknown", 0f, "call_unknown_11", true, 0.4f, null,
+            L("N11_UNKNOWN_01", false, 5f), L("N11_UNKNOWN_02", false, 5f));
+
+        ScareEventData ringMother = RingEvent("N01_PHONE_MOTHER", 45f, mother1);
+        ScareEventData ringMuhtar = RingEvent("N03_PHONE_MUHTAR", 50f, muhtar);
+        ScareEventData ringFake = RingEvent("N07_PHONE_FAKE", 130f, fake);
+        ScareEventData ringUnknown = RingEvent("N11_PHONE_UNKNOWN", 110f, unknown);
+
+        // ---------- Ambient pool ----------
+        ScareEventData creakBed = Pool("AMB_CREAK_BED", 1f, 0f, 0.6f, 70f, 0.08f,
+            Phase2Builder.A(ScareActionType.PlaySound, 0f, "Bedroom", ProceduralSound.Creak, 0.8f));
+        ScareEventData creakGrand = Pool("AMB_CREAK_GRAND", 1f, 0f, 0.6f, 70f, 0.08f,
+            Phase2Builder.A(ScareActionType.PlaySound, 0f, "Grandfather", ProceduralSound.Creak, 0.8f));
+        ScareEventData creakKitchen = Pool("AMB_CREAK_KITCHEN", 1f, 0f, 0.6f, 70f, 0.08f,
+            Phase2Builder.A(ScareActionType.PlaySound, 0f, "Kitchen", ProceduralSound.Creak, 0.7f));
+        ScareEventData attic = Pool("AMB_ATTIC_THUMP", 0.8f, 0.1f, 0.7f, 90f, 0.12f,
+            Phase2Builder.A(ScareActionType.PlaySound, 0f, "Ceiling_Living", ProceduralSound.Thump, 0.7f));
+        ScareEventData scratch = Pool("AMB_DOOR_SCRATCH", 0.8f, 0.15f, 0.7f, 100f, 0.15f,
+            Phase2Builder.A(ScareActionType.PlaySound, 0f, "Door_Front", ProceduralSound.Scratch, 0.6f));
+        ScareEventData knock = Pool("AMB_SOFT_KNOCK", 0.7f, 0.2f, 0.7f, 110f, 0.15f,
+            Phase2Builder.A(ScareActionType.Knock, 0f, "Kitchen", ProceduralSound.None, 0.6f, 0f, 2f));
+        ScareEventData lights = Pool("AMB_LIGHT_FLICKER", 0.7f, 0.1f, 0.8f, 80f, 0.1f,
+            Phase2Builder.A(ScareActionType.FlickerLights, 0f, "Kitchen", ProceduralSound.None, 1f, 2.5f));
+        ScareEventData stutter = Pool("AMB_FLASH_STUTTER", 0.7f, 0.25f, 0.85f, 90f, 0.12f,
+            Phase2Builder.A(ScareActionType.FlickerFlashlight, 0f, "", ProceduralSound.None, 1f, 2.5f, 0.6f));
+        ScareEventData baby = Pool("AMB_BABY_CRY", 0.6f, 0.3f, 0.75f, 150f, 0.3f,
+            Phase2Builder.A(ScareActionType.PlaySound, 0f, "Pantry", ProceduralSound.BabyCry, 0.7f));
+
+        SetNight("Night_01", new[] { ringMother }, new[] { creakBed, creakGrand, creakKitchen, attic, stutter }, 0.7f, 1f);
+        SetNight("Night_03", new[] { ringMuhtar }, new[] { creakBed, creakGrand, creakKitchen, attic, stutter, scratch, knock, baby }, 0.9f, 1f);
+        SetNight("Night_07", new[] { ringFake }, new[] { creakBed, creakGrand, creakKitchen, attic, stutter, scratch, knock, baby, lights }, 1.1f, 1f);
+        SetNight("Night_11", new[] { ringUnknown }, new[] { creakBed, creakGrand, creakKitchen, attic, stutter, scratch, knock, baby, lights }, 1.3f, 1f);
+        SetNight("Night_12", new ScareEventData[0], new[] { creakBed, creakGrand, creakKitchen, attic, stutter, scratch, knock, lights }, 1f, 0f);
+
+        // ---------- Components ----------
+        PhoneSystem phone = horror.AddComponent<PhoneSystem>();
+        P(phone, "_input", input); P(phone, "_hud", messages); P(phone, "_hands", hands); P(phone, "_night", nights);
+        P(phone, "_director", director); P(phone, "_doorVoice", doorVoice); P(phone, "_player", player.transform); P(phone, "_checkCall", check);
+        P(director, "_phone", phone);
+
+        TensionDirector tension = horror.AddComponent<TensionDirector>();
+        P(tension, "_night", nights); P(tension, "_director", director); P(tension, "_cold", cold); P(tension, "_stove", stove);
+        P(tension, "_flashlight", flash); P(tension, "_hands", hands); P(tension, "_doorVoice", doorVoice); P(tension, "_phone", phone);
+        P(tension, "_input", input);
+
+        BuildPhoneUi(hud.transform, phone, nights);
+
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        Debug.Log("[Zemheri] Phase 6 (tension director + phone) built.");
+    }
+
+    // ---------- Scene ----------
+
+    private static void Zone(Transform parent, string name, Vector3 pos, float strength, float radius)
+    {
+        GameObject g = new GameObject(name);
+        g.transform.SetParent(parent, false);
+        g.transform.position = pos;
+        PhoneSignalZone z = g.AddComponent<PhoneSignalZone>();
+        P(z, "_strength", strength); P(z, "_radius", radius);
+    }
+
+    private static void BuildPhoneUi(Transform hud, PhoneSystem phone, NightManager nights)
+    {
+        GameObject panel = new GameObject("PhonePanel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(PhoneUI));
+        panel.transform.SetParent(hud, false);
+        RectTransform rt = panel.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
+        rt.pivot = new Vector2(1f, 0f);
+        rt.anchoredPosition = new Vector2(-40f, 40f);
+        rt.sizeDelta = new Vector2(320f, 150f);
+        Image bg = panel.GetComponent<Image>();
+        bg.color = new Color(0.03f, 0.05f, 0.08f, 0.82f);
+        bg.raycastTarget = false;
+
+        TextMeshProUGUI clock = Phase2Builder.MakeHudText(panel.transform, "Clock", 30f, TextAlignmentOptions.Left, new Vector2(0f, 1f), new Vector2(90f, -45f), new Vector2(150f, 40f));
+        clock.color = new Color(0.8f, 0.95f, 1f, 1f);
+        TextMeshProUGUI title = Phase2Builder.MakeHudText(panel.transform, "Caller", 34f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(300f, 44f));
+        title.color = Color.white;
+        TextMeshProUGUI status = Phase2Builder.MakeHudText(panel.transform, "Status", 22f, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(300f, 60f));
+        status.color = new Color(0.7f, 0.85f, 0.95f, 0.9f);
+
+        Image[] bars = new Image[4];
+        for (int i = 0; i < 4; i++)
+        {
+            GameObject b = new GameObject("Bar" + i, typeof(RectTransform), typeof(Image));
+            b.transform.SetParent(panel.transform, false);
+            RectTransform br = b.GetComponent<RectTransform>();
+            br.anchorMin = br.anchorMax = new Vector2(1f, 1f);
+            br.pivot = new Vector2(1f, 0f);
+            br.anchoredPosition = new Vector2(-24f - (3 - i) * 20f, -52f);
+            br.sizeDelta = new Vector2(14f, 12f + i * 7f);
+            b.GetComponent<Image>().raycastTarget = false;
+            bars[i] = b.GetComponent<Image>();
+        }
+
+        PhoneUI ui = panel.GetComponent<PhoneUI>();
+        P(ui, "_phone", phone); P(ui, "_night", nights); P(ui, "_group", panel.GetComponent<CanvasGroup>());
+        P(ui, "_clock", clock); P(ui, "_title", title); P(ui, "_status", status);
+        SerializedObject so = new SerializedObject(ui);
+        SerializedProperty arr = so.FindProperty("_bars");
+        arr.arraySize = bars.Length;
+        for (int i = 0; i < bars.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = bars[i];
+        so.ApplyModifiedProperties();
+    }
+
+    // ---------- Data ----------
+
+    private struct Line { public string Id; public bool Player; public float Seconds; }
+    private static Line L(string id, bool player, float seconds) => new Line { Id = id, Player = player, Seconds = seconds };
+
+    private static PhoneCallData MakeCall(string file, string id, string caller, float minSignal, string doneFlag, bool fake, float fear, ScareEventData onAnswer, params Line[] lines)
+    {
+        PhoneCallData c = Phase2Builder.LoadOrCreate<PhoneCallData>(So + "Calls/" + file + ".asset");
+        SerializedObject so = new SerializedObject(c);
+        so.FindProperty("_id").stringValue = id;
+        so.FindProperty("_caller").stringValue = caller;
+        so.FindProperty("_minSignal").floatValue = minSignal;
+        so.FindProperty("_doneFlag").stringValue = doneFlag;
+        so.FindProperty("_isFake").boolValue = fake;
+        so.FindProperty("_fearOnAnswer").floatValue = fear;
+        so.FindProperty("_onAnswer").objectReferenceValue = onAnswer;
+        SerializedProperty arr = so.FindProperty("_lines");
+        arr.arraySize = lines.Length;
+        for (int i = 0; i < lines.Length; i++)
+        {
+            SerializedProperty p = arr.GetArrayElementAtIndex(i);
+            p.FindPropertyRelative("Id").stringValue = lines[i].Id;
+            p.FindPropertyRelative("Text").stringValue = "#phone." + lines[i].Id;
+            p.FindPropertyRelative("FallbackSeconds").floatValue = lines[i].Seconds;
+            p.FindPropertyRelative("PauseAfter").floatValue = 1.1f;
+            p.FindPropertyRelative("FromPlayer").boolValue = lines[i].Player;
+            // Real voice (ElevenLabs) is attached automatically once the file exists.
+            p.FindPropertyRelative("Clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/tr/" + lines[i].Id + ".mp3");
+        }
+        so.ApplyModifiedProperties();
+        EditorUtility.SetDirty(c);
+        return c;
+    }
+
+    private static ScareEventData RingEvent(string id, float time, PhoneCallData call)
+    {
+        ScareEventData e = Phase2Builder.MakeScare(id, ScareTrigger.NightTime, time, "", StoveCondition.Any, true, false,
+            Phase2Builder.A(ScareActionType.RingPhone, 0f, "", ProceduralSound.None, 1f));
+        SerializedObject so = new SerializedObject(e);
+        so.FindProperty("_actions").GetArrayElementAtIndex(0).FindPropertyRelative("Call").objectReferenceValue = call;
+        so.ApplyModifiedProperties();
+        EditorUtility.SetDirty(e);
+        return e;
+    }
+
+    private static ScareEventData Pool(string id, float weight, float min, float max, float cooldown, float fright, params Phase2Builder.Act[] actions)
+    {
+        ScareEventData e = Phase2Builder.MakeScare(id, ScareTrigger.Manual, 0f, "", StoveCondition.Any, false, false, actions);
+        SerializedObject so = new SerializedObject(e);
+        so.FindProperty("_poolWeight").floatValue = weight;
+        so.FindProperty("_minTension").floatValue = min;
+        so.FindProperty("_maxTension").floatValue = max;
+        so.FindProperty("_cooldown").floatValue = cooldown;
+        so.FindProperty("_fright").floatValue = fright;
+        so.ApplyModifiedProperties();
+        EditorUtility.SetDirty(e);
+        return e;
+    }
+
+    private static void SetNight(string file, ScareEventData[] extraEvents, ScareEventData[] pool, float pace, float phoneSignal)
+    {
+        NightData n = AssetDatabase.LoadAssetAtPath<NightData>(So + "Nights/" + file + ".asset");
+        if (n == null) { Debug.LogWarning("[Zemheri] Missing night asset " + file); return; }
+        SerializedObject so = new SerializedObject(n);
+
+        SerializedProperty events = so.FindProperty("_events");
+        foreach (ScareEventData e in extraEvents)
+        {
+            bool has = false;
+            for (int i = 0; i < events.arraySize; i++) if (events.GetArrayElementAtIndex(i).objectReferenceValue == e) has = true;
+            if (has) continue;
+            events.arraySize++;
+            events.GetArrayElementAtIndex(events.arraySize - 1).objectReferenceValue = e;
+        }
+
+        SerializedProperty list = so.FindProperty("_ambientPool");
+        list.arraySize = pool.Length;
+        for (int i = 0; i < pool.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = pool[i];
+        so.FindProperty("_tensionPace").floatValue = pace;
+        so.FindProperty("_phoneSignal").floatValue = phoneSignal;
+        so.ApplyModifiedProperties();
+        EditorUtility.SetDirty(n);
+    }
+}

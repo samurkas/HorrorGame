@@ -52,7 +52,9 @@ public enum ScareActionType
     /// <summary>The creature stands close behind the player and touches them: tremble, flicker, thump, then gone.</summary>
     Touch,
     /// <summary>Begin the final interrogation (night 12).</summary>
-    StartInterrogation
+    StartInterrogation,
+    /// <summary>The phone rings with the call in <c>Call</c>.</summary>
+    RingPhone
 }
 
 /// <summary>One step of a scare event. Steps run in order; each waits <c>Delay</c> seconds first.</summary>
@@ -69,6 +71,7 @@ public class ScareAction
     public float Intensity = 0.5f;
     [TextArea] public string Text;
     public DoorVoiceData Voice;
+    public PhoneCallData Call;
 }
 
 /// <summary>
@@ -87,6 +90,23 @@ public class ScareEventData : ScriptableObject
     [Tooltip("Counts toward the per-night jump-scare budget (design rule: at most 1-2 per night).")]
     [SerializeField] private bool _isJumpScare;
     [SerializeField] private List<ScareAction> _actions = new List<ScareAction>();
+
+    [Header("Ambient pool (TensionDirector); weight 0 = not part of the pool")]
+    [SerializeField] private float _poolWeight;
+    [Tooltip("Only played while the player's tension is at least this (0..1).")]
+    [SerializeField, Range(0f, 1f)] private float _minTension;
+    [Tooltip("Not played while the player's tension is above this (0..1): let them breathe.")]
+    [SerializeField, Range(0f, 1f)] private float _maxTension = 1f;
+    [Tooltip("Seconds before this event may be picked again.")]
+    [SerializeField] private float _cooldown = 90f;
+    [Tooltip("How much it raises the player's tension once it has played (0..1).")]
+    [SerializeField, Range(0f, 1f)] private float _fright = 0.2f;
+
+    public float PoolWeight => _poolWeight;
+    public float MinTension => _minTension;
+    public float MaxTension => _maxTension;
+    public float Cooldown => _cooldown;
+    public float Fright => _fright;
 
     public string Id => string.IsNullOrEmpty(_id) ? name : _id;
     public ScareTrigger Trigger => _trigger;

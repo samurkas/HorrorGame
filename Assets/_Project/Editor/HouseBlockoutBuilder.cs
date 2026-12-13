@@ -54,7 +54,7 @@ public static class HouseBlockoutBuilder
         // Exterior walls
         Wall(blockout, true, 0f, 0f, 12f, new[] { 3f, 11f }, wallM);
         Wall(blockout, true, 11f, 0f, 12f, new float[0], wallM);
-        Wall(blockout, false, 0f, 0f, 11f, new float[0], wallM);
+        Wall(blockout, false, 0f, 0f, 11f, new[] { 6f }, wallM);                // west wall: yard door at the corridor end
         Wall(blockout, false, 12f, 0f, 11f, new float[0], wallM);
         // Interior walls
         Wall(blockout, false, 6f, 0f, 5f, new[] { 2.5f }, wallM);              // living | kitchen
@@ -71,6 +71,7 @@ public static class HouseBlockoutBuilder
         MakeDoor(doorsRoot, doorM, "Door_Pantry", 7f, 6.75f, true, keyItem, "#ui.locked_key");
         MakeDoor(doorsRoot, doorM, "Door_Grandfather", 7f, 10.25f, false, null, "#ui.locked");
         MakeDoor(doorsRoot, doorM, "Door_Barn", 0f, 11f, false, null, "#ui.locked");
+        MakeDoorZ(doorsRoot, doorM, "Door_Yard", 0f, 6f);
 
         HouseScaler.Flatten(false);
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
@@ -264,6 +265,19 @@ public static class HouseBlockoutBuilder
         SetProp(d, "_locked", locked);
         SetProp(d, "_requiredKey", key);
         SetProp(d, "_lockedPrompt", lockedPrompt);
+    }
+
+    // Door in a wall running along Z (hinge sits half a door width before the gap centre, door swings about world Y).
+    public static void MakeDoorZ(GameObject root, Material mat, string name, float x, float gapZ)
+    {
+        GameObject pivot = new GameObject(name);
+        pivot.transform.SetParent(root.transform, false);
+        pivot.transform.position = new Vector3(x, 0f, gapZ - 0.5f);
+        pivot.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
+        Box("Mesh", new Vector3(0.47f, DoorHeight * 0.5f, 0f), new Vector3(0.94f, DoorHeight, 0.06f), mat, pivot.transform);
+        Door d = pivot.AddComponent<Door>();
+        SetProp(d, "_locked", false);
+        SetProp(d, "_lockedPrompt", "#ui.locked");
     }
 
     public static void DestroyIfExists(string name)

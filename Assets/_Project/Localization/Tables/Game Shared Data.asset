@@ -1119,6 +1119,134 @@ MonoBehaviour:
     m_Key: card.clock.body
     m_Metadata:
       m_Items: []
+  - m_Id: 59215719686144
+    m_Key: ui.health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59215816155136
+    m_Key: note.well.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59215816155137
+    m_Key: note.well.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59215816155138
+    m_Key: case.c28
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390386393088
+    m_Key: speaker.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999424
+    m_Key: speaker.muhtar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999425
+    m_Key: speaker.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999426
+    m_Key: phone.incoming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999427
+    m_Key: phone.connected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999428
+    m_Key: phone.weak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999429
+    m_Key: phone.redial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999430
+    m_Key: phone.nosignal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999431
+    m_Key: phone.dropped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999432
+    m_Key: phone.missed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999433
+    m_Key: tut.phone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999434
+    m_Key: phone.check_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999435
+    m_Key: phone.N01_MOTHER_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999436
+    m_Key: phone.N01_MOTHER_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999437
+    m_Key: phone.N01_MOTHER_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999438
+    m_Key: phone.N01_MOTHER_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999439
+    m_Key: phone.N01_CHECK_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999440
+    m_Key: phone.N01_CHECK_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999441
+    m_Key: phone.N01_CHECK_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999442
+    m_Key: phone.N01_CHECK_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999443
+    m_Key: phone.N03_MUHTAR_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999444
+    m_Key: phone.N03_MUHTAR_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999445
+    m_Key: phone.N03_MUHTAR_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999446
+    m_Key: phone.N07_FAKE_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999447
+    m_Key: phone.N07_FAKE_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999448
+    m_Key: phone.N07_FAKE_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999449
+    m_Key: phone.N11_UNKNOWN_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68390528999450
+    m_Key: phone.N11_UNKNOWN_02
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
