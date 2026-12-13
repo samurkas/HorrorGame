@@ -142,12 +142,14 @@ public static class Phase3Builder
         // ---------- Anchors / doors / figures ----------
         Transform aBarn = Anchor(anchorsRoot, "Barn", new Vector3(9f, 1.2f, -2.5f));
         Transform aCellar = Anchor(anchorsRoot, "Cellar", new Vector3(9f, -1.4f, -2.5f));
-        GameObject figWindow = BuildFigure("Figure_Window", anchorsRoot, new Vector3(4.8f, 0f, -0.9f), 180f, figureM);
-        GameObject figDoor = BuildFigure("Figure_Door", anchorsRoot, new Vector3(3f, 0f, -0.7f), 180f, figureM);
+        GameObject figWindow = BuildFigure("Figure_Window", anchorsRoot, new Vector3(4.8f, 0f, -0.9f), 0f, figureM);
+        GameObject figDoor = BuildFigure("Figure_Door", anchorsRoot, new Vector3(3f, 0f, -0.7f), 0f, figureM);
+        GameObject figBehind = BuildFigure("Figure_Behind", anchorsRoot, new Vector3(0f, -50f, 0f), 0f, figureM);
         figWindow.SetActive(false); figDoor.SetActive(false);
+        figBehind.SetActive(false);
 
-        AppendIds(director, "_anchors", "Target", new[] { "Barn", "Cellar", "Figure_Window", "Figure_Door" },
-            new Object[] { aBarn, aCellar, figWindow.transform, figDoor.transform });
+        AppendIds(director, "_anchors", "Target", new[] { "Barn", "Cellar", "Figure_Window", "Figure_Door", "Figure_Behind" },
+            new Object[] { aBarn, aCellar, figWindow.transform, figDoor.transform, figBehind.transform });
         AppendIds(director, "_doors", "Door", new[] { "Door_Barn" }, new Object[] { GameObject.Find("Door_Barn").GetComponent<Door>() });
 
         // ---------- Door voice: grandfather ----------
@@ -217,6 +219,18 @@ public static class Phase3Builder
         root.transform.SetParent(parent, false);
         root.transform.position = pos;
         root.transform.eulerAngles = new Vector3(0f, yaw, 0f);
+        GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Models/Karakoncolos.fbx");
+        if (model != null)
+        {
+            // Blender model faces -Z, so the child is turned: the root's +Z is the creature's front.
+            GameObject m = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            m.name = "Karakoncolos";
+            m.transform.SetParent(root.transform, false);
+            m.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            m.transform.localScale = Vector3.one * 0.85f;
+            foreach (Renderer r in m.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+            return root;
+        }
         // Tall, hunched, with arms that hang too far. Deliberately crude: it is seen for a second.
         Part(root.transform, "Legs", new Vector3(0f, 0.55f, 0f), new Vector3(0.38f, 1.1f, 0.22f), mat);
         Part(root.transform, "Torso", new Vector3(0f, 1.45f, 0.08f), new Vector3(0.5f, 0.85f, 0.3f), mat, new Vector3(12f, 0f, 0f));
@@ -361,7 +375,9 @@ public static class Phase3Builder
             M("N07_WINDOW", 300f, StoveCondition.Any, true,
                 A(ScareActionType.Apparition, 0f, "Figure_Window", ProceduralSound.None, 1f, 0.9f),
                 A(ScareActionType.PlaySound, 0f, "Door_Front", ProceduralSound.Thump, 0.9f),
-                A(ScareActionType.Tremble, 0.2f, "", ProceduralSound.None, 1f, 10f, 0.7f))
+                A(ScareActionType.Tremble, 0.2f, "", ProceduralSound.None, 1f, 10f, 0.7f)),
+            M("N07_BEHIND", 335f, StoveCondition.Any, true,
+                A(ScareActionType.AppearBehind, 0f, "Figure_Behind", ProceduralSound.Creak, 1f, 6f, 1.8f)) 
         };
         ConfigureNight("Night_07", 360f, 2, "#obj.07", new[] { "kuymak_left" }, n7);
 
@@ -378,7 +394,9 @@ public static class Phase3Builder
                 A(ScareActionType.LightsOut, 0.5f, "Grandfather", ProceduralSound.None, 1f, 6f)),
             M("N11_WINDOW", 270f, StoveCondition.Any, true,
                 A(ScareActionType.Apparition, 0f, "Figure_Window", ProceduralSound.None, 1f, 1.0f),
-                A(ScareActionType.Tremble, 0.2f, "", ProceduralSound.None, 1f, 10f, 0.75f))
+                A(ScareActionType.Tremble, 0.2f, "", ProceduralSound.None, 1f, 10f, 0.75f)),
+            M("N11_TOUCH", 320f, StoveCondition.Any, true,
+                A(ScareActionType.Touch, 0f, "Figure_Behind", ProceduralSound.Thump, 0.9f))
         };
         ConfigureNight("Night_11", 360f, 2, "#obj.11", new[] { "clue_name", "clue_from", "clue_to" }, n11);
 

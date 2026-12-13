@@ -46,3 +46,8 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 ## Genel teşekkür satırları (oyun içi credits ekranı için)
 - Poly Haven API kullanıldıysa: "Powered by Poly Haven" (polyhaven.com)
 - ambientCG (isteğe bağlı): "Contains assets from ambientCG.com, licensed under CC0 1.0"
+
+## Original models (made in Blender for this project)
+| Asset | Path | License |
+|---|---|---|
+| Karakoncolos creature, first-person hands | Assets/_Project/Models/ (Karakoncolos.fbx, Hand_R.fbx, Hand_L.fbx) | Original work, no third-party content |

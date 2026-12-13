@@ -80,7 +80,7 @@ MonoBehaviour:
     Intensity: 0.8
     Text: 
     Voice: {fileID: 0}
-  - Type: 12
+  - Type: 14
     Delay: 6
     AnchorId: 
     Clip: {fileID: 0}

@@ -247,7 +247,7 @@ public static class PlayerAndPropsBuilder
 
     public static void BuildHands(Transform camRoot, out Transform handsRoot, out Transform lightMount)
     {
-        Material skin = HouseBlockoutBuilder.Mat("Hands_Skin", new Color(0.72f, 0.52f, 0.43f), 0.25f);
+        Material skin = HouseBlockoutBuilder.Mat("Hands_Skin_v2", new Color(0.5f, 0.36f, 0.31f), 0.3f);
         Material sleeve = HouseBlockoutBuilder.Mat("Hands_Sleeve", new Color(0.11f, 0.13f, 0.17f), 0.08f);
         Material metal = HouseBlockoutBuilder.Mat("Hands_Flashlight", new Color(0.13f, 0.13f, 0.14f), 0.55f);
         Material lens = HouseBlockoutBuilder.Mat("Hands_FlashlightLens", new Color(0.9f, 0.88f, 0.75f), 0.9f);
@@ -283,26 +283,22 @@ public static class PlayerAndPropsBuilder
 
     public static void BuildArm(Transform hand, Material skin, Material sleeve, bool gripping)
     {
-        // Forearm + sleeve extend back toward the camera.
-        Part(PrimitiveType.Capsule, "Forearm", hand, new Vector3(0f, -0.01f, -0.2f), new Vector3(90f, 0f, 0f), new Vector3(0.07f, 0.16f, 0.07f), skin);
-        Part(PrimitiveType.Cylinder, "Sleeve", hand, new Vector3(0f, -0.012f, -0.27f), new Vector3(90f, 0f, 0f), new Vector3(0.095f, 0.11f, 0.095f), sleeve);
-        Part(PrimitiveType.Cube, "Palm", hand, new Vector3(0f, 0f, -0.02f), Vector3.zero, new Vector3(0.085f, 0.035f, 0.1f), skin);
-        float spread = gripping ? 0.024f : 0.026f;
-        for (int i = 0; i < 4; i++)
+        // Hand mesh authored in Blender (Models/Hand_R|L.fbx). The models face -Z, so turn them around.
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Models/" + (gripping ? "Hand_R" : "Hand_L") + ".fbx");
+        if (prefab != null)
         {
-            float x = (i - 1.5f) * spread;
-            if (gripping)
+            GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            model.name = "HandModel"; model.transform.localScale = Vector3.one * 0.9f;
+            model.transform.SetParent(hand, false);
+            model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            model.transform.localPosition = new Vector3(0f, gripping ? 0.03f : 0f, -0.02f);
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>())
             {
-                // Fingers curl around the flashlight body.
-                Part(PrimitiveType.Cube, "Finger" + i, hand, new Vector3(x * 1.3f, 0.026f, 0.055f), new Vector3(-10f, 0f, 0f), new Vector3(0.02f, 0.02f, 0.075f), skin);
-                Part(PrimitiveType.Cube, "FingerTip" + i, hand, new Vector3(x * 1.6f, 0.005f, 0.085f), new Vector3(60f, 0f, 0f), new Vector3(0.019f, 0.019f, 0.04f), skin);
-            }
-            else
-            {
-                Part(PrimitiveType.Cube, "Finger" + i, hand, new Vector3(x, -0.004f, 0.07f), new Vector3(8f + i * 2f, 0f, 0f), new Vector3(0.02f, 0.018f, 0.08f), skin);
+                r.sharedMaterial = skin;
+                r.shadowCastingMode = ShadowCastingMode.Off;
             }
         }
-        Part(PrimitiveType.Cube, "Thumb", hand, new Vector3(gripping ? -0.05f : -0.052f, 0.012f, 0.02f), new Vector3(0f, gripping ? 25f : 35f, 0f), new Vector3(0.022f, 0.02f, 0.07f), skin);
+        Part(PrimitiveType.Cylinder, "Sleeve", hand, new Vector3(0f, -0.005f, -0.3f), new Vector3(90f, 0f, 0f), new Vector3(0.1f, 0.1f, 0.1f), sleeve);
     }
 
     // ---------- Decor ----------

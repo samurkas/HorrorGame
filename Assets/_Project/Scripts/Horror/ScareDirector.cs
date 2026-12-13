@@ -156,6 +156,12 @@ public class ScareDirector : MonoBehaviour
                 else Debug.LogWarning("[ScareDirector] Unknown door id: " + a.AnchorId);
                 break;
             }
+            case ScareActionType.AppearBehind:
+                StartCoroutine(AppearBehind(a.AnchorId, Mathf.Max(1f, a.Intensity), a.Duration));
+                break;
+            case ScareActionType.Touch:
+                StartCoroutine(TouchShoulder(a.AnchorId, a.Volume));
+                break;
             case ScareActionType.StartInterrogation:
                 if (_interrogation != null) _interrogation.Begin();
                 break;
@@ -187,6 +193,57 @@ public class ScareDirector : MonoBehaviour
         a.Target.gameObject.SetActive(true);
         yield return new WaitForSeconds(seconds);
         a.Target.gameObject.SetActive(false);
+    }
+
+    // Puts the figure on the floor behind the camera, facing the player.
+    private bool PlaceBehind(Transform figure, float distance)
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return false;
+        Vector3 back = -cam.transform.forward; back.y = 0f;
+        if (back.sqrMagnitude < 0.01f) return false;
+        back.Normalize();
+        Vector3 pos = cam.transform.position + back * distance;
+        if (Physics.Raycast(pos + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 4f, ~0, QueryTriggerInteraction.Ignore)) pos.y = hit.point.y;
+        else pos.y = cam.transform.position.y - 1.6f;
+        figure.position = pos;
+        Vector3 toPlayer = cam.transform.position - pos; toPlayer.y = 0f;
+        figure.rotation = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);
+        return true;
+    }
+
+    private IEnumerator AppearBehind(string anchorId, float distance, float seconds)
+    {
+        SceneAnchor a = _anchors.Find(x => x.Id == anchorId);
+        if (a == null || a.Target == null) { Debug.LogWarning("[ScareDirector] Unknown figure anchor: " + anchorId); yield break; }
+        if (!PlaceBehind(a.Target, distance)) yield break;
+        a.Target.gameObject.SetActive(true);
+        if (_hands != null) _hands.FearTremble = Mathf.Max(_hands.FearTremble, 0.6f);
+        Camera cam = Camera.main;
+        float t = 0f, seen = 0f;
+        while (t < seconds && seen < 0.5f)
+        {
+            t += Time.deltaTime;
+            Vector3 to = (a.Target.position + Vector3.up * 1.4f - cam.transform.position).normalized;
+            if (Vector3.Dot(cam.transform.forward, to) > 0.75f) seen += Time.deltaTime;   // it vanishes once the player turns and looks
+            yield return null;
+        }
+        a.Target.gameObject.SetActive(false);
+        if (_hands != null) _hands.FearTremble = 0f;
+    }
+
+    private IEnumerator TouchShoulder(string anchorId, float volume)
+    {
+        SceneAnchor a = _anchors.Find(x => x.Id == anchorId);
+        if (a != null && a.Target != null && PlaceBehind(a.Target, 0.55f)) a.Target.gameObject.SetActive(true);
+        PlayAt(anchorId, null, ProceduralSound.Thump, volume);
+        if (_hands != null) _hands.FearTremble = 1f;
+        if (_flashlight != null) _flashlight.FlickerIntensity = 1f;
+        yield return new WaitForSeconds(0.45f);
+        if (a != null && a.Target != null) a.Target.gameObject.SetActive(false);
+        yield return new WaitForSeconds(1.6f);
+        if (_flashlight != null) _flashlight.FlickerIntensity = 0f;
+        if (_hands != null) _hands.FearTremble = 0f;
     }
 
     private IEnumerator FlickerFlashlight(float intensity, float seconds)

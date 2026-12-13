@@ -47,6 +47,10 @@ public enum ScareActionType
     Apparition,
     /// <summary>Open a door by id (AnchorId) by itself.</summary>
     OpenDoor,
+    /// <summary>Show anchor AnchorId behind the player (Intensity = distance in metres) until it is looked at or Duration passes.</summary>
+    AppearBehind,
+    /// <summary>The creature stands close behind the player and touches them: tremble, flicker, thump, then gone.</summary>
+    Touch,
     /// <summary>Begin the final interrogation (night 12).</summary>
     StartInterrogation
 }
