@@ -861,6 +861,251 @@ MonoBehaviour:
     m_Localized: Forty scratches on the doorframe, one for each winter he counted.
     m_Metadata:
       m_Items: []
+  - m_Id: 52021116788736
+    m_Localized: Enter code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021234229248
+    m_Localized: Nothing happens. The numbers are wrong.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617856
+    m_Localized: Click. It opens.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617857
+    m_Localized: Play the tapes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617858
+    m_Localized: The tape recorder is empty. There must be cassettes somewhere in the house.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617859
+    m_Localized: THE CHEST - FOUR DIGITS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617860
+    m_Localized: THE CLOCK - SET THE HOUR (HHMM)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617861
+    m_Localized: 'Digits / Up Down: change    Left Right: move    Enter: confirm    Esc: close'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617862
+    m_Localized: Doctor's Report
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617863
+    m_Localized: '14 January 1985.
+
+
+      The older boy, Husrev, was brought in unharmed after a night in the storm. He will not say where his brother Yusuf is. The searchers found nothing: no tracks, no body.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617864
+    m_Localized: Wood Ledger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617865
+    m_Localized: '1984: thirty loads.
+
+      1985: sixty-one. Bought double after the storm.
+
+      Every winter since: double. "The fire must never be low."
+
+
+      In the margin: "Three o''clock again. I stopped the clock at the hour, as always."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617866
+    m_Localized: Mother's Letter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617867
+    m_Localized: Father, I will not bring Deniz to the village in winter again. The child woke crying last night for a baby that was not there. Please, come to the city.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617868
+    m_Localized: "G\xFCls\xFCm Nine's Note"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617869
+    m_Localized: 'He gave me this a week before he died. "For my blood, when it comes."
+
+
+      Inside: a key tied with red thread, and a line: "The chest in the north room. Open it with the year it took him."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617870
+    m_Localized: Pantry Jars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617871
+    m_Localized: Labels in two handwritings. Until one winter the stock is written for two. After that, only for one, in the same careful hand, for forty years.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617872
+    m_Localized: Child's Drawing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617873
+    m_Localized: 'A pencil drawing of two boys, and at a door a tall thing with branches on its head.
+
+
+      Under it, in a child''s hand: "It talks like a baby. That is how it gets you to the door."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617874
+    m_Localized: Comb-maker's Receipt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617875
+    m_Localized: 'Seven iron wool combs made for Husrev, winter of 1985. Seven names are cut into the handles: his father, his mother, his wife, and four more. One is Yusuf''s.
+
+      "Keep them together. One for each who stood at the door."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617876
+    m_Localized: Marks on the Wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617877
+    m_Localized: 'Forty scratches in rows of ten. Under the last: "He is still out there. At night I hear him call me by my own name, in Yusuf''s voice."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617878
+    m_Localized: Hand-drawn Map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617879
+    m_Localized: 'The hill above the village, and a stone marked with Yusuf''s name.
+
+
+      In the margin: "Empty. I could never bury him. The ground would not take it."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617880
+    m_Localized: The Hour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617881
+    m_Localized: 'Behind the clock face, in Husrev''s hand: "It comes when the clock strikes three. Stop the clock at that hour and it loses count of the night."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617882
+    m_Localized: Torn Photograph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617883
+    m_Localized: 'A corner of a photograph: a boy''s boots in deep snow.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617884
+    m_Localized: Torn Photograph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617885
+    m_Localized: 'A piece of a photograph: a second boy, laughing.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617886
+    m_Localized: Torn Photograph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617887
+    m_Localized: 'A piece of a photograph: a white field and a dark treeline.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617888
+    m_Localized: Torn Photograph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617889
+    m_Localized: 'A piece of a photograph: in the far snow, something tall that is not a tree.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617890
+    m_Localized: Cassette
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617891
+    m_Localized: A cassette. The label says "Winter - for myself" in Husrev's hand. It needs a tape recorder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617892
+    m_Localized: A cassette. The label says "The door". It needs a tape recorder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617893
+    m_Localized: A cassette. The label says "The morning". It needs a tape recorder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617894
+    m_Localized: '"Nobody should hear this tape. I listen to it myself. Forty years now. That night my brother and I went out to look to the sheep. The storm came down."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617895
+    m_Localized: '"It stood in front of me. It was taller than the door. The snow went out from under my feet. It asked my name. My brother''s came out of my mouth."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617896
+    m_Localized: '"I walked home till morning. There was no trace of Yusuf. They told the village he froze, and I said so too. Grandchild, if you hear this, the answer is on the last page of my notebook."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617897
+    m_Localized: "G\xFCls\xFCm Nine kept a key and a line for me: the chest in the north room opens with \"the year it took him\"."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617898
+    m_Localized: 'The wood ledger: double wood every winter since 1985. "The fire must never be low."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617899
+    m_Localized: 'Mother''s old letter: as a child I cried at night for a baby that was not there. The cry is not new to this house.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617900
+    m_Localized: Seven combs, seven names cut in the handles, one of them Yusuf's. "One for each who stood at the door."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617901
+    m_Localized: The pantry jars were labelled for two, until one winter. After that, for one, for forty years.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617902
+    m_Localized: "The clock is stopped at three, the hour it comes. H\xFCsrev stopped time so it could not count the night."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617903
+    m_Localized: "I heard H\xFCsrev's own voice on the tapes: the storm, the thing at the door, his brother's name, and the walk home alone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617904
+    m_Localized: "The doctor's report, 14 January 1985: H\xFCsrev came back unharmed. No tracks, no body."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617905
+    m_Localized: 'A child''s drawing: the tall thing at the door "talks like a baby. That is how it gets you to the door."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617906
+    m_Localized: 'Forty scratches in the cellar: "At night I hear him call me by my own name, in Yusuf''s voice."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617907
+    m_Localized: 'A hand-drawn map of the hill. Yusuf''s stone is empty: "The ground would not take it."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617908
+    m_Localized: 'The photograph is whole: two boys at the edge of the snow, and far behind them, something tall that is not a tree.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617909
+    m_Localized: 'The chest opened with the year it took him: 1985.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

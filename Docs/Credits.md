@@ -51,3 +51,8 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | Asset | Path | License |
 |---|---|---|
 | Karakoncolos creature, first-person hands | Assets/_Project/Models/ (Karakoncolos.fbx, Hand_R.fbx, Hand_L.fbx) | Original work, no third-party content |
+
+## AI-generated voice: cassette tapes (Dede / Hüsrev)
+| Asset | Path | Source |
+|---|---|---|
+| TAPE_01..03 (Turkish) | Assets/_Project/Audio/Voice/tr/TAPE_01.mp3 .. TAPE_03.mp3 | AI: ElevenLabs (voice "Zemheri - Dede", eleven_v3), generated 2026-12-13 while the paid plan was active |

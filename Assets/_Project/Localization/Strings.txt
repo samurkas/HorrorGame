@@ -238,3 +238,63 @@ card.stove.title | The Stove | Ocak
 card.stove.body | It has not gone out in forty winters. Whatever is outside seems to know when it does. | Kırk kıştır sönmedi. Dışarıdaki, söndüğünü bilir gibi.
 card.threshold.title | The Threshold | Eşik
 card.threshold.body | Forty scratches on the doorframe, one for each winter he counted. | Kapı pervazında kırk çizik; saydığı her kış için bir tane.
+# ---- Puzzles: ui ----
+ui.enter_code | Enter code | Şifre gir
+ui.code_wrong | Nothing happens. The numbers are wrong. | Hiçbir şey olmadı. Rakamlar yanlış.
+ui.code_ok | Click. It opens. | Tık. Açıldı.
+ui.play_tapes | Play the tapes | Kasetleri çal
+ui.need_tapes | The tape recorder is empty. There must be cassettes somewhere in the house. | Teyp boş. Evin bir yerinde kasetler olmalı.
+lock.chest | THE CHEST - FOUR DIGITS | SANDIK - DÖRT RAKAM
+lock.clock | THE CLOCK - SET THE HOUR (HHMM) | SAAT - VAKTİ AYARLA (SSDD)
+lock.footer | Digits / Up Down: change    Left Right: move    Enter: confirm    Esc: close | Rakamlar / Yukarı Aşağı: değiştir    Sol Sağ: ilerle    Enter: onayla    Esc: kapat
+# ---- Puzzles: new notes ----
+note.doctor.title | Doctor's Report | Doktor Raporu
+note.doctor.body | 14 January 1985.\n\nThe older boy, Husrev, was brought in unharmed after a night in the storm. He will not say where his brother Yusuf is. The searchers found nothing: no tracks, no body. | 14 Ocak 1985.\n\nBüyük oğlan Hüsrev, bir gece tipide kaldıktan sonra sağ salim getirildi. Kardeşi Yusuf'un nerede olduğunu söylemiyor. Arayanlar hiçbir şey bulamadı: ne iz, ne ceset.
+note.ledger.title | Wood Ledger | Odun Defteri
+note.ledger.body | 1984: thirty loads.\n1985: sixty-one. Bought double after the storm.\nEvery winter since: double. "The fire must never be low."\n\nIn the margin: "Three o'clock again. I stopped the clock at the hour, as always." | 1984: otuz yük.\n1985: altmış bir. Tipiden sonra iki katı aldım.\nO günden beri her kış iki kat. "Ateş hiç azalmasın."\n\nKenarda: "Yine saat üç. Her zamanki gibi saati vaktinde durdurdum."
+note.mother.title | Mother's Letter | Annemin Mektubu
+note.mother.body | Father, I will not bring Deniz to the village in winter again. The child woke crying last night for a baby that was not there. Please, come to the city. | Baba, Deniz'i kışın bir daha köye getirmeyeceğim. Çocuk dün gece orada olmayan bir bebek için ağlayarak uyandı. Ne olur, şehre gel.
+note.envelope.title | Gülsüm Nine's Note | Gülsüm Nine'nin Notu
+note.envelope.body | He gave me this a week before he died. "For my blood, when it comes."\n\nInside: a key tied with red thread, and a line: "The chest in the north room. Open it with the year it took him." | Ölmeden bir hafta önce bunu bana verdi. "Kanımdan biri gelince, ona."\n\nİçinde kırmızı iple bağlı bir anahtar ve bir satır: "Kuzey odadaki sandık. Onu aldığı yılla aç."
+note.jars.title | Pantry Jars | Kiler Kavanozları
+note.jars.body | Labels in two handwritings. Until one winter the stock is written for two. After that, only for one, in the same careful hand, for forty years. | Etiketler iki ayrı el yazısıyla. Bir kışa kadar erzak iki kişi için yazılmış. Sonrası, kırk yıl boyunca aynı titiz elle, yalnız bir kişi için.
+note.drawing.title | Child's Drawing | Çocuk Resmi
+note.drawing.body | A pencil drawing of two boys, and at a door a tall thing with branches on its head.\n\nUnder it, in a child's hand: "It talks like a baby. That is how it gets you to the door." | İki oğlan çocuğunun ve bir kapıda başında dalları olan uzun bir şeyin kurşun kalem resmi.\n\nAltında çocuk yazısıyla: "Bebek gibi konuşuyor. Seni böyle kapıya getiriyor."
+note.receipt.title | Comb-maker's Receipt | Tarakçı Makbuzu
+note.receipt.body | Seven iron wool combs made for Husrev, winter of 1985. Seven names are cut into the handles: his father, his mother, his wife, and four more. One is Yusuf's.\n"Keep them together. One for each who stood at the door." | Hüsrev için yapılmış yedi demir yün tarağı, 1985 kışı. Saplara yedi isim kazınmış: babası, annesi, karısı ve dört isim daha. Biri Yusuf'un.\n"Hepsini bir arada tutun. Kapıda duran her biri için bir tane."
+note.scratches.title | Marks on the Wall | Duvardaki Çizikler
+note.scratches.body | Forty scratches in rows of ten. Under the last: "He is still out there. At night I hear him call me by my own name, in Yusuf's voice." | On'arlı sıralarda kırk çizik. Sonuncunun altında: "O hâlâ dışarıda. Geceleri beni kendi adımla çağırdığını duyuyorum, Yusuf'un sesiyle."
+note.gravemap.title | Hand-drawn Map | El Çizimi Harita
+note.gravemap.body | The hill above the village, and a stone marked with Yusuf's name.\n\nIn the margin: "Empty. I could never bury him. The ground would not take it." | Köyün üstündeki tepe ve üzerinde Yusuf'un adı yazılı bir taş.\n\nKenarda: "Boş. Onu hiç gömemedim. Toprak almadı."
+note.hour.title | The Hour | Vakit
+note.hour.body | Behind the clock face, in Husrev's hand: "It comes when the clock strikes three. Stop the clock at that hour and it loses count of the night." | Saatin kadranının arkasında, Hüsrev'in el yazısıyla: "Saat üçü vurunca gelir. Saati o vakitte durdur, geceyi sayamaz."
+note.pf1.title | Torn Photograph | Yırtık Fotoğraf
+note.pf1.body | A corner of a photograph: a boy's boots in deep snow. | Bir fotoğrafın köşesi: derin karda bir çocuğun botları.
+note.pf2.title | Torn Photograph | Yırtık Fotoğraf
+note.pf2.body | A piece of a photograph: a second boy, laughing. | Bir fotoğraf parçası: gülen ikinci bir çocuk.
+note.pf3.title | Torn Photograph | Yırtık Fotoğraf
+note.pf3.body | A piece of a photograph: a white field and a dark treeline. | Bir fotoğraf parçası: beyaz bir tarla ve koyu bir ağaç sırası.
+note.pf4.title | Torn Photograph | Yırtık Fotoğraf
+note.pf4.body | A piece of a photograph: in the far snow, something tall that is not a tree. | Bir fotoğraf parçası: uzaktaki karda ağaca benzemeyen uzun bir şey.
+note.tape.title | Cassette | Kaset
+note.tape1.body | A cassette. The label says "Winter - for myself" in Husrev's hand. It needs a tape recorder. | Bir kaset. Etikette Hüsrev'in yazısıyla "Kış - kendime" yazıyor. Teyp gerekiyor.
+note.tape2.body | A cassette. The label says "The door". It needs a tape recorder. | Bir kaset. Etikette "Kapı" yazıyor. Teyp gerekiyor.
+note.tape3.body | A cassette. The label says "The morning". It needs a tape recorder. | Bir kaset. Etikette "Sabah" yazıyor. Teyp gerekiyor.
+# ---- Tape subtitles ----
+tape.1 | "Nobody should hear this tape. I listen to it myself. Forty years now. That night my brother and I went out to look to the sheep. The storm came down." | "Bu kaseti kimse dinlemezse daha iyi. Ben dinlerim, kendi kendime. Kırk yıl oldu. O gece kardeşimle sürüye bakmaya çıkmıştık. Tipi bastı."
+tape.2 | "It stood in front of me. It was taller than the door. The snow went out from under my feet. It asked my name. My brother's came out of my mouth." | "Karşıma çıktı. Boyu kapıyı aşıyordu. Ayaklarımın altından kar çekildi. Adımı sordu. Ağzımdan kardeşimin adı çıktı."
+tape.3 | "I walked home till morning. There was no trace of Yusuf. They told the village he froze, and I said so too. Grandchild, if you hear this, the answer is on the last page of my notebook." | "Sabaha kadar eve yürüdüm. Yusuf'un izi yoktu. Köye dondu dediler, ben de dedim. Torunum, bunu dinliyorsan, cevabı defterin son sayfasına bıraktım."
+# ---- Case file: new entries ----
+case.c15 | Gülsüm Nine kept a key and a line for me: the chest in the north room opens with "the year it took him". | Gülsüm Nine bana bir anahtar ve bir satır saklamış: kuzey odadaki sandık "onu aldığı yılla" açılıyor.
+case.c16 | The wood ledger: double wood every winter since 1985. "The fire must never be low." | Odun defteri: 1985'ten beri her kış iki kat odun. "Ateş hiç azalmasın."
+case.c17 | Mother's old letter: as a child I cried at night for a baby that was not there. The cry is not new to this house. | Annemin eski mektubu: çocukken geceleri orada olmayan bir bebek için ağlamışım. Bu ağlama bu eve yeni değil.
+case.c18 | Seven combs, seven names cut in the handles, one of them Yusuf's. "One for each who stood at the door." | Yedi tarak, saplarında yedi isim, biri Yusuf'un. "Kapıda duran her biri için bir tane."
+case.c19 | The pantry jars were labelled for two, until one winter. After that, for one, for forty years. | Kiler kavanozları bir kışa kadar iki kişi için etiketlenmiş. Sonrası kırk yıl boyunca bir kişi için.
+case.c20 | The clock is stopped at three, the hour it comes. Hüsrev stopped time so it could not count the night. | Saat üçte durdu, geldiği vakit. Hüsrev zamanı durdurmuş ki geceyi sayamasın.
+case.c21 | I heard Hüsrev's own voice on the tapes: the storm, the thing at the door, his brother's name, and the walk home alone. | Kasetlerde Hüsrev'in kendi sesini dinledim: tipi, kapıdaki şey, kardeşinin adı ve yalnız dönüş.
+case.c22 | The doctor's report, 14 January 1985: Hüsrev came back unharmed. No tracks, no body. | Doktor raporu, 14 Ocak 1985: Hüsrev sağ salim döndü. Ne iz, ne ceset.
+case.c23 | A child's drawing: the tall thing at the door "talks like a baby. That is how it gets you to the door." | Bir çocuk resmi: kapıdaki uzun şey "bebek gibi konuşuyor. Seni böyle kapıya getiriyor."
+case.c24 | Forty scratches in the cellar: "At night I hear him call me by my own name, in Yusuf's voice." | Bodrumda kırk çizik: "Geceleri beni kendi adımla çağırdığını duyuyorum, Yusuf'un sesiyle."
+case.c25 | A hand-drawn map of the hill. Yusuf's stone is empty: "The ground would not take it." | Tepenin el çizimi haritası. Yusuf'un taşı boş: "Toprak almadı."
+case.c26 | The photograph is whole: two boys at the edge of the snow, and far behind them, something tall that is not a tree. | Fotoğraf tamamlandı: karın kenarında iki oğlan ve çok arkada ağaca benzemeyen uzun bir şey.
+case.c27 | The chest opened with the year it took him: 1985. | Sandık onu aldığı yılla açıldı: 1985.

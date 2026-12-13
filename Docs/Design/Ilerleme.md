@@ -187,3 +187,15 @@ Plan: `Docs/Design/Plan_Asama5.md` (onaylı geliştirme önerisi: `.claude/plans
 4. Gerçek ses efektleri (Sonniss — İsmail indirir; ElevenLabs SFX — kredi onayıyla).
 5. Debug/hile menüsü.
 Not: oyun builder'ları yalnızca `House_Blockout` sahnesi açıkken çalıştırılmalı (ana menü sahnesindeyken çalıştırılırsa menü sahnesine nesne ekler; kaydetme).
+
+---
+
+## Faz 5 (devam) — Gizem katmanı, bebek ağlaması, yaratık, dış dünya
+
+- Blender'da çizilen modeller: Karakoncolos, eller (`Assets/_Project/Models/`). Yeni korku eylemleri: `AppearBehind` (Gece 7), `Touch` (Gece 11).
+- Bebek ağlaması (procedural, geçici): Gece 3/7/11.
+- Dış dünya: kar zemini, 90 ladin silueti, uzak köy ışıkları; oyuncu küçültüldü, titreme azaltıldı, eller yün eldiven.
+- Dava Defteri (J): 3 ana soru + 12 Köy Kartı; ipuçları `GameFlags`'ten gelir.
+- Yeni belgeler (14), kaset teyibi + 3 kaset (ElevenLabs sesli), sandık şifresi (1985), duvar saati (0300), 4 parçalı fotoğraf.
+- Çözüm yolu: sandık → Zarf (Gece 1) + Doktor raporu + Odun defteri'nden "1985"; saat → Odun defteri kenarındaki "üç". Hepsi evde tablolarda.
+- Sırada: gerçek bebek ağlaması (SFX), 12 kart daha, kafa karıştırıcı sahte izlerin içeriği, oynanış testi/denge.

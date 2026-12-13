@@ -799,6 +799,230 @@ MonoBehaviour:
     m_Key: card.threshold.body
     m_Metadata:
       m_Items: []
+  - m_Id: 52021116788736
+    m_Key: ui.enter_code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021234229248
+    m_Key: ui.code_wrong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617856
+    m_Key: ui.code_ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617857
+    m_Key: ui.play_tapes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617858
+    m_Key: ui.need_tapes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617859
+    m_Key: lock.chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617860
+    m_Key: lock.clock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617861
+    m_Key: lock.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617862
+    m_Key: note.doctor.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617863
+    m_Key: note.doctor.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617864
+    m_Key: note.ledger.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617865
+    m_Key: note.ledger.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617866
+    m_Key: note.mother.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617867
+    m_Key: note.mother.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617868
+    m_Key: note.envelope.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617869
+    m_Key: note.envelope.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617870
+    m_Key: note.jars.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617871
+    m_Key: note.jars.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617872
+    m_Key: note.drawing.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617873
+    m_Key: note.drawing.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617874
+    m_Key: note.receipt.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617875
+    m_Key: note.receipt.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617876
+    m_Key: note.scratches.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617877
+    m_Key: note.scratches.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617878
+    m_Key: note.gravemap.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617879
+    m_Key: note.gravemap.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617880
+    m_Key: note.hour.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617881
+    m_Key: note.hour.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617882
+    m_Key: note.pf1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617883
+    m_Key: note.pf1.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617884
+    m_Key: note.pf2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617885
+    m_Key: note.pf2.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617886
+    m_Key: note.pf3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617887
+    m_Key: note.pf3.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617888
+    m_Key: note.pf4.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617889
+    m_Key: note.pf4.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617890
+    m_Key: note.tape.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617891
+    m_Key: note.tape1.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617892
+    m_Key: note.tape2.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617893
+    m_Key: note.tape3.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617894
+    m_Key: tape.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617895
+    m_Key: tape.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617896
+    m_Key: tape.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617897
+    m_Key: case.c15
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617898
+    m_Key: case.c16
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617899
+    m_Key: case.c17
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617900
+    m_Key: case.c18
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617901
+    m_Key: case.c19
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617902
+    m_Key: case.c20
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617903
+    m_Key: case.c21
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617904
+    m_Key: case.c22
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617905
+    m_Key: case.c23
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617906
+    m_Key: case.c24
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617907
+    m_Key: case.c25
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617908
+    m_Key: case.c26
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52021242617909
+    m_Key: case.c27
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
