@@ -17,16 +17,16 @@ public class HandsRig : MonoBehaviour
 
     [Header("Motion")]
     [SerializeField] private float _bobFrequency = 9f;
-    [SerializeField] private float _bobAmplitude = 0.012f;
+    [SerializeField] private float _bobAmplitude = 0.007f;
     [SerializeField] private float _breathAmplitude = 0.003f;
     [SerializeField] private float _lookSway = 0.0012f;
     [SerializeField] private float _smoothing = 12f;
 
     [Header("Tremble")]
-    [SerializeField, Range(0f, 1f)] private float _baseTremble = 0.18f;
+    [SerializeField, Range(0f, 1f)] private float _baseTremble = 0.03f;
     [SerializeField] private float _trembleFrequency = 14f;
-    [SerializeField] private float _trembleMoveMeters = 0.006f;
-    [SerializeField] private float _trembleDegrees = 1.2f;
+    [SerializeField] private float _trembleMoveMeters = 0.003f;
+    [SerializeField] private float _trembleDegrees = 0.5f;
 
     /// <summary>Tremble 0..1 from cold (written by ColdSystem every frame).</summary>
     public float Tremble { get; set; }

@@ -247,7 +247,7 @@ public static class PlayerAndPropsBuilder
 
     public static void BuildHands(Transform camRoot, out Transform handsRoot, out Transform lightMount)
     {
-        Material skin = HouseBlockoutBuilder.Mat("Hands_Skin_v2", new Color(0.5f, 0.36f, 0.31f), 0.3f);
+        Material skin = HouseBlockoutBuilder.Mat("Hands_Wool_Glove", new Color(0.2f, 0.17f, 0.15f), 0.05f);
         Material sleeve = HouseBlockoutBuilder.Mat("Hands_Sleeve", new Color(0.11f, 0.13f, 0.17f), 0.08f);
         Material metal = HouseBlockoutBuilder.Mat("Hands_Flashlight", new Color(0.13f, 0.13f, 0.14f), 0.55f);
         Material lens = HouseBlockoutBuilder.Mat("Hands_FlashlightLens", new Color(0.9f, 0.88f, 0.75f), 0.9f);
@@ -288,7 +288,7 @@ public static class PlayerAndPropsBuilder
         if (prefab != null)
         {
             GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-            model.name = "HandModel"; model.transform.localScale = Vector3.one * 0.9f;
+            model.name = "HandModel"; model.transform.localScale = Vector3.one * 0.78f;
             model.transform.SetParent(hand, false);
             model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             model.transform.localPosition = new Vector3(0f, gripping ? 0.03f : 0f, -0.02f);
