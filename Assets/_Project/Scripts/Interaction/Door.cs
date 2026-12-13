@@ -1,0 +1,74 @@
+using UnityEngine;
+
+/// <summary>
+/// Hinged door. Put this on the hinge pivot (door mesh + collider as children offset from the pivot).
+/// Can require a key item; all prompt texts are serialized so they can be swapped for localized ones.
+/// </summary>
+public class Door : MonoBehaviour, IInteractable
+{
+    [SerializeField] private float _openAngle = 100f;
+    [SerializeField] private float _speed = 140f;           // degrees per second
+
+    [Header("Lock")]
+    [SerializeField] private bool _locked;
+    [SerializeField] private ItemData _requiredKey;
+
+    [Header("Prompts")]
+    [SerializeField] private string _openPrompt = "Open";
+    [SerializeField] private string _closePrompt = "Close";
+    [SerializeField] private string _lockedPrompt = "Locked";
+
+    [Header("Audio (optional)")]
+    [SerializeField] private AudioSource _audio;
+    [SerializeField] private AudioClip _openClip;
+    [SerializeField] private AudioClip _closeClip;
+    [SerializeField] private AudioClip _lockedClip;
+
+    private Quaternion _closedRot;
+    private Quaternion _openRot;
+    private bool _open;
+
+    public bool IsOpen => _open;
+    public bool IsLocked => _locked;
+
+    private void Awake()
+    {
+        _closedRot = transform.localRotation;
+        _openRot = _closedRot * Quaternion.Euler(0f, _openAngle, 0f);
+    }
+
+    public string GetPrompt() => _locked ? _lockedPrompt : (_open ? _closePrompt : _openPrompt);
+
+    public void Interact(PlayerInteractor interactor)
+    {
+        if (_locked)
+        {
+            if (_requiredKey != null && interactor.Inventory != null && interactor.Inventory.Has(_requiredKey))
+            {
+                _locked = false;
+            }
+            else
+            {
+                Play(_lockedClip);
+                return;
+            }
+        }
+        _open = !_open;
+        Play(_open ? _openClip : _closeClip);
+    }
+
+    public void Unlock() => _locked = false;
+    public void Lock() => _locked = true;
+
+    private void Update()
+    {
+        Quaternion target = _open ? _openRot : _closedRot;
+        if (Quaternion.Angle(transform.localRotation, target) < 0.01f) return;
+        transform.localRotation = Quaternion.RotateTowards(transform.localRotation, target, _speed * Time.deltaTime);
+    }
+
+    private void Play(AudioClip clip)
+    {
+        if (_audio != null && clip != null) _audio.PlayOneShot(clip);
+    }
+}

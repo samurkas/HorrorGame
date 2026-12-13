@@ -33,10 +33,10 @@
 Durum işaretlerini (☐ / ☑) her aşama bitince güncelle.
 
 **Aşama 1 — Temel oynanış (gri kutu)**
-- ☐ Birinci şahıs kontrolcü: yürüme, koşma, eğilme, bakma (Input System + Cinemachine)
-- ☐ El feneri / gaz lambası (açma-kapama, titreme)
-- ☐ Etkileşim sistemi: kapı, çekmece, sandık, not/defter okuma, eşya alma
-- ☐ Küplerle 3–5 odalı gri kutu köy evi (`Assets/_Project/Scenes/House_Blockout.unity`)
+- ☑ Birinci şahıs kontrolcü: yürüme, koşma, eğilme, bakma (Input System + Cinemachine)
+- ☑ El feneri / gaz lambası (açma-kapama, titreme)
+- ☑ Etkileşim sistemi: kapı, çekmece, sandık, not/defter okuma, eşya alma
+- ☑ Küplerle 3–5 odalı gri kutu köy evi (`Assets/_Project/Scenes/House_Blockout.unity`)
 
 **Aşama 2 — Korku sistemleri**
 - ☐ Scare event sistemi (tetikleyici → koşul → olay), ScriptableObject tabanlı

@@ -1,0 +1,49 @@
+using UnityEngine;
+
+/// <summary>
+/// Hand light (flashlight / oil lamp). Toggle with the Flashlight action; optional flicker.
+/// Other systems (scare events) can raise <see cref="FlickerIntensity"/> to make it stutter.
+/// </summary>
+public class Flashlight : MonoBehaviour
+{
+    [SerializeField] private PlayerInputReader _input;
+    [SerializeField] private Light _light;
+    [SerializeField] private float _baseIntensity = 2.5f;
+    [SerializeField, Range(0f, 1f)] private float _idleFlicker = 0.05f;
+    [SerializeField] private float _flickerSpeed = 9f;
+    [SerializeField] private bool _startOn = true;
+
+    private bool _on;
+    private float _seed;
+
+    /// <summary>0 = steady, 1 = violent stutter. Scare events can drive this.</summary>
+    public float FlickerIntensity { get; set; }
+
+    public bool IsOn => _on;
+
+    private void Awake()
+    {
+        _seed = Random.value * 100f;
+        SetOn(_startOn);
+    }
+
+    private void OnEnable() => _input.FlashlightPressed += Toggle;
+    private void OnDisable() => _input.FlashlightPressed -= Toggle;
+
+    public void Toggle() => SetOn(!_on);
+
+    public void SetOn(bool on)
+    {
+        _on = on;
+        _light.enabled = on;
+    }
+
+    private void Update()
+    {
+        if (!_on) return;
+        float amount = Mathf.Clamp01(_idleFlicker + FlickerIntensity);
+        float noise = Mathf.PerlinNoise(_seed, Time.time * _flickerSpeed);
+        float dip = FlickerIntensity > 0.6f && noise < 0.25f ? 0f : 1f - amount * (1f - noise);
+        _light.intensity = _baseIntensity * dip;
+    }
+}

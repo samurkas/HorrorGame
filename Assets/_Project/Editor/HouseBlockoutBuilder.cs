@@ -1,0 +1,198 @@
+using System;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+/// <summary>
+/// Editor-only tool that (re)builds the gray-box village house geometry, doors, materials and demo
+/// data assets in the open scene. Kept in the repo so the blockout is reproducible.
+/// Menu: Zemheri / Build / House Blockout (geometry + doors).
+/// </summary>
+public static class HouseBlockoutBuilder
+{
+    private const string MatDir = "Assets/_Project/Materials/";
+    private const string NoteDir = "Assets/_Project/ScriptableObjects/Notes/";
+    private const string ItemDir = "Assets/_Project/ScriptableObjects/Items/";
+
+    private const float WallHeight = 2.6f;
+    private const float WallThickness = 0.2f;
+    private const float DoorWidth = 1.0f;
+    private const float DoorHeight = 2.1f;
+
+    [MenuItem("Zemheri/Build/House Blockout")]
+    public static void Build()
+    {
+        EnsureFolder("Assets/_Project/Materials");
+        EnsureFolder("Assets/_Project/ScriptableObjects");
+        EnsureFolder("Assets/_Project/ScriptableObjects/Notes");
+        EnsureFolder("Assets/_Project/ScriptableObjects/Items");
+
+        Material wallM = Mat("Blockout_Wall", new Color(0.55f, 0.53f, 0.5f), 0.1f);
+        Material floorM = Mat("Blockout_Floor", new Color(0.22f, 0.17f, 0.12f), 0.2f);
+        Material ceilM = Mat("Blockout_Ceiling", new Color(0.4f, 0.38f, 0.36f), 0.05f);
+        Material doorM = Mat("Blockout_Door", new Color(0.28f, 0.19f, 0.11f), 0.15f);
+        Mat("Blockout_Furniture", new Color(0.32f, 0.23f, 0.15f), 0.15f);
+        Mat("Blockout_Stove", new Color(0.1f, 0.1f, 0.11f), 0.3f);
+        Mat("Blockout_Paper", new Color(0.8f, 0.75f, 0.6f), 0.05f);
+        Mat("Blockout_Key", new Color(0.8f, 0.65f, 0.2f), 0.6f);
+        Mat("Blockout_Comb", new Color(0.45f, 0.45f, 0.5f), 0.5f);
+
+        MakeNote("Note_Journal_01", "Grandfather's Notebook - 1",
+            "If you are reading this, I am gone and the winter has started.\n\n" +
+            "The nights of zemheri are long. Keep the stove burning. Never let it go out.\n\n" +
+            "If someone calls your name from the door - even if it is a voice you love - do not open. Do not answer.\n\n" +
+            "The key to the pantry is in the kitchen drawer.\n\n- Husrev");
+        MakeNote("Note_TornPage_01", "Torn Page",
+            "...forty years ago I gave the wrong answer.\n\nHe asked my name, and I was afraid.\n\n(the rest of the page is torn away)");
+        ItemData keyItem = MakeItem("Item_PantryKey", "Pantry Key", "A small iron key.");
+        MakeItem("Item_WoolComb", "Iron Wool Comb", "A heavy iron comb. It feels cold.");
+        AssetDatabase.SaveAssets();
+
+        DestroyIfExists("Blockout");
+        DestroyIfExists("Doors");
+        GameObject blockout = new GameObject("Blockout");
+        GameObject doorsRoot = new GameObject("Doors");
+
+        // Exterior walls
+        Wall(blockout, true, 0f, 0f, 12f, new[] { 3f }, wallM);
+        Wall(blockout, true, 11f, 0f, 12f, new float[0], wallM);
+        Wall(blockout, false, 0f, 0f, 11f, new float[0], wallM);
+        Wall(blockout, false, 12f, 0f, 11f, new float[0], wallM);
+        // Interior walls
+        Wall(blockout, false, 6f, 0f, 5f, new[] { 2.5f }, wallM);              // living | kitchen
+        Wall(blockout, true, 5f, 0f, 12f, new[] { 3f, 9f }, wallM);            // rooms | corridor
+        Wall(blockout, true, 7f, 0f, 12f, new[] { 2.5f, 6.75f, 10.25f }, wallM);
+        Wall(blockout, false, 5f, 7f, 11f, new float[0], wallM);               // bedroom | pantry
+        Wall(blockout, false, 8.5f, 7f, 11f, new float[0], wallM);             // pantry | grandfather's room
+
+        Box("Floor", new Vector3(6f, -0.1f, 5.5f), new Vector3(12.4f, 0.2f, 11.4f), floorM, blockout.transform).isStatic = true;
+        Box("Ceiling", new Vector3(6f, 2.7f, 5.5f), new Vector3(12.4f, 0.2f, 11.4f), ceilM, blockout.transform).isStatic = true;
+
+        MakeDoor(doorsRoot, doorM, "Door_Front", 0f, 3f, true, null, "Locked");
+        MakeDoor(doorsRoot, doorM, "Door_Bedroom", 7f, 2.5f, false, null, "Locked");
+        MakeDoor(doorsRoot, doorM, "Door_Pantry", 7f, 6.75f, true, keyItem, "Locked - needs a key");
+        MakeDoor(doorsRoot, doorM, "Door_Grandfather", 7f, 10.25f, false, null, "Locked");
+
+        EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        Debug.Log("[Zemheri] House blockout built.");
+    }
+
+    // ---------- helpers ----------
+
+    public static void SetProp(UnityEngine.Object target, string prop, object val)
+    {
+        SerializedObject so = new SerializedObject(target);
+        SerializedProperty sp = so.FindProperty(prop);
+        if (sp == null) { Debug.LogError("No property " + prop + " on " + target.GetType().Name); return; }
+        if (val is string) sp.stringValue = (string)val;
+        else if (val is bool) sp.boolValue = (bool)val;
+        else if (val is float) sp.floatValue = (float)val;
+        else if (val is int) sp.intValue = (int)val;
+        else if (val is Vector3) sp.vector3Value = (Vector3)val;
+        else if (val == null || val is UnityEngine.Object) sp.objectReferenceValue = (UnityEngine.Object)val;
+        so.ApplyModifiedProperties();
+    }
+
+    public static Material Mat(string name, Color c, float smooth)
+    {
+        string path = MatDir + name + ".mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null)
+        {
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            AssetDatabase.CreateAsset(m, path);
+        }
+        m.SetColor("_BaseColor", c);
+        m.SetFloat("_Smoothness", smooth);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    public static Material LoadMat(string name) => AssetDatabase.LoadAssetAtPath<Material>(MatDir + name + ".mat");
+
+    public static NoteData MakeNote(string file, string title, string body)
+    {
+        string path = NoteDir + file + ".asset";
+        NoteData n = AssetDatabase.LoadAssetAtPath<NoteData>(path);
+        if (n == null) { n = ScriptableObject.CreateInstance<NoteData>(); AssetDatabase.CreateAsset(n, path); }
+        SetProp(n, "_title", title);
+        SetProp(n, "_body", body);
+        return n;
+    }
+
+    public static ItemData MakeItem(string file, string display, string desc)
+    {
+        string path = ItemDir + file + ".asset";
+        ItemData it = AssetDatabase.LoadAssetAtPath<ItemData>(path);
+        if (it == null) { it = ScriptableObject.CreateInstance<ItemData>(); AssetDatabase.CreateAsset(it, path); }
+        SetProp(it, "_id", file);
+        SetProp(it, "_displayName", display);
+        SetProp(it, "_description", desc);
+        return it;
+    }
+
+    public static GameObject Box(string name, Vector3 pos, Vector3 size, Material mat, Transform parent)
+    {
+        GameObject g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        g.name = name;
+        g.transform.SetParent(parent, false);
+        g.transform.localPosition = pos;
+        g.transform.localScale = size;
+        g.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        return g;
+    }
+
+    private static void Wall(GameObject root, bool alongX, float fixedC, float a, float b, float[] gaps, Material mat)
+    {
+        List<float> gs = new List<float>(gaps);
+        gs.Sort();
+        float cur = a;
+        int idx = 0;
+        foreach (float g in gs)
+        {
+            Segment(root, alongX, fixedC, cur, g - DoorWidth * 0.5f, mat, ref idx);
+            float lh = WallHeight - DoorHeight;
+            Vector3 lp = alongX ? new Vector3(g, DoorHeight + lh * 0.5f, fixedC) : new Vector3(fixedC, DoorHeight + lh * 0.5f, g);
+            Vector3 ls = alongX ? new Vector3(DoorWidth, lh, WallThickness) : new Vector3(WallThickness, lh, DoorWidth);
+            Box("Lintel_" + (idx++), lp, ls, mat, root.transform).isStatic = true;
+            cur = g + DoorWidth * 0.5f;
+        }
+        Segment(root, alongX, fixedC, cur, b, mat, ref idx);
+    }
+
+    private static void Segment(GameObject root, bool alongX, float fixedC, float s, float e, Material mat, ref int idx)
+    {
+        if (e - s < 0.01f) return;
+        float mid = (s + e) * 0.5f, len = e - s;
+        Vector3 pos = alongX ? new Vector3(mid, WallHeight * 0.5f, fixedC) : new Vector3(fixedC, WallHeight * 0.5f, mid);
+        Vector3 size = alongX ? new Vector3(len, WallHeight, WallThickness) : new Vector3(WallThickness, WallHeight, len);
+        Box("Wall_" + (alongX ? "X" : "Z") + fixedC + "_" + (idx++), pos, size, mat, root.transform).isStatic = true;
+    }
+
+    // Door in a wall running along X: hinge sits half a door width before the gap centre.
+    private static void MakeDoor(GameObject root, Material mat, string name, float z, float gapX, bool locked, ItemData key, string lockedPrompt)
+    {
+        GameObject pivot = new GameObject(name);
+        pivot.transform.SetParent(root.transform, false);
+        pivot.transform.position = new Vector3(gapX - 0.5f, 0f, z);
+        Box("Mesh", new Vector3(0.47f, DoorHeight * 0.5f, 0f), new Vector3(0.94f, DoorHeight, 0.06f), mat, pivot.transform);
+        Door d = pivot.AddComponent<Door>();
+        SetProp(d, "_locked", locked);
+        SetProp(d, "_requiredKey", key);
+        SetProp(d, "_lockedPrompt", lockedPrompt);
+    }
+
+    private static void DestroyIfExists(string name)
+    {
+        GameObject g = GameObject.Find(name);
+        if (g != null) UnityEngine.Object.DestroyImmediate(g);
+    }
+
+    private static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path)) return;
+        string parent = System.IO.Path.GetDirectoryName(path).Replace("\\", "/");
+        AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
+    }
+}
