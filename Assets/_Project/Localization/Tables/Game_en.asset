@@ -685,6 +685,182 @@ MonoBehaviour:
     m_Localized: Somewhere in the house, a baby is crying. There is no baby here.
     m_Metadata:
       m_Items: []
+  - m_Id: 48669209387008
+    m_Localized: Case file updated (J)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358528
+    m_Localized: 'J: close    Left / Right: switch page'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358529
+    m_Localized: WHY DID GRANDFATHER HIDE FOR FORTY YEARS?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358530
+    m_Localized: WHAT HAPPENED TO YUSUF?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358531
+    m_Localized: WHAT WILL IT ASK ME - AND WHAT MUST I ANSWER?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358532
+    m_Localized: VILLAGE CARDS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358533
+    m_Localized: "H\xFCsrev left rules in his notebook: keep the stove burning, never answer a voice at the door. He never told anyone why."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358534
+    m_Localized: 'A torn page: forty years ago he gave "the wrong answer" when something asked his name.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358535
+    m_Localized: It strikes with an iron comb, and uses yours if it finds one lying out. He hid them all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358536
+    m_Localized: Every comb is locked in the kitchen chest. Whatever waits outside cannot use them now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358537
+    m_Localized: The power fails on the seventh night, he says. Kuymak at the threshold feeds it so it will not come in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358538
+    m_Localized: I fed it at the threshold. The bowl was taken and the night went on without it crossing the door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358539
+    m_Localized: "When it asked his name, H\xFCsrev said his brother's: \"Yusuf\". He says he never meant to."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358540
+    m_Localized: "It took Yusuf before H\xFCsrev's eyes. The village says he froze, and H\xFCsrev let them say it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358541
+    m_Localized: Every winter since, it comes back to the door and asks again. It wants the right name.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358542
+    m_Localized: 'Village register: Yusuf, lost in the zemheri, not found. No grave was dug.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358543
+    m_Localized: 'A photograph of two boys at the edge of a snowfield. On the back: "We did not come from this house."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358544
+    m_Localized: "Its first question is the name. Grandfather's last page: the name to give is his own, H\xFCsrev. The debt is his."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358545
+    m_Localized: '"Where do you come from?" The photograph''s back says it: out of the snow.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358546
+    m_Localized: "\"Where are you going?\" The register's margin: H\xFCsrev will not rest until his brother is home."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358547
+    m_Localized: "H\xFCsrev"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358548
+    m_Localized: My grandfather. He kept this house through forty winters alone and told no one why.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358549
+    m_Localized: Yusuf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358550
+    m_Localized: "H\xFCsrev's younger brother. The village says he froze in a storm, long ago."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358551
+    m_Localized: Mother
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358552
+    m_Localized: She is in the city; the phone barely reaches here. Hers was the first voice at the door, and she was never here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358553
+    m_Localized: "G\xFCls\xFCm Nine"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358554
+    m_Localized: The neighbour who washed grandfather. She left before dark and would not look at the east window.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358555
+    m_Localized: Zemheri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358556
+    m_Localized: The hardest stretch of winter. The old people say what sleeps all year walks then.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358557
+    m_Localized: Karakoncolos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358558
+    m_Localized: A winter spirit of Anatolian lore. It stands at the door and calls a household by name, in the voices they love.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358559
+    m_Localized: The Iron Comb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358560
+    m_Localized: Old houses hid their wool combs when zemheri began. It is said it strikes with one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358561
+    m_Localized: Kuymak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358562
+    m_Localized: Cornmeal, butter and cheese, set at the threshold on the coldest nights.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358563
+    m_Localized: The Pantry Key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358564
+    m_Localized: Kept in the kitchen drawer. Grandfather wrote down where, as if he expected a stranger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358565
+    m_Localized: The Oil Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358566
+    m_Localized: When the power fails, this and the stove are all the light there is.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669234552832
+    m_Localized: The Stove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669234552833
+    m_Localized: It has not gone out in forty winters. Whatever is outside seems to know when it does.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669234552834
+    m_Localized: The Threshold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669234552835
+    m_Localized: Forty scratches on the doorframe, one for each winter he counted.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

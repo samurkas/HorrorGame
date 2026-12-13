@@ -20,14 +20,14 @@ public static class Phase4Builder
 
     // ---------- UI helpers ----------
 
-    private static RectTransform Stretch(GameObject go)
+    public static RectTransform Stretch(GameObject go)
     {
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
         return rt;
     }
 
-    private static GameObject Panel(Transform parent, string name, Color color)
+    public static GameObject Panel(Transform parent, string name, Color color)
     {
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
         go.transform.SetParent(parent, false);
@@ -37,7 +37,7 @@ public static class Phase4Builder
     }
 
     /// <summary>A localized label (LocText) anchored in the middle of its parent.</summary>
-    private static TextMeshProUGUI Label(Transform parent, string name, string key, float size, TextAlignmentOptions align, Vector2 pos, Vector2 rect)
+    public static TextMeshProUGUI Label(Transform parent, string name, string key, float size, TextAlignmentOptions align, Vector2 pos, Vector2 rect)
     {
         TextMeshProUGUI t = Phase2Builder.MakeHudText(parent, name, size, align, new Vector2(0.5f, 0.5f), pos, rect);
         t.color = new Color(0.92f, 0.9f, 0.86f, 1f);

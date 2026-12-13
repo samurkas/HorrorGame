@@ -14,6 +14,7 @@ public class NoteInteractable : MonoBehaviour, IInteractable
     public void Interact(PlayerInteractor interactor)
     {
         if (_note != null && _reader != null) _reader.Show(_note);
+        if (_note != null) GameFlags.Set("note_" + _note.name);   // feeds the case file
         GameFlags.Set(_flagOnRead);
     }
 }

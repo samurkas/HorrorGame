@@ -193,3 +193,48 @@ tut.interact | Look at things and press E to use them | Bir şeye bakıp E'ye ba
 tut.cold | You are getting cold. Stay near the stove and keep it burning | Üşüyorsun. Ocağa yakın dur ve yanık tut
 # ---- Baby cry ----
 sys.baby | Somewhere in the house, a baby is crying. There is no baby here. | Evin bir yerinde bir bebek ağlıyor. Bu evde bebek yok.
+# ---- Case file (Dava Defteri) ----
+ui.journal_updated | Case file updated (J) | Dava defteri güncellendi (J)
+case.footer | J: close    Left / Right: switch page | J: kapat    Sol / Sağ: sayfa değiştir
+case.tab.q1 | WHY DID GRANDFATHER HIDE FOR FORTY YEARS? | DEDEM KIRK YIL NEDEN SAKLANDI?
+case.tab.q2 | WHAT HAPPENED TO YUSUF? | YUSUF'A NE OLDU?
+case.tab.q3 | WHAT WILL IT ASK ME - AND WHAT MUST I ANSWER? | BANA NE SORACAK - NE CEVAP VERMELİYİM?
+case.tab.cards | VILLAGE CARDS | KÖY KARTLARI
+case.c1 | Hüsrev left rules in his notebook: keep the stove burning, never answer a voice at the door. He never told anyone why. | Hüsrev defterine kurallar bırakmış: ocak sönmesin, kapıdaki sese cevap verme. Nedenini kimseye söylememiş.
+case.c2 | A torn page: forty years ago he gave "the wrong answer" when something asked his name. | Yırtık bir sayfa: kırk yıl önce, biri adını sorduğunda "yanlış cevabı" vermiş.
+case.c3 | It strikes with an iron comb, and uses yours if it finds one lying out. He hid them all. | Demir tarakla vurur; ortada bir tarak bulursa seninkini kullanır. Hepsini saklamış.
+case.c4 | Every comb is locked in the kitchen chest. Whatever waits outside cannot use them now. | Bütün taraklar mutfaktaki sandıkta kilitli. Dışarıdaki artık onları kullanamaz.
+case.c5 | The power fails on the seventh night, he says. Kuymak at the threshold feeds it so it will not come in. | Yedinci gece elektrik gider, diyor. Eşikteki kuymak onu doyurur, içeri girmez.
+case.c6 | I fed it at the threshold. The bowl was taken and the night went on without it crossing the door. | Eşikte besledim. Kâse alındı ve gece, o kapıyı geçmeden devam etti.
+case.c7 | When it asked his name, Hüsrev said his brother's: "Yusuf". He says he never meant to. | Adını sorduğunda Hüsrev kardeşinin adını söylemiş: "Yusuf". Söylemek istemediğini yazıyor.
+case.c8 | It took Yusuf before Hüsrev's eyes. The village says he froze, and Hüsrev let them say it. | Yusuf'u Hüsrev'in gözü önünde almış. Köy "dondu" der, Hüsrev de söylemelerine izin vermiş.
+case.c9 | Every winter since, it comes back to the door and asks again. It wants the right name. | O günden beri her kış kapıya gelip yeniden soruyor. Doğru adı istiyor.
+case.c10 | Village register: Yusuf, lost in the zemheri, not found. No grave was dug. | Köy kaydı: Yusuf, zemheride kayıp, bulunamadı. Mezar kazılmadı.
+case.c11 | A photograph of two boys at the edge of a snowfield. On the back: "We did not come from this house." | Kar tarlasının kenarında iki oğlan çocuğu fotoğrafı. Arkasında: "Biz bu evden gelmedik."
+case.c12 | Its first question is the name. Grandfather's last page: the name to give is his own, Hüsrev. The debt is his. | İlk soru ad. Dedenin son sayfası: verilecek ad onun kendi adı, Hüsrev. Borç onundur.
+case.c13 | "Where do you come from?" The photograph's back says it: out of the snow. | "Nereden geliyorsun?" Fotoğrafın arkası söylüyor: karın içinden.
+case.c14 | "Where are you going?" The register's margin: Hüsrev will not rest until his brother is home. | "Nereye gidiyorsun?" Kayıt kenarı: Hüsrev kardeşi eve dönene dek rahat etmeyecek.
+card.husrev.title | Hüsrev | Hüsrev
+card.husrev.body | My grandfather. He kept this house through forty winters alone and told no one why. | Dedem. Kırk kışı bu evde tek başına geçirdi, nedenini kimseye söylemedi.
+card.yusuf.title | Yusuf | Yusuf
+card.yusuf.body | Hüsrev's younger brother. The village says he froze in a storm, long ago. | Hüsrev'in küçük kardeşi. Köy, çok önce bir tipide donduğunu söyler.
+card.anne.title | Mother | Anne
+card.anne.body | She is in the city; the phone barely reaches here. Hers was the first voice at the door, and she was never here. | Şehirde; telefon buraya zor çekiyor. Kapıdaki ilk ses onunkiydi ve o hiç burada değildi.
+card.gulsum.title | Gülsüm Nine | Gülsüm Nine
+card.gulsum.body | The neighbour who washed grandfather. She left before dark and would not look at the east window. | Dedemi yıkayan komşu. Hava kararmadan gitti ve doğu penceresine bakmadı.
+card.zemheri.title | Zemheri | Zemheri
+card.zemheri.body | The hardest stretch of winter. The old people say what sleeps all year walks then. | Kışın en sert zamanı. Yaşlılar, yıl boyu uyuyanın o zaman yürüdüğünü söyler.
+card.karakoncolos.title | Karakoncolos | Karakoncolos
+card.karakoncolos.body | A winter spirit of Anatolian lore. It stands at the door and calls a household by name, in the voices they love. | Anadolu inanışında bir kış ruhu. Kapıda durur, evdekileri sevdikleri seslerle adlarıyla çağırır.
+card.comb.title | The Iron Comb | Demir Tarak
+card.comb.body | Old houses hid their wool combs when zemheri began. It is said it strikes with one. | Eski evler zemheri başlayınca yün taraklarını saklardı. Onunla vurduğu söylenir.
+card.kuymak.title | Kuymak | Kuymak
+card.kuymak.body | Cornmeal, butter and cheese, set at the threshold on the coldest nights. | Mısır unu, tereyağı ve peynir; en soğuk gecelerde eşiğe bırakılır.
+card.key.title | The Pantry Key | Kiler Anahtarı
+card.key.body | Kept in the kitchen drawer. Grandfather wrote down where, as if he expected a stranger. | Mutfak çekmecesinde duruyor. Dedem yerini yazmış; sanki bir yabancı gelecekmiş gibi.
+card.lamp.title | The Oil Lamp | Gaz Lambası
+card.lamp.body | When the power fails, this and the stove are all the light there is. | Elektrik gidince tek ışık bu ve ocak.
+card.stove.title | The Stove | Ocak
+card.stove.body | It has not gone out in forty winters. Whatever is outside seems to know when it does. | Kırk kıştır sönmedi. Dışarıdaki, söndüğünü bilir gibi.
+card.threshold.title | The Threshold | Eşik
+card.threshold.body | Forty scratches on the doorframe, one for each winter he counted. | Kapı pervazında kırk çizik; saydığı her kış için bir tane.

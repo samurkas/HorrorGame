@@ -623,6 +623,182 @@ MonoBehaviour:
     m_Key: sys.baby
     m_Metadata:
       m_Items: []
+  - m_Id: 48669209387008
+    m_Key: ui.journal_updated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358528
+    m_Key: case.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358529
+    m_Key: case.tab.q1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358530
+    m_Key: case.tab.q2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358531
+    m_Key: case.tab.q3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358532
+    m_Key: case.tab.cards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358533
+    m_Key: case.c1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358534
+    m_Key: case.c2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358535
+    m_Key: case.c3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358536
+    m_Key: case.c4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358537
+    m_Key: case.c5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358538
+    m_Key: case.c6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358539
+    m_Key: case.c7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358540
+    m_Key: case.c8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358541
+    m_Key: case.c9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358542
+    m_Key: case.c10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358543
+    m_Key: case.c11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358544
+    m_Key: case.c12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358545
+    m_Key: case.c13
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358546
+    m_Key: case.c14
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358547
+    m_Key: card.husrev.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358548
+    m_Key: card.husrev.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358549
+    m_Key: card.yusuf.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358550
+    m_Key: card.yusuf.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358551
+    m_Key: card.anne.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358552
+    m_Key: card.anne.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358553
+    m_Key: card.gulsum.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358554
+    m_Key: card.gulsum.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358555
+    m_Key: card.zemheri.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358556
+    m_Key: card.zemheri.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358557
+    m_Key: card.karakoncolos.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358558
+    m_Key: card.karakoncolos.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358559
+    m_Key: card.comb.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358560
+    m_Key: card.comb.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358561
+    m_Key: card.kuymak.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358562
+    m_Key: card.kuymak.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358563
+    m_Key: card.key.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358564
+    m_Key: card.key.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358565
+    m_Key: card.lamp.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669230358566
+    m_Key: card.lamp.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669234552832
+    m_Key: card.stove.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669234552833
+    m_Key: card.stove.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669234552834
+    m_Key: card.threshold.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48669234552835
+    m_Key: card.threshold.body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -30,6 +30,7 @@ public static class Phase5Builder
         P(hints, "_hud", hud.GetComponent<HudMessages>());
         P(hints, "_cold", player.GetComponent<ColdSystem>());
         BuildExterior();
+        MysteryBuilder.Build();
         Debug.Log("[Zemheri] Phase 5 polish built.");
     }
 
