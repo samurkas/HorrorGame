@@ -1263,6 +1263,10 @@ MonoBehaviour:
     m_Key: ui.phone_call_mother
     m_Metadata:
       m_Items: []
+  - m_Id: 80284862111744
+    m_Key: phone.landline_ring
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

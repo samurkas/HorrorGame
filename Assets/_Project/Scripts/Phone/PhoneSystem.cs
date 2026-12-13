@@ -12,6 +12,7 @@ public enum PhoneState { Idle, Ringing, Talking }
 /// </summary>
 public class PhoneSystem : MonoBehaviour, IInteractable
 {
+    [SerializeField] private PlayerInputReader _input;
     [SerializeField] private HudMessages _hud;
     [SerializeField] private HandsRig _hands;
     [SerializeField] private NightManager _night;
@@ -32,6 +33,10 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     private Vector3 _handsetRest;
     private Quaternion _handsetRestRot;
 
+    private bool _screenOn;
+
+    /// <summary>True while the mobile phone screen is raised (Phone key).</summary>
+    public bool ScreenOn => _screenOn || _state != PhoneState.Idle;
     public PhoneState State => _state;
     public bool Busy => _state == PhoneState.Ringing || _state == PhoneState.Talking;
     public PhoneCallData CurrentCall => _current;
@@ -57,6 +62,10 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         s.dopplerLevel = 0f;
         return s;
     }
+
+    private void OnEnable() { if (_input != null) _input.PhonePressed += OnPhoneKey; }
+    private void OnDisable() { if (_input != null) _input.PhonePressed -= OnPhoneKey; }
+    private void OnPhoneKey() => _screenOn = !_screenOn;
 
     private void Update()
     {

@@ -1252,7 +1252,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999430
-    m_Localized: No signal. Try near the front door
+    m_Localized: No signal. Only the landline works
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999431
@@ -1349,6 +1349,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 76669627916289
     m_Localized: Call mother
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80284862111744
+    m_Localized: The landline is ringing
     m_Metadata:
       m_Items: []
   references:

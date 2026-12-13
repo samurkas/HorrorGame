@@ -1167,7 +1167,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999430
-    m_Localized: "\xC7ekim yok. \xD6n kap\u0131n\u0131n yan\u0131n\u0131 dene"
+    m_Localized: "\xC7ekim yok. Yaln\u0131zca sabit telefon \xE7al\u0131\u015F\u0131yor"
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999431
@@ -1264,6 +1264,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 76669627916289
     m_Localized: Annemi ara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80284862111744
+    m_Localized: "Sabit telefon \xE7al\u0131yor"
     m_Metadata:
       m_Items: []
   references:

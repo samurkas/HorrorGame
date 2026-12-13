@@ -115,7 +115,7 @@ public static class Phase6Builder
 
         // ---------- Components ----------
         PhoneSystem phone = BuildLandline();
-        P(phone, "_hud", messages); P(phone, "_hands", hands); P(phone, "_night", nights);
+        P(phone, "_input", input); P(phone, "_hud", messages); P(phone, "_hands", hands); P(phone, "_night", nights);
         P(phone, "_director", director); P(phone, "_doorVoice", doorVoice); P(phone, "_checkCall", check);
         P(phone, "_handset", phone.transform.parent.Find("Handset"));
         P(director, "_phone", phone);
@@ -125,6 +125,7 @@ public static class Phase6Builder
         P(tension, "_flashlight", flash); P(tension, "_hands", hands); P(tension, "_doorVoice", doorVoice); P(tension, "_phone", phone);
         P(tension, "_input", input);
 
+        BuildPhoneUi(hud.transform, phone, nights);
         BuildStalker(horror, player, cold, stove, hands, messages, tension);
 
         AssetDatabase.SaveAssets();
@@ -133,6 +134,50 @@ public static class Phase6Builder
     }
 
     // ---------- Scene ----------
+
+    private static void BuildPhoneUi(Transform hud, PhoneSystem phone, NightManager nights)
+    {
+        GameObject panel = new GameObject("PhonePanel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(PhoneUI));
+        panel.transform.SetParent(hud, false);
+        RectTransform rt = panel.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
+        rt.pivot = new Vector2(1f, 0f);
+        rt.anchoredPosition = new Vector2(-40f, 40f);
+        rt.sizeDelta = new Vector2(320f, 150f);
+        Image bg = panel.GetComponent<Image>();
+        bg.color = new Color(0.03f, 0.05f, 0.08f, 0.82f);
+        bg.raycastTarget = false;
+
+        TextMeshProUGUI clock = Phase2Builder.MakeHudText(panel.transform, "Clock", 30f, TextAlignmentOptions.Left, new Vector2(0f, 1f), new Vector2(90f, -45f), new Vector2(150f, 40f));
+        clock.color = new Color(0.8f, 0.95f, 1f, 1f);
+        TextMeshProUGUI title = Phase2Builder.MakeHudText(panel.transform, "Caller", 34f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(300f, 44f));
+        title.color = Color.white;
+        TextMeshProUGUI status = Phase2Builder.MakeHudText(panel.transform, "Status", 22f, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(300f, 60f));
+        status.color = new Color(0.7f, 0.85f, 0.95f, 0.9f);
+
+        Image[] bars = new Image[4];
+        for (int i = 0; i < 4; i++)
+        {
+            GameObject b = new GameObject("Bar" + i, typeof(RectTransform), typeof(Image));
+            b.transform.SetParent(panel.transform, false);
+            RectTransform br = b.GetComponent<RectTransform>();
+            br.anchorMin = br.anchorMax = new Vector2(1f, 1f);
+            br.pivot = new Vector2(1f, 0f);
+            br.anchoredPosition = new Vector2(-24f - (3 - i) * 20f, -52f);
+            br.sizeDelta = new Vector2(14f, 12f + i * 7f);
+            b.GetComponent<Image>().raycastTarget = false;
+            bars[i] = b.GetComponent<Image>();
+        }
+
+        PhoneUI ui = panel.GetComponent<PhoneUI>();
+        P(ui, "_phone", phone); P(ui, "_night", nights); P(ui, "_group", panel.GetComponent<CanvasGroup>());
+        P(ui, "_clock", clock); P(ui, "_title", title); P(ui, "_status", status);
+        SerializedObject so = new SerializedObject(ui);
+        SerializedProperty arr = so.FindProperty("_bars");
+        arr.arraySize = bars.Length;
+        for (int i = 0; i < bars.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = bars[i];
+        so.ApplyModifiedProperties();
+    }
 
     private static void BuildStalker(GameObject horror, GameObject player, ColdSystem cold, Stove stove, HandsRig hands, HudMessages hud, TensionDirector tension)
     {

@@ -337,7 +337,7 @@ phone.incoming | Incoming call - press T | Gelen arama - T'ye bas
 phone.connected | Connected | Bağlı
 phone.weak | Weak signal... | Çekim zayıf...
 phone.redial | Call dropped - press T near a signal to call back | Arama koptu - çekim olan yerde T'ye bas
-phone.nosignal | No signal. Try near the front door | Çekim yok. Ön kapının yanını dene
+phone.nosignal | No signal. Only the landline works | Çekim yok. Yalnızca sabit telefon çalışıyor
 phone.dropped | The line drops. | Hat koptu.
 phone.missed | The phone stops ringing. | Telefon susar.
 tut.phone | The phone is ringing somewhere in the house. Follow the sound and press E to answer | Evin bir yerinde telefon çalıyor. Sesi takip et, açmak için E'ye bas
@@ -362,3 +362,4 @@ sys.stalker | Far out in the snow, something is walking toward the house. | Karl
 ui.phone_answer | Answer the phone | Telefonu aç
 ui.phone_hangup | Hang up | Telefonu kapat
 ui.phone_call_mother | Call mother | Annemi ara
+phone.landline_ring | The landline is ringing | Sabit telefon çalıyor
