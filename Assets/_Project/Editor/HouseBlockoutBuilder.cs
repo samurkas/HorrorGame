@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -28,11 +29,11 @@ public static class HouseBlockoutBuilder
         EnsureFolder("Assets/_Project/ScriptableObjects/Notes");
         EnsureFolder("Assets/_Project/ScriptableObjects/Items");
 
-        Material wallM = Mat("Blockout_Wall", new Color(0.55f, 0.53f, 0.5f), 0.1f);
-        Material floorM = Mat("Blockout_Floor", new Color(0.22f, 0.17f, 0.12f), 0.2f);
-        Material ceilM = Mat("Blockout_Ceiling", new Color(0.4f, 0.38f, 0.36f), 0.05f);
-        Material doorM = Mat("Blockout_Door", new Color(0.28f, 0.19f, 0.11f), 0.15f);
-        Mat("Blockout_Furniture", new Color(0.32f, 0.23f, 0.15f), 0.15f);
+        Material wallM = MatTex("Blockout_Wall", "worn_plaster_wall", 2f, new Color(0.8f, 0.78f, 0.74f), 0.1f);
+        Material floorM = MatTex("Blockout_Floor", "old_wooden_floor_02", 2f, new Color(0.7f, 0.68f, 0.65f), 0.2f);
+        Material ceilM = MatTex("Blockout_Ceiling", "weathered_planks", 2f, new Color(0.55f, 0.52f, 0.5f), 0.1f);
+        Material doorM = MatTex("Blockout_Door", "dark_wood", 1f, new Color(0.85f, 0.8f, 0.75f), 0.15f);
+        MatTex("Blockout_Furniture", "wood_table_worn", 1f, new Color(0.8f, 0.76f, 0.7f), 0.15f);
         Mat("Blockout_Stove", new Color(0.1f, 0.1f, 0.11f), 0.3f);
         Mat("Blockout_Paper", new Color(0.8f, 0.75f, 0.6f), 0.05f);
         Mat("Blockout_Key", new Color(0.8f, 0.65f, 0.2f), 0.6f);
@@ -132,13 +133,97 @@ public static class HouseBlockoutBuilder
         return it;
     }
 
+    // Meters covered by one texture tile (walls, floor and ceiling use big tiles; everything else 1 m).
+    private static float TileFor(string matName)
+    {
+        switch (matName)
+        {
+            case "Blockout_Wall":
+            case "Blockout_Floor":
+            case "Blockout_Ceiling":
+                return 2f;
+            default:
+                return 1f;
+        }
+    }
+
+    private const string GenMeshDir = "Assets/_Project/Models/Generated/";
+
+    /// <summary>URP Lit material using a Poly Haven texture set (diffuse + GL normal map).</summary>
+    public static Material MatTex(string name, string texId, float tileMeters, Color tint, float smooth)
+    {
+        string dir = "Assets/ThirdParty/PolyHaven/" + texId + "/";
+        Texture2D diff = ImportTexture(dir + texId + "_diff_2k.jpg", false);
+        Texture2D nor = ImportTexture(dir + texId + "_nor_2k.jpg", true);
+        Material m = Mat(name, tint, smooth);
+        m.SetTexture("_BaseMap", diff);
+        m.SetTexture("_BumpMap", nor);
+        m.SetFloat("_BumpScale", 1f);
+        m.EnableKeyword("_NORMALMAP");
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    private static Texture2D ImportTexture(string path, bool normal)
+    {
+        TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (ti == null) { Debug.LogError("Texture missing: " + path); return null; }
+        bool changed = false;
+        TextureImporterType want = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+        if (ti.textureType != want) { ti.textureType = want; changed = true; }
+        if (ti.anisoLevel != 8) { ti.anisoLevel = 8; changed = true; }
+        if (changed) ti.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    /// <summary>
+    /// Cube of an exact size with UVs measured in meters (so textures keep a constant scale on any
+    /// box). Meshes are cached as assets by size/tile so the scene references persistent meshes.
+    /// </summary>
+    private static Mesh BoxMesh(Vector3 size, float tile)
+    {
+        string key = string.Format(CultureInfo.InvariantCulture, "Box_{0:0.###}_{1:0.###}_{2:0.###}_t{3:0.###}", size.x, size.y, size.z, tile).Replace('.', 'p');
+        EnsureFolder("Assets/_Project/Models");
+        EnsureFolder("Assets/_Project/Models/Generated");
+        string path = GenMeshDir + key + ".asset";
+        Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (existing != null) return existing;
+
+        Mesh src = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+        Vector3[] v = src.vertices;
+        Vector3[] n = src.normals;
+        Vector2[] uv = new Vector2[v.Length];
+        for (int i = 0; i < v.Length; i++)
+        {
+            Vector3 p = new Vector3(v[i].x * size.x, v[i].y * size.y, v[i].z * size.z);
+            Vector3 an = new Vector3(Mathf.Abs(n[i].x), Mathf.Abs(n[i].y), Mathf.Abs(n[i].z));
+            Vector2 t = an.x > 0.5f ? new Vector2(p.z, p.y) : (an.y > 0.5f ? new Vector2(p.x, p.z) : new Vector2(p.x, p.y));
+            uv[i] = t / tile;
+            v[i] = p;
+        }
+        Mesh m = new Mesh();
+        m.name = key;
+        m.vertices = v;
+        m.normals = n;
+        m.tangents = src.tangents;
+        m.uv = uv;
+        m.triangles = src.triangles;
+        m.RecalculateBounds();
+        AssetDatabase.CreateAsset(m, path);
+        return m;
+    }
+
     public static GameObject Box(string name, Vector3 pos, Vector3 size, Material mat, Transform parent)
     {
+        float tile = mat != null ? TileFor(mat.name) : 1f;
         GameObject g = GameObject.CreatePrimitive(PrimitiveType.Cube);
         g.name = name;
         g.transform.SetParent(parent, false);
         g.transform.localPosition = pos;
-        g.transform.localScale = size;
+        g.GetComponent<MeshFilter>().sharedMesh = BoxMesh(size, tile);
+        BoxCollider bc = g.GetComponent<BoxCollider>();
+        bc.size = size;
+        bc.center = Vector3.zero;
         g.GetComponent<MeshRenderer>().sharedMaterial = mat;
         return g;
     }
