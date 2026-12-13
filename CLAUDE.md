@@ -46,7 +46,7 @@ Durum işaretlerini (☐ / ☑) her aşama bitince güncelle.
 - ☑ Atmosfer: sis, kar/tipi parçacıkları, URP post-processing, ortam sesleri
 
 **Aşama 3 — İçerik**
-- ☐ Asset'lerle gerçek ev (doku, mobilya, eşya)
+- ☑ Asset'lerle gerçek ev (doku, mobilya, eşya) — Poly Haven CC0 modelleri, `ModelDecorBuilder`
 - ☑ Defter/not sistemi ve hikâye metinleri (TR + EN)
 - ☑ Diyalog metinleri (`Docs/Lore/Diyaloglar.md`) ve ElevenLabs seslendirmesi (TR; EN sesler sonra)
 - ☑ Bulmacalar ve ritüeller (taraklar, kuymak, ocak)

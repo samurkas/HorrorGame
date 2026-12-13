@@ -9,6 +9,31 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | Dark Wood (2K PBR) | https://polyhaven.com/a/dark_wood | CC0 | Assets/ThirdParty/PolyHaven/dark_wood/ | Hayır |
 | Wood Table Worn (2K PBR) | https://polyhaven.com/a/wood_table_worn | CC0 | Assets/ThirdParty/PolyHaven/wood_table_worn/ | Hayır |
 | Weathered Planks (2K PBR) | https://polyhaven.com/a/weathered_planks | CC0 | Assets/ThirdParty/PolyHaven/weathered_planks/ | Hayır |
+| old_bed_frame (model, 1K PBR) | https://polyhaven.com/a/old_bed_frame | CC0 | Assets/ThirdParty/PolyHaven/old_bed_frame/ | Hayır |
+| painted_wooden_cabinet (model, 1K PBR) | https://polyhaven.com/a/painted_wooden_cabinet | CC0 | Assets/ThirdParty/PolyHaven/painted_wooden_cabinet/ | Hayır |
+| WoodenTable_02 (model, 1K PBR) | https://polyhaven.com/a/WoodenTable_02 | CC0 | Assets/ThirdParty/PolyHaven/WoodenTable_02/ | Hayır |
+| WoodenChair_01 (model, 1K PBR) | https://polyhaven.com/a/WoodenChair_01 | CC0 | Assets/ThirdParty/PolyHaven/WoodenChair_01/ | Hayır |
+| wooden_stool_01 (model, 1K PBR) | https://polyhaven.com/a/wooden_stool_01 | CC0 | Assets/ThirdParty/PolyHaven/wooden_stool_01/ | Hayır |
+| painted_wooden_nightstand (model, 1K PBR) | https://polyhaven.com/a/painted_wooden_nightstand | CC0 | Assets/ThirdParty/PolyHaven/painted_wooden_nightstand/ | Hayır |
+| wooden_barrels_01 (model, 1K PBR) | https://polyhaven.com/a/wooden_barrels_01 | CC0 | Assets/ThirdParty/PolyHaven/wooden_barrels_01/ | Hayır |
+| Barrel_02 (model, 1K PBR) | https://polyhaven.com/a/Barrel_02 | CC0 | Assets/ThirdParty/PolyHaven/Barrel_02/ | Hayır |
+| wooden_crate_01 (model, 1K PBR) | https://polyhaven.com/a/wooden_crate_01 | CC0 | Assets/ThirdParty/PolyHaven/wooden_crate_01/ | Hayır |
+| wooden_crate_02 (model, 1K PBR) | https://polyhaven.com/a/wooden_crate_02 | CC0 | Assets/ThirdParty/PolyHaven/wooden_crate_02/ | Hayır |
+| wooden_bucket_01 (model, 1K PBR) | https://polyhaven.com/a/wooden_bucket_01 | CC0 | Assets/ThirdParty/PolyHaven/wooden_bucket_01/ | Hayır |
+| wicker_basket_01 (model, 1K PBR) | https://polyhaven.com/a/wicker_basket_01 | CC0 | Assets/ThirdParty/PolyHaven/wicker_basket_01/ | Hayır |
+| wooden_broom (model, 1K PBR) | https://polyhaven.com/a/wooden_broom | CC0 | Assets/ThirdParty/PolyHaven/wooden_broom/ | Hayır |
+| wooden_axe (model, 1K PBR) | https://polyhaven.com/a/wooden_axe | CC0 | Assets/ThirdParty/PolyHaven/wooden_axe/ | Hayır |
+| wooden_ladder (model, 1K PBR) | https://polyhaven.com/a/wooden_ladder | CC0 | Assets/ThirdParty/PolyHaven/wooden_ladder/ | Hayır |
+| vintage_oil_lamp (model, 1K PBR) | https://polyhaven.com/a/vintage_oil_lamp | CC0 | Assets/ThirdParty/PolyHaven/vintage_oil_lamp/ | Hayır |
+| Lantern_01 (model, 1K PBR) | https://polyhaven.com/a/Lantern_01 | CC0 | Assets/ThirdParty/PolyHaven/Lantern_01/ | Hayır |
+| brass_pot_01 (model, 1K PBR) | https://polyhaven.com/a/brass_pot_01 | CC0 | Assets/ThirdParty/PolyHaven/brass_pot_01/ | Hayır |
+| jug_01 (model, 1K PBR) | https://polyhaven.com/a/jug_01 | CC0 | Assets/ThirdParty/PolyHaven/jug_01/ | Hayır |
+| wooden_bowl_01 (model, 1K PBR) | https://polyhaven.com/a/wooden_bowl_01 | CC0 | Assets/ThirdParty/PolyHaven/wooden_bowl_01/ | Hayır |
+| mantel_clock_01 (model, 1K PBR) | https://polyhaven.com/a/mantel_clock_01 | CC0 | Assets/ThirdParty/PolyHaven/mantel_clock_01/ | Hayır |
+| treasure_chest (model, 1K PBR) | https://polyhaven.com/a/treasure_chest | CC0 | Assets/ThirdParty/PolyHaven/treasure_chest/ | Hayır |
+| painted_wooden_chair_01 (model, 1K PBR) | https://polyhaven.com/a/painted_wooden_chair_01 | CC0 | Assets/ThirdParty/PolyHaven/painted_wooden_chair_01/ | Hayır |
+| painted_wooden_table (model, 1K PBR) | https://polyhaven.com/a/painted_wooden_table | CC0 | Assets/ThirdParty/PolyHaven/painted_wooden_table/ | Hayır |
+| painted_wooden_shelves (model, 1K PBR) | https://polyhaven.com/a/painted_wooden_shelves | CC0 | Assets/ThirdParty/PolyHaven/painted_wooden_shelves/ | Hayır |
 | Anne sesi: N01_DOOR_MOTHER_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Anne" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
 | Dede sesi: N07_DOOR_GRANDFATHER_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Dede" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
 | Karakoncolos sesi: N12_QUESTION_KARAKONCOLOS_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Karakoncolos" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |

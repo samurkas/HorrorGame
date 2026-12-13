@@ -111,7 +111,7 @@ Gerçek ev (daha fazla doku/mobilya/eşya), defter/not sistemi + Localization (T
 
 ---
 
-## Aşama 3 — İçerik (devam ediyor)
+## Aşama 3 — İçerik (tamamlandı)
 
 Plan: `Docs/Design/Plan_Asama3.md`
 
@@ -133,12 +133,13 @@ Plan: `Docs/Design/Plan_Asama3.md`
 - **Sesler (ElevenLabs, TR):** Dede ve Karakoncolos `Voice Design` ile tasarlandı (id'ler `Docs/Lore/Diyaloglar.md`).
 - Sahne kurulumu: `House Blockout` → `Player, Props and HUD` (Phase 2 + Phase 3 builder'ları zincirde).
 
+- **Asset'lerle gerçek ev:** 25 Poly Haven CC0 modeli (`Tools/Download-PolyHavenModel.ps1`, 1K) `ModelDecorBuilder` ile odalara yerleştirildi; materyaller URP Lit, çarpıştırıcılar kutu. Kullanılmayan indirmeler: `WoodenChair_01` (2,27 m), `wooden_barrels_01` (dağınık koleksiyon) — silinmesi onay bekliyor.
+
 ### Doğrulama (MCP, Play)
 Gece 3: 4 tarak toplanıp sandığa konunca `combs_locked` bayrağı set; bayrak yokken şafak → gece yeniden başlıyor,
 bayrakla → Gece 7. Gece 7: elektrik kesintisi, kuymak zinciri, eşiğe bırakma bayrağı. Rampa: oyuncu bodrum zeminine
 iniyor. Gece 12: üç soru doğru cevapla "Hüsrev" kartı. Console temiz. Not: Unity penceresi arka plandayken Play
 kareleri yavaş ilerler (`runInBackground` açıldı).
 
-### Henüz yapılmadı (Aşama 3'te kalan)
-- **Asset'lerle gerçek ev:** mobilya/eşya hâlâ küp tabanlı; Poly Haven CC0 modelleri sırada.
+### Henüz yapılmadı (Aşama 3 sonrası/isteğe bağlı)
 - EN sesler; gerçek ses efektleri (şimdilik sentez); Gece 7/11/12 ince ayar (insan testi).

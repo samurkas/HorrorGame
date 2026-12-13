@@ -421,6 +421,9 @@ public static class PlayerAndPropsBuilder
         HouseBlockoutBuilder.Box("Runner", new Vector3(6f, 0.011f, 6f), new Vector3(8f, 0.02f, 0.9f), darkRug, d).GetComponent<Collider>().enabled = false;
         HouseBlockoutBuilder.Box("Runner_Edge", new Vector3(6f, 0.013f, 6f), new Vector3(7.8f, 0.02f, 0.7f), creamRug, d).GetComponent<Collider>().enabled = false;
         HouseBlockoutBuilder.Box("Runner_Core", new Vector3(6f, 0.015f, 6f), new Vector3(7.6f, 0.02f, 0.5f), redRug, d).GetComponent<Collider>().enabled = false;
+
+        // Real (Poly Haven, CC0) models replace the matching primitive stand-ins
+        ModelDecorBuilder.Build(d);
     }
 
     // ---------- Atmosphere: fog + post-processing ----------
