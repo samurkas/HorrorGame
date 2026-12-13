@@ -27,6 +27,8 @@ public class NightManager : MonoBehaviour
     private bool _running;
 
     public NightData CurrentNight => _night;
+    /// <summary>Seconds into the current night (for logging).</summary>
+    public float NightSeconds => _clock;
     public float NightProgress => _night != null ? Mathf.Clamp01(_clock / _night.DurationSeconds) : 0f;
 
     private void Start()
@@ -37,6 +39,7 @@ public class NightManager : MonoBehaviour
         _cold.ColdMultiplier = _night.ColdMultiplier;
         foreach (NightOnly n in FindObjectsByType<NightOnly>(FindObjectsInactive.Include)) n.Apply(_night.NightNumber);
         _ambient.Storm = _night.StormStart;
+        PlaytestLog.Write("night_start", _night.NightNumber, 0f);
         StartCoroutine(Intro());
     }
 
@@ -63,7 +66,7 @@ public class NightManager : MonoBehaviour
         if (_clock >= _night.DurationSeconds)
         {
             _running = false;
-            if (MissingFlag()) { if (_ending != null) _ending.Trigger(_night.FailTitle, _night.FailBody); }
+            if (MissingFlag()) { PlaytestLog.Write("night_failed_missing_objective", _night.NightNumber, _clock); if (_ending != null) _ending.Trigger(_night.FailTitle, _night.FailBody); }
             else StartCoroutine(CompleteNight());
         }
     }
@@ -79,6 +82,7 @@ public class NightManager : MonoBehaviour
         yield return _hud.ShowCard(Loc.T(_night.Title) + " - " + Loc.T("#ui.survived"), Loc.T(_night.CompletedText) + (last ? "\n\n" + Loc.T("#ui.end_of_content") : string.Empty), 6f);
 
         SteamService.Unlock("NIGHT_" + _night.NightNumber);
+        PlaytestLog.Write("night_complete", _night.NightNumber, _clock);
         PlayerPrefs.SetInt(NightIndexKey, last ? 0 : index + 1);
         PlayerPrefs.Save();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

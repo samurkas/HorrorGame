@@ -166,3 +166,24 @@ Plan: `Docs/Design/Plan_Asama4.md`
 2. Steam görselleri, ekran görüntüleri, fragman.
 3. Build'i kendi makinende oynayıp FPS ölç (hedef 1080p/60), ince ayar ve hata listesi.
 4. İsteğe bağlı: EN sesler, gerçek ses efektleri, ana menü arka planı (şimdi düz renk).
+
+---
+
+## Faz 5 — Dikey dilim (devam ediyor)
+
+Plan: `Docs/Design/Plan_Asama5.md` (onaylı geliştirme önerisi: `.claude/plans/…`).
+
+### Yapıldı
+- `FootstepSystem` (zemine göre ahşap/taş/toprak; gerçek klipler Inspector'dan atanabilir, boşsa sentez). Play'de tetikleme doğrulandı.
+- `TutorialHints`: Gece 1'de yumuşak ipuçları (hareket, fener, etkileşim, soğuk); bayrak tabanlı, yeni oyunda yeniden çıkar.
+- `PlaytestLog`: `persistentDataPath/playtest_log.csv` (gece başı/sonu/başarısız/son).
+- `Phase5Builder` (`Zemheri/Build/Phase 5 Polish`, ana sahne kurulumuna zincirli).
+- İndirilenler (henüz sahnede değil): `snow_02` (doku), `fir_tree_01`, `pine_tree_01`, `dead_tree_trunk`, `fir_sapling_medium` (Poly Haven CC0).
+
+### Sırada
+1. Dış dünya: kar zemin (bodrum deliğini kapatmayacak şekilde 4 parça), ağaç halkası (yüksekliğe göre ölçek, iğne kartları için alfa-kesme materyali), uzak köy ışıkları.
+2. Işık bake + light probe; gerçek zamanlı ışık sayısını düşürme.
+3. Eller ve Karakoncolos görünümü (Blender MCP).
+4. Gerçek ses efektleri (Sonniss — İsmail indirir; ElevenLabs SFX — kredi onayıyla).
+5. Debug/hile menüsü.
+Not: oyun builder'ları yalnızca `House_Blockout` sahnesi açıkken çalıştırılmalı (ana menü sahnesindeyken çalıştırılırsa menü sahnesine nesne ekler; kaydetme).

@@ -34,6 +34,11 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | painted_wooden_chair_01 (model, 1K PBR) | https://polyhaven.com/a/painted_wooden_chair_01 | CC0 | Assets/ThirdParty/PolyHaven/painted_wooden_chair_01/ | Hayır |
 | painted_wooden_table (model, 1K PBR) | https://polyhaven.com/a/painted_wooden_table | CC0 | Assets/ThirdParty/PolyHaven/painted_wooden_table/ | Hayır |
 | painted_wooden_shelves (model, 1K PBR) | https://polyhaven.com/a/painted_wooden_shelves | CC0 | Assets/ThirdParty/PolyHaven/painted_wooden_shelves/ | Hayır |
+| snow_02 (Faz 5 dış dünya) | https://polyhaven.com/a/snow_02 | CC0 | Assets/ThirdParty/PolyHaven/snow_02/ | Hayır |
+| fir_tree_01 (Faz 5 dış dünya) | https://polyhaven.com/a/fir_tree_01 | CC0 | Assets/ThirdParty/PolyHaven/fir_tree_01/ | Hayır |
+| pine_tree_01 (Faz 5 dış dünya) | https://polyhaven.com/a/pine_tree_01 | CC0 | Assets/ThirdParty/PolyHaven/pine_tree_01/ | Hayır |
+| dead_tree_trunk (Faz 5 dış dünya) | https://polyhaven.com/a/dead_tree_trunk | CC0 | Assets/ThirdParty/PolyHaven/dead_tree_trunk/ | Hayır |
+| fir_sapling_medium (Faz 5 dış dünya) | https://polyhaven.com/a/fir_sapling_medium | CC0 | Assets/ThirdParty/PolyHaven/fir_sapling_medium/ | Hayır |
 | Anne sesi: N01_DOOR_MOTHER_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Anne" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
 | Dede sesi: N07_DOOR_GRANDFATHER_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Dede" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
 | Karakoncolos sesi: N12_QUESTION_KARAKONCOLOS_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Karakoncolos" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |

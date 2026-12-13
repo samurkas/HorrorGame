@@ -603,6 +603,22 @@ MonoBehaviour:
     m_Key: credits.body
     m_Metadata:
       m_Items: []
+  - m_Id: 34108497432576
+    m_Key: tut.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34108581318656
+    m_Key: tut.flashlight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34108581318657
+    m_Key: tut.interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34108581318658
+    m_Key: tut.cold
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

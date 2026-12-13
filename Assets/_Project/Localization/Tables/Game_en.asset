@@ -665,6 +665,22 @@ MonoBehaviour:
     m_Localized: "ZEMHERI\n\nDesign, code and story: \u0130smail Samurka\u015F\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices: AI-generated voice performances (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\n\nBuilt with Unity.\n\nThank you for playing."
     m_Metadata:
       m_Items: []
+  - m_Id: 34108497432576
+    m_Localized: 'Move: W A S D   Look: mouse   Run: Shift   Crouch: Ctrl'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34108581318656
+    m_Localized: 'The house is dark. Flashlight: F'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34108581318657
+    m_Localized: Look at things and press E to use them
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34108581318658
+    m_Localized: You are getting cold. Stay near the stove and keep it burning
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

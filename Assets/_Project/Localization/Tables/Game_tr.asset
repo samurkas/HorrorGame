@@ -606,6 +606,22 @@ MonoBehaviour:
     m_Localized: "ZEMHER\u0130\n\nTasar\u0131m, kod ve hik\xE2ye: \u0130smail Samurka\u015F\n\nAnadolu folklorundaki Karakoncolos inan\u0131\u015F\u0131ndan esinlenilmi\u015Ftir.\n\nSesler: Yapay zek\xE2 ile \xFCretilmi\u015F seslendirme (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\n\nUnity ile yap\u0131lm\u0131\u015Ft\u0131r.\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
     m_Metadata:
       m_Items: []
+  - m_Id: 34108497432576
+    m_Localized: "Y\xFCr\xFC: W A S D   Bak: fare   Ko\u015F: Shift   E\u011Fil: Ctrl"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34108581318656
+    m_Localized: "Ev karanl\u0131k. El feneri: F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34108581318657
+    m_Localized: "Bir \u015Feye bak\u0131p E'ye basarak kullan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34108581318658
+    m_Localized: "\xDC\u015F\xFCyorsun. Oca\u011Fa yak\u0131n dur ve yan\u0131k tut"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

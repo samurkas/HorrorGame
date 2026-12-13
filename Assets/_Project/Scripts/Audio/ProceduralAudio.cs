@@ -1,6 +1,8 @@
 using UnityEngine;
 
 /// <summary>Which built-in placeholder sound a scare action plays when no AudioClip is assigned.</summary>
+public enum FootstepSurface { Wood, Stone, Dirt }
+
 public enum ProceduralSound
 {
     None,
@@ -112,6 +114,28 @@ public static class ProceduralAudio
             d[i] = (tone * Mathf.Exp(-t * 6f) + rumble) * 0.9f;
         }
         return Make("proc_thump", d);
+    }
+
+    /// <summary>One footstep: a short low thud plus a surface-dependent texture. Different seeds give variants.</summary>
+    public static AudioClip Footstep(FootstepSurface surface, int seed)
+    {
+        float[] d = new float[(int)(0.28f * Rate)];
+        System.Random rng = new System.Random(seed * 31 + (int)surface);
+        float baseHz = surface == FootstepSurface.Stone ? 90f : surface == FootstepSurface.Wood ? 70f : 55f;
+        baseHz *= 0.92f + (float)rng.NextDouble() * 0.16f;
+        float lp = 0f;
+        float cutoff = surface == FootstepSurface.Stone ? 0.45f : surface == FootstepSurface.Wood ? 0.25f : 0.12f;
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = (float)i / Rate;
+            float thud = Mathf.Sin(2f * Mathf.PI * baseHz * t) * Mathf.Exp(-t * 28f);
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            lp += (noise - lp) * cutoff;
+            float texDecay = surface == FootstepSurface.Dirt ? 14f : 38f;
+            float tex = lp * Mathf.Exp(-t * texDecay) * (surface == FootstepSurface.Dirt ? 0.9f : 0.6f);
+            d[i] = (thud * 0.7f + tex) * 0.8f;
+        }
+        return Make("proc_step_" + surface + seed, d);
     }
 
     /// <summary>Slow scratching (nails or a comb dragged over wood).</summary>

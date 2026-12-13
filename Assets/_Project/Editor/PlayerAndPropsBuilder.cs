@@ -46,6 +46,14 @@ public static class PlayerAndPropsBuilder
         PlayerInteractor interactor = player.AddComponent<PlayerInteractor>();
         Inventory inv = player.AddComponent<Inventory>();
 
+        // Footsteps: 2D source on a child, driven by distance walked
+        GameObject stepGo = new GameObject("Footsteps");
+        stepGo.transform.SetParent(player.transform, false);
+        AudioSource stepSrc = stepGo.AddComponent<AudioSource>();
+        stepSrc.spatialBlend = 0f; stepSrc.playOnAwake = false;
+        FootstepSystem steps = player.AddComponent<FootstepSystem>();
+        P(steps, "_controller", fpc); P(steps, "_source", stepSrc);
+
         GameObject camRoot = new GameObject("CameraRoot");
         camRoot.transform.SetParent(player.transform, false);
         camRoot.transform.localPosition = new Vector3(0f, 1.55f, 0f);
@@ -211,6 +219,7 @@ public static class PlayerAndPropsBuilder
         Phase2Builder.Build();
         Phase3Builder.Build();
         Phase4Builder.BuildPause();
+        Phase5Builder.Build();
 
         // Build settings: this scene first
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/_Project/Scenes/House_Blockout.unity", true) };

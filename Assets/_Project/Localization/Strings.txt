@@ -185,3 +185,9 @@ pause.resume | Resume | Devam
 pause.menu | Main Menu | Ana Menü
 credits.title | Credits | Emeği Geçenler
 credits.body | ZEMHERI\n\nDesign, code and story: İsmail Samurkaş\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices: AI-generated voice performances (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\n\nBuilt with Unity.\n\nThank you for playing. | ZEMHERİ\n\nTasarım, kod ve hikâye: İsmail Samurkaş\n\nAnadolu folklorundaki Karakoncolos inanışından esinlenilmiştir.\n\nSesler: Yapay zekâ ile üretilmiş seslendirme (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\n\nUnity ile yapılmıştır.\n\nOynadığın için teşekkürler.
+
+# ---- Phase 5: tutorial hints ----
+tut.move | Move: W A S D   Look: mouse   Run: Shift   Crouch: Ctrl | Yürü: W A S D   Bak: fare   Koş: Shift   Eğil: Ctrl
+tut.flashlight | The house is dark. Flashlight: F | Ev karanlık. El feneri: F
+tut.interact | Look at things and press E to use them | Bir şeye bakıp E'ye basarak kullan
+tut.cold | You are getting cold. Stay near the stove and keep it burning | Üşüyorsun. Ocağa yakın dur ve yanık tut

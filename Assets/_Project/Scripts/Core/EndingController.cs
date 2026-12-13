@@ -33,6 +33,8 @@ public class EndingController : MonoBehaviour
     public void Trigger(string title, string body, bool resetProgress = false)
     {
         if (_running) return;
+        NightManager nm = FindAnyObjectByType<NightManager>();
+        PlaytestLog.Write("ending", nm != null && nm.CurrentNight != null ? nm.CurrentNight.NightNumber : 0, nm != null ? nm.NightSeconds : 0f, title);
         _running = true;
         StartCoroutine(Run(title, body, resetProgress));
     }
