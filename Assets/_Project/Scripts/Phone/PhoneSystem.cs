@@ -20,6 +20,8 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     [SerializeField] private DoorVoiceSystem _doorVoice;
     [Tooltip("Outgoing call made while the door voice is calling (phoning the real mother).")]
     [SerializeField] private PhoneCallData _checkCall;
+    [Tooltip("Recorded ring (optional). Falls back to the synthesized ring.")]
+    [SerializeField] private AudioClip _ringAsset;
     [Tooltip("Handset that lifts off the cradle while a call is going on (optional).")]
     [SerializeField] private Transform _handset;
 
@@ -45,7 +47,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     {
         _ringSource = MakeSource(2f, 28f, 0.9f);
         _voiceSource = MakeSource(1.5f, 14f, 1f);
-        _ringClip = ProceduralAudio.PhoneRing();
+        _ringClip = _ringAsset != null ? _ringAsset : ProceduralAudio.PhoneRing();
         if (_handset != null) { _handsetRest = _handset.localPosition; _handsetRestRot = _handset.localRotation; }
     }
 
@@ -128,7 +130,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         while (t < call.RingSeconds && _state == PhoneState.Ringing)
         {
             _ringSource.PlayOneShot(_ringClip);
-            float wait = 2.7f;
+            float wait = _ringClip.length + 1.2f;
             while (wait > 0f && _state == PhoneState.Ringing) { wait -= Time.deltaTime; t += Time.deltaTime; yield return null; }
         }
         if (_state == PhoneState.Ringing)

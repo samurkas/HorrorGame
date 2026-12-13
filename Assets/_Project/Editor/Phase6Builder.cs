@@ -119,6 +119,7 @@ public static class Phase6Builder
         PhoneSystem phone = BuildLandline();
         P(phone, "_input", input); P(phone, "_hud", messages); P(phone, "_hands", hands); P(phone, "_night", nights);
         P(phone, "_director", director); P(phone, "_doorVoice", doorVoice); P(phone, "_checkCall", check);
+        P(phone, "_ringAsset", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/phone_ring.mp3"));
         P(phone, "_handset", phone.transform.parent.Find("Handset"));
         P(director, "_phone", phone);
 

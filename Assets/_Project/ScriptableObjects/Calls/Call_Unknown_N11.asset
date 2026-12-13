@@ -17,13 +17,13 @@ MonoBehaviour:
   _lines:
   - Id: N11_UNKNOWN_01
     Text: '#phone.N11_UNKNOWN_01'
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 57b1f58e3955494478b0ec67a3c57d47, type: 3}
     FallbackSeconds: 5
     PauseAfter: 1.1
     FromPlayer: 0
   - Id: N11_UNKNOWN_02
     Text: '#phone.N11_UNKNOWN_02'
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 885d52e7f21adf146bed61e802121d27, type: 3}
     FallbackSeconds: 5
     PauseAfter: 1.1
     FromPlayer: 0

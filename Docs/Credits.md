@@ -61,3 +61,5 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 |---|---|---|
 | TAPE_01..03 (Turkish) | Assets/_Project/Audio/Voice/tr/TAPE_01.mp3 .. TAPE_03.mp3 | AI: ElevenLabs (voice "Zemheri - Dede", eleven_v3), generated 2026-12-13 while the paid plan was active |
 | baby_cry.mp3 (sound effect) | Assets/_Project/Audio/SFX/baby_cry.mp3 | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-13 while the paid plan was active |
+| phone_ring.mp3 (sound effect) | Assets/_Project/Audio/SFX/phone_ring.mp3 | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-13 while the paid plan was active |
+| N11_UNKNOWN_01/02.mp3 (breathing on the line, comb scraping) | Assets/_Project/Audio/Voice/tr/ | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-13 while the paid plan was active |
