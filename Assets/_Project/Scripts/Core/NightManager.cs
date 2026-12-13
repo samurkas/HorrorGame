@@ -29,6 +29,8 @@ public class NightManager : MonoBehaviour
     public NightData CurrentNight => _night;
     /// <summary>Seconds into the current night (for logging).</summary>
     public float NightSeconds => _clock;
+    /// <summary>True once the intro card is over and the night clock runs.</summary>
+    public bool IsRunning => _running;
     public float NightProgress => _night != null ? Mathf.Clamp01(_clock / _night.DurationSeconds) : 0f;
 
     private void Start()
@@ -39,6 +41,7 @@ public class NightManager : MonoBehaviour
         _cold.ColdMultiplier = _night.ColdMultiplier;
         foreach (NightOnly n in FindObjectsByType<NightOnly>(FindObjectsInactive.Include)) n.Apply(_night.NightNumber);
         _ambient.Storm = _night.StormStart;
+        GameFlags.SnapshotNightStart();
         PlaytestLog.Write("night_start", _night.NightNumber, 0f);
         StartCoroutine(Intro());
     }

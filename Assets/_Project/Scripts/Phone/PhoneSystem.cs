@@ -117,14 +117,15 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     /// <summary>Start an incoming call (ignored while another call is going on).</summary>
     public void Ring(PhoneCallData call)
     {
-        if (call == null || _state != PhoneState.Idle) return;
+        if (call == null) return;
+        if (_state != PhoneState.Idle) { StartCoroutine(RingWhenFree(call, 0)); return; }
         _current = call;
         _state = PhoneState.Ringing;
         if (!GameFlags.Has("tut_phone") && _hud != null) { GameFlags.Set("tut_phone"); _hud.ShowSubtitle("#tut.phone", 7f); }
-        _routine = StartCoroutine(RingRoutine(call));
+        _routine = StartCoroutine(RingRoutine(call, 0));
     }
 
-    private IEnumerator RingRoutine(PhoneCallData call)
+    private IEnumerator RingRoutine(PhoneCallData call, int redial)
     {
         float t = 0f;
         while (t < call.RingSeconds && _state == PhoneState.Ringing)
@@ -138,10 +139,25 @@ public class PhoneSystem : MonoBehaviour, IInteractable
             _ringSource.Stop();
             _state = PhoneState.Idle;
             _current = null;
-            GameFlags.Set("missed_" + call.Id);
             if (_hud != null) _hud.ShowSubtitle(call.MissedText, 4f);
             PlaytestLog.Write("phone_missed", NightNumber(), NightSeconds(), call.Id);
+            // A missed call is not lost: it rings again (twice at most) before it counts as missed.
+            if (redial < MaxRedials) StartCoroutine(RingWhenFree(call, redial + 1, 35f));
+            else GameFlags.Set("missed_" + call.Id);
         }
+    }
+
+    private const int MaxRedials = 2;
+
+    private IEnumerator RingWhenFree(PhoneCallData call, int redial, float delay = 2f)
+    {
+        yield return new WaitForSeconds(delay);
+        // Wait until the line is free; give up if the call was answered meanwhile.
+        while (_state != PhoneState.Idle) yield return new WaitForSeconds(1f);
+        if (!string.IsNullOrEmpty(call.DoneFlag) && GameFlags.Has(call.DoneFlag)) yield break;
+        _current = call;
+        _state = PhoneState.Ringing;
+        _routine = StartCoroutine(RingRoutine(call, redial));
     }
 
     private void BeginCall(PhoneCallData call)
@@ -186,7 +202,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
             PhoneLine line = call.Lines[i];
             float seconds = line.Clip != null ? line.Clip.length : line.FallbackSeconds;
             string who = line.FromPlayer ? Loc.T("#speaker.you") : Loc.T(call.Caller);
-            if (_hud != null) _hud.ShowSubtitle(who + ": " + Loc.T(line.Text), seconds);
+            if (_hud != null) _hud.ShowSubtitle(who + ": " + Loc.T(line.Text), seconds, true);
             if (line.Clip != null) _voiceSource.PlayOneShot(line.Clip, 1f);
             yield return new WaitForSeconds(seconds + line.PauseAfter);
         }
@@ -194,6 +210,12 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         if (!string.IsNullOrEmpty(call.DoneFlag)) GameFlags.Set(call.DoneFlag);
         PlaytestLog.Write("phone_done", NightNumber(), NightSeconds(), call.Id);
         if (call == _checkCall && _hud != null) _hud.ShowSubtitle("#phone.check_hint", 6f);
+        // Hearing a real, familiar voice steadies the player (the fake call does the opposite).
+        if (!call.IsFake && call != _checkCall)
+        {
+            ColdSystem cold = FindAnyObjectByType<ColdSystem>();
+            if (cold != null) cold.Comfort(0.2f);
+        }
         _state = PhoneState.Idle;
         _current = null;
     }

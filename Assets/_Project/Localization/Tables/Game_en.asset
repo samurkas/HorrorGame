@@ -1355,6 +1355,14 @@ MonoBehaviour:
     m_Localized: The landline is ringing
     m_Metadata:
       m_Items: []
+  - m_Id: 94587560386560
+    m_Localized: The stove is dying. Pick up wood (one piece lies near the front room) and feed it with E
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94587656855552
+    m_Localized: Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with R
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

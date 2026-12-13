@@ -23,7 +23,7 @@ public class CassettePlayer : MonoBehaviour, IInteractable
         if (_playing) return;
         int found = 0;
         for (int i = 0; i < _tapeFlags.Length; i++) if (GameFlags.Has(_tapeFlags[i])) found++;
-        if (found < _tapeFlags.Length) { if (_hud != null) _hud.ShowSubtitle("#ui.need_tapes", 3.5f); return; }
+        if (found < _tapeFlags.Length) { if (_hud != null) _hud.ShowSubtitle("#ui.need_tapes", 3.5f, true); return; }
         StartCoroutine(PlayAll());
     }
 
@@ -32,7 +32,7 @@ public class CassettePlayer : MonoBehaviour, IInteractable
         _playing = true;
         for (int i = 0; i < _clips.Length; i++)
         {
-            if (_hud != null) _hud.ShowSubtitle(_subtitleKeys[i], _clips[i].length);
+            if (_hud != null) _hud.ShowSubtitle(_subtitleKeys[i], _clips[i].length, true);
             _source.PlayOneShot(_clips[i]);
             yield return new WaitForSeconds(_clips[i].length + 0.8f);
         }

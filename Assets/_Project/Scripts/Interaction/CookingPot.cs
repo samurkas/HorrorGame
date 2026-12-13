@@ -55,6 +55,6 @@ public class CookingPot : MonoBehaviour, IInteractable
 
     private void Say(string key)
     {
-        if (_hud != null) _hud.ShowSubtitle(Loc.T(key), 3.5f);
+        if (_hud != null) _hud.ShowSubtitle(Loc.T(key), 3.5f, true);
     }
 }

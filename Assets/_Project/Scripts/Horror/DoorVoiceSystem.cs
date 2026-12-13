@@ -55,7 +55,7 @@ public class DoorVoiceSystem : MonoBehaviour
         foreach (DoorVoiceLine line in _data.Lines)
         {
             if (_state != State.Calling) yield break;
-            if (_hud != null) _hud.ShowSubtitle(Loc.T(_data.Speaker) + ": " + Loc.T(line.Text), line.Clip != null ? line.Clip.length : line.FallbackSeconds);
+            if (_hud != null) _hud.ShowSubtitle(Loc.T(_data.Speaker) + ": " + Loc.T(line.Text), line.Clip != null ? line.Clip.length : line.FallbackSeconds, true);
             if (line.Clip != null) _voiceSource.PlayOneShot(line.Clip);
             yield return new WaitForSeconds((line.Clip != null ? line.Clip.length : line.FallbackSeconds) + line.PauseAfter);
         }
@@ -76,7 +76,7 @@ public class DoorVoiceSystem : MonoBehaviour
         _answered = true;
         if (_routine != null) StopCoroutine(_routine);
         _voiceSource.Stop();
-        if (_hud != null) _hud.ShowSubtitle(_data.AnsweredSubtitle, 4f);
+        if (_hud != null) _hud.ShowSubtitle(_data.AnsweredSubtitle, 4f, true);
         StartCoroutine(Aftermath());
     }
 
@@ -103,7 +103,7 @@ public class DoorVoiceSystem : MonoBehaviour
     private void Resolve()
     {
         _state = State.Resolved;
-        if (_hud != null) _hud.ShowSubtitle(_data.ResolvedSubtitle, 5f);
+        if (_hud != null) _hud.ShowSubtitle(_data.ResolvedSubtitle, 5f, true);
         if (_director != null) _director.PlayAt("Door_Front", null, ProceduralSound.Scratch, 0.5f);
     }
 }

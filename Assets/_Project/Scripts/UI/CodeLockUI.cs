@@ -93,11 +93,11 @@ public class CodeLockUI : MonoBehaviour
         {
             _lock.Solved();
             Close();
-            if (_hud != null) _hud.ShowSubtitle("#ui.code_ok", 3f);
+            if (_hud != null) _hud.ShowSubtitle("#ui.code_ok", 3f, true);
         }
         else
         {
-            if (_hud != null) _hud.ShowSubtitle("#ui.code_wrong", 2.2f);
+            if (_hud != null) _hud.ShowSubtitle("#ui.code_wrong", 2.2f, true);
             for (int i = 0; i < 4; i++) _d[i] = 0;
             _pos = 0;
             Draw();

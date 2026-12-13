@@ -23,7 +23,7 @@ MonoBehaviour:
   - Type: 1
     Delay: 0
     AnchorId: Grandfather
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 73b1541822b4c9e4989291110ed80cd8, type: 3}
     Placeholder: 4
     Volume: 0.8
     Duration: 3

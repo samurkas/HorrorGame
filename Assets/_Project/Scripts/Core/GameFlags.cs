@@ -25,9 +25,23 @@ public static class GameFlags
         PlayerPrefs.Save();
     }
 
+    private const string NightKey = "zemheri_flags_night";
+
+    /// <summary>Remembers the flags as they were when the night began (used to undo a failed night).</summary>
+    public static void SnapshotNightStart() => PlayerPrefs.SetString(NightKey, PlayerPrefs.GetString(Key, string.Empty));
+
+    /// <summary>Puts the flags back to the start of the current night, so a retry starts from a clean state.</summary>
+    public static void RestoreNightStart()
+    {
+        if (!PlayerPrefs.HasKey(NightKey)) return;
+        PlayerPrefs.SetString(Key, PlayerPrefs.GetString(NightKey, string.Empty));
+        PlayerPrefs.Save();
+    }
+
     public static void ResetAll()
     {
         PlayerPrefs.DeleteKey(Key);
+        PlayerPrefs.DeleteKey(NightKey);
         PlayerPrefs.Save();
     }
 }

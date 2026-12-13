@@ -88,6 +88,8 @@ public static class Phase6Builder
             Phase2Builder.A(ScareActionType.PlaySound, 0f, "Grandfather", ProceduralSound.Creak, 0.8f));
         ScareEventData creakKitchen = Pool("AMB_CREAK_KITCHEN", 1f, 0f, 0.6f, 70f, 0.08f,
             Phase2Builder.A(ScareActionType.PlaySound, 0f, "Kitchen", ProceduralSound.Creak, 0.7f));
+        AudioClip houseCreak = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/house_creak.mp3");
+        SetClip(creakBed, houseCreak); SetClip(creakGrand, houseCreak); SetClip(creakKitchen, houseCreak);
         ScareEventData attic = Pool("AMB_ATTIC_THUMP", 0.8f, 0.1f, 0.7f, 90f, 0.12f,
             Phase2Builder.A(ScareActionType.PlaySound, 0f, "Ceiling_Living", ProceduralSound.Thump, 0.7f));
         ScareEventData scratch = Pool("AMB_DOOR_SCRATCH", 0.8f, 0.15f, 0.7f, 100f, 0.15f,

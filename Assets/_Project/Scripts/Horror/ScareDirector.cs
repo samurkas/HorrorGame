@@ -146,7 +146,7 @@ public class ScareDirector : MonoBehaviour
                 StartCoroutine(Tremble(a.Intensity, a.Duration));
                 break;
             case ScareActionType.Subtitle:
-                if (_hud != null) _hud.ShowSubtitle(a.Text, a.Duration);
+                if (_hud != null) _hud.ShowSubtitle(a.Text, a.Duration, true);
                 break;
             case ScareActionType.StartDoorVoice:
                 if (_doorVoice != null && a.Voice != null) _doorVoice.Begin(a.Voice);

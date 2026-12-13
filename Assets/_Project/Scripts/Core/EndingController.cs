@@ -46,6 +46,7 @@ public class EndingController : MonoBehaviour
         yield return _hud.FadeTo(1f, 1.6f);
         yield return _hud.ShowCard(title, body, _cardSeconds);
         if (resetProgress) NightManager.ResetProgress();
+        else GameFlags.RestoreNightStart();   // retrying the night: undo what this attempt changed
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

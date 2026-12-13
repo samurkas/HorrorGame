@@ -39,6 +39,16 @@ public class Door : MonoBehaviour, IInteractable
     private void Awake()
     {
         _closedRot = transform.localRotation;
+        if (_audio == null)
+        {
+            // Own 3D source so a door never depends on scene wiring to be audible.
+            _audio = gameObject.AddComponent<AudioSource>();
+            _audio.playOnAwake = false;
+            _audio.spatialBlend = 1f;
+            _audio.rolloffMode = AudioRolloffMode.Linear;
+            _audio.minDistance = 1.5f;
+            _audio.maxDistance = 18f;
+        }
     }
 
     public string GetPrompt() => _locked ? _lockedPrompt : (_open ? _closePrompt : _openPrompt);

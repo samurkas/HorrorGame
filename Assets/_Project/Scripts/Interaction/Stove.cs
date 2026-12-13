@@ -21,6 +21,8 @@ public class Stove : MonoBehaviour, IInteractable
 
     [Header("Audio")]
     [SerializeField] private AudioSource _crackle;
+    [Tooltip("Optional real fire loop; falls back to the procedural crackle.")]
+    [SerializeField] private AudioClip _crackleClip;
 
     [Header("Prompts")]
     [SerializeField] private string _addWoodPrompt = "#ui.add_wood";
@@ -34,6 +36,8 @@ public class Stove : MonoBehaviour, IInteractable
     private float _seed;
     private float _flare;            // brief brightness burst after adding wood
     private AudioClip _logThump;
+    private Inventory _inventory;
+    private float _lastReported = -1f;
 
     /// <summary>0..1; night data scales how fast it burns (&gt;1 = faster).</summary>
     public float BurnMultiplier { get; set; } = 1f;
@@ -48,7 +52,7 @@ public class Stove : MonoBehaviour, IInteractable
         _logThump = ProceduralAudio.Thump();
         if (_crackle != null)
         {
-            _crackle.clip = ProceduralAudio.Crackle();
+            _crackle.clip = _crackleClip != null ? _crackleClip : ProceduralAudio.Crackle();
             _crackle.loop = true;
             _crackle.spatialBlend = 1f;
             _crackle.minDistance = 1.5f;
@@ -60,6 +64,8 @@ public class Stove : MonoBehaviour, IInteractable
     public string GetPrompt()
     {
         if (_fuel > 0.95f) return _fullPrompt;
+        if (_inventory == null) _inventory = FindAnyObjectByType<Inventory>();
+        if (_inventory != null && !_inventory.Has(_woodItem)) return _needWoodPrompt;
         return _addWoodPrompt;
     }
 
@@ -77,12 +83,22 @@ public class Stove : MonoBehaviour, IInteractable
     /// <summary>Used by hints: prompt when the player has no wood.</summary>
     public string NeedWoodPrompt => _needWoodPrompt;
 
+    private NightManager _nightManager;
+
+    // The fire only burns down once the night clock runs (not during the title card).
+    private bool NightRunning()
+    {
+        if (_nightManager == null) _nightManager = FindAnyObjectByType<NightManager>();
+        return _nightManager == null || _nightManager.IsRunning;
+    }
+
     private void Update()
     {
-        if (_fuel > 0f)
+        if (_fuel > 0f && NightRunning())
         {
             _fuel = Mathf.Max(0f, _fuel - BurnMultiplier * Time.deltaTime / _burnSecondsFromFull);
-            FuelChanged?.Invoke(_fuel);
+            // Report in small steps instead of every frame.
+            if (Mathf.Abs(_fuel - _lastReported) > 0.005f || _fuel <= 0f) { _lastReported = _fuel; FuelChanged?.Invoke(_fuel); }
         }
 
         float level = Mathf.Clamp01(_fuel * 1.6f);   // dims noticeably once fuel is low

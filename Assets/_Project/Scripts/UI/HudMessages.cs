@@ -24,16 +24,40 @@ public class HudMessages : MonoBehaviour
         SetFade(1f);   // every scene starts black; NightManager fades in
     }
 
-    public void ShowSubtitle(string text, float seconds)
+    private readonly System.Collections.Generic.Queue<(string text, float seconds)> _queue = new System.Collections.Generic.Queue<(string, float)>();
+    private bool _urgentShowing;
+
+    /// <summary>
+    /// Shows a subtitle. Normal ones wait their turn (at most 3 queued, oldest dropped) instead of cutting
+    /// the current one off; urgent ones (spoken lines, door voices) replace it at once.
+    /// </summary>
+    public void ShowSubtitle(string text, float seconds, bool urgent = false)
     {
-        if (_subtitleRoutine != null) StopCoroutine(_subtitleRoutine);
-        _subtitleRoutine = StartCoroutine(SubtitleRoutine(text, seconds));
+        if (urgent || _subtitleRoutine == null || !isActiveAndEnabled)
+        {
+            if (_subtitleRoutine != null) StopCoroutine(_subtitleRoutine);
+            _queue.Clear();
+            _subtitleRoutine = StartCoroutine(SubtitleRoutine(text, seconds, urgent));
+            return;
+        }
+        if (_urgentShowing) return;            // never talk over a spoken line with a hint
+        if (_queue.Count >= 3) _queue.Dequeue();
+        _queue.Enqueue((text, seconds));
     }
 
-    private IEnumerator SubtitleRoutine(string text, float seconds)
+    private IEnumerator SubtitleRoutine(string text, float seconds, bool urgent)
     {
+        _urgentShowing = urgent;
         _subtitle.text = Loc.T(text);
         yield return new WaitForSeconds(seconds);
+        while (_queue.Count > 0)
+        {
+            _urgentShowing = false;
+            var next = _queue.Dequeue();
+            _subtitle.text = Loc.T(next.text);
+            yield return new WaitForSeconds(next.seconds);
+        }
+        _urgentShowing = false;
         _subtitle.text = string.Empty;
         _subtitleRoutine = null;
     }

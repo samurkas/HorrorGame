@@ -44,7 +44,15 @@ public class ColdSystem : MonoBehaviour
     /// <summary>0 (dead) .. 1 (healthy). Drains in the yard and when freezing, regenerates by the fire.</summary>
     public float Health => _health;
 
-    private void Start() => _volumes = FindObjectsByType<IndoorVolume>(FindObjectsSortMode.None);
+    private void Start() => _volumes = FindObjectsByType<IndoorVolume>();
+
+    /// <summary>A comforting moment (a loved voice on the phone): warms the player and restores some health.</summary>
+    public void Comfort(float amount)
+    {
+        if (_frozen) return;
+        _warmth = Mathf.Clamp01(_warmth + amount);
+        _health = Mathf.Clamp01(_health + amount);
+    }
 
     private bool ComputeOutdoors()
     {

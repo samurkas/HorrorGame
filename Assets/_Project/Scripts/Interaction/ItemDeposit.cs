@@ -56,6 +56,6 @@ public class ItemDeposit : MonoBehaviour, IInteractable
 
     private void Say(string text)
     {
-        if (_hud != null) _hud.ShowSubtitle(text, 3.5f);
+        if (_hud != null) _hud.ShowSubtitle(text, 3.5f, true);
     }
 }

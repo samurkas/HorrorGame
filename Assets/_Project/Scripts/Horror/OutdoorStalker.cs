@@ -74,10 +74,19 @@ public class OutdoorStalker : MonoBehaviour
         // Lean toward where the player is looking, as long as that is not back at the house.
         Vector3 look = _cam.transform.forward; look.y = 0f;
         if (look.sqrMagnitude > 0.01f && Vector3.Dot(look.normalized, outward) > -0.2f) outward = Vector3.Slerp(outward, look.normalized, 0.65f).normalized;
-        Vector3 dir = Quaternion.Euler(0f, Random.Range(-20f, 20f), 0f) * outward;
-        Vector3 pos = _player.position + dir * _spawnDistance;
-        if (Physics.Raycast(pos + Vector3.up * 6f, Vector3.down, out RaycastHit hit, 20f, ~0, QueryTriggerInteraction.Ignore)) pos.y = hit.point.y;
-        else pos.y = _player.position.y;
+        // Try a few bearings; reject spots where something tall (tree, wall, prop) stands.
+        Vector3 pos = _player.position;
+        bool found = false;
+        for (int attempt = 0; attempt < 8 && !found; attempt++)
+        {
+            Vector3 dir = Quaternion.Euler(0f, Random.Range(-35f, 35f), 0f) * outward;
+            pos = _player.position + dir * _spawnDistance;
+            bool ground = Physics.Raycast(pos + Vector3.up * 6f, Vector3.down, out RaycastHit hit, 20f, ~0, QueryTriggerInteraction.Ignore);
+            if (ground && hit.point.y < _player.position.y + 0.6f
+                && !Physics.CheckCapsule(hit.point + Vector3.up * 0.4f, hit.point + Vector3.up * 1.9f, 0.5f, ~0, QueryTriggerInteraction.Ignore))
+            { pos.y = hit.point.y; found = true; }
+        }
+        if (!found) return;
 
         _figure.position = pos;
         FaceHouse();
@@ -103,7 +112,16 @@ public class OutdoorStalker : MonoBehaviour
         float speed = watched ? _speedSeen : _speedUnseen;
 
         FaceHouse();
-        _figure.position += _figure.forward * (speed * Time.deltaTime);
+        // Walk around obstacles instead of through them: if something blocks the way, sidestep along it.
+        Vector3 waist = _figure.position + Vector3.up * 1f;
+        Vector3 step = _figure.forward;
+        if (Physics.SphereCast(waist, 0.35f, _figure.forward, out RaycastHit block, 1.2f, ~0, QueryTriggerInteraction.Ignore)
+            && block.collider.transform != _player && !block.collider.transform.IsChildOf(_figure))
+        {
+            Vector3 slide = Vector3.ProjectOnPlane(_figure.forward, block.normal);
+            step = slide.sqrMagnitude > 0.01f ? slide.normalized : _figure.right;
+        }
+        _figure.position += step * (speed * Time.deltaTime);
         // Heavy, uneven gait: a slow sway so it does not glide.
         _figure.position += _figure.right * (Mathf.Sin(Time.time * 2.2f) * 0.25f * Time.deltaTime);
 

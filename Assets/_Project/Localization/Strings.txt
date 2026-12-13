@@ -363,3 +363,5 @@ ui.phone_answer | Answer the phone | Telefonu aç
 ui.phone_hangup | Hang up | Telefonu kapat
 ui.phone_call_mother | Call mother | Annemi ara
 phone.landline_ring | The landline is ringing | Sabit telefon çalıyor
+tut.wood | The stove is dying. Pick up wood (one piece lies near the front room) and feed it with E | Ocak sönüyor. Odun al (ön odanın yakınında bir parça var), E ile ocağa at
+tut.door | Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with R | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden R ile cevap ver

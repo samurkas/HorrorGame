@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/MainMenu.unity
+    guid: 3450ac3726f8a8b409af4f80d44bc5a7
+  - enabled: 1
     path: Assets/_Project/Scenes/House_Blockout.unity
     guid: 9b21ec688d3b2b045ae4799d4322ed52
   m_configObjects:

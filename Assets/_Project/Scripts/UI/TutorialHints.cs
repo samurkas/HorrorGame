@@ -33,14 +33,21 @@ public class TutorialHints : MonoBehaviour
         if (_playTime > 16f) Show("tut_flashlight", "#tut.flashlight");
         if (_playTime > 40f) Show("tut_interact", "#tut.interact");
         if (_cold.Warmth < _coldThreshold) Show("tut_cold", "#tut.cold");
+        if (_cold.Warmth < 0.5f && _stove != null && _stove.Fuel < 0.3f) Show("tut_wood", "#tut.wood");
+        if (_doorVoice == null) _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
+        if (_doorVoice != null && _doorVoice.EncounterActive) Show("tut_door", "#tut.door");
     }
+
+    private DoorVoiceSystem _doorVoice;
+    [SerializeField] private Stove _stove;
 
     // One hint at a time: skip if another hint was shown less than 8 seconds ago.
     private float _lastShown = -100f;
 
     private void Show(string flag, string key)
     {
-        if (GameFlags.Has(flag) || Time.time - _lastShown < 8f) return;
+        // The door warning is urgent: it ignores the 8 s spacing.
+        if (GameFlags.Has(flag) || (flag != "tut_door" && Time.time - _lastShown < 8f)) return;
         GameFlags.Set(flag);
         _lastShown = Time.time;
         _hud.ShowSubtitle(key, 6f);
