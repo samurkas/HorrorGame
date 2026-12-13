@@ -35,9 +35,76 @@ Plan: `Docs/Design/Plan_Asama1.md`
 - Çok sayıda gölgeli ışık atlas uyarısı verebilir; Aşama 2'de atmosfer/URP ayarında çözülecek.
 - Ekran görüntüleri `Assets/Screenshots/` (git'te yok sayılıyor).
 
-## Sıradaki: Aşama 2 — Korku sistemleri
+## (Eski plan) Aşama 2 — Korku sistemleri (tamamlandı, aşağıya bak)
 1. Scare event sistemi (ScriptableObject: tetikleyici → koşul → olay)
 2. Kapıdan gelen sesler (ElevenLabs gerektirir; önce kısa deneme, kredi sınırına dikkat)
 3. Soğuk/ocak mekaniği
 4. Gece yöneticisi
 5. Atmosfer: sis, kar, post-processing, ortam sesleri
+
+---
+
+## Aşama 1 sonrası düzeltmeler (kullanıcı geri bildirimi)
+- Kamera göz hizası 1.65 m → **1.55 m**, karakter boyu 1.7 m (daha az "yüksekten bakma").
+- **Eller:** `HandsRig` + sahnede kol/el modeli (küp/kapsül). Nefes alma, yürüme sallanması, bakışa
+  gecikme ve her zaman hafif **titreme** (`_baseTremble`). Fener sağ elde; ışın elle birlikte titrer.
+  `HandsRig.Tremble` (soğuk) ve `FearTremble` (korku olayları) ayrı kanallardır.
+- **Ortam:** Poly Haven CC0 PBR dokuları (zemin, sıva duvar, koyu ahşap, mobilya, tavan) + metre
+  bazlı UV'li küp mesh'ler (`Assets/_Project/Models/Generated/`), tavan kirişleri, 5 pencere
+  (cam + kafes + hafif soğuk ışık), kilim/runner halılar, sedir, bakır kaplar, sobanın bacası,
+  yatak/yorgan, tezgâh, bidon/çuval/sandık, gaz lambaları (gerçek ışık kaynağı).
+- Sis (exp²), post-processing (vignette, film grain, renk ayarı, bloom, ACES, hafif chromatic).
+- İndirme betiği: `Tools/Download-PolyHavenTexture.ps1 -Id <asset>`; `Docs/Credits.md` güncel.
+
+## Aşama 2 — Korku sistemleri: TAMAMLANDI
+
+Plan: `Docs/Design/Plan_Asama2.md`
+
+### Sistemler (kod)
+- **Soğuk/ocak:** `Interaction/Stove` (yakıt, odun ekle; ışık+çıtırtı yakıta bağlı),
+  `Player/ColdSystem` (sıcaklık, titreme, fener titremesi, 18 sn sıfırda kalırsan **donma sonu**),
+  `UI/ColdUI` (buz kenarı + vinyet), `Player/BreathVapor` (nefes buharı).
+  Odunlar `PickupItem` ile toplanır (`Inventory` artık yığın sayar).
+- **Scare event (veri odaklı):** `Horror/ScareEventData` (SO: tetikleyici NightTime/Zone/Manual,
+  ocak koşulu, once, jump-scare bütçesi, `ScareAction` listesi), `ScareDirector` (anchor/ışık grubu/
+  kapı id'leriyle çalıştırır), `ScareZone` (bölge tetikleyici). Yeni olay = yeni asset
+  (Create > Zemheri > Scare Event) + NightData listesine ekle; kod gerekmez.
+- **Kapıdan gelen ses:** `DoorVoiceData` (SO) + `DoorVoiceSystem`. E = kapıyı aç (ölüm sonu "Kapı"),
+  **R = cevap ver** (titreme + ek korku olayı), hiçbir şey yapmazsan ses gider.
+  Yeni girdi: `Answer` (R / gamepad sağ omuz).
+- **Gece yöneticisi:** `Core/NightData` (SO), `NightManager` (gece no PlayerPrefs'te;
+  başlık kartı, fırtına eğrisi, ocak/soğuk çarpanı, gece sonu → sonraki gece), `EndingController`
+  (ölüm sonları: Kapı, Donma → gece yeniden başlar), `UI/HudMessages` (altyazı, kart, fade).
+  Geceler 1, 3, 7, 11, 12 asset olarak var; **yalnızca Gece 1 içerikli**, diğerleri iskelet.
+- **Atmosfer:** `Audio/ProceduralAudio` (geçici rüzgâr, çıtırtı, kapı vurma, tırmalama, gıcırtı —
+  kodla üretilir), `AmbientAudio` (fırtınaya bağlı rüzgâr), pencere dışı kar parçacıkları.
+- Sahne kurucu: `Zemheri/Build/Player, Props and HUD` artık `Phase2Builder`'ı da çalıştırır
+  (tek tuşla tüm sahne). Debug: `Zemheri/Debug/Reset Night Progress`.
+
+### Gece 1 akışı (süre 7 dk)
+75 sn yatak odasında gıcırtı → 150 sn fener+mutfak ışığı titrer → kilere girince (bölge) tırmalama
+→ **240 sn kapıda anne sesi** (3 satır, ElevenLabs TR) → karar → ocak söndüyse 330 sn'de kapıya
+5 vuruş → 420 sn'de gece biter. Cevap verirsen: kapı çarpar, mutfak ışığı 8 sn söner, dede odasında gümbürtü.
+
+### Seslendirme
+- `Docs/Lore/Diyaloglar.md` (TR+EN). Anne sesi **Voice Design** ile tasarlandı (`Zemheri - Anne`,
+  voice_id `6aPWuEzqMuo2yGu0TqKS`; 3 önizlemeden ilki, dinlenmeden seçildi — beğenmezsen söyle).
+  `N01_DOOR_MOTHER_01..03` TR üretildi (~54 kredi; plan starter 40k karakter, kullanım çok düşük).
+- İngilizce sesler henüz üretilmedi. Kapıdaki ses `AudioLowPassFilter` ile "kapı arkasından" duyulur.
+
+### Doğrulama (MCP ile)
+Console temiz. Play'de: gece saati ilerliyor, odun ocağa ekleniyor, fener titreme olayı, kapı sesi
+altyazısı, cevap yolu (kapı çarpması + ışık söner), kapıyı açma sonu (kart + yeniden başlama),
+donma sonu. Not: MCP ekran görüntüsü alırken Console'a "PlayerLoop called recursively" mesajı
+düşebiliyor; oyun kodundan değil, ekran yakalama aracından geliyor.
+
+### Bilinen eksikler
+- Sesler (rüzgâr, vurma vb.) geçici sentez; gerçek sesler Aşama 3'te (Sonniss/ElevenLabs SFX).
+- Eller basit küp/kapsül; kaliteli el modeli sonra (Blender / asset).
+- Gece 3-12 içeriği yok. Defter sayfaları ve bulmacalar Aşama 3.
+- Klavye/fare hissi ve korku ritmi (zamanlamalar, ocak yanma süresi, soğuma hızı) **insan testi** bekliyor.
+  Ayar noktaları: `Stove._burnSecondsFromFull`, `ColdSystem` hızları, `NightData` asset'leri.
+
+## Sıradaki: Aşama 3 — İçerik
+Gerçek ev (daha fazla doku/mobilya/eşya), defter/not sistemi + Localization (TR+EN), diğer geceler
+(3: tarak, 7: kuymak, 11: Yusuf, 12: sorgu), bulmacalar/ritüeller, ElevenLabs seslendirme genişletme.

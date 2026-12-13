@@ -1,0 +1,174 @@
+using UnityEngine;
+
+/// <summary>Which built-in placeholder sound a scare action plays when no AudioClip is assigned.</summary>
+public enum ProceduralSound
+{
+    None,
+    Knock,
+    Thump,
+    Scratch,
+    Creak
+}
+
+/// <summary>
+/// Placeholder sound synthesis so every system can be tested before real recordings exist
+/// (Phase 3 replaces these with Sonniss / ElevenLabs assets). Stateless: only static methods.
+/// </summary>
+public static class ProceduralAudio
+{
+    private const int Rate = 44100;
+
+    public static AudioClip Create(ProceduralSound sound)
+    {
+        switch (sound)
+        {
+            case ProceduralSound.Knock: return Knock(3, 0.42f);
+            case ProceduralSound.Thump: return Thump();
+            case ProceduralSound.Scratch: return Scratch();
+            case ProceduralSound.Creak: return Creak();
+            default: return null;
+        }
+    }
+
+    /// <summary>Seamless looping wind: low-passed noise with slow gusts.</summary>
+    public static AudioClip Wind(float seconds = 12f)
+    {
+        int n = (int)(seconds * Rate);
+        float[] d = new float[n];
+        System.Random rng = new System.Random(11);
+        float lp1 = 0f, lp2 = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Rate;
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            // two gust cycles with integer counts so the loop point matches
+            float gust = 0.55f + 0.3f * Mathf.Sin(2f * Mathf.PI * 3f * t / seconds) + 0.15f * Mathf.Sin(2f * Mathf.PI * 7f * t / seconds + 1.3f);
+            float cutoff = 0.012f + 0.02f * gust;
+            lp1 += cutoff * (noise - lp1);
+            lp2 += cutoff * (lp1 - lp2);
+            d[i] = lp2 * gust * 9f;
+        }
+        CrossfadeLoop(d, (int)(0.5f * Rate));
+        return Make("proc_wind", d);
+    }
+
+    /// <summary>Fire crackle loop: random short impulses over a faint rumble.</summary>
+    public static AudioClip Crackle(float seconds = 6f)
+    {
+        int n = (int)(seconds * Rate);
+        float[] d = new float[n];
+        System.Random rng = new System.Random(5);
+        float lp = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            lp += 0.004f * (noise - lp);
+            d[i] = lp * 2.2f;
+        }
+        int pops = (int)(seconds * 14f);
+        for (int p = 0; p < pops; p++)
+        {
+            int start = rng.Next(0, n - 3000);
+            float amp = 0.25f + (float)rng.NextDouble() * 0.6f;
+            int len = 150 + rng.Next(0, 900);
+            for (int i = 0; i < len; i++)
+                d[start + i] += (float)(rng.NextDouble() * 2.0 - 1.0) * amp * Mathf.Exp(-i / (len * 0.25f));
+        }
+        CrossfadeLoop(d, (int)(0.3f * Rate));
+        return Make("proc_crackle", d);
+    }
+
+    /// <summary>Knuckles on a heavy wooden door.</summary>
+    public static AudioClip Knock(int count, float spacing)
+    {
+        float seconds = count * spacing + 0.6f;
+        float[] d = new float[(int)(seconds * Rate)];
+        System.Random rng = new System.Random(3);
+        for (int k = 0; k < count; k++)
+        {
+            int start = (int)(k * spacing * Rate);
+            for (int i = 0; i < Rate / 4 && start + i < d.Length; i++)
+            {
+                float t = (float)i / Rate;
+                float env = Mathf.Exp(-t * 28f);
+                float tone = Mathf.Sin(2f * Mathf.PI * 95f * t) * 0.7f + Mathf.Sin(2f * Mathf.PI * 170f * t) * 0.35f;
+                float click = (float)(rng.NextDouble() * 2.0 - 1.0) * Mathf.Exp(-t * 140f) * 0.6f;
+                d[start + i] += (tone + click) * env;
+            }
+        }
+        return Make("proc_knock", d);
+    }
+
+    /// <summary>One heavy thud (something falling / a door slam far away).</summary>
+    public static AudioClip Thump()
+    {
+        float[] d = new float[(int)(1.2f * Rate)];
+        System.Random rng = new System.Random(9);
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = (float)i / Rate;
+            float tone = Mathf.Sin(2f * Mathf.PI * (58f - 18f * t) * t);
+            float rumble = (float)(rng.NextDouble() * 2.0 - 1.0) * Mathf.Exp(-t * 35f) * 0.5f;
+            d[i] = (tone * Mathf.Exp(-t * 6f) + rumble) * 0.9f;
+        }
+        return Make("proc_thump", d);
+    }
+
+    /// <summary>Slow scratching (nails or a comb dragged over wood).</summary>
+    public static AudioClip Scratch()
+    {
+        float seconds = 2.2f;
+        float[] d = new float[(int)(seconds * Rate)];
+        System.Random rng = new System.Random(21);
+        float lp = 0f;
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = (float)i / Rate;
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            lp += 0.35f * (noise - lp);
+            float stroke = Mathf.Pow(Mathf.Abs(Mathf.Sin(2f * Mathf.PI * 1.4f * t)), 2f);
+            float env = Mathf.Clamp01(t * 6f) * Mathf.Clamp01((seconds - t) * 4f);
+            d[i] = (noise - lp) * stroke * env * 0.35f;
+        }
+        return Make("proc_scratch", d);
+    }
+
+    /// <summary>Old wood creaking: a slow falling pitch with harmonics.</summary>
+    public static AudioClip Creak()
+    {
+        float seconds = 1.6f;
+        float[] d = new float[(int)(seconds * Rate)];
+        float phase = 0f;
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = (float)i / Rate;
+            float f = 210f - 70f * t + 12f * Mathf.Sin(t * 40f);
+            phase += 2f * Mathf.PI * f / Rate;
+            float env = Mathf.Sin(Mathf.PI * t / seconds);
+            d[i] = (Mathf.Sin(phase) + 0.5f * Mathf.Sin(2f * phase) + 0.3f * Mathf.Sin(3.1f * phase)) * env * 0.22f;
+        }
+        return Make("proc_creak", d);
+    }
+
+    private static void CrossfadeLoop(float[] d, int fade)
+    {
+        // Blend the tail into the head so the loop point has no click.
+        for (int i = 0; i < fade; i++)
+        {
+            float w = (float)i / fade;
+            int tail = d.Length - fade + i;
+            d[tail] = d[tail] * (1f - w) + d[i] * w;
+        }
+    }
+
+    private static AudioClip Make(string name, float[] data)
+    {
+        float peak = 0.0001f;
+        for (int i = 0; i < data.Length; i++) peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+        float norm = peak > 0.95f ? 0.95f / peak : 1f;
+        for (int i = 0; i < data.Length; i++) data[i] *= norm;
+        AudioClip clip = AudioClip.Create(name, data.Length, 1, Rate, false);
+        clip.SetData(data, 0);
+        return clip;
+    }
+}

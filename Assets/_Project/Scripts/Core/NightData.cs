@@ -1,0 +1,40 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Everything that makes one night different: length, storm, cold, and the scare events it runs.
+/// Nights in the story: 1, 3, 7, 11, 12 (see Docs/Lore/Zemheri_Hikaye.md).
+/// </summary>
+[CreateAssetMenu(menuName = "Zemheri/Night", fileName = "Night_")]
+public class NightData : ScriptableObject
+{
+    [SerializeField] private int _nightNumber = 1;
+    [SerializeField] private string _title = "Night 1";
+    [SerializeField, TextArea] private string _subtitle = "After the funeral";
+    [SerializeField, TextArea] private string _completedText = "You made it to the morning.";
+
+    [Header("Length")]
+    [SerializeField] private float _durationSeconds = 420f;
+
+    [Header("Weather and cold")]
+    [SerializeField, Range(0f, 1f)] private float _stormStart = 0.3f;
+    [SerializeField, Range(0f, 1f)] private float _stormEnd = 0.8f;
+    [SerializeField] private float _stoveBurnMultiplier = 1f;
+    [SerializeField] private float _coldMultiplier = 1f;
+
+    [Header("Scares")]
+    [SerializeField] private int _maxJumpScares = 1;
+    [SerializeField] private List<ScareEventData> _events = new List<ScareEventData>();
+
+    public int NightNumber => _nightNumber;
+    public string Title => _title;
+    public string Subtitle => _subtitle;
+    public string CompletedText => _completedText;
+    public float DurationSeconds => _durationSeconds;
+    public float StormStart => _stormStart;
+    public float StormEnd => _stormEnd;
+    public float StoveBurnMultiplier => _stoveBurnMultiplier;
+    public float ColdMultiplier => _coldMultiplier;
+    public int MaxJumpScares => _maxJumpScares;
+    public IReadOnlyList<ScareEventData> Events => _events;
+}

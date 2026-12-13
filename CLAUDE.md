@@ -39,11 +39,11 @@ Durum işaretlerini (☐ / ☑) her aşama bitince güncelle.
 - ☑ Küplerle 3–5 odalı gri kutu köy evi (`Assets/_Project/Scenes/House_Blockout.unity`)
 
 **Aşama 2 — Korku sistemleri**
-- ☐ Scare event sistemi (tetikleyici → koşul → olay), ScriptableObject tabanlı
-- ☐ Kapıdan gelen sesler sistemi (ses + "kapıyı açma/cevap verme" kararı)
-- ☐ Soğuk/ocak mekaniği (ocaktan uzaklaşınca soğuk efekti, ocağı yanık tutma)
-- ☐ Gece (bölüm) yöneticisi: her gece evin durumunu değiştirir
-- ☐ Atmosfer: sis, kar/tipi parçacıkları, URP post-processing, ortam sesleri
+- ☑ Scare event sistemi (tetikleyici → koşul → olay), ScriptableObject tabanlı
+- ☑ Kapıdan gelen sesler sistemi (ses + "kapıyı açma/cevap verme" kararı)
+- ☑ Soğuk/ocak mekaniği (ocaktan uzaklaşınca soğuk efekti, ocağı yanık tutma)
+- ☑ Gece (bölüm) yöneticisi: her gece evin durumunu değiştirir
+- ☑ Atmosfer: sis, kar/tipi parçacıkları, URP post-processing, ortam sesleri
 
 **Aşama 3 — İçerik**
 - ☐ Asset'lerle gerçek ev (doku, mobilya, eşya)

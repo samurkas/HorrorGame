@@ -19,6 +19,7 @@ public class PlayerInputReader : MonoBehaviour
     private InputAction _interact;
     private InputAction _flashlight;
     private InputAction _cancel;
+    private InputAction _answer;
 
     /// <summary>When false (e.g. while reading a note) movement and look are zeroed.</summary>
     public bool GameplayEnabled { get; set; } = true;
@@ -42,6 +43,7 @@ public class PlayerInputReader : MonoBehaviour
     public event Action InteractPressed;
     public event Action FlashlightPressed;
     public event Action CancelPressed;
+    public event Action AnswerPressed;
 
     private void Awake()
     {
@@ -53,6 +55,7 @@ public class PlayerInputReader : MonoBehaviour
         _interact = map.FindAction("Interact", true);
         _flashlight = map.FindAction("Flashlight", true);
         _cancel = map.FindAction("Cancel", true);
+        _answer = map.FindAction("Answer", true);
     }
 
     private void OnEnable()
@@ -60,6 +63,7 @@ public class PlayerInputReader : MonoBehaviour
         _interact.performed += OnInteract;
         _flashlight.performed += OnFlashlight;
         _cancel.performed += OnCancel;
+        _answer.performed += OnAnswer;
         _actions.FindActionMap("Player", true).Enable();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -70,12 +74,17 @@ public class PlayerInputReader : MonoBehaviour
         _interact.performed -= OnInteract;
         _flashlight.performed -= OnFlashlight;
         _cancel.performed -= OnCancel;
+        _answer.performed -= OnAnswer;
         _actions.FindActionMap("Player", true).Disable();
     }
 
     // Interact / Cancel are always forwarded: the note reader needs them while gameplay is locked.
     private void OnInteract(InputAction.CallbackContext _) => InteractPressed?.Invoke();
     private void OnCancel(InputAction.CallbackContext _) => CancelPressed?.Invoke();
+    private void OnAnswer(InputAction.CallbackContext _)
+    {
+        if (GameplayEnabled) AnswerPressed?.Invoke();
+    }
     private void OnFlashlight(InputAction.CallbackContext _)
     {
         if (GameplayEnabled) FlashlightPressed?.Invoke();

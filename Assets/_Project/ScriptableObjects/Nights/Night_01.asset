@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91d7a85753af4d34a9d3afb60a9ca772, type: 3}
+  m_Name: Night_01
+  m_EditorClassIdentifier: Assembly-CSharp::NightData
+  _nightNumber: 1
+  _title: Night 1
+  _subtitle: After the funeral
+  _completedText: 'You made it to the morning.
+
+    The snow keeps falling.'
+  _durationSeconds: 420
+  _stormStart: 0.3
+  _stormEnd: 0.85
+  _stoveBurnMultiplier: 1
+  _coldMultiplier: 1
+  _maxJumpScares: 1
+  _events:
+  - {fileID: 11400000, guid: 9c17577b426a2814f8f77d744c8195f1, type: 2}
+  - {fileID: 11400000, guid: 3203a1d1827289e4e890b5a2f0e7528d, type: 2}
+  - {fileID: 11400000, guid: 1ac38eaed74240d4dacf4066eaa81202, type: 2}
+  - {fileID: 11400000, guid: 666443db576895149857865efa95892a, type: 2}
+  - {fileID: 11400000, guid: 8474fa18a59857549b051ad0f460d2f4, type: 2}

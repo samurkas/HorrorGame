@@ -208,6 +208,8 @@ public static class PlayerAndPropsBuilder
             if (l.type == LightType.Directional) Object.DestroyImmediate(l.gameObject);
         BuildAtmosphere(camGo);
 
+        Phase2Builder.Build();
+
         // Build settings: this scene first
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/_Project/Scenes/House_Blockout.unity", true) };
 

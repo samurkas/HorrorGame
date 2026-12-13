@@ -25,8 +25,11 @@ public class HandsRig : MonoBehaviour
     [SerializeField] private float _trembleMoveMeters = 0.006f;
     [SerializeField] private float _trembleDegrees = 1.2f;
 
-    /// <summary>Extra tremble 0..1 added to the base level (cold, fear...).</summary>
+    /// <summary>Tremble 0..1 from cold (written by ColdSystem every frame).</summary>
     public float Tremble { get; set; }
+
+    /// <summary>Tremble 0..1 from fear (written by scare events).</summary>
+    public float FearTremble { get; set; }
 
     private float _bobPhase;
     private Vector3 _swayOffset;
@@ -59,7 +62,7 @@ public class HandsRig : MonoBehaviour
         swayTarget = Vector3.ClampMagnitude(swayTarget, 0.04f);
         _swayOffset = Vector3.Lerp(_swayOffset, swayTarget, 1f - Mathf.Exp(-_smoothing * dt));
 
-        float tremble = Mathf.Clamp01(_baseTremble + Tremble);
+        float tremble = Mathf.Clamp01(_baseTremble + Tremble + FearTremble);
         Vector3 shakePos = new Vector3(Noise(_seedA, t), Noise(_seedB, t), Noise(_seedC, t)) * (_trembleMoveMeters * tremble);
         Quaternion shakeRot = Quaternion.Euler(
             Noise(_seedB + 7f, t) * _trembleDegrees * tremble,

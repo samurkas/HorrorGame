@@ -19,6 +19,9 @@ public class Flashlight : MonoBehaviour
     /// <summary>0 = steady, 1 = violent stutter. Scare events can drive this.</summary>
     public float FlickerIntensity { get; set; }
 
+    /// <summary>0..1 flicker from cold (written by ColdSystem).</summary>
+    public float ColdFlicker { get; set; }
+
     public bool IsOn => _on;
 
     private void Awake()
@@ -41,9 +44,10 @@ public class Flashlight : MonoBehaviour
     private void Update()
     {
         if (!_on) return;
-        float amount = Mathf.Clamp01(_idleFlicker + FlickerIntensity);
+        float scare = Mathf.Clamp01(FlickerIntensity + ColdFlicker);
+        float amount = Mathf.Clamp01(_idleFlicker + scare);
         float noise = Mathf.PerlinNoise(_seed, Time.time * _flickerSpeed);
-        float dip = FlickerIntensity > 0.6f && noise < 0.25f ? 0f : 1f - amount * (1f - noise);
+        float dip = scare > 0.6f && noise < 0.25f ? 0f : 1f - amount * (1f - noise);
         _light.intensity = _baseIntensity * dip;
     }
 }

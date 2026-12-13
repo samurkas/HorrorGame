@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -31,6 +32,9 @@ public class Door : MonoBehaviour, IInteractable
     public bool IsOpen => _open;
     public bool IsLocked => _locked;
 
+    /// <summary>Raised on every Interact attempt, before lock handling (used by the door-voice system).</summary>
+    public event Action<Door> InteractAttempted;
+
     private void Awake()
     {
         _closedRot = transform.localRotation;
@@ -41,6 +45,7 @@ public class Door : MonoBehaviour, IInteractable
 
     public void Interact(PlayerInteractor interactor)
     {
+        InteractAttempted?.Invoke(this);
         if (_locked)
         {
             if (_requiredKey != null && interactor.Inventory != null && interactor.Inventory.Has(_requiredKey))
@@ -54,6 +59,14 @@ public class Door : MonoBehaviour, IInteractable
             }
         }
         _open = !_open;
+        Play(_open ? _openClip : _closeClip);
+    }
+
+    /// <summary>Open or close from code (scare events). Plays the matching sound.</summary>
+    public void SetOpen(bool open)
+    {
+        if (_open == open) return;
+        _open = open;
         Play(_open ? _openClip : _closeClip);
     }
 

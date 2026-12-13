@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 647f174780b828b4d88190d65675a4c2, type: 3}
+  m_Name: DoorVoice_Mother_N01
+  m_EditorClassIdentifier: Assembly-CSharp::DoorVoiceData
+  _speaker: Mother
+  _knockCount: 3
+  _lines:
+  - Id: N01_DOOR_MOTHER_01
+    Clip: {fileID: 8300000, guid: f96f95347b23c6743b36c27bd96d942a, type: 3}
+    TextEn: Deniz... open the door. It's me. I got stuck on the road.
+    TextTr: "Deniz... a\xE7 kap\u0131y\u0131. Benim. Yolda kald\u0131m."
+    FallbackSeconds: 3.6
+    PauseAfter: 2.2
+  - Id: N01_DOOR_MOTHER_02
+    Clip: {fileID: 8300000, guid: b6b5b82ab82024d4490e32cedcdb1d83, type: 3}
+    TextEn: I'm freezing out here. Why won't you answer me?
+    TextTr: Burada donuyorum. Neden cevap vermiyorsun?
+    FallbackSeconds: 3.6
+    PauseAfter: 2.2
+  - Id: N01_DOOR_MOTHER_03
+    Clip: {fileID: 8300000, guid: 589ed5c02cf412d43a89b06ea34b7b3d, type: 3}
+    TextEn: Deniz... Deniz... please.
+    TextTr: Deniz... Deniz... n'olur.
+    FallbackSeconds: 3.6
+    PauseAfter: 2.2
+  _patienceSeconds: 9
+  _fearOnAnswer: 0.65
+  _fearSeconds: 40
+  _onAnswer: {fileID: 11400000, guid: eb0b56965f4710043be69cf762d49025, type: 2}
+  _answeredSubtitle: You answered. It knows you are here.
+  _endingTitle: The Door
+  _endingBody: 'You opened the door to a voice you loved.
+
+    The winter let itself in.'
+  _resolvedSubtitle: The voice goes quiet. Footsteps fade into the snow.
