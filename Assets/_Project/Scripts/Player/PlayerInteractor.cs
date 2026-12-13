@@ -16,10 +16,14 @@ public class PlayerInteractor : MonoBehaviour
     private IInteractable _current;
     private string _lastPrompt = string.Empty;
 
+    private HandsRig _hands;
+
     public Inventory Inventory => _inventory;
 
     /// <summary>Raised whenever the prompt text changes (empty string = hide).</summary>
     public event Action<string> PromptChanged;
+
+    private void Awake() => _hands = GetComponent<HandsRig>();
 
     private void OnEnable() => _input.InteractPressed += OnInteractPressed;
     private void OnDisable() => _input.InteractPressed -= OnInteractPressed;
@@ -44,6 +48,6 @@ public class PlayerInteractor : MonoBehaviour
 
     private void OnInteractPressed()
     {
-        if (_current != null && _input.GameplayEnabled) _current.Interact(this);
+        if (_current != null && _input.GameplayEnabled) { _current.Interact(this); if (_hands != null) _hands.ShowFor(1.6f); }
     }
 }

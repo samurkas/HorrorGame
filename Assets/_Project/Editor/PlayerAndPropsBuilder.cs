@@ -94,7 +94,7 @@ public static class PlayerAndPropsBuilder
         P(flash, "_input", input); P(flash, "_light", spot); P(flash, "_baseIntensity", 12f);
         P(fpc, "_standHeight", 1.7f); P(fpc, "_eyeOffsetFromTop", 0.15f); P(fpc, "_crouchHeight", 1.05f);
         HandsRig hands = player.AddComponent<HandsRig>();
-        P(hands, "_controller", fpc); P(hands, "_input", input); P(hands, "_hands", handsRoot);
+        P(hands, "_controller", fpc); P(hands, "_input", input); P(hands, "_hands", handsRoot); P(hands, "_flashlight", flash);
 
         // ---------- HUD ----------
         GameObject hud = new GameObject("HUD", typeof(RectTransform));
@@ -210,7 +210,7 @@ public static class PlayerAndPropsBuilder
 
         // ---------- Ambient: dark, cold, no sun ----------
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.07f, 0.085f, 0.12f);
+        RenderSettings.ambientLight = new Color(0.23f, 0.27f, 0.38f);   // dim moonlit gloom, not pitch black
         RenderSettings.skybox = null;
         foreach (Light l in Object.FindObjectsByType<Light>())
             if (l.type == LightType.Directional) Object.DestroyImmediate(l.gameObject);
@@ -442,8 +442,8 @@ public static class PlayerAndPropsBuilder
     {
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogDensity = 0.03f;
-        RenderSettings.fogColor = new Color(0.02f, 0.03f, 0.05f);
+        RenderSettings.fogDensity = 0.02f;
+        RenderSettings.fogColor = new Color(0.05f, 0.07f, 0.11f);
 
         string dir = "Assets/_Project/Settings";
         if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/_Project", "Settings");

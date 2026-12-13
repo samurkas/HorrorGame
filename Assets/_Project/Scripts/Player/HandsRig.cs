@@ -11,6 +11,9 @@ public class HandsRig : MonoBehaviour
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private Transform _hands;            // rig root, child of the camera root
     [SerializeField] private Vector3 _restPosition = new Vector3(0f, 0f, 0f);
+    [SerializeField] private Flashlight _flashlight;
+    [SerializeField, Tooltip("Hands slide out of view when nothing is held.")] private float _hiddenDrop = 0.32f;
+    [SerializeField] private float _revealSpeed = 7f;
 
     [Header("Motion")]
     [SerializeField] private float _bobFrequency = 9f;
@@ -31,6 +34,14 @@ public class HandsRig : MonoBehaviour
     /// <summary>Tremble 0..1 from fear (written by scare events).</summary>
     public float FearTremble { get; set; }
 
+    private Transform _handR, _handL;
+    private Renderer[] _rendR, _rendL;
+    private Vector3 _baseR, _baseL;
+    private float _revealR, _revealL, _showTimer;
+
+    /// <summary>Brings both hands into view for a moment (picking up, opening, reading).</summary>
+    public void ShowFor(float seconds) => _showTimer = Mathf.Max(_showTimer, seconds);
+
     private float _bobPhase;
     private Vector3 _swayOffset;
     private float _seedA, _seedB, _seedC;
@@ -40,6 +51,10 @@ public class HandsRig : MonoBehaviour
         _seedA = Random.value * 100f;
         _seedB = Random.value * 100f;
         _seedC = Random.value * 100f;
+        _handR = _hands.Find("Hand_R");
+        _handL = _hands.Find("Hand_L");
+        if (_handR != null) { _rendR = _handR.GetComponentsInChildren<Renderer>(true); _baseR = _handR.localPosition; }
+        if (_handL != null) { _rendL = _handL.GetComponentsInChildren<Renderer>(true); _baseL = _handL.localPosition; }
     }
 
     private void LateUpdate()
@@ -72,6 +87,26 @@ public class HandsRig : MonoBehaviour
         Vector3 targetPos = _restPosition + bob + breath + _swayOffset + shakePos;
         _hands.localPosition = Vector3.Lerp(_hands.localPosition, targetPos, 1f - Mathf.Exp(-_smoothing * 2f * dt));
         _hands.localRotation = shakeRot;
+        UpdateReveal(dt);
+    }
+
+    // Right hand shows while the flashlight is on; both show briefly after an interaction.
+    private void UpdateReveal(float dt)
+    {
+        _showTimer = Mathf.Max(0f, _showTimer - dt);
+        bool right = _showTimer > 0f || (_flashlight != null && _flashlight.IsOn);
+        bool left = _showTimer > 0f;
+        Reveal(_handR, _rendR, _baseR, ref _revealR, right, dt);
+        Reveal(_handL, _rendL, _baseL, ref _revealL, left, dt);
+    }
+
+    private void Reveal(Transform hand, Renderer[] rends, Vector3 basePos, ref float reveal, bool show, float dt)
+    {
+        if (hand == null) return;
+        reveal = Mathf.MoveTowards(reveal, show ? 1f : 0f, _revealSpeed * dt);
+        hand.localPosition = basePos + new Vector3(0f, -(1f - Mathf.SmoothStep(0f, 1f, reveal)) * _hiddenDrop, 0f);
+        bool visible = reveal > 0.02f;
+        for (int i = 0; i < rends.Length; i++) rends[i].enabled = visible;
     }
 
     // Perlin noise remapped to -1..1 at the tremble frequency.
