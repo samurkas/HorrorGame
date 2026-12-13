@@ -11,14 +11,14 @@ public class FirstPersonController : MonoBehaviour
     [SerializeField] private Transform _cameraRoot;
 
     [Header("Speeds (m/s)")]
-    [SerializeField] private float _walkSpeed = 1.9f;
-    [SerializeField] private float _sprintSpeed = 3.5f;
-    [SerializeField] private float _crouchSpeed = 1.0f;
+    [SerializeField] private float _walkSpeed = 2.1f;
+    [SerializeField] private float _sprintSpeed = 3.8f;
+    [SerializeField] private float _crouchSpeed = 1.1f;
     [SerializeField] private float _acceleration = 10f;
 
     [Header("Body")]
-    [SerializeField] private float _standHeight = 1.55f;
-    [SerializeField] private float _crouchHeight = 0.95f;
+    [SerializeField] private float _standHeight = 1.7f;
+    [SerializeField] private float _crouchHeight = 1.05f;
     [SerializeField] private float _eyeOffsetFromTop = 0.12f;
     [SerializeField] private float _crouchLerp = 10f;
     [SerializeField] private float _gravity = -18f;

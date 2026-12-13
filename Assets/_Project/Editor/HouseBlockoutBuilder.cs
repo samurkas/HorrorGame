@@ -24,6 +24,7 @@ public static class HouseBlockoutBuilder
     [MenuItem("Zemheri/Build/House Blockout")]
     public static void Build()
     {
+        HouseScaler.Unflatten();
         EnsureFolder("Assets/_Project/Materials");
         EnsureFolder("Assets/_Project/ScriptableObjects");
         EnsureFolder("Assets/_Project/ScriptableObjects/Notes");
@@ -71,6 +72,7 @@ public static class HouseBlockoutBuilder
         MakeDoor(doorsRoot, doorM, "Door_Grandfather", 7f, 10.25f, false, null, "#ui.locked");
         MakeDoor(doorsRoot, doorM, "Door_Barn", 0f, 11f, false, null, "#ui.locked");
 
+        HouseScaler.Flatten(false);
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         Debug.Log("[Zemheri] House blockout built.");
     }

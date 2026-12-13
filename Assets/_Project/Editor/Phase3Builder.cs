@@ -77,6 +77,7 @@ public static class Phase3Builder
         Pickup("Pickup_Comb_Barn2", comb, new Vector3(7.0f, 0.62f, -1.2f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform, 3, 3);
         Pickup("Pickup_Comb_Bedroom", comb, new Vector3(3.8f, 0.04f, 10.6f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform, 3, 3);
 
+        while (GameObject.Find("CombChest") != null) Object.DestroyImmediate(GameObject.Find("CombChest"));   // earlier builds left duplicates
         GameObject chest = new GameObject("CombChest");
         chest.transform.position = new Vector3(10.5f, 0f, 4.5f);
         HouseBlockoutBuilder.Box("Body", new Vector3(0f, 0.25f, 0f), new Vector3(0.9f, 0.5f, 0.5f), furn, chest.transform);

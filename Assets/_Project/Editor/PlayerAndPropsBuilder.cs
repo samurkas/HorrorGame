@@ -19,6 +19,7 @@ public static class PlayerAndPropsBuilder
     [MenuItem("Zemheri/Build/Player, Props and HUD")]
     public static void Build()
     {
+        HouseScaler.Unflatten();
         foreach (string n in new[] { "Props", "Lights", "Player", "Main Camera", "HUD", "Global Volume" })
         {
             GameObject old = GameObject.Find(n);
@@ -220,6 +221,7 @@ public static class PlayerAndPropsBuilder
         Phase3Builder.Build();
         Phase4Builder.BuildPause();
         Phase5Builder.Build();
+        HouseScaler.Flatten(true);
 
         // Build settings: this scene first
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/_Project/Scenes/House_Blockout.unity", true) };
@@ -288,7 +290,7 @@ public static class PlayerAndPropsBuilder
         if (prefab != null)
         {
             GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-            model.name = "HandModel"; model.transform.localScale = Vector3.one * 0.78f;
+            model.name = "HandModel"; model.transform.localScale = Vector3.one * 0.9f;
             model.transform.SetParent(hand, false);
             model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             model.transform.localPosition = new Vector3(0f, gripping ? 0.03f : 0f, -0.02f);
