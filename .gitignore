@@ -1,0 +1,63 @@
+# Unity tarafından üretilen klasörler (git'e girmez)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Asset Store araçları
+/[Aa]ssets/AssetStoreTools*
+
+# Gradle / Android
+.gradle/
+/[Aa]ssets/Plugins/Android/gradle*
+
+# IDE dosyaları (Unity yeniden üretir)
+.vs/
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity meta dosyaları için hatalı oluşanlar
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Çökme raporları
+sysinfo.txt
+crashlytics-build.properties
+
+# Build çıktıları
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Burst / Addressables
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
