@@ -1,0 +1,97 @@
+# ZEMHERİ — Hikâye Dokümanı (Story Bible)
+
+> Çalışma adı: **ZEMHERİ**. Durum: Taslak v0.1. Bu belge hikâyenin tek kaynağıdır;
+> değişiklikler önce burada yapılır, sonra oyuna taşınır.
+
+## Tek cümlelik özet
+
+Dedesinin cenazesi için karlı bir Doğu Anadolu köyüne dönen şehirli torun, tipide köy evinde
+mahsur kalır; zemherinin gecelerinde kapıya gelip sevdiklerinin sesiyle onu çağıran
+**Karakoncolos**'tan, dedesinin kırk yıl önce verdiği yanlış bir cevabın bedelini öğrenerek
+kurtulmaya çalışır.
+
+## Folklor temeli (gerçek inanış)
+
+Oyundaki her kural gerçek Anadolu/Karadeniz inanışlarına dayanır:
+
+| İnanış | Oyundaki karşılığı |
+|---|---|
+| Karakoncolos kışın en soğuk dönemi olan **zemheri**de ortaya çıkar | Oyun zemherinin gecelerinde geçer |
+| Kapının önüne gelip evden birinin **adını seslenir** | Kapıdan gelen tanıdık sesler; cevap vermemek / kapıyı açmamak |
+| İnsanı **taklit edebilir** | Annenin, dedenin, çocukluk arkadaşının sesi |
+| Rastladığına "**Adın ne? Nereden gelip nereye gidiyorsun?**" diye sorar, istediği cevabı alamazsa yün tarağıyla vurur | Final sorgusu; cevaplar oyun boyunca bulunan ipuçlarıyla verilir |
+| Evlerdeki ağır **demir yün tarakları** zemheride saklanır | Evde dağılmış tarakları bulup saklama görevi |
+| Kapıya **yemek (kuymak)** bırakılır | Ritüel: kapı eşiğine yemek bırakma |
+| Gelişini **fırtına** haber verir | Fırtına şiddetlendikçe tehlike artar |
+| **Ateşten** korkar, havalar ısınınca yok olur | Ocak (soba/tandır) sürekli yanık tutulmalı; final sabahı |
+
+Kaynak notları: `Docs/Lore/Kaynaklar.md` (araştırma linkleri) — folklor saygılı ve
+karikatürleştirilmeden işlenir.
+
+## Karakterler
+
+- **Oyuncu — Deniz** (cinsiyeti belirsiz bırakılan ad; oyuncu sesi yok, düşünceler not
+  defterine yazılır). İstanbul'da büyümüş, köye çocukken bir kez gelmiş, inanışları bilmez.
+  Oyuncu bu dünyayı Deniz'le birlikte öğrenir.
+- **Dede — Hüsrev**. Cenazesi oyunun başında kalkmış. Kırk yıldır her zemheri evin
+  ritüellerini tek başına sürdürmüş; kimseye anlatmamış. Bıraktığı **defter** oyunun ana
+  anlatı aracıdır.
+- **Küçük kardeş — Yusuf** (dedenin kardeşi). Kırk yıl önceki zemheride kaybolmuş;
+  köyde "tipide dondu" diye bilinir.
+- **Anne** — Şehirde. Telefonla konuşulur (köyde çekim zayıf). Sesi kapıda taklit edilen ilk ses.
+- **Karakoncolos** — Neredeyse hiç tam görünmez. Sis, kar, kapı aralığı, pencere buğusu,
+  ayak izleri, tarak sesi. Ne zaman görünürse kısa ve rahatsız edici.
+
+## Sır (oyuncunun sonunda öğrendiği)
+
+Kırk yıl önceki ağır zemheride genç Hüsrev, gece dışarıda Karakoncolos'la karşılaşır.
+"Adın ne?" sorusuna korkudan **kendi adı yerine kardeşi Yusuf'un adını** söyler.
+Karakoncolos o gece Yusuf'u alır. O günden beri her zemheri eve gelir ve **"doğru adı"**
+ister. Hüsrev ritüellerle kırk yıl onu kapıda tutmuştur. Şimdi Hüsrev öldü, ritüeller
+bozuldu ve evde **onun kanından** biri var: Deniz.
+
+## Yapı — Geceler (bölümler)
+
+Oyun **aynı evde, zemherinin seçilmiş gecelerinde** geçer. Her gece ev biraz değişir
+(daha çok kar, sönen ışıklar, kaybolan eşyalar). Bu, az asset ile uzun oynanış sağlar.
+Hedef süre: 1–3 saat.
+
+1. **Gece 1 — Cenaze sonrası.** Köylüler gider, tipi başlar, yol kapanır. Ev tanıtımı:
+   ocak yakma, fener, telefon (zayıf çekim). Gece yarısı kapı çalar: annenin sesi.
+   *Öğrenilen kural:* Kapıyı açma, cevap verme. Defterin ilk sayfaları.
+2. **Gece 3 — Tarak.** Evde garip sesler, tarak sesi. Defter: "Tarakları sakla." Ahır ve
+   kiler keşfi; dağılmış demir tarakları bulup sandığa kilitleme. İlk kısa görünme
+   (pencerede).
+3. **Gece 7 — Kuymak.** Fırtına güçlenir. Eşiğe yemek bırakma ritüeli. Elektrik gider;
+   sadece gaz lambası ve ocak. Dedenin sesi kapıda: "Deniz, aç, üşüdüm." Defterin
+   yırtık sayfaları evin farklı yerlerinde.
+4. **Gece 11 — Yusuf.** Bodrum / samanlık. Yusuf'un eşyaları, köy kayıtları, eski
+   fotoğraf. Gerçek açığa çıkar. Karabasan benzeri kısa bir kâbus sahnesi (opsiyonel).
+5. **Gece 12 — Sorgu (final).** Ocak sönmek üzere, kapı kendiliğinden açılır.
+   Karakoncolos üç soruyu sorar. Oyuncunun cevapları sonu belirler.
+
+## Sonlar
+
+- **İyi son — "Hüsrev":** "Adın ne?" sorusuna dedenin gerçek adını vermek (kırk yıllık
+  borcu ölünün adıyla kapatmak). "Nereden geliyorsun / nereye gidiyorsun" sorularının
+  doğru cevapları defterde ve evde gizli. Sabah olur, kar erir, Yusuf'un mezar taşı
+  için dedenin son notu.
+- **Kötü son — "Deniz":** Kendi adını vermek → Deniz kaybolur; ertesi kış kapıda
+  "Deniz"in sesi.
+- **Kötü son — "Kapı":** Herhangi bir gece kapıyı tanıdık sese açmak → anında son.
+- (Opsiyonel) **Gizli son — "Yusuf":** Kardeşin adını tekrar vermek → döngü devam eder.
+
+## Ton ve korku ilkeleri
+
+- Kovalamaca yok (ya da çok az). Gerilim: ses, bekleme, karar, karanlık, soğuk.
+- Jump scare sayısı az ve hak edilmiş olmalı; her gece en fazla 1–2.
+- Soğuk bir mekanik olarak hissedilmeli: ocaktan uzak kalınca ekran buğulanır, nefes
+  buharı, titreyen el feneri.
+- Ses tasarımı birinci öncelik: rüzgâr, kar sürtünmesi, ahşap gıcırtısı, uzaktan çan,
+  kapıda tırnak, tarak sesi.
+
+## Açık sorular
+
+- Köyün adı (kurgusal), evin tam planı (oda listesi)
+- Deniz'in anneyle telefon görüşmelerinin içeriği
+- Final sorgusunun tam metinleri ve doğru cevapların ipuçlarının yerleri

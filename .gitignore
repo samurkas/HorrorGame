@@ -61,3 +61,9 @@ crashlytics-build.properties
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Claude Code kişisel ayarları
+.claude/settings.local.json
+
+# graphify çıktıları
+graphify-out/
