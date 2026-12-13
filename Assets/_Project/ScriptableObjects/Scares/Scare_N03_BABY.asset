@@ -23,7 +23,7 @@ MonoBehaviour:
   - Type: 1
     Delay: 0
     AnchorId: Barn
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 47a68030bee17574cb512e0d6fd62d85, type: 3}
     Placeholder: 5
     Volume: 0.8
     Duration: 3

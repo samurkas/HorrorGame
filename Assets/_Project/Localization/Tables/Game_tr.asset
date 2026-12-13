@@ -1026,6 +1026,102 @@ MonoBehaviour:
     m_Localized: "Sand\u0131k onu ald\u0131\u011F\u0131 y\u0131lla a\xE7\u0131ld\u0131: 1985."
     m_Metadata:
       m_Items: []
+  - m_Id: 52988163907584
+    m_Localized: Muhtar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462016
+    m_Localized: "K\xF6y\xFCn kay\u0131tlar\u0131n\u0131 tutar. Eski evin \"kendi havas\u0131 var\" der ve konuyu de\u011Fi\u015Ftirir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462017
+    m_Localized: "\u0130mam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462018
+    m_Localized: "Cenazede dua etti. Eve girmedi, son ki\u015Fi \xE7\u0131kana dek kap\u0131da bekledi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462019
+    m_Localized: Doktor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462020
+    m_Localized: "14 Ocak 1985 raporunu yazd\u0131. Tipinin neyi ald\u0131\u011F\u0131n\u0131 hi\xE7 \xF6\u011Frenemedi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462021
+    m_Localized: "Tarak\xE7\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462022
+    m_Localized: "Bir k\u0131\u015Fta yedi tarak yapt\u0131 ve demirden fazlas\u0131n\u0131 istemedi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462023
+    m_Localized: Soru
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462024
+    m_Localized: "\"Ad\u0131n ne? Nereden gelip nereye gidiyorsun?\" Yanl\u0131\u015F cevap verene vurulur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462025
+    m_Localized: Sesler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462026
+    m_Localized: "Kap\u0131dan sevdi\u011Fin seslerle seslenir; kap\u0131y\u0131 kendi elinle a\xE7as\u0131n diye."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462027
+    m_Localized: "Ate\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462028
+    m_Localized: "Ate\u015Ften korkar. Ocak s\xF6n\xFCnce ev, ev olmaktan \xE7\u0131kar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462029
+    m_Localized: Tipi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462030
+    m_Localized: "Geli\u015Fini tipi haber verir. R\xFCzg\xE2r sertle\u015Ftik\xE7e kap\u0131 yakla\u015F\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462031
+    m_Localized: "Foto\u011Fraf"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462032
+    m_Localized: "Bir kar tarlas\u0131n\u0131n kenar\u0131nda iki o\u011Flan. Biri eve hi\xE7 d\xF6nmedi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462033
+    m_Localized: Kasetler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462034
+    m_Localized: "H\xFCsrev'in kendi sesiyle \xFC\xE7 kaset. Kimsenin y\xFCz\xFCne s\xF6yleyemedi\u011Fi tek \u015Fey."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462035
+    m_Localized: "Sand\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462036
+    m_Localized: "Onu ald\u0131\u011F\u0131 y\u0131lla a\xE7\u0131l\u0131r. \u0130\xE7indekini H\xFCsrev kan\u0131n\u0131n bulmas\u0131n\u0131 istemi\u015F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462037
+    m_Localized: Saat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462038
+    m_Localized: "\xDC\xE7te durdu. Geceyi saym\u0131yor ki gece onu saymas\u0131n."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

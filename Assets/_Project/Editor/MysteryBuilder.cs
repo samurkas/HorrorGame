@@ -64,6 +64,12 @@ public static class MysteryBuilder
             new object[] { "gulsum", Grandfather, -0.55f, 0.35f, 3, 0 }, new object[] { "karakoncolos", Pantry, 0.55f, 0.3f, 7, 1 },
             new object[] { "key", Kitchen, 0.0f, 0.65f, 7, 2 }, new object[] { "kuymak", Shelf, 0.35f, -0.3f, 7, 1 },
             new object[] { "threshold", Cellar, 0.9f, 0.3f, 11, 2 }, new object[] { "yusuf", Cellar, -0.9f, 0.0f, 11, 0 },
+            new object[] { "muhtar", Pantry, 0.1f, -0.4f, 1, 0 }, new object[] { "name", Kitchen, -0.3f, -0.5f, 1, 1 },
+            new object[] { "fire", Kitchen, 0.35f, 0.5f, 1, 1 }, new object[] { "storm", Shelf, -0.2f, -0.4f, 3, 1 },
+            new object[] { "imam", Grandfather, 0.1f, 0.55f, 3, 0 }, new object[] { "mimic", Pantry, -0.2f, 0.45f, 3, 1 },
+            new object[] { "tarakci", Grandfather, -0.2f, -0.5f, 7, 0 }, new object[] { "doctor", Shelf, 0.3f, 0.45f, 7, 0 },
+            new object[] { "chest", Pantry, 0.5f, -0.35f, 7, 2 }, new object[] { "clock", Kitchen, -0.1f, -0.7f, 7, 2 },
+            new object[] { "photo", Cellar, 0.5f, -0.7f, 11, 2 }, new object[] { "tape", Cellar, -0.5f, 0.6f, 11, 2 },
         };
     }
 

@@ -1023,6 +1023,102 @@ MonoBehaviour:
     m_Key: case.c27
     m_Metadata:
       m_Items: []
+  - m_Id: 52988163907584
+    m_Key: card.muhtar.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462016
+    m_Key: card.muhtar.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462017
+    m_Key: card.imam.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462018
+    m_Key: card.imam.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462019
+    m_Key: card.doctor.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462020
+    m_Key: card.doctor.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462021
+    m_Key: card.tarakci.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462022
+    m_Key: card.tarakci.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462023
+    m_Key: card.name.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462024
+    m_Key: card.name.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462025
+    m_Key: card.mimic.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462026
+    m_Key: card.mimic.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462027
+    m_Key: card.fire.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462028
+    m_Key: card.fire.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462029
+    m_Key: card.storm.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462030
+    m_Key: card.storm.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462031
+    m_Key: card.photo.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462032
+    m_Key: card.photo.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462033
+    m_Key: card.tape.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462034
+    m_Key: card.tape.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462035
+    m_Key: card.chest.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462036
+    m_Key: card.chest.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462037
+    m_Key: card.clock.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462038
+    m_Key: card.clock.body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -428,6 +428,19 @@ public static class Phase3Builder
 
     private static void ConfigureNight(string file, float duration, int jumpBudget, string hint, string[] flags, ScareEventData[] events)
     {
+        // Real baby-cry recording (ElevenLabs SFX) replaces the synthesized placeholder on the *_BABY events.
+        AudioClip babyCry = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/baby_cry.mp3");
+        if (babyCry != null)
+        {
+            foreach (ScareEventData e in events)
+            {
+                if (!e.Id.EndsWith("_BABY")) continue;
+                SerializedObject eso = new SerializedObject(e);
+                eso.FindProperty("_actions").GetArrayElementAtIndex(0).FindPropertyRelative("Clip").objectReferenceValue = babyCry;
+                eso.ApplyModifiedProperties();
+                EditorUtility.SetDirty(e);
+            }
+        }
         NightData n = AssetDatabase.LoadAssetAtPath<NightData>(SoDir + "Nights/" + file + ".asset");
         SerializedObject so = new SerializedObject(n);
         so.FindProperty("_durationSeconds").floatValue = duration;

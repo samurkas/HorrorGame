@@ -104,7 +104,7 @@ Hedef süre: 1–3 saat.
 2. Yusuf'a ne oldu? (Gece 7–11)
 3. Bana ne soracak, ne cevap vermeliyim? (Gece 11–12) — Final sorgusunun cevapları bu defterde toplanır.
 
-- **Köy Kartları:** evde saklı toplanabilir 12 kart (kişi / inanış / eşya); sonraki fazda 24'e çıkacak.
+- **Köy Kartları:** evde saklı toplanabilir 24 kart (kişi / inanış / eşya).
 - **Bebek ağlaması:** Gece 3, 7, 11'de duvarların ardından; Karakoncolos'un taklit ettiği ilk ses (defterde Gece 7 sayfasında açıklanacak).
 - **Sahte izler:** oyuncu yanlış çıkarım yapabilir ("Yusuf'un intikamı"); Gece 11'de kırılır.
 - **Planlanan (henüz yapılmadı):** 14 yeni belge, 7 yeni bulmaca (sandık şifresi, duvar saati, yırtık fotoğraf parçaları, ses kasetleri, tarak–isim eşleştirme, kiler etiketleri, mezar haritası), gece başına 8–10 dk. Ayrıntı: `Docs/Design/Gizem_Genisleme.md`.

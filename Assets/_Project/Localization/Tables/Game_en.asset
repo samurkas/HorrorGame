@@ -1106,6 +1106,102 @@ MonoBehaviour:
     m_Localized: 'The chest opened with the year it took him: 1985.'
     m_Metadata:
       m_Items: []
+  - m_Id: 52988163907584
+    m_Localized: The Headman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462016
+    m_Localized: Keeps the village register. Says the old house "has its own weather" and changes the subject.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462017
+    m_Localized: The Imam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462018
+    m_Localized: Prayed at the funeral. Would not enter the house, and stood at the gate until the last of us had left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462019
+    m_Localized: The Doctor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462020
+    m_Localized: Wrote the report of 14 January 1985. Never found out what the storm took.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462021
+    m_Localized: The Comb-maker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462022
+    m_Localized: Made seven combs in one winter and asked for no more than the iron.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462023
+    m_Localized: The Question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462024
+    m_Localized: '"What is your name? Where do you come from, where are you going?" Whoever answers wrongly is struck.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462025
+    m_Localized: The Voices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462026
+    m_Localized: It calls from the door in the voices you love, so that you open it yourself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462027
+    m_Localized: Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462028
+    m_Localized: It fears fire. When the stove goes out, the house stops being a house.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462029
+    m_Localized: The Storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462030
+    m_Localized: The storm announces it. The harder the wind, the nearer the door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462031
+    m_Localized: The Photograph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462032
+    m_Localized: Two boys at the edge of a snowfield. One of them never came home.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462033
+    m_Localized: The Cassettes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462034
+    m_Localized: "Three tapes in H\xFCsrev's own voice. The one thing he could not say to anyone's face."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462035
+    m_Localized: The Chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462036
+    m_Localized: "Opens with the year it took him. Whatever it holds, H\xFCsrev wanted his blood to find it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462037
+    m_Localized: The Clock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52988197462038
+    m_Localized: Stopped at three. It does not count the night, so the night cannot count him.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

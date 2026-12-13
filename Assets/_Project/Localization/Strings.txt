@@ -298,3 +298,28 @@ case.c24 | Forty scratches in the cellar: "At night I hear him call me by my own
 case.c25 | A hand-drawn map of the hill. Yusuf's stone is empty: "The ground would not take it." | Tepenin el çizimi haritası. Yusuf'un taşı boş: "Toprak almadı."
 case.c26 | The photograph is whole: two boys at the edge of the snow, and far behind them, something tall that is not a tree. | Fotoğraf tamamlandı: karın kenarında iki oğlan ve çok arkada ağaca benzemeyen uzun bir şey.
 case.c27 | The chest opened with the year it took him: 1985. | Sandık onu aldığı yılla açıldı: 1985.
+# ---- Village cards, second set ----
+card.muhtar.title | The Headman | Muhtar
+card.muhtar.body | Keeps the village register. Says the old house "has its own weather" and changes the subject. | Köyün kayıtlarını tutar. Eski evin "kendi havası var" der ve konuyu değiştirir.
+card.imam.title | The Imam | İmam
+card.imam.body | Prayed at the funeral. Would not enter the house, and stood at the gate until the last of us had left. | Cenazede dua etti. Eve girmedi, son kişi çıkana dek kapıda bekledi.
+card.doctor.title | The Doctor | Doktor
+card.doctor.body | Wrote the report of 14 January 1985. Never found out what the storm took. | 14 Ocak 1985 raporunu yazdı. Tipinin neyi aldığını hiç öğrenemedi.
+card.tarakci.title | The Comb-maker | Tarakçı
+card.tarakci.body | Made seven combs in one winter and asked for no more than the iron. | Bir kışta yedi tarak yaptı ve demirden fazlasını istemedi.
+card.name.title | The Question | Soru
+card.name.body | "What is your name? Where do you come from, where are you going?" Whoever answers wrongly is struck. | "Adın ne? Nereden gelip nereye gidiyorsun?" Yanlış cevap verene vurulur.
+card.mimic.title | The Voices | Sesler
+card.mimic.body | It calls from the door in the voices you love, so that you open it yourself. | Kapıdan sevdiğin seslerle seslenir; kapıyı kendi elinle açasın diye.
+card.fire.title | Fire | Ateş
+card.fire.body | It fears fire. When the stove goes out, the house stops being a house. | Ateşten korkar. Ocak sönünce ev, ev olmaktan çıkar.
+card.storm.title | The Storm | Tipi
+card.storm.body | The storm announces it. The harder the wind, the nearer the door. | Gelişini tipi haber verir. Rüzgâr sertleştikçe kapı yaklaşır.
+card.photo.title | The Photograph | Fotoğraf
+card.photo.body | Two boys at the edge of a snowfield. One of them never came home. | Bir kar tarlasının kenarında iki oğlan. Biri eve hiç dönmedi.
+card.tape.title | The Cassettes | Kasetler
+card.tape.body | Three tapes in Hüsrev's own voice. The one thing he could not say to anyone's face. | Hüsrev'in kendi sesiyle üç kaset. Kimsenin yüzüne söyleyemediği tek şey.
+card.chest.title | The Chest | Sandık
+card.chest.body | Opens with the year it took him. Whatever it holds, Hüsrev wanted his blood to find it. | Onu aldığı yılla açılır. İçindekini Hüsrev kanının bulmasını istemiş.
+card.clock.title | The Clock | Saat
+card.clock.body | Stopped at three. It does not count the night, so the night cannot count him. | Üçte durdu. Geceyi saymıyor ki gece onu saymasın.
