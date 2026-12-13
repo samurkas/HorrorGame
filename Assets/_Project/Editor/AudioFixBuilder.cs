@@ -31,6 +31,14 @@ public static class AudioFixBuilder
         AmbientAudio ambient = Object.FindAnyObjectByType<AmbientAudio>();
         if (ambient != null) HouseBlockoutBuilder.SetProp(ambient, "_windClip", Load("wind_loop.mp3"));
 
+        FootstepSystem steps = UnityEngine.Object.FindAnyObjectByType<FootstepSystem>();
+        if (steps != null)
+        {
+            HouseBlockoutBuilder.SetArray(steps, "_wood", LoadSet("step_wood_", 5));
+            HouseBlockoutBuilder.SetArray(steps, "_dirt", LoadSet("step_snow_", 3));
+            HouseBlockoutBuilder.SetProp(steps, "_floorCreak", Load("floor_creak.mp3"));
+        }
+
         TutorialHints hints = Object.FindAnyObjectByType<TutorialHints>();
         if (hints != null && stove != null) HouseBlockoutBuilder.SetProp(hints, "_stove", stove);
 
@@ -50,6 +58,13 @@ public static class AudioFixBuilder
             new EditorBuildSettingsScene(menu, true),
             new EditorBuildSettingsScene(game, true),
         };
+    }
+
+    private static AudioClip[] LoadSet(string prefix, int count)
+    {
+        var list = new System.Collections.Generic.List<AudioClip>();
+        for (int i = 1; i <= count; i++) { AudioClip c = Load(prefix + i + ".mp3"); if (c != null) list.Add(c); }
+        return list.ToArray();
     }
 
     private static AudioClip Load(string file)

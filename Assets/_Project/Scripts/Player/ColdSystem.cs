@@ -15,8 +15,8 @@ public class ColdSystem : MonoBehaviour
     [Header("Rates (per second)")]
     [SerializeField] private float _warmRadius = 4.5f;
     [SerializeField] private float _warmRate = 0.12f;
-    [SerializeField] private float _coolRate = 0.010f;          // away from a lit stove
-    [SerializeField] private float _stoveOutCoolRate = 0.022f;  // stove dead: the whole house is cold
+    [SerializeField] private float _coolRate = 0.002f;          // away from a lit stove
+    [SerializeField] private float _stoveOutCoolRate = 0.0044f;  // stove dead: the whole house is cold
     [SerializeField] private float _freezeGraceSeconds = 18f;
     [SerializeField] private float _outdoorCoolRate = 0.03f;    // out in the yard: no stove helps
     [Header("Health")]

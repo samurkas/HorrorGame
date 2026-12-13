@@ -9,7 +9,7 @@ public class Stove : MonoBehaviour, IInteractable
 {
     [Header("Fuel")]
     [SerializeField, Range(0f, 1f)] private float _fuel = 0.75f;
-    [SerializeField] private float _burnSecondsFromFull = 240f;
+    [SerializeField] private float _burnSecondsFromFull = 1200f;
     [SerializeField] private float _fuelPerWood = 0.35f;
     [SerializeField] private ItemData _woodItem;
 
@@ -52,6 +52,7 @@ public class Stove : MonoBehaviour, IInteractable
         _logThump = ProceduralAudio.Thump();
         if (_crackle != null)
         {
+            AudioRouting.Route(_crackle, AudioRouting.Bus.Ambience);
             _crackle.clip = _crackleClip != null ? _crackleClip : ProceduralAudio.Crackle();
             _crackle.loop = true;
             _crackle.spatialBlend = 1f;

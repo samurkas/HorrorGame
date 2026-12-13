@@ -17,6 +17,8 @@ public class FootstepSystem : MonoBehaviour
     [SerializeField, Tooltip("Optional real clips; empty = procedural placeholder.")] private AudioClip[] _wood;
     [SerializeField] private AudioClip[] _stone;
     [SerializeField] private AudioClip[] _dirt;
+    [SerializeField, Tooltip("Rare extra creak on wooden floors.")] private AudioClip _floorCreak;
+    [SerializeField, Range(0f, 0.3f)] private float _creakChance = 0.07f;
 
     private CharacterController _cc;
     private AudioClip[][] _clips;
@@ -26,6 +28,7 @@ public class FootstepSystem : MonoBehaviour
     private void Awake()
     {
         _cc = GetComponent<CharacterController>();
+        AudioRouting.Route(_source, AudioRouting.Bus.Sfx);
         _clips = new[]
         {
             Build(_wood, FootstepSurface.Wood),
@@ -67,5 +70,6 @@ public class FootstepSystem : MonoBehaviour
         float vol = _controller.IsCrouching ? _crouchVolume : (speed > 3f ? _sprintVolume : _walkVolume);
         _source.pitch = Random.Range(0.92f, 1.08f);
         _source.PlayOneShot(set[i], vol);
+        if (_floorCreak != null && CurrentSurface() == FootstepSurface.Wood && Random.value < _creakChance) _source.PlayOneShot(_floorCreak, vol * 0.6f);
     }
 }

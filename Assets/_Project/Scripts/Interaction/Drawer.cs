@@ -44,6 +44,7 @@ public class Drawer : MonoBehaviour, IInteractable
         _audio.spatialBlend = 1f;
         _audio.minDistance = 1f;
         _audio.maxDistance = 8f;
+        AudioRouting.Route(_audio, AudioRouting.Bus.Sfx);
         _creak = ProceduralAudio.Creak();
         _thump = ProceduralAudio.Thump();
     }

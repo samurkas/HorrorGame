@@ -21,6 +21,7 @@ public class AmbientAudio : MonoBehaviour
     private void Awake()
     {
         _source = GetComponent<AudioSource>();
+        AudioRouting.Route(_source, AudioRouting.Bus.Ambience);
         _source.clip = _windClip != null ? _windClip : ProceduralAudio.Wind();
         _source.loop = true;
         _source.spatialBlend = 0f;

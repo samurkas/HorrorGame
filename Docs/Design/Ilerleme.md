@@ -245,3 +245,11 @@ Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Pla
 - **Görsel:** kan dekalleri daha görünür/mat, tırnak izleri kalın, eller koyu yün eldiven, duvar/tavan için büyük "detail" haritası (tekrarı kırar), kar kaplı beşik çatı (`RoofBuilder`), gölge atlası 4096.
 - **Süreç:** `SceneHealthCheck` (Zemheri/Tools/Scene Health Check) kopya sistemleri, eksik scriptleri ve sessiz kapıları arar.
 - **Yapılmayanlar:** Audio Mixer/oda yankısı, İngilizce seslendirme (kredi onayı gerekir), baked ışık, yeni geceler/içerik.
+
+## Denetim düzeltmeleri 2 (2026-12-14)
+- **Süre ×5:** ocak 1200 sn'de tükenir (önce 240), soğuma hızları 1/5 (`_coolRate` 0.002, `_stoveOutCoolRate` 0.0044). Hiçbir şey yapmayan oyuncu ~17-19 dk'da donar. Gece 1 (7 dk) artık ocak odunu gerektirmez; gerilim sonraki gecelerin `StoveBurnMultiplier`/`ColdMultiplier` değerleriyle ayarlanır.
+- **Adım sesleri:** ahşap (5) ve kar (3) ElevenLabs SFX, zemin gıcırtısı %7 olasılıkla (`FootstepSystem`). Taş yüzey hâlâ sentetik.
+- **Audio Mixer:** `Resources/ZemheriMixer.mixer` (Sfx / Voice / Ambience; Voice'ta "Lowpass Simple" 7500 Hz). `AudioRouting.Route` kaynakları koddan yönlendirir. Menü: Zemheri/Build/Audio Mixer.
+- **Oda yankısı:** 6 `AudioReverbZone` (oturma, mutfak, koridor, yatak, kiler, dede odası). Menü: Zemheri/Build/Room Reverb Zones.
+- **Işık:** `LightingBuilder` (Zemheri/Build/Baked Lighting + Light Probes): dış mekân kabuğu lightmap'e, PorchLight ve Barn_Lamp baked, 48 light probe. İç mekân kabuğu probe + gerçek zamanlı ışık kullanır: baked ortam ışığı kapalı evi simsiyah yapıyordu. Pencere ışıkları, ocak, lambalar ve fener gerçek zamanlı kaldı (titreşiyor/kodla sürülüyor).
+- **Altyazı:** tüm seslendirilmiş satırların EN/TR altyazısı var (telefon, kapı sesi, kaset, sorgu metni ekranda).

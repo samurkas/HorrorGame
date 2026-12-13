@@ -46,7 +46,9 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     private void Awake()
     {
         _ringSource = MakeSource(2f, 28f, 0.9f);
+        AudioRouting.Route(_ringSource, AudioRouting.Bus.Sfx);
         _voiceSource = MakeSource(1.5f, 14f, 1f);
+        AudioRouting.Route(_voiceSource, AudioRouting.Bus.Voice);
         _ringClip = _ringAsset != null ? _ringAsset : ProceduralAudio.PhoneRing();
         if (_handset != null) { _handsetRest = _handset.localPosition; _handsetRestRot = _handset.localRotation; }
     }

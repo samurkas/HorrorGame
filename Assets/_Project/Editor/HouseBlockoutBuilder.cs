@@ -80,6 +80,16 @@ public static class HouseBlockoutBuilder
 
     // ---------- helpers ----------
 
+    public static void SetArray(UnityEngine.Object target, string prop, UnityEngine.Object[] items)
+    {
+        SerializedObject so = new SerializedObject(target);
+        SerializedProperty sp = so.FindProperty(prop);
+        if (sp == null) { Debug.LogError("No property " + prop); return; }
+        sp.arraySize = items.Length;
+        for (int i = 0; i < items.Length; i++) sp.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
+        so.ApplyModifiedProperties();
+    }
+
     public static void SetProp(UnityEngine.Object target, string prop, object val)
     {
         SerializedObject so = new SerializedObject(target);

@@ -26,6 +26,8 @@ public class DoorVoiceSystem : MonoBehaviour
 
     public bool EncounterActive => _state == State.Calling;
 
+    private void Awake() { AudioRouting.Route(_voiceSource, AudioRouting.Bus.Voice); }
+
     private void OnEnable()
     {
         _input.AnswerPressed += OnAnswer;
