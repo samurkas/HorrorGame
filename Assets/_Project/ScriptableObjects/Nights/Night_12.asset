@@ -16,10 +16,16 @@ MonoBehaviour:
   _title: '#night.12.title'
   _subtitle: '#night.12.subtitle'
   _completedText: '#night.12.done'
-  _durationSeconds: 300
+  _durationSeconds: 3600
   _stormStart: 0.9
   _stormEnd: 1
   _stoveBurnMultiplier: 1.3
   _coldMultiplier: 1.4
-  _maxJumpScares: 2
-  _events: []
+  _objectiveHint: '#obj.12'
+  _requiredFlags: []
+  _failTitle: '#fail.title'
+  _failBody: '#fail.body'
+  _maxJumpScares: 1
+  _events:
+  - {fileID: 11400000, guid: 8de160755c775cd459bfb9c6038e389f, type: 2}
+  - {fileID: 11400000, guid: 53b371274adf2434eae87721a3611505, type: 2}

@@ -199,6 +199,330 @@ MonoBehaviour:
     m_Key: note.torn01.body
     m_Metadata:
       m_Items: []
+  - m_Id: 2466391232512
+    m_Key: ui.survived
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118592
+    m_Key: ui.end_of_content
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118593
+    m_Key: fail.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118594
+    m_Key: fail.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118595
+    m_Key: ui.deposit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118596
+    m_Key: ui.deposit_need
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118597
+    m_Key: ui.deposit_progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118598
+    m_Key: ui.deposit_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118599
+    m_Key: ui.go_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118600
+    m_Key: ui.combs_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118601
+    m_Key: ui.combs_need
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118602
+    m_Key: ui.combs_progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118603
+    m_Key: ui.combs_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118604
+    m_Key: obj.03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118605
+    m_Key: item.cornflour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118606
+    m_Key: item.cornflour.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118607
+    m_Key: item.butter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118608
+    m_Key: item.butter.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118609
+    m_Key: item.cheese
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118610
+    m_Key: item.cheese.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118611
+    m_Key: item.kuymak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118612
+    m_Key: item.kuymak.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118613
+    m_Key: ui.cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118614
+    m_Key: ui.cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118615
+    m_Key: ui.cook_need_fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118616
+    m_Key: ui.cook_need_ingredients
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118617
+    m_Key: ui.cook_started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118618
+    m_Key: ui.cook_ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118619
+    m_Key: ui.kuymak_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118620
+    m_Key: ui.kuymak_need
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118621
+    m_Key: ui.kuymak_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118622
+    m_Key: obj.07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118623
+    m_Key: obj.11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118624
+    m_Key: obj.12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118625
+    m_Key: speaker.grandfather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118626
+    m_Key: speaker.karakoncolos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118627
+    m_Key: voice.N07_DOOR_GRANDFATHER_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118628
+    m_Key: voice.N07_DOOR_GRANDFATHER_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118629
+    m_Key: voice.N07_DOOR_GRANDFATHER_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118630
+    m_Key: sys.n03_comb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118631
+    m_Key: sys.n07_power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118632
+    m_Key: sys.n11_trapdoor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118633
+    m_Key: sys.n12_door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118634
+    m_Key: note.journal02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118635
+    m_Key: note.journal02.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118636
+    m_Key: note.journal03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118637
+    m_Key: note.journal03.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118638
+    m_Key: note.torn02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118639
+    m_Key: note.torn02.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118640
+    m_Key: note.torn03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118641
+    m_Key: note.torn03.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118642
+    m_Key: note.torn04.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118643
+    m_Key: note.torn04.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118644
+    m_Key: note.confession.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118645
+    m_Key: note.confession.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118646
+    m_Key: note.photo.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118647
+    m_Key: note.photo.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118648
+    m_Key: note.record.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118649
+    m_Key: note.record.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118650
+    m_Key: karakoncolos.q1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118651
+    m_Key: karakoncolos.q2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118652
+    m_Key: karakoncolos.q3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118653
+    m_Key: answer.q1.husrev
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118654
+    m_Key: answer.q1.deniz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118655
+    m_Key: answer.q1.yusuf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118656
+    m_Key: answer.q2.snow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118657
+    m_Key: answer.q2.istanbul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118658
+    m_Key: answer.q2.house
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118659
+    m_Key: answer.q3.home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118660
+    m_Key: answer.q3.stove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118661
+    m_Key: answer.q3.nowhere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118662
+    m_Key: answer.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118663
+    m_Key: ui.choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118664
+    m_Key: end.good.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118665
+    m_Key: end.good.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118666
+    m_Key: end.deniz.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118667
+    m_Key: end.deniz.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118668
+    m_Key: end.yusuf.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118669
+    m_Key: end.yusuf.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118670
+    m_Key: end.comb.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118671
+    m_Key: end.comb.body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -60,3 +60,106 @@ note.journal01.title | Grandfather's Notebook - 1 | Dedemin Defteri - 1
 note.journal01.body | If you are reading this, I am gone and the winter has started.\n\nThe nights of zemheri are long. Keep the stove burning. Never let it go out.\n\nIf someone calls your name from the door - even if it is a voice you love - do not open. Do not answer.\n\nThe key to the pantry is in the kitchen drawer.\n\n- Hüsrev | Bunu okuyorsan ben gitmişim, kış da başlamış demektir.\n\nZemherinin geceleri uzundur. Ocağı yanık tut. Sakın söndürme.\n\nBiri kapıdan adını çağırırsa - sevdiğin bir ses olsa bile - açma. Cevap verme.\n\nKilerin anahtarı mutfaktaki çekmecede.\n\n- Hüsrev
 note.torn01.title | Torn Page | Yırtık Sayfa
 note.torn01.body | ...forty years ago I gave the wrong answer.\n\nHe asked my name, and I was afraid.\n\n(the rest of the page is torn away) | ...kırk yıl önce yanlış cevabı verdim.\n\nBana adımı sordu, ben de korktum.\n\n(sayfanın geri kalanı yırtılmış)
+
+# --- Generic UI / flow ---
+ui.survived | survived | atlatıldı
+ui.end_of_content | (End of the current content. More is coming.) | (Mevcut içeriğin sonu. Devamı gelecek.)
+fail.title | Not enough | Yetmedi
+fail.body | Dawn found the work unfinished.\nThe night begins again. | Şafak işi yarım buldu.\nGece yeniden başlıyor.
+ui.deposit | Hand in | Teslim et
+ui.deposit_need | You have nothing to put here. | Buraya koyacak bir şeyin yok.
+ui.deposit_progress | {0} of {1} handed in. | {0} / {1} teslim edildi.
+ui.deposit_done | Done. | Tamam.
+ui.go_down | Go down | Aşağı in
+
+# --- Combs (night 3) ---
+ui.combs_prompt | Lock the combs in the chest | Tarakları sandığa kilitle
+ui.combs_need | The chest wants iron combs. Find them. | Sandık demir tarak istiyor. Bul onları.
+ui.combs_progress | {0} of {1} combs are locked away. | {0} / {1} tarak kilitlendi.
+ui.combs_done | The last comb is locked in. The lid will not open again. | Son tarak da kilitlendi. Kapak bir daha açılmayacak.
+obj.03 | Find the iron combs and lock them in the chest in the kitchen. | Demir tarakları bul, mutfaktaki sandığa kilitle.
+
+# --- Kuymak (night 7) ---
+item.cornflour | Cornflour | Mısır Unu
+item.cornflour.desc | A cloth bag of cornflour. | Bez torbada mısır unu.
+item.butter | Butter | Tereyağı
+item.butter.desc | A lump of butter wrapped in cloth. | Bezle sarılı bir parça tereyağı.
+item.cheese | Cheese | Peynir
+item.cheese.desc | A wedge of hard village cheese. | Sert köy peyniri.
+item.kuymak | Kuymak | Kuymak
+item.kuymak.desc | A hot bowl. It must not go cold. | Sıcak bir kâse. Soğumamalı.
+ui.cook | Cook kuymak | Kuymak pişir
+ui.cooking | Cooking... | Pişiyor...
+ui.cook_need_fire | The stove has to be burning. | Ocak yanıyor olmalı.
+ui.cook_need_ingredients | You need cornflour, butter and cheese. | Mısır unu, tereyağı ve peynir lazım.
+ui.cook_started | The kuymak begins to bubble. | Kuymak kaynamaya başlar.
+ui.cook_ready | The kuymak is ready. Take it to the door. | Kuymak hazır. Kapıya götür.
+ui.kuymak_prompt | Leave the kuymak on the doorstep | Kuymağı eşiğe bırak
+ui.kuymak_need | There is nothing to leave here yet. | Burada bırakacak bir şey yok henüz.
+ui.kuymak_done | You set the bowl on the threshold. The steam leans toward the door. | Kâseyi eşiğe koydun. Buhar kapıya doğru eğiliyor.
+obj.07 | Cook kuymak with cornflour, butter and cheese from the pantry. Leave it on the doorstep. | Kilerdeki mısır unu, tereyağı ve peynirle kuymak pişir. Eşiğe bırak.
+
+# --- Night 11 / 12 objectives ---
+obj.11 | The trapdoor in the barn is open. Find what grandfather hid below. | Ahırdaki kapak açık. Dedenin aşağıda sakladığını bul.
+obj.12 | Keep the stove alive. Something is coming to the door. | Ocağı yanık tut. Kapıya bir şey geliyor.
+
+# --- Speakers ---
+speaker.grandfather | Grandfather | Dede
+speaker.karakoncolos | The one at the door | Kapıdaki
+
+# --- Door voices: grandfather (night 7) ---
+voice.N07_DOOR_GRANDFATHER_01 | Deniz, open up. I'm cold. | Deniz, aç. Üşüdüm.
+voice.N07_DOOR_GRANDFATHER_02 | I see the light in the window, child. You kept the stove burning. | Pencerede ışığı görüyorum evladım. Ocağı yakmışsın.
+voice.N07_DOOR_GRANDFATHER_03 | Open the door. I have been out here forty years. | Aç kapıyı. Kırk yıldır dışarıdayım.
+
+# --- Scare subtitles ---
+sys.n03_comb | Metal scrapes slowly across the floor above. | Yukarıda, zeminde yavaşça demir sürtünüyor.
+sys.n07_power | The light dies. Only the fire and the gas lamps are left. | Işık söndü. Yalnız ocak ve gaz lambaları kaldı.
+sys.n11_trapdoor | Something below knocks, softly, like a child. | Aşağıdan bir şey vuruyor, yavaşça, bir çocuk gibi.
+sys.n12_door | The front door unlatches itself. | Ön kapının sürgüsü kendiliğinden açılır.
+
+# --- Notes: night 3, 7 ---
+note.journal02.title | Grandfather's Notebook - 2 | Dedemin Defteri - 2
+note.journal02.body | In the old days every house hid its iron wool combs when zemheri began. It strikes with a comb. If it finds one lying out, it uses yours.\n\nI have kept them in the barn, the pantry, the shelves, anywhere I could hide them. Gather them all. Lock them in the chest in the kitchen. Do not leave a single one.\n\nIf you hear metal on the floor above - let it scrape. Do not go up to see. | Eskiden her ev zemheri başlarken demir yün tarağını saklardı. O, tarakla vurur. Dışarıda bir tane bulursa seninkini kullanır.\n\nBen onları ahıra, kilere, raflara, nereye saklayabilirsem oraya koydum. Hepsini topla. Mutfaktaki sandığa kilitle. Tek bir tane bile bırakma.\n\nÜst katta zeminde demir sesi duyarsan bırak sürtsün. Bakmaya gitme.
+note.journal03.title | Grandfather's Notebook - 3 | Dedemin Defteri - 3
+note.journal03.body | The power will go on the seventh night. It always does. Do not mourn the light. The stove and the lamps are enough.\n\nKuymak: cornflour, butter and cheese, from the pantry. Cook it in the pot on the stove until it pulls like rope. Set the bowl on the threshold. It eats what is left outside the door so it does not have to come inside.\n\nIf you hear me at the door that night - it is not me. I am already in the ground. | Yedinci gecede elektrik gider. Hep gider. Işığa yanma. Ocak ve lambalar yeter.\n\nKuymak: kilerden mısır unu, tereyağı, peynir. Ocaktaki tencerede ip gibi uzayana kadar pişir. Kâseyi eşiğe koy. Kapıda kalanı yer ki içeri girmek zorunda kalmasın.\n\nO gece kapıda sesimi duyarsan, ben değilimdir. Ben çoktan toprağın altındayım.
+note.torn02.title | Torn Page | Yırtık Sayfa
+note.torn02.body | ...I said my brother's name. "Yusuf," I said. I did not mean to. I never meant to.\n\n(the page is torn here) | ...Kardeşimin adını söyledim. "Yusuf" dedim. İstemeden oldu. Hiç istemedim.\n\n(sayfa burada yırtılmış)
+note.torn03.title | Torn Page | Yırtık Sayfa
+note.torn03.body | ...it took him in front of my eyes. By morning the snow had covered everything.\n\nIn the village they say Yusuf froze in the storm. I let them say it. | ...gözümün önünde aldı onu. Sabaha kar her şeyi örtmüştü.\n\nKöyde Yusuf tipide dondu diyorlar. Söylesinler diye bıraktım.
+note.torn04.title | Torn Page | Yırtık Sayfa
+note.torn04.body | ...every winter since, it comes to the door and asks again. It wants the right name.\n\nI kept the stove burning, hid the combs, fed it at the threshold. It is all I knew how to do. It was never enough. | ...o günden beri her kış kapıya gelir, yeniden sorar. Doğru adı ister.\n\nOcağı yaktım, tarakları sakladım, eşiğe yemek koydum. Bildiğim tek şey buydu. Hiçbir zaman yetmedi.
+
+# --- Notes: night 11 (cellar) ---
+note.confession.title | Grandfather's Notebook - Last Page | Dedemin Defteri - Son Sayfa
+note.confession.body | If you are reading this you are my blood, and it is coming for you now.\n\nIt will ask your name. That night I gave my brother's, out of fear. If you ever stand where I stood, the name to give is mine - Husrev. The debt is mine. Not yours, not his.\n\nI am sorry, child. I should have told you while I was alive. | Bunu okuyorsan benim kanımsın ve o şimdi senin için geliyor.\n\nSana adını soracak. O gece ben korkudan kardeşimin adını verdim. Bir gün benim durduğum yerde durursan, verilecek ad benimdir - Hüsrev. Borç benim. Ne senin, ne onun.\n\nÖzür dilerim evladım. Sağken anlatmalıydım.
+note.photo.title | Old Photograph | Eski Fotoğraf
+note.photo.body | Two boys in heavy coats at the edge of a snowfield. The road is behind them.\n\nOn the back, in a child's pencil: "We did not come from this house. We came out of the snow." | Kalın paltolu iki çocuk, kar tarlasının kenarında. Arkalarında yol.\n\nArkasında çocuk el yazısıyla kurşun kalemle: "Biz bu evden gelmedik. Kardan çıkıp geldik."
+note.record.title | Village Register | Köy Kayıt Defteri
+note.record.body | Yusuf, younger brother of Husrev. Lost in the zemheri. Not found. No grave was dug.\n\nIn the margin, in grandfather's hand: "I will not rest until my brother is home." | Yusuf, Hüsrev'in küçük kardeşi. Zemheride kayboldu. Bulunamadı. Mezar kazılmadı.\n\nKenarında dedemin el yazısıyla: "Kardeşim eve dönmeden rahat etmem."
+
+# --- Interrogation (night 12) ---
+karakoncolos.q1 | What is your name? | Adın ne?
+karakoncolos.q2 | Where do you come from? | Nereden geliyorsun?
+karakoncolos.q3 | Where are you going? | Nereye gidiyorsun?
+answer.q1.husrev | Husrev. | Hüsrev.
+answer.q1.deniz | Deniz. | Deniz.
+answer.q1.yusuf | Yusuf. | Yusuf.
+answer.q2.snow | Out of the snow of that night. | O gecenin karından.
+answer.q2.istanbul | From Istanbul. | İstanbul'dan.
+answer.q2.house | From this house. | Bu evden.
+answer.q3.home | To bring Yusuf home. | Yusuf'u eve getirmeye.
+answer.q3.stove | To the stove, where it is warm. | Ocağa, sıcak olan yere.
+answer.q3.nowhere | Nowhere. I stay here. | Hiçbir yere. Burada kalıyorum.
+answer.locked | ... | ...
+ui.choose | [W/S] choose   [E] answer | [W/S] seç   [E] cevap ver
+
+# --- Endings ---
+end.good.title | Husrev | Hüsrev
+end.good.body | You gave the dead man's name and the debt closed.\nBy morning the snow was melting off the roof.\nBehind the barn, in the thaw, a small stone waited for a name. | Ölünün adını verdin, borç kapandı.\nSabaha çatıdan kar eriyordu.\nAhırın arkasında, çözülen karın içinde küçük bir taş bir ad bekliyordu.
+end.deniz.title | Deniz | Deniz
+end.deniz.body | You gave your own name.\nNext winter, someone stands at a door in the snow\nand calls it in your voice. | Kendi adını verdin.\nBir sonraki kış biri karın içinde bir kapıda durup\nseni senin sesinle çağırıyor.
+end.yusuf.title | Yusuf | Yusuf
+end.yusuf.body | You said the brother's name again.\nIt is forty years ago, and the night begins. | Kardeşin adını bir kez daha söyledin.\nKırk yıl öncesi, ve gece başlıyor.
+end.comb.title | The Comb | Tarak
+end.comb.body | The name was right. The rest was not.\nIron strikes once, and the stove goes out. | Ad doğruydu. Gerisi değildi.\nDemir bir kez vurur, ocak söner.

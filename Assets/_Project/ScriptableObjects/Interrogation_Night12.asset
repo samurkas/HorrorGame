@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f12b46eae8b1e24e9f410e7f1e254f2, type: 3}
+  m_Name: Interrogation_Night12
+  m_EditorClassIdentifier: Assembly-CSharp::InterrogationData
+  _speakerKey: '#speaker.karakoncolos'
+  _questions:
+  - PromptKey: '#karakoncolos.q1'
+    Voice: {fileID: 8300000, guid: 29a865ccdcb43334b851c88fed610738, type: 3}
+    Options:
+    - TextKey: '#answer.q1.deniz'
+      Outcome: 2
+      RequiredFlag: 
+    - TextKey: '#answer.q1.yusuf'
+      Outcome: 3
+      RequiredFlag: 
+    - TextKey: '#answer.q1.husrev'
+      Outcome: 1
+      RequiredFlag: clue_name
+  - PromptKey: '#karakoncolos.q2'
+    Voice: {fileID: 8300000, guid: 0624892691fa2b9488e3debc8b5f4588, type: 3}
+    Options:
+    - TextKey: '#answer.q2.istanbul'
+      Outcome: 0
+      RequiredFlag: 
+    - TextKey: '#answer.q2.snow'
+      Outcome: 1
+      RequiredFlag: clue_from
+    - TextKey: '#answer.q2.house'
+      Outcome: 0
+      RequiredFlag: 
+  - PromptKey: '#karakoncolos.q3'
+    Voice: {fileID: 8300000, guid: c8bbec9247a03094eb6c928bb43de6c6, type: 3}
+    Options:
+    - TextKey: '#answer.q3.stove'
+      Outcome: 0
+      RequiredFlag: 
+    - TextKey: '#answer.q3.home'
+      Outcome: 1
+      RequiredFlag: clue_to
+    - TextKey: '#answer.q3.nowhere'
+      Outcome: 0
+      RequiredFlag: 
+  _good:
+    TitleKey: '#end.good.title'
+    BodyKey: '#end.good.body'
+  _self:
+    TitleKey: '#end.deniz.title'
+    BodyKey: '#end.deniz.body'
+  _brother:
+    TitleKey: '#end.yusuf.title'
+    BodyKey: '#end.yusuf.body'
+  _comb:
+    TitleKey: '#end.comb.title'
+    BodyKey: '#end.comb.body'

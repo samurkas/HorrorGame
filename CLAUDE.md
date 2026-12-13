@@ -47,10 +47,10 @@ Durum işaretlerini (☐ / ☑) her aşama bitince güncelle.
 
 **Aşama 3 — İçerik**
 - ☐ Asset'lerle gerçek ev (doku, mobilya, eşya)
-- ☐ Defter/not sistemi ve hikâye metinleri (TR + EN)
-- ☐ Diyalog metinleri (`Docs/Lore/Diyaloglar.md`) ve ElevenLabs seslendirmesi
-- ☐ Bulmacalar ve ritüeller (taraklar, kuymak, ocak)
-- ☐ Final sorgusu ve sonlar
+- ☑ Defter/not sistemi ve hikâye metinleri (TR + EN)
+- ☑ Diyalog metinleri (`Docs/Lore/Diyaloglar.md`) ve ElevenLabs seslendirmesi (TR; EN sesler sonra)
+- ☑ Bulmacalar ve ritüeller (taraklar, kuymak, ocak)
+- ☑ Final sorgusu ve sonlar
 
 **Aşama 4 — Yayın hazırlığı**
 - ☐ Ana menü, ayarlar, kayıt sistemi (gece başında otomatik kayıt)

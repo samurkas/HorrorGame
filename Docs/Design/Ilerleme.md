@@ -108,3 +108,37 @@ düşebiliyor; oyun kodundan değil, ekran yakalama aracından geliyor.
 ## Sıradaki: Aşama 3 — İçerik
 Gerçek ev (daha fazla doku/mobilya/eşya), defter/not sistemi + Localization (TR+EN), diğer geceler
 (3: tarak, 7: kuymak, 11: Yusuf, 12: sorgu), bulmacalar/ritüeller, ElevenLabs seslendirme genişletme.
+
+---
+
+## Aşama 3 — İçerik (devam ediyor)
+
+Plan: `Docs/Design/Plan_Asama3.md`
+
+### Yapıldı
+- **Yerelleştirme:** Unity Localization 2.0.0. Tüm oyuncuya görünen metinler `Assets/_Project/Localization/Strings.txt`
+  (`anahtar | English | Türkçe`) dosyasında. `Zemheri/Build/Localization Tables` bunu "Game" tablosuna aktarır.
+  Kodda/veri asset'inde metin `#anahtar` biçiminde yazılır, `Loc.T()` çözer (Türkçe karakterler doğrulandı).
+  Varsayılan dil İngilizce; debug menü: `Zemheri/Debug/Language Turkish|English`. Ana menüdeki dil seçimi Aşama 4.
+- **Çekirdek sistemler:** `GameFlags` (geceler arası hikâye bayrakları, PlayerPrefs), `NightOnly` (nesne yalnız belli
+  gecelerde var), `ItemDeposit` (taraklar/kuymak teslimi), `CookingPot` (kuymak pişirme), `NightData` hedef ipucu +
+  zorunlu bayraklar (şafakta eksikse gece yeniden başlar), `NoteInteractable._flagOnRead` (ipucu bayrağı).
+- **Yeni mekân:** Ahır (mutfağın güneyi, Door_Barn) + bodrum (ahırdaki rampa; kapak yalnız Gece 11'de açık).
+- **Gece 3 — Tarak:** 4 demir tarak (ahır x2, kiler, yatak odası) → mutfaktaki sandığa kilitle; pencerede kısa figür (jump scare).
+- **Gece 7 — Kuymak:** elektrik kesilir; kilerde mısır unu/tereyağı/peynir → ocaktaki tencerede pişir → eşiğe bırak;
+  kapıda dedenin sesi (ElevenLabs TR); yırtık sayfalar 2-4.
+- **Gece 11 — Yusuf:** bodrumda dedenin son sayfası, eski fotoğraf, köy kayıt defteri (3 ipucu bayrağı zorunlu).
+- **Gece 12 — Sorgu:** `InterrogationSystem` (W/S + E): Adın ne / Nereden geliyorsun / Nereye gidiyorsun. Doğru cevaplar
+  ipucu bayrağı ister (yoksa "..."). Sonlar: Hüsrev (iyi, ilerleme sıfırlanır), Deniz, Yusuf, Tarak.
+- **Sesler (ElevenLabs, TR):** Dede ve Karakoncolos `Voice Design` ile tasarlandı (id'ler `Docs/Lore/Diyaloglar.md`).
+- Sahne kurulumu: `House Blockout` → `Player, Props and HUD` (Phase 2 + Phase 3 builder'ları zincirde).
+
+### Doğrulama (MCP, Play)
+Gece 3: 4 tarak toplanıp sandığa konunca `combs_locked` bayrağı set; bayrak yokken şafak → gece yeniden başlıyor,
+bayrakla → Gece 7. Gece 7: elektrik kesintisi, kuymak zinciri, eşiğe bırakma bayrağı. Rampa: oyuncu bodrum zeminine
+iniyor. Gece 12: üç soru doğru cevapla "Hüsrev" kartı. Console temiz. Not: Unity penceresi arka plandayken Play
+kareleri yavaş ilerler (`runInBackground` açıldı).
+
+### Henüz yapılmadı (Aşama 3'te kalan)
+- **Asset'lerle gerçek ev:** mobilya/eşya hâlâ küp tabanlı; Poly Haven CC0 modelleri sırada.
+- EN sesler; gerçek ses efektleri (şimdilik sentez); Gece 7/11/12 ince ayar (insan testi).

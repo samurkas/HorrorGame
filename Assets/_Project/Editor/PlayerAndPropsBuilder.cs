@@ -14,7 +14,7 @@ using UnityEngine.UI;
 /// </summary>
 public static class PlayerAndPropsBuilder
 {
-    private static void P(Object o, string prop, object v) => HouseBlockoutBuilder.SetProp(o, prop, v);
+    public static void P(Object o, string prop, object v) => HouseBlockoutBuilder.SetProp(o, prop, v);
 
     [MenuItem("Zemheri/Build/Player, Props and HUD")]
     public static void Build()
@@ -209,6 +209,7 @@ public static class PlayerAndPropsBuilder
         BuildAtmosphere(camGo);
 
         Phase2Builder.Build();
+        Phase3Builder.Build();
 
         // Build settings: this scene first
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/_Project/Scenes/House_Blockout.unity", true) };
@@ -220,7 +221,7 @@ public static class PlayerAndPropsBuilder
 
     // ---------- Hands ----------
 
-    private static GameObject Part(PrimitiveType type, string name, Transform parent, Vector3 pos, Vector3 euler, Vector3 scale, Material mat)
+    public static GameObject Part(PrimitiveType type, string name, Transform parent, Vector3 pos, Vector3 euler, Vector3 scale, Material mat)
     {
         GameObject g = GameObject.CreatePrimitive(type);
         g.name = name;
@@ -234,7 +235,7 @@ public static class PlayerAndPropsBuilder
         return g;
     }
 
-    private static void BuildHands(Transform camRoot, out Transform handsRoot, out Transform lightMount)
+    public static void BuildHands(Transform camRoot, out Transform handsRoot, out Transform lightMount)
     {
         Material skin = HouseBlockoutBuilder.Mat("Hands_Skin", new Color(0.72f, 0.52f, 0.43f), 0.25f);
         Material sleeve = HouseBlockoutBuilder.Mat("Hands_Sleeve", new Color(0.11f, 0.13f, 0.17f), 0.08f);
@@ -270,7 +271,7 @@ public static class PlayerAndPropsBuilder
         BuildArm(l.transform, skin, sleeve, false);
     }
 
-    private static void BuildArm(Transform hand, Material skin, Material sleeve, bool gripping)
+    public static void BuildArm(Transform hand, Material skin, Material sleeve, bool gripping)
     {
         // Forearm + sleeve extend back toward the camera.
         Part(PrimitiveType.Capsule, "Forearm", hand, new Vector3(0f, -0.01f, -0.2f), new Vector3(90f, 0f, 0f), new Vector3(0.07f, 0.16f, 0.07f), skin);
@@ -296,7 +297,7 @@ public static class PlayerAndPropsBuilder
 
     // ---------- Decor ----------
 
-    private static GameObject Cyl(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)
+    public static GameObject Cyl(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)
     {
         GameObject g = Part(PrimitiveType.Cylinder, name, parent, pos, Vector3.zero, scale, mat);
         g.AddComponent<CapsuleCollider>().height = 2f;
@@ -304,7 +305,7 @@ public static class PlayerAndPropsBuilder
         return g;
     }
 
-    private static void PointLight(string name, Transform parent, Vector3 pos, Color color, float intensity, float range, LightShadows shadows)
+    public static void PointLight(string name, Transform parent, Vector3 pos, Color color, float intensity, float range, LightShadows shadows)
     {
         GameObject g = new GameObject(name);
         g.transform.SetParent(parent, false);
@@ -314,7 +315,7 @@ public static class PlayerAndPropsBuilder
     }
 
     // Window on an interior wall face: dark cold glass, frame, cross bars, sill and a faint cold light patch.
-    private static void Window(Transform parent, Material door, Material glass, Vector3 center, bool wallAlongX, float inward)
+    public static void Window(Transform parent, Material door, Material glass, Vector3 center, bool wallAlongX, float inward)
     {
         float w = 1.0f, h = 1.1f, t = 0.06f;
         // inward: +1 / -1 direction the room lies in, perpendicular to the wall
@@ -335,7 +336,7 @@ public static class PlayerAndPropsBuilder
         PointLight("WindowGlow", g, center + n * 0.5f, new Color(0.35f, 0.5f, 0.9f), 0.7f, 3.5f, LightShadows.None);
     }
 
-    private static void BuildDecor(Transform props)
+    public static void BuildDecor(Transform props)
     {
         Material furn = HouseBlockoutBuilder.LoadMat("Blockout_Furniture");
         Material door = HouseBlockoutBuilder.LoadMat("Blockout_Door");
@@ -424,7 +425,7 @@ public static class PlayerAndPropsBuilder
 
     // ---------- Atmosphere: fog + post-processing ----------
 
-    private static void BuildAtmosphere(GameObject camGo)
+    public static void BuildAtmosphere(GameObject camGo)
     {
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
@@ -465,14 +466,14 @@ public static class PlayerAndPropsBuilder
         data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
     }
 
-    private static void SetRect(GameObject go, Vector2 anchor, Vector2 pos, Vector2 size)
+    public static void SetRect(GameObject go, Vector2 anchor, Vector2 pos, Vector2 size)
     {
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.anchorMin = anchor; rt.anchorMax = anchor; rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = pos; rt.sizeDelta = size;
     }
 
-    private static TextMeshProUGUI MakeText(Transform parent, string name, string text, float size, TextAlignmentOptions align, Vector2 pos, Vector2 rect)
+    public static TextMeshProUGUI MakeText(Transform parent, string name, string text, float size, TextAlignmentOptions align, Vector2 pos, Vector2 rect)
     {
         GameObject go = new GameObject(name, typeof(RectTransform));
         go.transform.SetParent(parent, false);

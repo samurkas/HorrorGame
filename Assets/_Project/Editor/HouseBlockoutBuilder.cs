@@ -51,7 +51,7 @@ public static class HouseBlockoutBuilder
         GameObject doorsRoot = new GameObject("Doors");
 
         // Exterior walls
-        Wall(blockout, true, 0f, 0f, 12f, new[] { 3f }, wallM);
+        Wall(blockout, true, 0f, 0f, 12f, new[] { 3f, 11f }, wallM);
         Wall(blockout, true, 11f, 0f, 12f, new float[0], wallM);
         Wall(blockout, false, 0f, 0f, 11f, new float[0], wallM);
         Wall(blockout, false, 12f, 0f, 11f, new float[0], wallM);
@@ -69,6 +69,7 @@ public static class HouseBlockoutBuilder
         MakeDoor(doorsRoot, doorM, "Door_Bedroom", 7f, 2.5f, false, null, "#ui.locked");
         MakeDoor(doorsRoot, doorM, "Door_Pantry", 7f, 6.75f, true, keyItem, "#ui.locked_key");
         MakeDoor(doorsRoot, doorM, "Door_Grandfather", 7f, 10.25f, false, null, "#ui.locked");
+        MakeDoor(doorsRoot, doorM, "Door_Barn", 0f, 11f, false, null, "#ui.locked");
 
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         Debug.Log("[Zemheri] House blockout built.");
@@ -129,7 +130,7 @@ public static class HouseBlockoutBuilder
     }
 
     // Meters covered by one texture tile (walls, floor and ceiling use big tiles; everything else 1 m).
-    private static float TileFor(string matName)
+    public static float TileFor(string matName)
     {
         switch (matName)
         {
@@ -159,7 +160,7 @@ public static class HouseBlockoutBuilder
         return m;
     }
 
-    private static Texture2D ImportTexture(string path, bool normal)
+    public static Texture2D ImportTexture(string path, bool normal)
     {
         TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
         if (ti == null) { Debug.LogError("Texture missing: " + path); return null; }
@@ -175,7 +176,7 @@ public static class HouseBlockoutBuilder
     /// Cube of an exact size with UVs measured in meters (so textures keep a constant scale on any
     /// box). Meshes are cached as assets by size/tile so the scene references persistent meshes.
     /// </summary>
-    private static Mesh BoxMesh(Vector3 size, float tile)
+    public static Mesh BoxMesh(Vector3 size, float tile)
     {
         string key = string.Format(CultureInfo.InvariantCulture, "Box_{0:0.###}_{1:0.###}_{2:0.###}_t{3:0.###}", size.x, size.y, size.z, tile).Replace('.', 'p');
         EnsureFolder("Assets/_Project/Models");
@@ -223,7 +224,7 @@ public static class HouseBlockoutBuilder
         return g;
     }
 
-    private static void Wall(GameObject root, bool alongX, float fixedC, float a, float b, float[] gaps, Material mat)
+    public static void Wall(GameObject root, bool alongX, float fixedC, float a, float b, float[] gaps, Material mat)
     {
         List<float> gs = new List<float>(gaps);
         gs.Sort();
@@ -241,7 +242,7 @@ public static class HouseBlockoutBuilder
         Segment(root, alongX, fixedC, cur, b, mat, ref idx);
     }
 
-    private static void Segment(GameObject root, bool alongX, float fixedC, float s, float e, Material mat, ref int idx)
+    public static void Segment(GameObject root, bool alongX, float fixedC, float s, float e, Material mat, ref int idx)
     {
         if (e - s < 0.01f) return;
         float mid = (s + e) * 0.5f, len = e - s;
@@ -251,7 +252,7 @@ public static class HouseBlockoutBuilder
     }
 
     // Door in a wall running along X: hinge sits half a door width before the gap centre.
-    private static void MakeDoor(GameObject root, Material mat, string name, float z, float gapX, bool locked, ItemData key, string lockedPrompt)
+    public static void MakeDoor(GameObject root, Material mat, string name, float z, float gapX, bool locked, ItemData key, string lockedPrompt)
     {
         GameObject pivot = new GameObject(name);
         pivot.transform.SetParent(root.transform, false);
@@ -263,13 +264,13 @@ public static class HouseBlockoutBuilder
         SetProp(d, "_lockedPrompt", lockedPrompt);
     }
 
-    private static void DestroyIfExists(string name)
+    public static void DestroyIfExists(string name)
     {
         GameObject g = GameObject.Find(name);
         if (g != null) UnityEngine.Object.DestroyImmediate(g);
     }
 
-    private static void EnsureFolder(string path)
+    public static void EnsureFolder(string path)
     {
         if (AssetDatabase.IsValidFolder(path)) return;
         string parent = System.IO.Path.GetDirectoryName(path).Replace("\\", "/");

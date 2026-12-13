@@ -6,11 +6,14 @@ public class NoteInteractable : MonoBehaviour, IInteractable
     [SerializeField] private NoteData _note;
     [SerializeField] private NoteReaderUI _reader;
     [SerializeField] private string _prompt = "#ui.read";
+    [Tooltip("Story flag set the first time the note is read (clues for the final questions).")]
+    [SerializeField] private string _flagOnRead;
 
     public string GetPrompt() => _prompt;
 
     public void Interact(PlayerInteractor interactor)
     {
         if (_note != null && _reader != null) _reader.Show(_note);
+        GameFlags.Set(_flagOnRead);
     }
 }

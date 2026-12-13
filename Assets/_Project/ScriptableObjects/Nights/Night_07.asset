@@ -16,10 +16,19 @@ MonoBehaviour:
   _title: '#night.07.title'
   _subtitle: '#night.07.subtitle'
   _completedText: '#night.07.done'
-  _durationSeconds: 300
+  _durationSeconds: 360
   _stormStart: 0.6
   _stormEnd: 1
   _stoveBurnMultiplier: 1.2
   _coldMultiplier: 1.2
+  _objectiveHint: '#obj.07'
+  _requiredFlags:
+  - kuymak_left
+  _failTitle: '#fail.title'
+  _failBody: '#fail.body'
   _maxJumpScares: 2
-  _events: []
+  _events:
+  - {fileID: 11400000, guid: bdb7e2ba50895f642b190cb22dfec33b, type: 2}
+  - {fileID: 11400000, guid: 348701679ec4a8c4a88c37fafe5f063a, type: 2}
+  - {fileID: 11400000, guid: 7acbd17211d15c54bb16565769a67611, type: 2}
+  - {fileID: 11400000, guid: fa67d3d1cbf3d9c448af6b7765042c4c, type: 2}

@@ -42,7 +42,13 @@ public enum ScareActionType
     /// <summary>Show subtitle Text for Duration seconds.</summary>
     Subtitle,
     /// <summary>Begin a door-voice encounter (Voice).</summary>
-    StartDoorVoice
+    StartDoorVoice,
+    /// <summary>Show the object of anchor AnchorId (a silhouette) for Duration seconds.</summary>
+    Apparition,
+    /// <summary>Open a door by id (AnchorId) by itself.</summary>
+    OpenDoor,
+    /// <summary>Begin the final interrogation (night 12).</summary>
+    StartInterrogation
 }
 
 /// <summary>One step of a scare event. Steps run in order; each waits <c>Delay</c> seconds first.</summary>

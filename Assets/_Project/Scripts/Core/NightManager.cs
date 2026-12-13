@@ -19,6 +19,7 @@ public class NightManager : MonoBehaviour
     [SerializeField] private AmbientAudio _ambient;
     [SerializeField] private HudMessages _hud;
     [SerializeField] private PlayerInputReader _input;
+    [SerializeField] private EndingController _ending;
     [SerializeField] private float _titleSeconds = 4f;
 
     private NightData _night;
@@ -34,6 +35,7 @@ public class NightManager : MonoBehaviour
         _night = _nights[index];
         _stove.BurnMultiplier = _night.StoveBurnMultiplier;
         _cold.ColdMultiplier = _night.ColdMultiplier;
+        foreach (NightOnly n in FindObjectsByType<NightOnly>(FindObjectsInactive.Include)) n.Apply(_night.NightNumber);
         _ambient.Storm = _night.StormStart;
         StartCoroutine(Intro());
     }
@@ -48,6 +50,7 @@ public class NightManager : MonoBehaviour
         yield return _hud.FadeTo(0f, 2f);
         _input.GameplayEnabled = true;
         _director.Begin(_night);
+        if (!string.IsNullOrEmpty(_night.ObjectiveHint)) _hud.ShowSubtitle(_night.ObjectiveHint, 8f);
         _clock = 0f;
         _running = true;
     }
@@ -60,7 +63,8 @@ public class NightManager : MonoBehaviour
         if (_clock >= _night.DurationSeconds)
         {
             _running = false;
-            StartCoroutine(CompleteNight());
+            if (MissingFlag()) { if (_ending != null) _ending.Trigger(_night.FailTitle, _night.FailBody); }
+            else StartCoroutine(CompleteNight());
         }
     }
 
@@ -72,17 +76,25 @@ public class NightManager : MonoBehaviour
 
         int index = PlayerPrefs.GetInt(NightIndexKey, 0);
         bool last = index >= _nights.Count - 1;
-        yield return _hud.ShowCard(_night.Title + " - survived", _night.CompletedText + (last ? "\n\n(End of the current content. More nights are coming.)" : string.Empty), 6f);
+        yield return _hud.ShowCard(Loc.T(_night.Title) + " - " + Loc.T("#ui.survived"), Loc.T(_night.CompletedText) + (last ? "\n\n" + Loc.T("#ui.end_of_content") : string.Empty), 6f);
 
         PlayerPrefs.SetInt(NightIndexKey, last ? 0 : index + 1);
         PlayerPrefs.Save();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
+    private bool MissingFlag()
+    {
+        foreach (string f in _night.RequiredFlags)
+            if (!GameFlags.Has(f)) return true;
+        return false;
+    }
+
     /// <summary>Editor / debug helper: back to the first night.</summary>
     public static void ResetProgress()
     {
         PlayerPrefs.DeleteKey(NightIndexKey);
+        GameFlags.ResetAll();
         PlayerPrefs.Save();
     }
 }

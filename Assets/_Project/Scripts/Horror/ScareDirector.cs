@@ -25,6 +25,7 @@ public class ScareDirector : MonoBehaviour
     [SerializeField] private Stove _stove;
     [SerializeField] private HudMessages _hud;
     [SerializeField] private DoorVoiceSystem _doorVoice;
+    [SerializeField] private InterrogationSystem _interrogation;
 
     private readonly Dictionary<string, AudioSource> _sources = new Dictionary<string, AudioSource>();
     private readonly Dictionary<ProceduralSound, AudioClip> _clips = new Dictionary<ProceduralSound, AudioClip>();
@@ -145,6 +146,19 @@ public class ScareDirector : MonoBehaviour
             case ScareActionType.StartDoorVoice:
                 if (_doorVoice != null && a.Voice != null) _doorVoice.Begin(a.Voice);
                 break;
+            case ScareActionType.Apparition:
+                StartCoroutine(Apparition(a.AnchorId, a.Duration));
+                break;
+            case ScareActionType.OpenDoor:
+            {
+                DoorRef d = _doors.Find(x => x.Id == a.AnchorId);
+                if (d != null && d.Door != null) d.Door.SetOpen(true);
+                else Debug.LogWarning("[ScareDirector] Unknown door id: " + a.AnchorId);
+                break;
+            }
+            case ScareActionType.StartInterrogation:
+                if (_interrogation != null) _interrogation.Begin();
+                break;
         }
     }
 
@@ -164,6 +178,15 @@ public class ScareDirector : MonoBehaviour
         AudioClip c;
         if (!_clips.TryGetValue(s, out c)) { c = ProceduralAudio.Create(s); _clips[s] = c; }
         return c;
+    }
+
+    private IEnumerator Apparition(string anchorId, float seconds)
+    {
+        SceneAnchor a = _anchors.Find(x => x.Id == anchorId);
+        if (a == null || a.Target == null) { Debug.LogWarning("[ScareDirector] Unknown apparition anchor: " + anchorId); yield break; }
+        a.Target.gameObject.SetActive(true);
+        yield return new WaitForSeconds(seconds);
+        a.Target.gameObject.SetActive(false);
     }
 
     private IEnumerator FlickerFlashlight(float intensity, float seconds)

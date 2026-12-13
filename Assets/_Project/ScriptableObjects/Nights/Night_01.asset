@@ -21,6 +21,10 @@ MonoBehaviour:
   _stormEnd: 0.85
   _stoveBurnMultiplier: 1
   _coldMultiplier: 1
+  _objectiveHint: 
+  _requiredFlags: []
+  _failTitle: '#fail.title'
+  _failBody: '#fail.body'
   _maxJumpScares: 1
   _events:
   - {fileID: 11400000, guid: 9c17577b426a2814f8f77d744c8195f1, type: 2}

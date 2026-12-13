@@ -30,19 +30,20 @@ public class EndingController : MonoBehaviour
 
     private void OnFrozen() => Trigger(_frozenTitle, _frozenBody);
 
-    public void Trigger(string title, string body)
+    public void Trigger(string title, string body, bool resetProgress = false)
     {
         if (_running) return;
         _running = true;
-        StartCoroutine(Run(title, body));
+        StartCoroutine(Run(title, body, resetProgress));
     }
 
-    private IEnumerator Run(string title, string body)
+    private IEnumerator Run(string title, string body, bool resetProgress)
     {
         _input.GameplayEnabled = false;
         if (_director != null) _director.Stop();
         yield return _hud.FadeTo(1f, 1.6f);
         yield return _hud.ShowCard(title, body, _cardSeconds);
+        if (resetProgress) NightManager.ResetProgress();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

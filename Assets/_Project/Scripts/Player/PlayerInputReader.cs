@@ -25,6 +25,8 @@ public class PlayerInputReader : MonoBehaviour
     public bool GameplayEnabled { get; set; } = true;
 
     public Vector2 Move => GameplayEnabled ? _move.ReadValue<Vector2>() : Vector2.zero;
+    /// <summary>Move stick/keys ignoring the gameplay lock (menu-style navigation).</summary>
+    public Vector2 MoveRaw => _move.ReadValue<Vector2>();
     public bool SprintHeld => GameplayEnabled && _sprint.IsPressed();
     public bool CrouchHeld => GameplayEnabled && _crouch.IsPressed();
 

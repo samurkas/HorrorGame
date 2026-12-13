@@ -10,8 +10,8 @@ Durum: **Taslak** (İsmail onayına açık; yeni repliklerde önce burası günc
 | Karakter | Voice | voice_id | Not |
 |---|---|---|---|
 | Anne | Zemheri - Anne (Voice Design, 3 önizlemeden 1. seçildi; dinlenmeden kaydedildi, beğenilmezse yeniden tasarlanır) | 6aPWuEzqMuo2yGu0TqKS | Sıcak, yorgun, endişeli; yetişkin kadın. Kapı arkasından gelen "taklit" hissi için Unity'de Audio Mixer efektleri (low-pass, hafif reverb) |
-| Dede (Hüsrev) | _(sonra)_ | — | Gece 7 |
-| Karakoncolos | _(sonra)_ | — | Final sorgusu |
+| Dede (Hüsrev) | Zemheri - Dede (Voice Design, 3 önizlemeden 1. seçildi) | `iZRtELwCeARaViBN9yS1` | Yaşlı, çatlak, boğuk; kapı arkasından |
+| Karakoncolos | Zemheri - Karakoncolos (Voice Design, 3 önizlemeden 1. seçildi) | `JtGRvrr1ZYUJcI2n0XbC` | Derin, kuru, sabırlı; insan dışı |
 
 ## Gece 1 — Kapıdaki anne sesi (`DoorVoice_Mother_N01`)
 
@@ -52,3 +52,29 @@ Doğru davranış: açma, cevap verme. Metinler cinsiyet belirtmez.
 | 2026-12-13 | Voice Design (3 önizleme) + N01_DOOR_MOTHER_01..03 (TR, 1 take) | eleven_ttv_v3 / eleven_v4 | ~54 kredi (konuşma) + tasarım |
 
 Not: Sesler şimdilik mp3 olarak Assets/_Project/Audio/Voice/tr/ altında. İngilizce (en/) sesler henüz üretilmedi; altyazı Türkçe klip varken Türkçe gösterilir.
+
+## Gece 7 — Kapıdaki dede (`DoorVoice_Grandfather_N07`)
+
+| ID | TR | EN |
+|---|---|---|
+| `N07_DOOR_GRANDFATHER_01` | Deniz, aç. Üşüdüm. | Deniz, open up. I'm cold. |
+| `N07_DOOR_GRANDFATHER_02` | Pencerede ışığı görüyorum evladım. Ocağı yakmışsın. | I see the light in the window, child. You kept the stove burning. |
+| `N07_DOOR_GRANDFATHER_03` | Aç kapıyı. Kırk yıldır dışarıdayım. | Open the door. I have been out here forty years. |
+
+## Gece 12 — Sorgu (`Interrogation_Night12`)
+
+| ID | TR | EN |
+|---|---|---|
+| `N12_QUESTION_KARAKONCOLOS_01` | Adın ne? | What is your name? |
+| `N12_QUESTION_KARAKONCOLOS_02` | Nereden geliyorsun? | Where do you come from? |
+| `N12_QUESTION_KARAKONCOLOS_03` | Nereye gidiyorsun? | Where are you going? |
+
+Doğru cevaplar (ipucu bayrağı gerektirir): Hüsrev (`clue_name`, dedenin son sayfası) · "O gecenin karından"
+(`clue_from`, eski fotoğraf) · "Yusuf'u eve getirmeye" (`clue_to`, köy kayıt defteri).
+"Deniz" ve "Yusuf" anında son; 2./3. soruda yanlış cevap = "Tarak" sonu.
+
+## Üretim kaydı (devam)
+
+| Tarih | Ne | Kredi |
+|---|---|---|
+| 2026-12-13 | Voice Design Dede + Karakoncolos; `N07_DOOR_GRANDFATHER_01..03`, `N12_QUESTION_KARAKONCOLOS_01..03` (TR, 1 take) | ~76 kredi (konuşma) + tasarım |

@@ -214,6 +214,377 @@ MonoBehaviour:
       (the rest of the page is torn away)'
     m_Metadata:
       m_Items: []
+  - m_Id: 2466391232512
+    m_Localized: survived
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118592
+    m_Localized: (End of the current content. More is coming.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118593
+    m_Localized: Not enough
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118594
+    m_Localized: 'Dawn found the work unfinished.
+
+      The night begins again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118595
+    m_Localized: Hand in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118596
+    m_Localized: You have nothing to put here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118597
+    m_Localized: '{0} of {1} handed in.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118598
+    m_Localized: Done.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118599
+    m_Localized: Go down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118600
+    m_Localized: Lock the combs in the chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118601
+    m_Localized: The chest wants iron combs. Find them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118602
+    m_Localized: '{0} of {1} combs are locked away.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118603
+    m_Localized: The last comb is locked in. The lid will not open again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118604
+    m_Localized: Find the iron combs and lock them in the chest in the kitchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118605
+    m_Localized: Cornflour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118606
+    m_Localized: A cloth bag of cornflour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118607
+    m_Localized: Butter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118608
+    m_Localized: A lump of butter wrapped in cloth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118609
+    m_Localized: Cheese
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118610
+    m_Localized: A wedge of hard village cheese.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118611
+    m_Localized: Kuymak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118612
+    m_Localized: A hot bowl. It must not go cold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118613
+    m_Localized: Cook kuymak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118614
+    m_Localized: Cooking...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118615
+    m_Localized: The stove has to be burning.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118616
+    m_Localized: You need cornflour, butter and cheese.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118617
+    m_Localized: The kuymak begins to bubble.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118618
+    m_Localized: The kuymak is ready. Take it to the door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118619
+    m_Localized: Leave the kuymak on the doorstep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118620
+    m_Localized: There is nothing to leave here yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118621
+    m_Localized: You set the bowl on the threshold. The steam leans toward the door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118622
+    m_Localized: Cook kuymak with cornflour, butter and cheese from the pantry. Leave it on the doorstep.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118623
+    m_Localized: The trapdoor in the barn is open. Find what grandfather hid below.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118624
+    m_Localized: Keep the stove alive. Something is coming to the door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118625
+    m_Localized: Grandfather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118626
+    m_Localized: The one at the door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118627
+    m_Localized: Deniz, open up. I'm cold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118628
+    m_Localized: I see the light in the window, child. You kept the stove burning.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118629
+    m_Localized: Open the door. I have been out here forty years.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118630
+    m_Localized: Metal scrapes slowly across the floor above.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118631
+    m_Localized: The light dies. Only the fire and the gas lamps are left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118632
+    m_Localized: Something below knocks, softly, like a child.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118633
+    m_Localized: The front door unlatches itself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118634
+    m_Localized: Grandfather's Notebook - 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118635
+    m_Localized: 'In the old days every house hid its iron wool combs when zemheri began. It strikes with a comb. If it finds one lying out, it uses yours.
+
+
+      I have kept them in the barn, the pantry, the shelves, anywhere I could hide them. Gather them all. Lock them in the chest in the kitchen. Do not leave a single one.
+
+
+      If you hear metal on the floor above - let it scrape. Do not go up to see.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118636
+    m_Localized: Grandfather's Notebook - 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118637
+    m_Localized: 'The power will go on the seventh night. It always does. Do not mourn the light. The stove and the lamps are enough.
+
+
+      Kuymak: cornflour, butter and cheese, from the pantry. Cook it in the pot on the stove until it pulls like rope. Set the bowl on the threshold. It eats what is left outside the door so it does not have to come inside.
+
+
+      If you hear me at the door that night - it is not me. I am already in the ground.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118638
+    m_Localized: Torn Page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118639
+    m_Localized: '...I said my brother''s name. "Yusuf," I said. I did not mean to. I never meant to.
+
+
+      (the page is torn here)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118640
+    m_Localized: Torn Page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118641
+    m_Localized: '...it took him in front of my eyes. By morning the snow had covered everything.
+
+
+      In the village they say Yusuf froze in the storm. I let them say it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118642
+    m_Localized: Torn Page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118643
+    m_Localized: '...every winter since, it comes to the door and asks again. It wants the right name.
+
+
+      I kept the stove burning, hid the combs, fed it at the threshold. It is all I knew how to do. It was never enough.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118644
+    m_Localized: Grandfather's Notebook - Last Page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118645
+    m_Localized: 'If you are reading this you are my blood, and it is coming for you now.
+
+
+      It will ask your name. That night I gave my brother''s, out of fear. If you ever stand where I stood, the name to give is mine - Husrev. The debt is mine. Not yours, not his.
+
+
+      I am sorry, child. I should have told you while I was alive.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118646
+    m_Localized: Old Photograph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118647
+    m_Localized: 'Two boys in heavy coats at the edge of a snowfield. The road is behind them.
+
+
+      On the back, in a child''s pencil: "We did not come from this house. We came out of the snow."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118648
+    m_Localized: Village Register
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118649
+    m_Localized: 'Yusuf, younger brother of Husrev. Lost in the zemheri. Not found. No grave was dug.
+
+
+      In the margin, in grandfather''s hand: "I will not rest until my brother is home."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118650
+    m_Localized: What is your name?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118651
+    m_Localized: Where do you come from?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118652
+    m_Localized: Where are you going?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118653
+    m_Localized: Husrev.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118654
+    m_Localized: Deniz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118655
+    m_Localized: Yusuf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118656
+    m_Localized: Out of the snow of that night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118657
+    m_Localized: From Istanbul.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118658
+    m_Localized: From this house.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118659
+    m_Localized: To bring Yusuf home.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118660
+    m_Localized: To the stove, where it is warm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118661
+    m_Localized: Nowhere. I stay here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118662
+    m_Localized: ...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118663
+    m_Localized: '[W/S] choose   [E] answer'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118664
+    m_Localized: Husrev
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118665
+    m_Localized: 'You gave the dead man''s name and the debt closed.
+
+      By morning the snow was melting off the roof.
+
+      Behind the barn, in the thaw, a small stone waited for a name.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118666
+    m_Localized: Deniz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118667
+    m_Localized: 'You gave your own name.
+
+      Next winter, someone stands at a door in the snow
+
+      and calls it in your voice.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118668
+    m_Localized: Yusuf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118669
+    m_Localized: 'You said the brother''s name again.
+
+      It is forty years ago, and the night begins.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118670
+    m_Localized: The Comb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2466475118671
+    m_Localized: 'The name was right. The rest was not.
+
+      Iron strikes once, and the stove goes out.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

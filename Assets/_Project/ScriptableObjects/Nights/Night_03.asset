@@ -21,5 +21,15 @@ MonoBehaviour:
   _stormEnd: 0.9
   _stoveBurnMultiplier: 1.1
   _coldMultiplier: 1.1
-  _maxJumpScares: 1
-  _events: []
+  _objectiveHint: '#obj.03'
+  _requiredFlags:
+  - combs_locked
+  _failTitle: '#fail.title'
+  _failBody: '#fail.body'
+  _maxJumpScares: 2
+  _events:
+  - {fileID: 11400000, guid: 6e6433a31e61c5d458c75b331a492afc, type: 2}
+  - {fileID: 11400000, guid: ae4901f032ded644293b6e4ca62584ca, type: 2}
+  - {fileID: 11400000, guid: 3765a9ff9e7d16e4e9b8c6ad9d65b23f, type: 2}
+  - {fileID: 11400000, guid: dbf846042e5112342886e71c82d4e236, type: 2}
+  - {fileID: 11400000, guid: c8668d44093c7f1428ea495e542f1159, type: 2}

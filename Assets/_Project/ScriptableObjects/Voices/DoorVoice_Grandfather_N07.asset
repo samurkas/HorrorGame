@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 647f174780b828b4d88190d65675a4c2, type: 3}
+  m_Name: DoorVoice_Grandfather_N07
+  m_EditorClassIdentifier: Assembly-CSharp::DoorVoiceData
+  _speaker: '#speaker.grandfather'
+  _knockCount: 4
+  _lines:
+  - Id: N07_DOOR_GRANDFATHER_01
+    Clip: {fileID: 8300000, guid: 9493417c03fba1d4c9e0f296f4f6223f, type: 3}
+    Text: '#voice.N07_DOOR_GRANDFATHER_01'
+    FallbackSeconds: 3.6
+    PauseAfter: 2.4
+  - Id: N07_DOOR_GRANDFATHER_02
+    Clip: {fileID: 8300000, guid: 08c390e64dc643747ada7f184443a050, type: 3}
+    Text: '#voice.N07_DOOR_GRANDFATHER_02'
+    FallbackSeconds: 3.6
+    PauseAfter: 2.4
+  - Id: N07_DOOR_GRANDFATHER_03
+    Clip: {fileID: 8300000, guid: 35d82e85824905a41917b628cbd67af1, type: 3}
+    Text: '#voice.N07_DOOR_GRANDFATHER_03'
+    FallbackSeconds: 3.6
+    PauseAfter: 2.4
+  _patienceSeconds: 9
+  _fearOnAnswer: 0.7
+  _fearSeconds: 45
+  _onAnswer: {fileID: 11400000, guid: ec4f4dfc3bc44824f9400f8603130b83, type: 2}
+  _answeredSubtitle: '#sys.answered'
+  _endingTitle: '#end.door.title'
+  _endingBody: '#end.door.body'
+  _resolvedSubtitle: '#sys.resolved'

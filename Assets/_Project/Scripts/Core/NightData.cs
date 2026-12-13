@@ -22,6 +22,14 @@ public class NightData : ScriptableObject
     [SerializeField] private float _stoveBurnMultiplier = 1f;
     [SerializeField] private float _coldMultiplier = 1f;
 
+    [Header("Objective")]
+    [Tooltip("Localization key of the hint shown when the night starts.")]
+    [SerializeField] private string _objectiveHint;
+    [Tooltip("Story flags that must be set before dawn, or the night is lost and restarts.")]
+    [SerializeField] private List<string> _requiredFlags = new List<string>();
+    [SerializeField] private string _failTitle = "#fail.title";
+    [SerializeField] private string _failBody = "#fail.body";
+
     [Header("Scares")]
     [SerializeField] private int _maxJumpScares = 1;
     [SerializeField] private List<ScareEventData> _events = new List<ScareEventData>();
@@ -37,4 +45,8 @@ public class NightData : ScriptableObject
     public float ColdMultiplier => _coldMultiplier;
     public int MaxJumpScares => _maxJumpScares;
     public IReadOnlyList<ScareEventData> Events => _events;
+    public string ObjectiveHint => _objectiveHint;
+    public IReadOnlyList<string> RequiredFlags => _requiredFlags;
+    public string FailTitle => _failTitle;
+    public string FailBody => _failBody;
 }

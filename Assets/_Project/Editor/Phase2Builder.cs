@@ -15,8 +15,8 @@ public static class Phase2Builder
 {
     private const string SoDir = "Assets/_Project/ScriptableObjects/";
 
-    private static void P(Object o, string prop, object v) => HouseBlockoutBuilder.SetProp(o, prop, v);
-    private static T Get<T>(string objectName) where T : Component
+    public static void P(Object o, string prop, object v) => HouseBlockoutBuilder.SetProp(o, prop, v);
+    public static T Get<T>(string objectName) where T : Component
     {
         GameObject go = GameObject.Find(objectName);
         if (go == null) { Debug.LogError("[Phase2] Missing scene object: " + objectName); return null; }
@@ -172,7 +172,7 @@ public static class Phase2Builder
 
     // ---------- Night / scare data ----------
 
-    private static void BuildNightData(NightManager nights, ScareDirector director, Stove stove, ColdSystem cold, AmbientAudio amb, HudMessages hud, PlayerInputReader input)
+    public static void BuildNightData(NightManager nights, ScareDirector director, Stove stove, ColdSystem cold, AmbientAudio amb, HudMessages hud, PlayerInputReader input)
     {
         // Door voice: the mother (voice clips are added after ElevenLabs generation; see Diyaloglar.md)
         DoorVoiceData mother = LoadOrCreate<DoorVoiceData>(SoDir + "Voices/DoorVoice_Mother_N01.asset");
@@ -246,18 +246,18 @@ public static class Phase2Builder
         AssetDatabase.SaveAssets();
     }
 
-    private struct Act
+    public struct Act
     {
         public ScareActionType Type; public float Delay; public string Anchor; public ProceduralSound Placeholder;
         public float Volume, Duration, Intensity; public string Text; public DoorVoiceData Voice;
     }
 
-    private static Act A(ScareActionType type, float delay, string anchor, ProceduralSound ph, float vol, float dur = 3f, float intensity = 0.5f, string text = "", DoorVoiceData voice = null)
+    public static Act A(ScareActionType type, float delay, string anchor, ProceduralSound ph, float vol, float dur = 3f, float intensity = 0.5f, string text = "", DoorVoiceData voice = null)
     {
         return new Act { Type = type, Delay = delay, Anchor = anchor, Placeholder = ph, Volume = vol, Duration = dur, Intensity = intensity, Text = text, Voice = voice };
     }
 
-    private static ScareEventData MakeScare(string id, ScareTrigger trigger, float time, string zone, StoveCondition cond, bool once, bool jump, params Act[] actions)
+    public static ScareEventData MakeScare(string id, ScareTrigger trigger, float time, string zone, StoveCondition cond, bool once, bool jump, params Act[] actions)
     {
         ScareEventData e = LoadOrCreate<ScareEventData>(SoDir + "Scares/Scare_" + id + ".asset");
         SerializedObject so = new SerializedObject(e);
@@ -288,7 +288,7 @@ public static class Phase2Builder
         return e;
     }
 
-    private static NightData MakeNight(string file, int number, string title, string subtitle, string done, float duration, float stormStart, float stormEnd, float burn, float coldMul, int jumpBudget, Object[] events)
+    public static NightData MakeNight(string file, int number, string title, string subtitle, string done, float duration, float stormStart, float stormEnd, float burn, float coldMul, int jumpBudget, Object[] events)
     {
         NightData n = LoadOrCreate<NightData>(SoDir + "Nights/" + file + ".asset");
         SerializedObject so = new SerializedObject(n);
@@ -310,7 +310,7 @@ public static class Phase2Builder
         return n;
     }
 
-    private static void SetObjectRef(Object target, string prop, Object value)
+    public static void SetObjectRef(Object target, string prop, Object value)
     {
         SerializedObject so = new SerializedObject(target);
         so.FindProperty(prop).objectReferenceValue = value;
@@ -318,7 +318,7 @@ public static class Phase2Builder
         EditorUtility.SetDirty(target);
     }
 
-    private static T LoadOrCreate<T>(string path) where T : ScriptableObject
+    public static T LoadOrCreate<T>(string path) where T : ScriptableObject
     {
         T a = AssetDatabase.LoadAssetAtPath<T>(path);
         if (a == null)
@@ -331,7 +331,7 @@ public static class Phase2Builder
 
     // ---------- Scene helpers ----------
 
-    private static Transform Anchor(Transform parent, string id, Vector3 pos)
+    public static Transform Anchor(Transform parent, string id, Vector3 pos)
     {
         GameObject g = new GameObject(id);
         g.transform.SetParent(parent, false);
@@ -339,7 +339,7 @@ public static class Phase2Builder
         return g.transform;
     }
 
-    private static void SetIdList(Object target, string listProp, string objField, string[] ids, Object[] objects)
+    public static void SetIdList(Object target, string listProp, string objField, string[] ids, Object[] objects)
     {
         SerializedObject so = new SerializedObject(target);
         SerializedProperty arr = so.FindProperty(listProp);
@@ -353,7 +353,7 @@ public static class Phase2Builder
         so.ApplyModifiedProperties();
     }
 
-    private static void SetLightGroups(Object director, Dictionary<string, string[]> groups)
+    public static void SetLightGroups(Object director, Dictionary<string, string[]> groups)
     {
         SerializedObject so = new SerializedObject(director);
         SerializedProperty arr = so.FindProperty("_lightGroups");
@@ -371,7 +371,7 @@ public static class Phase2Builder
         so.ApplyModifiedProperties();
     }
 
-    private static Image MakeFullImage(Transform parent, string name, Color color)
+    public static Image MakeFullImage(Transform parent, string name, Color color)
     {
         GameObject go = new GameObject(name, typeof(RectTransform));
         go.transform.SetParent(parent, false);
@@ -382,7 +382,7 @@ public static class Phase2Builder
         return img;
     }
 
-    private static TextMeshProUGUI MakeHudText(Transform parent, string name, float size, TextAlignmentOptions align, Vector2 anchor, Vector2 pos, Vector2 rect)
+    public static TextMeshProUGUI MakeHudText(Transform parent, string name, float size, TextAlignmentOptions align, Vector2 anchor, Vector2 pos, Vector2 rect)
     {
         GameObject go = new GameObject(name, typeof(RectTransform));
         go.transform.SetParent(parent, false);
@@ -396,7 +396,7 @@ public static class Phase2Builder
 
     // ---------- Particles ----------
 
-    private static Material MakeParticleMaterial()
+    public static Material MakeParticleMaterial()
     {
         string texPath = "Assets/_Project/Textures/SoftCircle.png";
         if (AssetDatabase.LoadAssetAtPath<Texture2D>(texPath) == null)
@@ -437,7 +437,7 @@ public static class Phase2Builder
         return m;
     }
 
-    private static void ConfigureBreath(ParticleSystem ps, Material mat)
+    public static void ConfigureBreath(ParticleSystem ps, Material mat)
     {
         ParticleSystem.MainModule main = ps.main;
         main.loop = false; main.playOnAwake = false;
@@ -460,7 +460,7 @@ public static class Phase2Builder
         r.shadowCastingMode = ShadowCastingMode.Off;
     }
 
-    private static void BuildSnow(Material mat)
+    public static void BuildSnow(Material mat)
     {
         GameObject root = new GameObject("SnowFX");
         Vector3[] spots =
@@ -495,7 +495,7 @@ public static class Phase2Builder
         }
     }
 
-    private static void EnsureFolder(string path)
+    public static void EnsureFolder(string path)
     {
         if (AssetDatabase.IsValidFolder(path)) return;
         string parent = System.IO.Path.GetDirectoryName(path).Replace("\\", "/");
