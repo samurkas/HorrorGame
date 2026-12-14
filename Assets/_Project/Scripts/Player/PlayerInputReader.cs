@@ -1,10 +1,20 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>Active input device category used for dynamic on-screen prompts.</summary>
+public enum InputDeviceKind
+{
+    KeyboardMouse,
+    Gamepad,
+    Touch
+}
+
 /// <summary>
-/// Single place that reads the Input System actions and exposes them to gameplay code.
-/// Other components never touch InputAction directly, so rebinding / UI locks stay in one spot.
+/// Single place that reads the Input System actions (Player + programmatic UI map) and exposes them
+/// to gameplay and UI code. Manages a reference-counted gameplay lock stack (<see cref="PushLock"/> /
+/// <see cref="PopLock"/>) so stacked overlays never overwrite each other's locks or collide on Cancel.
 /// </summary>
 public class PlayerInputReader : MonoBehaviour
 {
@@ -20,30 +30,144 @@ public class PlayerInputReader : MonoBehaviour
     private InputAction _flashlight;
     private InputAction _cancel;
     private InputAction _answer;
-    private InputAction _phone;
 
-    /// <summary>When false (e.g. while reading a note) movement and look are zeroed.</summary>
-    public bool GameplayEnabled { get; set; } = true;
+    // Programmatic UI action map (keeps UI navigation inside Input System without editing .inputactions).
+    private InputActionMap _uiMap;
+    private InputAction _uiJournal;
+    private InputAction _uiInventory;
+    private InputAction _uiNavUp;
+    private InputAction _uiNavDown;
+    private InputAction _uiNavLeft;
+    private InputAction _uiNavRight;
+    private InputAction _uiSubmit;
+    private InputAction _uiBackspace;
+    private InputAction[] _uiDigits;
 
+    private struct LockEntry
+    {
+        public string Owner;
+        public Action OnCancel;
+    }
+
+    private readonly List<LockEntry> _lockStack = new List<LockEntry>();
     private float _sensitivity = 1f;
-    /// <summary>Re-reads the saved look sensitivity (called after the settings panel changes it).</summary>
-    public void ReloadSettings() => _sensitivity = GameSettings.Sensitivity;
+    private bool _invertY;
+    private InputDeviceKind _activeDevice;
 
-    public Vector2 Move => GameplayEnabled ? _move.ReadValue<Vector2>() : Vector2.zero;
-    /// <summary>Move stick/keys ignoring the gameplay lock (menu-style navigation).</summary>
-    public Vector2 MoveRaw => _move.ReadValue<Vector2>();
-    public bool SprintHeld => GameplayEnabled && _sprint.IsPressed();
-    public bool CrouchHeld => GameplayEnabled && _crouch.IsPressed();
+    // Virtual touch overrides (driven by TouchControlsUI on mobile / touch devices).
+    private Vector2 _touchMove;
+    private Vector2 _touchLookDelta;
+    private bool _touchSprint;
+    private bool _touchCrouch;
 
-    /// <summary>Look delta in degrees for this frame (mouse and gamepad already normalised).</summary>
-    public Vector2 LookDelta
+    /// <summary>True when no system or UI overlay currently holds a gameplay lock.</summary>
+    public bool GameplayEnabled
+    {
+        get => _lockStack.Count == 0;
+        set
+        {
+            if (value) PopLock("legacy");
+            else PushLock("legacy");
+        }
+    }
+
+    /// <summary>Most recently used input device type.</summary>
+    public InputDeviceKind ActiveDevice => _activeDevice;
+
+    /// <summary>Re-reads saved sensitivity and invert-Y preferences.</summary>
+    public void ReloadSettings()
+    {
+        _sensitivity = GameSettings.Sensitivity;
+        _invertY = GameSettings.InvertY;
+    }
+
+    /// <summary>
+    /// Locks gameplay under an owner key. Optional <paramref name="onCancel"/> is invoked when Cancel
+    /// is pressed while this owner is the topmost modal on the stack.
+    /// </summary>
+    public void PushLock(string owner, Action onCancel = null)
+    {
+        if (string.IsNullOrEmpty(owner)) owner = "default";
+        for (int i = 0; i < _lockStack.Count; i++)
+        {
+            if (_lockStack[i].Owner == owner)
+            {
+                _lockStack[i] = new LockEntry { Owner = owner, OnCancel = onCancel };
+                return;
+            }
+        }
+        _lockStack.Add(new LockEntry { Owner = owner, OnCancel = onCancel });
+    }
+
+    /// <summary>Releases a previously pushed gameplay lock for <paramref name="owner"/>.</summary>
+    public void PopLock(string owner)
+    {
+        if (string.IsNullOrEmpty(owner)) owner = "default";
+        for (int i = _lockStack.Count - 1; i >= 0; i--)
+        {
+            if (_lockStack[i].Owner == owner)
+            {
+                _lockStack.RemoveAt(i);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Returns true if the named owner currently holds a lock.</summary>
+    public bool HasLock(string owner)
+    {
+        for (int i = 0; i < _lockStack.Count; i++)
+            if (_lockStack[i].Owner == owner) return true;
+        return false;
+    }
+
+    public Vector2 Move
     {
         get
         {
             if (!GameplayEnabled) return Vector2.zero;
-            Vector2 raw = _look.ReadValue<Vector2>();
-            bool gamepad = _look.activeControl != null && _look.activeControl.device is Gamepad;
-            return gamepad ? raw * (_gamepadLookSpeed * Time.deltaTime * _sensitivity) : raw * (_mouseSensitivity * _sensitivity);
+            Vector2 v = _move != null ? _move.ReadValue<Vector2>() : Vector2.zero;
+            if (_touchMove.sqrMagnitude > v.sqrMagnitude) v = _touchMove;
+            return Vector2.ClampMagnitude(v, 1f);
+        }
+    }
+
+    /// <summary>Move stick/keys ignoring the gameplay lock (menu-style navigation).</summary>
+    public Vector2 MoveRaw => _move != null ? _move.ReadValue<Vector2>() : Vector2.zero;
+
+    public bool SprintHeld => GameplayEnabled && ((_sprint != null && _sprint.IsPressed()) || _touchSprint);
+    public bool CrouchHeld => GameplayEnabled && ((_crouch != null && _crouch.IsPressed()) || _touchCrouch);
+
+    /// <summary>Look delta in degrees for this frame (mouse, gamepad, or touch already normalized).</summary>
+    public Vector2 LookDelta
+    {
+        get
+        {
+            if (!GameplayEnabled)
+            {
+                _touchLookDelta = Vector2.zero;
+                return Vector2.zero;
+            }
+
+            Vector2 delta = Vector2.zero;
+            if (_look != null)
+            {
+                Vector2 raw = _look.ReadValue<Vector2>();
+                bool gamepad = _look.activeControl != null && _look.activeControl.device is Gamepad;
+                if (raw.sqrMagnitude > 0.0001f) UpdateDeviceFromControl(_look.activeControl);
+                delta = gamepad
+                    ? raw * (_gamepadLookSpeed * Time.deltaTime * _sensitivity)
+                    : raw * (_mouseSensitivity * _sensitivity);
+            }
+
+            if (_touchLookDelta.sqrMagnitude > 0f)
+            {
+                delta += _touchLookDelta * _sensitivity;
+                _touchLookDelta = Vector2.zero;
+            }
+
+            if (_invertY) delta.y = -delta.y;
+            return delta;
         }
     }
 
@@ -51,11 +175,82 @@ public class PlayerInputReader : MonoBehaviour
     public event Action FlashlightPressed;
     public event Action CancelPressed;
     public event Action AnswerPressed;
-    public event Action PhonePressed;
+    public event Action JournalPressed;
+    public event Action InventoryPressed;
+    public event Action<Vector2Int> UiNavigate;
+    public event Action UiSubmitPressed;
+    public event Action UiBackspacePressed;
+    public event Action<int> UiDigitPressed;
+    public event Action<InputDeviceKind> DeviceChanged;
+
+    // ---------- Virtual touch feeders (used by TouchControlsUI on mobile) ----------
+
+    public void SetTouchMove(Vector2 move, bool sprint = false)
+    {
+        SetActiveDevice(InputDeviceKind.Touch);
+        _touchMove = Vector2.ClampMagnitude(move, 1f);
+        _touchSprint = sprint;
+    }
+
+    public void AddTouchLook(Vector2 degreesDelta)
+    {
+        SetActiveDevice(InputDeviceKind.Touch);
+        _touchLookDelta += degreesDelta;
+    }
+
+    public void SetTouchCrouch(bool crouch)
+    {
+        SetActiveDevice(InputDeviceKind.Touch);
+        _touchCrouch = crouch;
+    }
+
+    public void TriggerTouchInteract()
+    {
+        SetActiveDevice(InputDeviceKind.Touch);
+        InteractPressed?.Invoke();
+    }
+
+    public void TriggerTouchFlashlight()
+    {
+        SetActiveDevice(InputDeviceKind.Touch);
+        if (GameplayEnabled) FlashlightPressed?.Invoke();
+    }
+
+    public void TriggerTouchAnswer()
+    {
+        SetActiveDevice(InputDeviceKind.Touch);
+        if (GameplayEnabled) AnswerPressed?.Invoke();
+    }
+
+    public void TriggerTouchJournal()
+    {
+        SetActiveDevice(InputDeviceKind.Touch);
+        JournalPressed?.Invoke();
+    }
+
+    public void TriggerTouchCancel()
+    {
+        SetActiveDevice(InputDeviceKind.Touch);
+        DispatchCancel();
+    }
+
+    /// <summary>Formats an interaction prompt with a device-appropriate glyph prefix.</summary>
+    public string FormatInteractPrompt(string localizedAction)
+    {
+        if (string.IsNullOrEmpty(localizedAction)) return string.Empty;
+        switch (_activeDevice)
+        {
+            case InputDeviceKind.Gamepad: return "[A / \u2715] " + localizedAction;
+            case InputDeviceKind.Touch: return localizedAction;
+            default: return "[E] " + localizedAction;
+        }
+    }
 
     private void Awake()
     {
-        _sensitivity = GameSettings.Sensitivity;
+        _activeDevice = Application.isMobilePlatform ? InputDeviceKind.Touch : InputDeviceKind.KeyboardMouse;
+        ReloadSettings();
+
         InputActionMap map = _actions.FindActionMap("Player", true);
         _move = map.FindAction("Move", true);
         _look = map.FindAction("Look", true);
@@ -65,7 +260,60 @@ public class PlayerInputReader : MonoBehaviour
         _flashlight = map.FindAction("Flashlight", true);
         _cancel = map.FindAction("Cancel", true);
         _answer = map.FindAction("Answer", true);
-        _phone = map.FindAction("Phone", true);
+
+        BuildUiActionMap();
+    }
+
+    private void BuildUiActionMap()
+    {
+        _uiMap = new InputActionMap("ZemheriUI");
+
+        _uiJournal = _uiMap.AddAction("Journal", InputActionType.Button);
+        _uiJournal.AddBinding("<Keyboard>/j");
+        _uiJournal.AddBinding("<Gamepad>/select");
+
+        _uiInventory = _uiMap.AddAction("Inventory", InputActionType.Button);
+        _uiInventory.AddBinding("<Keyboard>/tab");
+        _uiInventory.AddBinding("<Keyboard>/i");
+        _uiInventory.AddBinding("<Gamepad>/dpad/down");
+
+        _uiNavUp = _uiMap.AddAction("NavUp", InputActionType.Button);
+        _uiNavUp.AddBinding("<Keyboard>/upArrow");
+        _uiNavUp.AddBinding("<Gamepad>/dpad/up");
+
+        _uiNavDown = _uiMap.AddAction("NavDown", InputActionType.Button);
+        _uiNavDown.AddBinding("<Keyboard>/downArrow");
+        _uiNavDown.AddBinding("<Gamepad>/dpad/down");
+
+        _uiNavLeft = _uiMap.AddAction("NavLeft", InputActionType.Button);
+        _uiNavLeft.AddBinding("<Keyboard>/leftArrow");
+        _uiNavLeft.AddBinding("<Keyboard>/a");
+        _uiNavLeft.AddBinding("<Gamepad>/dpad/left");
+
+        _uiNavRight = _uiMap.AddAction("NavRight", InputActionType.Button);
+        _uiNavRight.AddBinding("<Keyboard>/rightArrow");
+        _uiNavRight.AddBinding("<Keyboard>/d");
+        _uiNavRight.AddBinding("<Gamepad>/dpad/right");
+
+        _uiSubmit = _uiMap.AddAction("Submit", InputActionType.Button);
+        _uiSubmit.AddBinding("<Keyboard>/enter");
+        _uiSubmit.AddBinding("<Keyboard>/numpadEnter");
+        _uiSubmit.AddBinding("<Gamepad>/buttonSouth");
+
+        _uiBackspace = _uiMap.AddAction("Backspace", InputActionType.Button);
+        _uiBackspace.AddBinding("<Keyboard>/backspace");
+        _uiBackspace.AddBinding("<Gamepad>/buttonEast");
+
+        _uiDigits = new InputAction[10];
+        for (int n = 0; n < 10; n++)
+        {
+            int digit = n;
+            InputAction a = _uiMap.AddAction("Digit" + digit, InputActionType.Button);
+            a.AddBinding("<Keyboard>/" + digit);
+            a.AddBinding("<Keyboard>/numpad" + digit);
+            a.performed += ctx => { UpdateDeviceFromControl(ctx.control); UiDigitPressed?.Invoke(digit); };
+            _uiDigits[digit] = a;
+        }
     }
 
     private void OnEnable()
@@ -74,11 +322,25 @@ public class PlayerInputReader : MonoBehaviour
         _flashlight.performed += OnFlashlight;
         _cancel.performed += OnCancel;
         _answer.performed += OnAnswer;
-        _phone.performed += OnPhone;
+
+        _uiJournal.performed += OnJournal;
+        _uiInventory.performed += OnInventory;
+        _uiNavUp.performed += OnNavUp;
+        _uiNavDown.performed += OnNavDown;
+        _uiNavLeft.performed += OnNavLeft;
+        _uiNavRight.performed += OnNavRight;
+        _uiSubmit.performed += OnUiSubmit;
+        _uiBackspace.performed += OnUiBackspace;
+
         NightEvents.GameplayEnabledChanged += OnGameplayEnabledChanged;
         _actions.FindActionMap("Player", true).Enable();
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        _uiMap.Enable();
+
+        if (!Application.isMobilePlatform)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
     }
 
     private void OnDisable()
@@ -87,26 +349,69 @@ public class PlayerInputReader : MonoBehaviour
         _flashlight.performed -= OnFlashlight;
         _cancel.performed -= OnCancel;
         _answer.performed -= OnAnswer;
-        _phone.performed -= OnPhone;
+
+        _uiJournal.performed -= OnJournal;
+        _uiInventory.performed -= OnInventory;
+        _uiNavUp.performed -= OnNavUp;
+        _uiNavDown.performed -= OnNavDown;
+        _uiNavLeft.performed -= OnNavLeft;
+        _uiNavRight.performed -= OnNavRight;
+        _uiSubmit.performed -= OnUiSubmit;
+        _uiBackspace.performed -= OnUiBackspace;
+
         NightEvents.GameplayEnabledChanged -= OnGameplayEnabledChanged;
         _actions.FindActionMap("Player", true).Disable();
+        _uiMap.Disable();
     }
 
-    private void OnGameplayEnabledChanged(bool enabled) => GameplayEnabled = enabled;
+    private void OnDestroy()
+    {
+        _uiMap?.Dispose();
+    }
 
-    // Interact / Cancel are always forwarded: the note reader needs them while gameplay is locked.
-    private void OnInteract(InputAction.CallbackContext _) => InteractPressed?.Invoke();
-    private void OnCancel(InputAction.CallbackContext _) => CancelPressed?.Invoke();
-    private void OnAnswer(InputAction.CallbackContext _)
+    private void OnGameplayEnabledChanged(bool enabled)
     {
-        if (GameplayEnabled) AnswerPressed?.Invoke();
+        if (enabled) PopLock("night_flow");
+        else PushLock("night_flow");
     }
-    private void OnPhone(InputAction.CallbackContext _)
+
+    private void UpdateDeviceFromControl(InputControl control)
     {
-        if (GameplayEnabled) PhonePressed?.Invoke();
+        if (control == null || control.device == null) return;
+        InputDevice dev = control.device;
+        if (dev is Gamepad) SetActiveDevice(InputDeviceKind.Gamepad);
+        else if (dev is Touchscreen) SetActiveDevice(InputDeviceKind.Touch);
+        else if (dev is Keyboard || dev is Mouse) SetActiveDevice(InputDeviceKind.KeyboardMouse);
     }
-    private void OnFlashlight(InputAction.CallbackContext _)
+
+    private void SetActiveDevice(InputDeviceKind kind)
     {
-        if (GameplayEnabled) FlashlightPressed?.Invoke();
+        if (_activeDevice == kind) return;
+        _activeDevice = kind;
+        DeviceChanged?.Invoke(_activeDevice);
     }
+
+    private void DispatchCancel()
+    {
+        if (_lockStack.Count > 0)
+        {
+            LockEntry top = _lockStack[_lockStack.Count - 1];
+            top.OnCancel?.Invoke();
+            return;
+        }
+        CancelPressed?.Invoke();
+    }
+
+    private void OnInteract(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); InteractPressed?.Invoke(); }
+    private void OnCancel(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); DispatchCancel(); }
+    private void OnAnswer(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (GameplayEnabled) AnswerPressed?.Invoke(); }
+    private void OnFlashlight(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (GameplayEnabled) FlashlightPressed?.Invoke(); }
+    private void OnJournal(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); JournalPressed?.Invoke(); }
+    private void OnInventory(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (GameplayEnabled) InventoryPressed?.Invoke(); }
+    private void OnNavUp(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.up); }
+    private void OnNavDown(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.down); }
+    private void OnNavLeft(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.left); }
+    private void OnNavRight(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.right); }
+    private void OnUiSubmit(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiSubmitPressed?.Invoke(); }
+    private void OnUiBackspace(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiBackspacePressed?.Invoke(); }
 }

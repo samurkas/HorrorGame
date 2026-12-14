@@ -49,11 +49,11 @@ public class InterrogationSystem : MonoBehaviour
         _active = true;
         _questionIndex = 0;
         _failedLater = false;
-        _input.GameplayEnabled = false;
+        _input.PushLock("interrogation");
         if (_director != null) _director.Stop();
         _panel.SetActive(true);
         _speaker.text = Loc.T(_data.SpeakerKey);
-        _hint.text = Loc.T("#ui.choose");
+        _hint.text = HasMysteryMastery() ? Loc.T("#karakoncolos.mystery_ack") + "\n" + Loc.T("#ui.choose") : Loc.T("#ui.choose");
         ShowQuestion();
     }
 
@@ -61,7 +61,8 @@ public class InterrogationSystem : MonoBehaviour
     {
         InterrogationQuestion q = _data.Questions[_questionIndex];
         _question.text = Loc.T(q.PromptKey);
-        if (q.Voice != null && _director != null) _director.PlayAt("Door_Front", q.Voice, ProceduralSound.None, 1f);
+        AudioClip voiceClip = q.ResolveVoice();
+        if (voiceClip != null && _director != null) _director.PlayAt("Door_Front", voiceClip, ProceduralSound.None, 1f);
 
         for (int i = 0; i < _optionLabels.Length; i++)
         {
@@ -75,7 +76,29 @@ public class InterrogationSystem : MonoBehaviour
         _awaitingAnswer = true;
     }
 
-    private static bool IsAvailable(InterrogationOption o) => GameFlags.Has(o.RequiredFlag);
+    private static bool IsAvailable(InterrogationOption o)
+    {
+        if (string.IsNullOrEmpty(o.RequiredFlag)) return true;
+        if (GameFlags.Has(o.RequiredFlag)) return true;
+
+        // Mystery puzzles across earlier nights also unlock the final interrogation answers.
+        switch (o.RequiredFlag)
+        {
+            case "clue_name":
+                return GameFlags.Has("chest_open") && GameFlags.Has("tapes_played");
+            case "clue_from":
+                return GameFlags.Has("photo_complete");
+            case "clue_to":
+                return GameFlags.Has("clock_solved") && GameFlags.Has("note_Note_Well");
+            default:
+                return false;
+        }
+    }
+
+    private static bool HasMysteryMastery() =>
+        GameFlags.Has("mystery_mastered")
+        || GameFlags.Has("all_cards_collected")
+        || (GameFlags.Has("tapes_played") && GameFlags.Has("photo_complete"));
 
     private int FirstAvailable(InterrogationQuestion q, int from, int step)
     {
@@ -126,22 +149,39 @@ public class InterrogationSystem : MonoBehaviour
         yield return new WaitForSeconds(0.6f);
         switch (chosen.Outcome)
         {
-            case AnswerOutcome.Self: Finish(_data.Self, true, "ENDING_DENIZ"); yield break;
-            case AnswerOutcome.Brother: Finish(_data.Brother, true, "ENDING_YUSUF"); yield break;
-            case AnswerOutcome.Wrong: _failedLater = true; break;
+            case AnswerOutcome.Self:
+                Finish(_data.Self.TitleKey, _data.Self.BodyKey, true, "ENDING_DENIZ");
+                yield break;
+            case AnswerOutcome.Brother:
+                if (HasMysteryMastery())
+                    Finish("#end.yusuf_truth.title", "#end.yusuf_truth.body", true, "ENDING_YUSUF");
+                else
+                    Finish(_data.Brother.TitleKey, _data.Brother.BodyKey, true, "ENDING_YUSUF");
+                yield break;
+            case AnswerOutcome.Wrong:
+                _failedLater = true;
+                break;
         }
 
         _questionIndex++;
         if (_questionIndex < _data.Questions.Count) ShowQuestion();
-        else if (_failedLater) Finish(_data.Comb, false, "ENDING_COMB");
-        else Finish(_data.Good, true, "ENDING_GOOD");
+        else if (_failedLater) Finish(_data.Comb.TitleKey, _data.Comb.BodyKey, false, "ENDING_COMB");
+        else
+        {
+            if (!GameFlags.Has("answered_door_any")) SteamService.Unlock("SILENT_HOUSE");
+            if (HasMysteryMastery())
+                Finish("#end.good_true.title", "#end.good_true.body", true, "ENDING_GOOD");
+            else
+                Finish(_data.Good.TitleKey, _data.Good.BodyKey, true, "ENDING_GOOD");
+        }
     }
 
-    private void Finish(InterrogationEndingText ending, bool resetProgress, string achievement)
+    private void Finish(string titleKey, string bodyKey, bool resetProgress, string achievement)
     {
         SteamService.Unlock(achievement);
         _active = false;
         _panel.SetActive(false);
-        _ending.Trigger(ending.TitleKey, ending.BodyKey, resetProgress);
+        _input.PopLock("interrogation");
+        _ending.Trigger(titleKey, bodyKey, resetProgress);
     }
 }

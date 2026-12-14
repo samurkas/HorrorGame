@@ -45,6 +45,8 @@ public static class Phase5Builder
         GameObject root = new GameObject("Exterior");
         Material snow = HouseBlockoutBuilder.MatTex("Exterior_Snow", "snow_02", 30f, new Color(0.55f, 0.6f, 0.72f), 0.25f);
         Material spruce = HouseBlockoutBuilder.Mat("Exterior_Spruce", new Color(0.025f, 0.04f, 0.04f), 0.05f);
+        spruce.enableInstancing = true;
+        EditorUtility.SetDirty(spruce);
 
         // Snow ground as four slabs around the house footprint, so it never covers the cellar opening.
         const float x0 = -0.2f, x1 = 12.2f, z0 = -5.1f, z1 = 11.2f, far = 90f, thick = 0.4f;
@@ -75,7 +77,10 @@ public static class Phase5Builder
             MeshRenderer mr = t.AddComponent<MeshRenderer>();
             mr.sharedMaterial = spruce;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            t.isStatic = true;
+            LODGroup lod = t.AddComponent<LODGroup>();
+            lod.SetLODs(new[] { new LOD(0.04f, new Renderer[] { mr }) });
+            lod.RecalculateBounds();
+            GameObjectUtility.SetStaticEditorFlags(t, StaticEditorFlags.OccludeeStatic | StaticEditorFlags.BatchingStatic);
         }
 
         // A few far-off village windows glowing through the fog.

@@ -90,11 +90,14 @@ Hedef süre: 1–3 saat.
 - Ses tasarımı birinci öncelik: rüzgâr, kar sürtünmesi, ahşap gıcırtısı, uzaktan çan,
   kapıda tırnak, tarak sesi.
 
-## Açık sorular
+## Netleştirilen kararlar (v0.4)
 
-- Köyün adı (kurgusal), evin tam planı (oda listesi)
-- Deniz'in anneyle telefon görüşmelerinin içeriği
-- Final sorgusunun tam metinleri ve doğru cevapların ipuçlarının yerleri
+- **Oyun adı:** **ZEMHERİ** (kesinleşti).
+- **Köy adı:** **Kardere** (kurgusal Doğu Anadolu dağ köyü; kışın yollar tipiyle kapanır).
+- **Anne–Deniz geçmişi:** Anne (Elif), Deniz küçükken bir kış ziyaretinde gece olmayan bir bebek ağlamasıyla uyanmasından sonra bir daha kışın köye dönmemiştir (`note.mother`). Bu yüzden Gece 1'de sabit telefondan arayıp İstanbul'da olduğunu söyler; kapıdaki sesin taklit olduğu bu telefonla doğrulanır.
+- **Gülsüm Nine:** Dede Hüsrev'i yıkayan yaşlı komşu. Hava kararmadan evden ayrılır; Hüsrev'in "kanımdan biri gelince ver" dediği zarfı ve kuzey odadaki sandığın ipucunu (`1985`) Deniz'e bırakır (`note.envelope`).
+- **Gizem–Final bağı:** Gece 12 final sorgusunun üç doğru cevabı yalnızca Gece 11 bodrum notlarıyla değil, gizem bulmacalarıyla da açılır: `1985` sandığı + 3 kaset (`clue_name`), 4 parçalı fotoğraf (`clue_from`), `03:00` duvar saati + kuyu notu (`clue_to`). Gizem bulmacalarını veya 24 Köy Kartını tamamlayan oyunculara finalde ek replik ve genişletilmiş "Kapanan Borç" / "Karın İçine" son varyasyonları açılır.
+- **Kapı/Telefon kararlarının kalıcı etkisi:** Kapıdaki sese `R` ile cevap vermek (`answered_door_n1`, `answered_door_n7`) veya Gece 7 sahte aramayı açmak (`answered_fake_call`) sonraki gecelerde gerilim temposunu artırır ve Karakoncolos'un Deniz'in sesini hatırladığına dair ek tepki tetikler.
 
 ## Genişleme v0.2 — Gizem katmanı (İsmail onayladı, 2026-12-13)
 

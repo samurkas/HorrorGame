@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -31,8 +32,31 @@ public class HandsRig : MonoBehaviour
     /// <summary>Tremble 0..1 from cold (written by ColdSystem every frame).</summary>
     public float Tremble { get; set; }
 
-    /// <summary>Tremble 0..1 from fear (written by scare events).</summary>
-    public float FearTremble { get; set; }
+    private readonly Dictionary<string, float> _fearSources = new Dictionary<string, float>();
+    private float _cachedFearTremble;
+
+    /// <summary>
+    /// Combined fear tremble 0..1 across all active horror sources.
+    /// Prefer <see cref="SetFearSource"/> so systems never overwrite each other with 0.
+    /// </summary>
+    public float FearTremble
+    {
+        get => _cachedFearTremble;
+        set => SetFearSource("default", value);
+    }
+
+    /// <summary>Sets or clears a named fear tremble channel; active tremble is the max across channels.</summary>
+    public void SetFearSource(string sourceId, float value)
+    {
+        if (string.IsNullOrEmpty(sourceId)) sourceId = "default";
+        if (value <= 0.001f) _fearSources.Remove(sourceId);
+        else _fearSources[sourceId] = Mathf.Clamp01(value);
+
+        float max = 0f;
+        foreach (KeyValuePair<string, float> kv in _fearSources)
+            if (kv.Value > max) max = kv.Value;
+        _cachedFearTremble = max;
+    }
 
     /// <summary>Small constant tremble 0..1 from overall tension (written by TensionDirector).</summary>
     public float TensionTremble { get; set; }
@@ -75,18 +99,19 @@ public class HandsRig : MonoBehaviour
         float moveFactor = Mathf.Clamp01(speed / 3f);
         _bobPhase += dt * _bobFrequency * Mathf.Lerp(0.4f, 1.3f, moveFactor) * (moveFactor > 0.05f ? 1f : 0.2f);
 
+        float motionScale = GameSettings.ReducedMotion ? 0.2f : 1f;
         Vector3 bob = new Vector3(
             Mathf.Sin(_bobPhase * 0.5f) * _bobAmplitude * 0.6f,
             -Mathf.Abs(Mathf.Sin(_bobPhase)) * _bobAmplitude,
-            0f) * moveFactor;
-        Vector3 breath = new Vector3(0f, Mathf.Sin(t * 1.6f) * _breathAmplitude, 0f);
+            0f) * (moveFactor * motionScale);
+        Vector3 breath = new Vector3(0f, Mathf.Sin(t * 1.6f) * _breathAmplitude * motionScale, 0f);
 
         Vector2 look = _input != null ? _input.LookDelta : Vector2.zero;
-        Vector3 swayTarget = new Vector3(-look.x, look.y, 0f) * _lookSway;
+        Vector3 swayTarget = new Vector3(-look.x, look.y, 0f) * (_lookSway * motionScale);
         swayTarget = Vector3.ClampMagnitude(swayTarget, 0.04f);
         _swayOffset = Vector3.Lerp(_swayOffset, swayTarget, 1f - Mathf.Exp(-_smoothing * dt));
 
-        float tremble = Mathf.Clamp01(_baseTremble + Tremble + FearTremble + TensionTremble);
+        float tremble = Mathf.Clamp01(_baseTremble + Tremble + FearTremble + TensionTremble) * motionScale;
         Vector3 shakePos = new Vector3(Noise(_seedA, t), Noise(_seedB, t), Noise(_seedC, t)) * (_trembleMoveMeters * tremble);
         Quaternion shakeRot = Quaternion.Euler(
             Noise(_seedB + 7f, t) * _trembleDegrees * tremble,

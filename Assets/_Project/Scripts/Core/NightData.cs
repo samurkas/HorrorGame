@@ -15,6 +15,12 @@ public class NightData : ScriptableObject
 
     [Header("Length")]
     [SerializeField] private float _durationSeconds = 420f;
+    [Tooltip("If true, completing required objectives lets the player rest by the lit stove to reach dawn.")]
+    [SerializeField] private bool _allowEarlyDawn = true;
+    [Tooltip("Minimum seconds before early dawn becomes available so key atmosphere beats can play.")]
+    [SerializeField] private float _minEarlyDawnSeconds = 95f;
+    [Tooltip("Grace seconds after DurationSeconds during which the storm escalates instead of an instant fail.")]
+    [SerializeField] private float _overtimeMaxSeconds = 180f;
 
     [Header("Weather and cold")]
     [SerializeField, Range(0f, 1f)] private float _stormStart = 0.3f;
@@ -34,23 +40,23 @@ public class NightData : ScriptableObject
     [SerializeField] private int _maxJumpScares = 1;
     [SerializeField] private List<ScareEventData> _events = new List<ScareEventData>();
 
-    [Header("Tension director + phone")]
+    [Header("Tension director")]
     [Tooltip("Small ambient events the TensionDirector may play when it suits the player's state.")]
     [SerializeField] private List<ScareEventData> _ambientPool = new List<ScareEventData>();
     [Tooltip("Frequency multiplier for pool events (1 = normal, 0 = none).")]
     [SerializeField, Range(0f, 3f)] private float _tensionPace = 1f;
-    [Tooltip("Scales phone signal for the whole night (0 = the phone is dead).")]
-    [SerializeField, Range(0f, 1f)] private float _phoneSignal = 1f;
 
     public IReadOnlyList<ScareEventData> AmbientPool => _ambientPool;
     public float TensionPace => _tensionPace;
-    public float PhoneSignal => _phoneSignal;
 
     public int NightNumber => _nightNumber;
     public string Title => _title;
     public string Subtitle => _subtitle;
     public string CompletedText => _completedText;
     public float DurationSeconds => _durationSeconds;
+    public bool AllowEarlyDawn => _allowEarlyDawn;
+    public float MinEarlyDawnSeconds => _minEarlyDawnSeconds;
+    public float OvertimeMaxSeconds => _overtimeMaxSeconds;
     public float StormStart => _stormStart;
     public float StormEnd => _stormEnd;
     public float StoveBurnMultiplier => _stoveBurnMultiplier;

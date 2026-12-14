@@ -1,20 +1,41 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Guards against the builder pitfalls we hit before: duplicate singleton systems (e.g. a hidden second
-/// Figure_Stalker after repeated rebuilds), missing scripts and doors without sounds.
-/// Run it after any "Zemheri/Build" step: Zemheri/Tools/Scene Health Check.
+/// Comprehensive scene and data integrity auditor:
+/// 1. Singleton system counts, duplicate figures, missing scripts, door sounds.
+/// 2. Build Settings verification (MainMenu + GameScene present & enabled).
+/// 3. ScareEventData anchor / door / lightGroup ID validation against ScareDirector.
+/// 4. RequiredFlags and CaseJournalUI.CaseEntry.Flag reachability check.
+/// 5. #localization key verification against Assets/_Project/Localization/Strings.txt.
+/// Run via: Zemheri/Tools/Scene Health Check.
 /// </summary>
 public static class SceneHealthCheck
 {
+    private const string StringsPath = "Assets/_Project/Localization/Strings.txt";
+
     [MenuItem("Zemheri/Tools/Scene Health Check")]
     public static void Run()
     {
         List<string> problems = new List<string>();
 
+        CheckSingletonsAndSceneObjects(problems);
+        CheckBuildSettings(problems);
+        CheckScareDirectorReferences(problems);
+        CheckFlagReachability(problems);
+        CheckLocalizationKeys(problems);
+
+        if (problems.Count == 0)
+            Debug.Log("[Zemheri] Scene health check: OK (0 problems).");
+        else
+            Debug.LogWarning("[Zemheri] Scene health check found " + problems.Count + " problem(s):\n- " + string.Join("\n- ", problems));
+    }
+
+    private static void CheckSingletonsAndSceneObjects(List<string> problems)
+    {
         Type[] singletons =
         {
             typeof(PhoneSystem), typeof(TensionDirector), typeof(OutdoorStalker), typeof(NightManager), typeof(ScareDirector),
@@ -38,15 +59,297 @@ public static class SceneHealthCheck
         foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
         {
             if (!go.scene.IsValid()) continue;
-            if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(go) > 0) problems.Add("Missing script on " + go.name);
+            if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(go) > 0)
+                problems.Add("Missing script on " + go.name);
         }
 
         foreach (Door d in UnityEngine.Object.FindObjectsByType<Door>(FindObjectsInactive.Include))
-            if (new SerializedObject(d).FindProperty("_openClip").objectReferenceValue == null) problems.Add("Door without sound: " + d.name + " (run Audio Fixes)");
+            if (new SerializedObject(d).FindProperty("_openClip").objectReferenceValue == null)
+                problems.Add("Door without sound: " + d.name + " (run Audio Fixes)");
+    }
 
-        if (EditorBuildSettings.scenes.Length < 2) problems.Add("Build Settings must contain MainMenu and House_Blockout");
+    private static void CheckBuildSettings(List<string> problems)
+    {
+        bool hasMenu = false, hasGame = false;
+        foreach (EditorBuildSettingsScene s in EditorBuildSettings.scenes)
+        {
+            if (!s.enabled) continue;
+            string name = Path.GetFileNameWithoutExtension(s.path);
+            if (name == SaveSystem.MenuScene) hasMenu = true;
+            if (name == SaveSystem.GameScene) hasGame = true;
+        }
+        if (!hasMenu) problems.Add("Build Settings missing enabled menu scene: " + SaveSystem.MenuScene);
+        if (!hasGame) problems.Add("Build Settings missing enabled game scene: " + SaveSystem.GameScene);
+    }
 
-        if (problems.Count == 0) Debug.Log("[Zemheri] Scene health check: OK.");
-        else Debug.LogWarning("[Zemheri] Scene health check found " + problems.Count + " problem(s):\n- " + string.Join("\n- ", problems));
+    private static void CheckScareDirectorReferences(List<string> problems)
+    {
+        ScareDirector director = UnityEngine.Object.FindAnyObjectByType<ScareDirector>(FindObjectsInactive.Include);
+        if (director == null) return;
+
+        SerializedObject dso = new SerializedObject(director);
+        HashSet<string> anchors = ReadIdSet(dso.FindProperty("_anchors"), "Id", "Target", problems, "ScareDirector anchor");
+        HashSet<string> doors = ReadIdSet(dso.FindProperty("_doors"), "Id", "Door", problems, "ScareDirector door");
+        HashSet<string> lightGroups = ReadIdSet(dso.FindProperty("_lightGroups"), "Id", null, problems, "ScareDirector lightGroup");
+
+        foreach (ScareEventData ev in LoadAssets<ScareEventData>())
+        {
+            if (ev.Actions == null) continue;
+            for (int i = 0; i < ev.Actions.Count; i++)
+            {
+                ScareAction a = ev.Actions[i];
+                if (string.IsNullOrEmpty(a.AnchorId)) continue;
+                switch (a.Type)
+                {
+                    case ScareActionType.PlaySound:
+                    case ScareActionType.Knock:
+                    case ScareActionType.Apparition:
+                    case ScareActionType.AppearBehind:
+                    case ScareActionType.Touch:
+                        if (!anchors.Contains(a.AnchorId))
+                            problems.Add("ScareEvent " + ev.name + " references unknown anchor '" + a.AnchorId + "'");
+                        break;
+                    case ScareActionType.OpenDoor:
+                    case ScareActionType.DoorSlam:
+                        if (!doors.Contains(a.AnchorId))
+                            problems.Add("ScareEvent " + ev.name + " references unknown door '" + a.AnchorId + "'");
+                        break;
+                    case ScareActionType.FlickerLights:
+                    case ScareActionType.LightsOut:
+                        if (!lightGroups.Contains(a.AnchorId))
+                            problems.Add("ScareEvent " + ev.name + " references unknown lightGroup '" + a.AnchorId + "'");
+                        break;
+                }
+            }
+        }
+    }
+
+    private static HashSet<string> ReadIdSet(SerializedProperty list, string idField, string objField, List<string> problems, string label)
+    {
+        HashSet<string> set = new HashSet<string>();
+        if (list == null) return set;
+        for (int i = 0; i < list.arraySize; i++)
+        {
+            SerializedProperty el = list.GetArrayElementAtIndex(i);
+            string id = el.FindPropertyRelative(idField).stringValue;
+            if (string.IsNullOrEmpty(id)) continue;
+            set.Add(id);
+            if (!string.IsNullOrEmpty(objField) && el.FindPropertyRelative(objField).objectReferenceValue == null)
+                problems.Add(label + " '" + id + "' has a null target reference");
+        }
+        return set;
+    }
+
+    private static void CheckFlagReachability(List<string> problems)
+    {
+        HashSet<string> producible = CollectProducibleFlags();
+
+        foreach (NightData night in LoadAssets<NightData>())
+        {
+            if (night.RequiredFlags == null) continue;
+            for (int i = 0; i < night.RequiredFlags.Count; i++)
+            {
+                string flag = night.RequiredFlags[i];
+                if (!string.IsNullOrEmpty(flag) && !producible.Contains(flag))
+                    problems.Add("NightData " + night.name + " requires unreachable flag '" + flag + "'");
+            }
+        }
+
+        CaseJournalUI journal = UnityEngine.Object.FindAnyObjectByType<CaseJournalUI>(FindObjectsInactive.Include);
+        if (journal != null)
+        {
+            SerializedProperty entries = new SerializedObject(journal).FindProperty("_entries");
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                string flag = entries.GetArrayElementAtIndex(i).FindPropertyRelative("Flag").stringValue;
+                if (!string.IsNullOrEmpty(flag) && !producible.Contains(flag))
+                    problems.Add("CaseJournalUI entry references unreachable flag '" + flag + "'");
+            }
+        }
+    }
+
+    private static HashSet<string> CollectProducibleFlags()
+    {
+        HashSet<string> flags = new HashSet<string>
+        {
+            "answered_door_any", "answered_door_n1", "answered_door_n3", "answered_door_n7", "answered_door_n11",
+            "silent_door_n1", "silent_door_n3", "silent_door_n7", "silent_door_n11",
+            "answered_fake_call", "mystery_mastered", "all_cards_collected"
+        };
+
+        foreach (NoteInteractable ni in UnityEngine.Object.FindObjectsByType<NoteInteractable>(FindObjectsInactive.Include))
+        {
+            SerializedObject so = new SerializedObject(ni);
+            string explicitFlag = so.FindProperty("_flagOnRead").stringValue;
+            if (!string.IsNullOrEmpty(explicitFlag)) flags.Add(explicitFlag);
+            UnityEngine.Object noteObj = so.FindProperty("_note").objectReferenceValue;
+            if (noteObj != null) flags.Add("note_" + noteObj.name);
+        }
+
+        foreach (ItemDeposit dep in UnityEngine.Object.FindObjectsByType<ItemDeposit>(FindObjectsInactive.Include))
+        {
+            string f = new SerializedObject(dep).FindProperty("_doneFlag").stringValue;
+            if (!string.IsNullOrEmpty(f)) flags.Add(f);
+        }
+
+        foreach (CodeLock cl in UnityEngine.Object.FindObjectsByType<CodeLock>(FindObjectsInactive.Include))
+        {
+            string f = new SerializedObject(cl).FindProperty("_solvedFlag").stringValue;
+            if (!string.IsNullOrEmpty(f)) flags.Add(f);
+        }
+
+        foreach (CassettePlayer cp in UnityEngine.Object.FindObjectsByType<CassettePlayer>(FindObjectsInactive.Include))
+        {
+            SerializedObject so = new SerializedObject(cp);
+            string f = so.FindProperty("_doneFlag").stringValue;
+            if (!string.IsNullOrEmpty(f)) flags.Add(f);
+            SerializedProperty arr = so.FindProperty("_tapeFlags");
+            for (int i = 0; i < arr.arraySize; i++)
+            {
+                string tf = arr.GetArrayElementAtIndex(i).stringValue;
+                if (!string.IsNullOrEmpty(tf)) flags.Add(tf + "_played");
+            }
+        }
+
+        foreach (FlagCombiner fc in UnityEngine.Object.FindObjectsByType<FlagCombiner>(FindObjectsInactive.Include))
+        {
+            SerializedProperty rules = new SerializedObject(fc).FindProperty("_rules");
+            for (int i = 0; i < rules.arraySize; i++)
+            {
+                string res = rules.GetArrayElementAtIndex(i).FindPropertyRelative("Result").stringValue;
+                if (!string.IsNullOrEmpty(res)) flags.Add(res);
+            }
+        }
+
+        foreach (PhoneCallData call in LoadAssets<PhoneCallData>())
+        {
+            if (!string.IsNullOrEmpty(call.DoneFlag)) flags.Add(call.DoneFlag);
+            flags.Add("missed_" + call.Id);
+        }
+
+        return flags;
+    }
+
+    private static void CheckLocalizationKeys(List<string> problems)
+    {
+        if (!File.Exists(StringsPath))
+        {
+            problems.Add("Localization file not found: " + StringsPath);
+            return;
+        }
+
+        HashSet<string> defined = new HashSet<string>();
+        foreach (string rawLine in File.ReadAllLines(StringsPath))
+        {
+            string line = rawLine.Trim();
+            if (string.IsNullOrEmpty(line) || line.StartsWith("#")) continue;
+            int bar = line.IndexOf('|');
+            if (bar > 0) defined.Add(line.Substring(0, bar).Trim());
+        }
+
+        void Verify(string value, string owner)
+        {
+            if (string.IsNullOrEmpty(value) || value[0] != '#') return;
+            string key = value.Substring(1);
+            if (!defined.Contains(key))
+                problems.Add("Missing localization key '" + value + "' referenced by " + owner);
+        }
+
+        foreach (NightData n in LoadAssets<NightData>())
+        {
+            Verify(n.Title, n.name + ".Title");
+            Verify(n.Subtitle, n.name + ".Subtitle");
+            Verify(n.CompletedText, n.name + ".CompletedText");
+            Verify(n.ObjectiveHint, n.name + ".ObjectiveHint");
+            Verify(n.FailTitle, n.name + ".FailTitle");
+            Verify(n.FailBody, n.name + ".FailBody");
+        }
+
+        foreach (NoteData note in LoadAssets<NoteData>())
+        {
+            Verify(note.Title, note.name + ".Title");
+            Verify(note.Body, note.name + ".Body");
+        }
+
+        foreach (ItemData item in LoadAssets<ItemData>())
+        {
+            Verify(item.DisplayName, item.name + ".DisplayName");
+            Verify(item.Description, item.name + ".Description");
+        }
+
+        foreach (DoorVoiceData dv in LoadAssets<DoorVoiceData>())
+        {
+            Verify(dv.Speaker, dv.name + ".Speaker");
+            Verify(dv.AnsweredSubtitle, dv.name + ".AnsweredSubtitle");
+            Verify(dv.EndingTitle, dv.name + ".EndingTitle");
+            Verify(dv.EndingBody, dv.name + ".EndingBody");
+            Verify(dv.ResolvedSubtitle, dv.name + ".ResolvedSubtitle");
+            if (dv.Lines != null)
+                foreach (DoorVoiceLine l in dv.Lines) Verify(l.Text, dv.name + "." + l.Id);
+        }
+
+        foreach (PhoneCallData call in LoadAssets<PhoneCallData>())
+        {
+            Verify(call.Caller, call.name + ".Caller");
+            Verify(call.MissedText, call.name + ".MissedText");
+            if (call.Lines != null)
+                foreach (PhoneLine l in call.Lines) Verify(l.Text, call.name + "." + l.Id);
+        }
+
+        foreach (ScareEventData ev in LoadAssets<ScareEventData>())
+        {
+            if (ev.Actions == null) continue;
+            for (int i = 0; i < ev.Actions.Count; i++)
+                Verify(ev.Actions[i].Text, ev.name + ".Action[" + i + "]");
+        }
+
+        foreach (InterrogationData idata in LoadAssets<InterrogationData>())
+        {
+            Verify(idata.SpeakerKey, idata.name + ".SpeakerKey");
+            if (idata.Good != null) { Verify(idata.Good.TitleKey, idata.name + ".Good"); Verify(idata.Good.BodyKey, idata.name + ".Good"); }
+            if (idata.Self != null) { Verify(idata.Self.TitleKey, idata.name + ".Self"); Verify(idata.Self.BodyKey, idata.name + ".Self"); }
+            if (idata.Brother != null) { Verify(idata.Brother.TitleKey, idata.name + ".Brother"); Verify(idata.Brother.BodyKey, idata.name + ".Brother"); }
+            if (idata.Comb != null) { Verify(idata.Comb.TitleKey, idata.name + ".Comb"); Verify(idata.Comb.BodyKey, idata.name + ".Comb"); }
+            if (idata.Questions != null)
+            {
+                foreach (InterrogationQuestion q in idata.Questions)
+                {
+                    Verify(q.PromptKey, idata.name + ".Question");
+                    if (q.Options != null)
+                        foreach (InterrogationOption o in q.Options) Verify(o.TextKey, idata.name + ".Option");
+                }
+            }
+        }
+
+        CaseJournalUI journal = UnityEngine.Object.FindAnyObjectByType<CaseJournalUI>(FindObjectsInactive.Include);
+        if (journal != null)
+        {
+            SerializedProperty entries = new SerializedObject(journal).FindProperty("_entries");
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                SerializedProperty e = entries.GetArrayElementAtIndex(i);
+                Verify(e.FindPropertyRelative("TitleKey").stringValue, "CaseJournalUI[" + i + "].TitleKey");
+                Verify(e.FindPropertyRelative("BodyKey").stringValue, "CaseJournalUI[" + i + "].BodyKey");
+            }
+        }
+
+        foreach (LocText lt in UnityEngine.Object.FindObjectsByType<LocText>(FindObjectsInactive.Include))
+        {
+            string k = new SerializedObject(lt).FindProperty("_key").stringValue;
+            if (!string.IsNullOrEmpty(k) && !defined.Contains(k.TrimStart('#')))
+                problems.Add("Missing localization key '" + k + "' on LocText " + lt.name);
+        }
+    }
+
+    private static List<T> LoadAssets<T>() where T : UnityEngine.Object
+    {
+        List<T> result = new List<T>();
+        string[] guids = AssetDatabase.FindAssets("t:" + typeof(T).Name, new[] { "Assets/_Project" });
+        for (int i = 0; i < guids.Length; i++)
+        {
+            T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guids[i]));
+            if (asset != null) result.Add(asset);
+        }
+        return result;
     }
 }

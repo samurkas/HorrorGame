@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>One line of the case file: shown once its story flag has been set.</summary>
 [Serializable]
@@ -17,11 +16,12 @@ public class CaseEntry
 
 /// <summary>
 /// The case file ("Dava Defteri"): the three big questions of the mystery and a card collection.
-/// J (or gamepad Select) opens it, Left/Right switch tabs. Entries are data (see <see cref="CaseEntry"/>),
-/// so new clues need no code. Shows a small toast when a new entry unlocks.
+/// Uses centralized <see cref="PlayerInputReader"/> UI events and lock stack.
 /// </summary>
 public class CaseJournalUI : MonoBehaviour
 {
+    private const string LockOwner = "case_journal";
+
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private HudMessages _hud;
     [SerializeField] private GameObject _panel;
@@ -37,31 +37,27 @@ public class CaseJournalUI : MonoBehaviour
     private float _pollTimer;
     private bool _restorePending;
 
+    public bool IsOpen => _open;
+
     private void Awake() => _panel.SetActive(false);
 
-    private void OnEnable() => _input.CancelPressed += OnCancel;
-    private void OnDisable() => _input.CancelPressed -= OnCancel;
+    private void OnEnable()
+    {
+        if (_input == null) return;
+        _input.JournalPressed += OnJournalToggle;
+        _input.UiNavigate += OnNavigate;
+    }
+
+    private void OnDisable()
+    {
+        if (_input == null) return;
+        _input.JournalPressed -= OnJournalToggle;
+        _input.UiNavigate -= OnNavigate;
+        if (_open) { _open = false; _input.PopLock(LockOwner); }
+    }
 
     private void Update()
     {
-        Keyboard kb = Keyboard.current;
-        Gamepad pad = Gamepad.current;
-        bool toggle = (kb != null && kb.jKey.wasPressedThisFrame) || (pad != null && pad.selectButton.wasPressedThisFrame);
-        if (toggle)
-        {
-            if (_open) Close();
-            else if (_input.GameplayEnabled) Open();
-        }
-        if (_open)
-        {
-            int step = 0;
-            if (kb != null && (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame)) step = 1;
-            if (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame)) step = -1;
-            if (pad != null && pad.dpad.right.wasPressedThisFrame) step = 1;
-            if (pad != null && pad.dpad.left.wasPressedThisFrame) step = -1;
-            if (step != 0) { _tab = (_tab + step + _groups.Length) % _groups.Length; Refresh(); }
-        }
-
         _pollTimer -= Time.unscaledDeltaTime;
         if (_pollTimer <= 0f)
         {
@@ -76,7 +72,7 @@ public class CaseJournalUI : MonoBehaviour
     {
         if (!_restorePending) return;
         _restorePending = false;
-        _input.GameplayEnabled = true;
+        _input.PopLock(LockOwner);
     }
 
     private int CountKnown()
@@ -86,21 +82,38 @@ public class CaseJournalUI : MonoBehaviour
         return n;
     }
 
-    private void OnCancel()
+    private void OnJournalToggle()
     {
         if (_open) Close();
+        else if (_input.GameplayEnabled) Open();
     }
 
-    private void Open()
+    private void OnNavigate(Vector2Int dir)
     {
-        _open = true;
-        _panel.SetActive(true);
-        _input.GameplayEnabled = false;
+        if (!_open || dir.x == 0) return;
+        StepTab(dir.x > 0 ? 1 : -1);
+    }
+
+    /// <summary>Switches journal tab by <paramref name="step"/> (also callable by touch UI buttons).</summary>
+    public void StepTab(int step)
+    {
+        if (!_open || _groups == null || _groups.Length == 0) return;
+        _tab = (_tab + step + _groups.Length) % _groups.Length;
         Refresh();
     }
 
-    private void Close()
+    public void Open()
     {
+        if (_open) return;
+        _open = true;
+        _panel.SetActive(true);
+        _input.PushLock(LockOwner, Close);
+        Refresh();
+    }
+
+    public void Close()
+    {
+        if (!_open) return;
         _open = false;
         _panel.SetActive(false);
         _restorePending = true;

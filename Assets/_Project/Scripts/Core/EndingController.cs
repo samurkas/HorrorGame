@@ -30,13 +30,19 @@ public class EndingController : MonoBehaviour
         NightEvents.NightFailed -= OnNightFailed;
     }
 
-    private void OnFrozen() => Trigger(_frozenTitle, _frozenBody);
+    private void OnFrozen()
+    {
+        SteamService.Unlock("ENDING_FROZEN");
+        Trigger(_frozenTitle, _frozenBody);
+    }
+
     private void OnNightFailed(string title, string body) => Trigger(title, body);
 
     public void Trigger(string title, string body, bool resetProgress = false)
     {
         if (_running) return;
         NightData night = NightEvents.CurrentNight;
+        SaveSystem.RecordEnding(title);
         PlaytestLog.Write("ending", night != null ? night.NightNumber : 0, NightEvents.NightSeconds, title);
         _running = true;
         StartCoroutine(Run(title, body, resetProgress));
@@ -44,7 +50,7 @@ public class EndingController : MonoBehaviour
 
     private IEnumerator Run(string title, string body, bool resetProgress)
     {
-        _input.GameplayEnabled = false;
+        _input.PushLock("ending");
         if (_director != null) _director.Stop();
         yield return _hud.FadeTo(1f, 1.6f);
         yield return _hud.ShowCard(title, body, _cardSeconds);

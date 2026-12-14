@@ -57,7 +57,17 @@ public class ColdSystem : MonoBehaviour
 
     private void OnNightLoaded(NightData night)
     {
-        if (night != null) ColdMultiplier = night.ColdMultiplier;
+        if (night == null) return;
+        float nightColdScale = night.NightNumber switch
+        {
+            1 => 1.0f,
+            3 => 1.35f,
+            7 => 1.6f,
+            11 => 1.5f,
+            12 => 1.4f,
+            _ => 1.2f
+        };
+        ColdMultiplier = night.ColdMultiplier * nightColdScale;
     }
 
     private void Start() => _volumes = FindObjectsByType<IndoorVolume>();
@@ -68,6 +78,20 @@ public class ColdSystem : MonoBehaviour
         if (_frozen) return;
         _warmth = Mathf.Clamp01(_warmth + amount);
         _health = Mathf.Clamp01(_health + amount);
+    }
+
+    /// <summary>Sudden supernatural cold shock (e.g. from OutdoorStalker getting too close).</summary>
+    public void ApplyColdShock(float warmthLoss, float healthLoss)
+    {
+        if (_frozen) return;
+        _warmth = Mathf.Clamp01(_warmth - Mathf.Max(0f, warmthLoss));
+        _health = Mathf.Clamp01(_health - Mathf.Max(0f, healthLoss));
+        if (_health <= 0f)
+        {
+            _health = 0f;
+            _frozen = true;
+            OnFrozen?.Invoke();
+        }
     }
 
     private bool ComputeOutdoors()
@@ -85,26 +109,27 @@ public class ColdSystem : MonoBehaviour
         float dt = Time.deltaTime;
         _outdoors = ComputeOutdoors();
 
+        float effectiveCold = ColdMultiplier * NightEvents.OvertimeMultiplier;
         float rate;
         if (IsOutdoors)
         {
-            rate = -_outdoorCoolRate * ColdMultiplier;
+            rate = -_outdoorCoolRate * effectiveCold;
         }
         else if (_stove != null && _stove.IsLit)
         {
             float dist = Vector3.Distance(transform.position, _stove.transform.position);
             float reach = Mathf.Lerp(2f, _warmRadius, Mathf.Clamp01(_stove.Fuel * 1.6f));
             if (dist < reach) rate = _warmRate * (1f - dist / reach + 0.15f);
-            else rate = -_coolRate * ColdMultiplier;
+            else rate = -_coolRate * effectiveCold;
         }
         else
         {
-            rate = -_stoveOutCoolRate * ColdMultiplier;
+            rate = -_stoveOutCoolRate * effectiveCold;
         }
         _warmth = Mathf.Clamp01(_warmth + rate * dt);
 
         bool stoveLit = _stove != null && _stove.IsLit;
-        if (_outdoors) _health -= _outdoorHealthDrain * ColdMultiplier * (1f + Coldness) * dt;
+        if (_outdoors) _health -= _outdoorHealthDrain * effectiveCold * (1f + Coldness) * dt;
         else if (_warmth < 0.2f && !stoveLit) _health -= _coldHealthDrain * dt;   // only a dead stove makes the house itself deadly
         else
         {

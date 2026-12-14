@@ -1,14 +1,15 @@
 using System.Text;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>
-/// Four-digit code entry. Type digits, or Up/Down change the selected digit and Left/Right move;
-/// Enter (gamepad A) confirms, Cancel closes. Locks player control while open.
+/// Four-digit code entry routed through <see cref="PlayerInputReader"/> UI events and lock stack.
+/// Also exposes public touch-friendly methods for digit entry, stepping, submit, and close.
 /// </summary>
 public class CodeLockUI : MonoBehaviour
 {
+    private const string LockOwner = "code_lock";
+
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private HudMessages _hud;
     [SerializeField] private GameObject _panel;
@@ -22,9 +23,28 @@ public class CodeLockUI : MonoBehaviour
     private bool _open, _restore;
     private int _openedFrame;
 
+    public bool IsOpen => _open;
+
     private void Awake() => _panel.SetActive(false);
-    private void OnEnable() => _input.CancelPressed += Close;
-    private void OnDisable() => _input.CancelPressed -= Close;
+
+    private void OnEnable()
+    {
+        if (_input == null) return;
+        _input.UiDigitPressed += OnDigit;
+        _input.UiNavigate += OnNavigate;
+        _input.UiBackspacePressed += OnBackspace;
+        _input.UiSubmitPressed += OnSubmit;
+    }
+
+    private void OnDisable()
+    {
+        if (_input == null) return;
+        _input.UiDigitPressed -= OnDigit;
+        _input.UiNavigate -= OnNavigate;
+        _input.UiBackspacePressed -= OnBackspace;
+        _input.UiSubmitPressed -= OnSubmit;
+        if (_open) { _open = false; _input.PopLock(LockOwner); }
+    }
 
     public void Open(CodeLock l)
     {
@@ -35,11 +55,11 @@ public class CodeLockUI : MonoBehaviour
         _open = true;
         _openedFrame = Time.frameCount;
         _panel.SetActive(true);
-        _input.GameplayEnabled = false;
+        _input.PushLock(LockOwner, Close);
         Draw();
     }
 
-    private void Close()
+    public void Close()
     {
         if (!_open || Time.frameCount == _openedFrame) return;
         _open = false;
@@ -51,43 +71,51 @@ public class CodeLockUI : MonoBehaviour
     {
         if (!_restore) return;
         _restore = false;
-        _input.GameplayEnabled = true;
+        _input.PopLock(LockOwner);
     }
 
-    private void Update()
+    public void EnterDigit(int n)
     {
         if (!_open || Time.frameCount == _openedFrame) return;
-        Keyboard kb = Keyboard.current;
-        Gamepad pad = Gamepad.current;
-        bool changed = false;
-        if (kb != null)
-        {
-            for (int n = 0; n < 10; n++)
-            {
-                if (kb[(Key)((int)Key.Digit0 + n)].wasPressedThisFrame || kb[(Key)((int)Key.Numpad0 + n)].wasPressedThisFrame)
-                {
-                    _d[_pos] = n; _pos = Mathf.Min(3, _pos + 1); changed = true;
-                }
-            }
-            if (kb.upArrowKey.wasPressedThisFrame) { _d[_pos] = (_d[_pos] + 1) % 10; changed = true; }
-            if (kb.downArrowKey.wasPressedThisFrame) { _d[_pos] = (_d[_pos] + 9) % 10; changed = true; }
-            if (kb.rightArrowKey.wasPressedThisFrame) { _pos = Mathf.Min(3, _pos + 1); changed = true; }
-            if (kb.leftArrowKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame) { _pos = Mathf.Max(0, _pos - 1); changed = true; }
-        }
-        if (pad != null)
-        {
-            if (pad.dpad.up.wasPressedThisFrame) { _d[_pos] = (_d[_pos] + 1) % 10; changed = true; }
-            if (pad.dpad.down.wasPressedThisFrame) { _d[_pos] = (_d[_pos] + 9) % 10; changed = true; }
-            if (pad.dpad.right.wasPressedThisFrame) { _pos = Mathf.Min(3, _pos + 1); changed = true; }
-            if (pad.dpad.left.wasPressedThisFrame) { _pos = Mathf.Max(0, _pos - 1); changed = true; }
-        }
-        if (changed) Draw();
-        bool submit = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) || (pad != null && pad.buttonSouth.wasPressedThisFrame);
-        if (submit) Submit();
+        _d[_pos] = Mathf.Clamp(n, 0, 9);
+        _pos = Mathf.Min(3, _pos + 1);
+        Draw();
     }
 
-    private void Submit()
+    public void StepCurrentDigit(int delta)
     {
+        if (!_open || Time.frameCount == _openedFrame) return;
+        _d[_pos] = (_d[_pos] + delta + 10) % 10;
+        Draw();
+    }
+
+    public void MoveCursor(int delta)
+    {
+        if (!_open || Time.frameCount == _openedFrame) return;
+        _pos = Mathf.Clamp(_pos + delta, 0, 3);
+        Draw();
+    }
+
+    private void OnDigit(int n) => EnterDigit(n);
+
+    private void OnNavigate(Vector2Int dir)
+    {
+        if (!_open || Time.frameCount == _openedFrame) return;
+        if (dir.y != 0) StepCurrentDigit(dir.y > 0 ? 1 : -1);
+        else if (dir.x != 0) MoveCursor(dir.x > 0 ? 1 : -1);
+    }
+
+    private void OnBackspace() => MoveCursor(-1);
+
+    private void OnSubmit()
+    {
+        if (!_open || Time.frameCount == _openedFrame) return;
+        Submit();
+    }
+
+    public void Submit()
+    {
+        if (!_open || _lock == null) return;
         string entered = string.Concat(_d[0], _d[1], _d[2], _d[3]);
         if (entered == _lock.Code)
         {

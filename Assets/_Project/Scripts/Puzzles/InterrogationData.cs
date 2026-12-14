@@ -28,7 +28,10 @@ public class InterrogationQuestion
 {
     [Tooltip("Localization key of the question.")] public string PromptKey;
     public AudioClip Voice;
+    [Tooltip("Optional localized voice overrides; falls back to Voice (authentic Turkish).")] public LocalizedVoiceClip LocalizedVoice;
     public List<InterrogationOption> Options = new List<InterrogationOption>();
+
+    public AudioClip ResolveVoice() => LocalizedAudio.Resolve(Voice, LocalizedVoice);
 }
 
 [Serializable]

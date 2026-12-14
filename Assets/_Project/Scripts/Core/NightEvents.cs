@@ -23,6 +23,18 @@ public static class NightEvents
     /// <summary>True once the intro card finishes and the night clock is ticking.</summary>
     public static bool IsRunning { get; private set; }
 
+    /// <summary>True once required objectives and key night beats are done so the player can rest for dawn.</summary>
+    public static bool IsReadyForDawn { get; private set; }
+
+    /// <summary>Escalation multiplier (1..2.2) when the night enters overtime with incomplete objectives.</summary>
+    public static float OvertimeMultiplier { get; private set; } = 1f;
+
+    /// <summary>True while a door-voice encounter is actively playing.</summary>
+    public static bool DoorEncounterActive { get; private set; }
+
+    /// <summary>True once at least one door-voice encounter has finished this night.</summary>
+    public static bool DoorEncounterResolved { get; private set; }
+
     /// <summary>Raised at the start of a night once NightData is selected (before intro ends).</summary>
     public static event Action<NightData> NightLoaded;
 
@@ -41,6 +53,9 @@ public static class NightEvents
     /// <summary>Raised when the night flow locks or unlocks gameplay input.</summary>
     public static event Action<bool> GameplayEnabledChanged;
 
+    /// <summary>Raised when the player chooses to wait out dawn by the lit stove after finishing objectives.</summary>
+    public static event Action DawnRequested;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetDomain()
     {
@@ -51,6 +66,7 @@ public static class NightEvents
         NightCompleted = null;
         NightFailed = null;
         GameplayEnabledChanged = null;
+        DawnRequested = null;
     }
 
     public static void ClearState()
@@ -60,6 +76,10 @@ public static class NightEvents
         NightProgress = 0f;
         Storm = 0f;
         IsRunning = false;
+        IsReadyForDawn = false;
+        OvertimeMultiplier = 1f;
+        DoorEncounterActive = false;
+        DoorEncounterResolved = false;
     }
 
     public static void PublishNightLoaded(NightData night)
@@ -69,6 +89,10 @@ public static class NightEvents
         NightProgress = 0f;
         Storm = night != null ? night.StormStart : 0f;
         IsRunning = false;
+        IsReadyForDawn = false;
+        OvertimeMultiplier = 1f;
+        DoorEncounterActive = false;
+        DoorEncounterResolved = false;
         NightLoaded?.Invoke(night);
     }
 
@@ -108,5 +132,26 @@ public static class NightEvents
     public static void PublishGameplayEnabled(bool enabled)
     {
         GameplayEnabledChanged?.Invoke(enabled);
+    }
+
+    public static void SetReadyForDawn(bool ready)
+    {
+        IsReadyForDawn = ready;
+    }
+
+    public static void PublishOvertime(float multiplier)
+    {
+        OvertimeMultiplier = Mathf.Max(1f, multiplier);
+    }
+
+    public static void SetDoorEncounterState(bool active, bool resolved = false)
+    {
+        DoorEncounterActive = active;
+        if (resolved) DoorEncounterResolved = true;
+    }
+
+    public static void PublishDawnRequested()
+    {
+        DawnRequested?.Invoke();
     }
 }

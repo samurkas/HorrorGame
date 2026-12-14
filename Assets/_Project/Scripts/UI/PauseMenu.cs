@@ -8,6 +8,8 @@ using UnityEngine.UI;
 /// </summary>
 public class PauseMenu : MonoBehaviour
 {
+    private const string LockOwner = "pause_menu";
+
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private InterrogationSystem _interrogation;
     [SerializeField] private GameObject _panel;
@@ -34,14 +36,16 @@ public class PauseMenu : MonoBehaviour
 
     private void OnCancel()
     {
-        if (_paused)
-        {
-            if (Time.frameCount == _pausedFrame) return;
-            if (_settings.gameObject.activeSelf) _settings.Close(); else Resume();
-            return;
-        }
+        if (_paused) return;
         if (!_input.GameplayEnabled || (_interrogation != null && _interrogation.IsActive)) return;
         Pause();
+    }
+
+    private void OnPauseCancel()
+    {
+        if (!_paused || Time.frameCount == _pausedFrame) return;
+        if (_settings.gameObject.activeSelf) _settings.Close();
+        else Resume();
     }
 
     private void Pause()
@@ -51,7 +55,7 @@ public class PauseMenu : MonoBehaviour
         _panel.SetActive(true);
         _buttons.SetActive(true);
         _settings.gameObject.SetActive(false);
-        _input.GameplayEnabled = false;
+        _input.PushLock(LockOwner, OnPauseCancel);
         Time.timeScale = 0f;
         AudioListener.pause = true;
         Cursor.lockState = CursorLockMode.None;
@@ -64,15 +68,19 @@ public class PauseMenu : MonoBehaviour
         _panel.SetActive(false);
         Time.timeScale = 1f;
         AudioListener.pause = false;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-        _input.GameplayEnabled = true;
+        if (!Application.isMobilePlatform)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+        _input.PopLock(LockOwner);
     }
 
     private void ToMenu()
     {
         Time.timeScale = 1f;
         AudioListener.pause = false;
+        _input.PopLock(LockOwner);
         SceneManager.LoadScene(SaveSystem.MenuScene);
     }
 }

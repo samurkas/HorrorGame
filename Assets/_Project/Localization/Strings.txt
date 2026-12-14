@@ -365,3 +365,47 @@ ui.phone_call_mother | Call mother | Annemi ara
 phone.landline_ring | The landline is ringing | Sabit telefon çalıyor
 tut.wood | The stove is dying. Pick up wood (one piece lies near the front room) and feed it with E | Ocak sönüyor. Odun al (ön odanın yakınında bir parça var), E ile ocağa at
 tut.door | Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with R | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden R ile cevap ver
+# ---- Night pacing, stove dawn, stalker ----
+ui.wait_dawn | Wait for dawn by the stove | Ocak başında şafağı bekle
+ui.dawn_ready | The work is done. Keep the fire lit and wait for dawn at the stove. | İş tamam. Ocağı yanık tutup şafağı bekleyebilirsin.
+sys.overtime_storm | The storm is breaking through. Finish before the fire dies. | Tipi eve dayanıyor. Ocak sönmeden işi bitir.
+sys.stalker_close | Freezing air slams into your chest. Your light dies. | Dondurucu bir hava göğsüne çarpar. Işığın söner.
+sys.stalker_threshold | Something scratches at the open doorframe. Shut the door! | Açık kapı pervazında bir şey tırmalıyor. Kapıyı kapat!
+# ---- Voice language & localized audio ----
+settings.voice_language | Voice Audio | Seslendirme
+settings.voice_tr_sub | Turkish Voice + Subtitles | Türkçe Ses + Altyazı
+settings.voice_match | Match Text Language (TR fallback) | Metin Dili (Yedek TR)
+# ---- Door consequences, cassettes & mystery finale ----
+sys.door_remembers | It remembers the sound of your voice from an earlier night. | Daha önceki bir geceden sesini hatırlıyor.
+ui.replay_tapes | Replay tapes | Kasetleri tekrar çal
+karakoncolos.mystery_ack | You listened to his voice and pieced together the snow... Then answer me truly. | Onun sesini dinledin, kardaki izi birleştirdin... Öyleyse doğru cevap ver.
+end.good_true.title | Husrev — The Whole Debt | Hüsrev — Kapanan Borç
+end.good_true.body | You answered with the tapes, the photograph and the stopped hour behind you.\nThe debt of 1985 closes completely.\nBy morning the snow melts off the hill, and Yusuf's stone finally bears his name. | Kasetler, birleşen fotoğraf ve üçte duran saat arkandayken doğru cevabı verdin.\n1985'in borcu bütünüyle kapandı.\nSabaha tepedeki kar eriyor ve Yusuf'un taşı sonunda adını taşıyor.
+end.yusuf_truth.title | Yusuf — Into the Snow | Yusuf — Karın İçine
+end.yusuf_truth.body | You knew every secret of 1985, yet you still spoke his name.\nThe door swings wide into white silence. One brother comes home; another walks into the storm. | 1985'in bütün sırrını bildiğin hâlde yine onun adını söyledin.\nKapı beyaz sessizliğe açılır. Bir kardeş eve döner; bir başkası tipiye yürür.
+# ---- Expanded PC settings & minimal inventory HUD ----
+settings.sfx_volume | SFX Volume | Efekt Sesi
+settings.voice_volume | Voice Volume | Seslendirme Sesi
+settings.ambience_volume | Ambience Volume | Ortam Sesi
+settings.brightness | Brightness | Parlaklık
+settings.fov | Field of View | Görüş Açısı (FOV)
+settings.invert_y | Invert Y-Axis | Y-Eksenini Ters Çevir
+settings.reduced_motion | Reduce Motion / Head Bob | Baş Sallanmasını Azalt
+settings.display_mode | Display Mode | Ekran Modu
+settings.display_borderless | Borderless Fullscreen | Çerçevesiz Tam Ekran
+settings.display_exclusive | Fullscreen | Tam Ekran
+settings.display_windowed | Windowed | Pencere
+settings.resolution | Resolution | Çözünürlük
+settings.vsync | VSync / FPS | VSync / FPS
+settings.fps_unlimited | Unlimited | Sınırsız
+settings.quality | Quality | Kalite
+settings.on | On | Açık
+settings.off | Off | Kapalı
+ui.inv_empty | Pockets empty | Cepler boş
+# ---- Touch controls ----
+touch.interact | Use | Kullan
+touch.answer | Answer | Cevap Ver
+touch.flashlight | Light | Fener
+touch.crouch | Crouch | Eğil
+touch.journal | Notes | Defter
+touch.pause | Menu | Menü

@@ -37,6 +37,7 @@ public class MainMenuController : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         GameSettings.Apply();
+        MainMenuAtmosphere.EnsureInScene();
         ShowMain();
     }
 

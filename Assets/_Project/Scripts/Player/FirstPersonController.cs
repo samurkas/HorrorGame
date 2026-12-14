@@ -41,6 +41,8 @@ public class FirstPersonController : MonoBehaviour
     private CinemachineCamera _vcam;
     private float _baseFov;
 
+    private bool _reducedMotion;
+
     public bool IsCrouching => _crouching;
     public float CurrentSpeed => _horizontalVelocity.magnitude;
 
@@ -51,6 +53,16 @@ public class FirstPersonController : MonoBehaviour
         _cc.center = new Vector3(0f, _standHeight * 0.5f, 0f);
         _vcam = GetComponentInChildren<CinemachineCamera>();
         if (_vcam != null) _baseFov = _vcam.Lens.FieldOfView;
+        ApplySettings();
+    }
+
+    private void OnEnable() => GameSettings.SettingsChanged += ApplySettings;
+    private void OnDisable() => GameSettings.SettingsChanged -= ApplySettings;
+
+    private void ApplySettings()
+    {
+        _reducedMotion = GameSettings.ReducedMotion;
+        if (_vcam != null) _baseFov = GameSettings.FieldOfView;
     }
 
     private void Update()
@@ -82,6 +94,11 @@ public class FirstPersonController : MonoBehaviour
     // Subtle head bob: a dip per footstep plus a sideways sway, scaled by how fast we walk.
     private void UpdateBob()
     {
+        if (_reducedMotion)
+        {
+            _bobOffset = Vector3.Lerp(_bobOffset, Vector3.zero, 1f - Mathf.Exp(-14f * Time.deltaTime));
+            return;
+        }
         float speed = _cc.isGrounded ? _horizontalVelocity.magnitude : 0f;
         float amount = Mathf.Clamp01(speed / _sprintSpeed);
         _bobPhase += speed * _strideFrequency * Mathf.PI * Time.deltaTime;

@@ -2,8 +2,9 @@ using UnityEngine;
 
 /// <summary>
 /// The creature seen from the yard. A few seconds after the player steps outside, it appears far off in
-/// the dark and walks toward the house. It moves faster while nobody looks at it and slows when watched.
-/// It never reaches the player: close by (or when the player goes back in) it fades away.
+/// the dark and walks toward the house. Direct flashlight beams slow it at a distance, while letting it
+/// close in snuffs the light and deals a heavy cold/health shock. Leaving the front door open while
+/// retreating triggers a scratching warning at the threshold.
 /// </summary>
 public class OutdoorStalker : MonoBehaviour
 {
@@ -15,13 +16,20 @@ public class OutdoorStalker : MonoBehaviour
     [SerializeField] private HandsRig _hands;
     [SerializeField] private HudMessages _hud;
     [SerializeField] private TensionDirector _tension;
+    [SerializeField] private Flashlight _flashlight;
+    [SerializeField] private Door _frontDoor;
 
     [Header("Behaviour")]
     [SerializeField] private float _delayOutdoors = 4f;
     [SerializeField] private float _spawnDistance = 26f;
     [SerializeField] private float _speedUnseen = 1.7f;
     [SerializeField] private float _speedSeen = 0.8f;
+    [SerializeField] private float _speedFlashlit = 0.35f;
     [SerializeField] private float _vanishDistance = 9f;
+    [SerializeField] private float _strikeDistance = 4.6f;
+    [SerializeField] private float _flashlightSuppressSeconds = 2.8f;
+    [SerializeField] private float _strikeWarmthLoss = 0.28f;
+    [SerializeField] private float _strikeHealthLoss = 0.22f;
     [SerializeField] private float _cooldownSeconds = 35f;
     [Range(0f, 1f)] [SerializeField] private float _repeatChance = 0.6f;
 
@@ -31,6 +39,11 @@ public class OutdoorStalker : MonoBehaviour
     private bool _firstSeen;
     private int _appearances;
     private Camera _cam;
+    private AudioSource _sfx;
+    private AudioClip _shockClip;
+    private AudioClip _scratchClip;
+    private float _openDoorCheckTimer;
+    private bool _pendingDoorCheck;
 
     public bool IsVisible => _active;
 
@@ -38,6 +51,21 @@ public class OutdoorStalker : MonoBehaviour
     {
         _cam = Camera.main;
         if (_figure != null) _figure.gameObject.SetActive(false);
+        if (_flashlight == null && _player != null) _flashlight = _player.GetComponentInChildren<Flashlight>(true);
+        if (_frontDoor == null)
+        {
+            Door[] doors = FindObjectsByType<Door>();
+            for (int i = 0; i < doors.Length; i++)
+            {
+                if (doors[i].name == "Door_Front") { _frontDoor = doors[i]; break; }
+            }
+        }
+        _sfx = gameObject.AddComponent<AudioSource>();
+        _sfx.playOnAwake = false;
+        _sfx.spatialBlend = 0f;
+        AudioRouting.Route(_sfx, AudioRouting.Bus.Sfx);
+        _shockClip = ProceduralAudio.Thump();
+        _scratchClip = ProceduralAudio.Scratch();
     }
 
     private void Update()
@@ -45,10 +73,33 @@ public class OutdoorStalker : MonoBehaviour
         if (_cooldown > 0f) _cooldown -= Time.deltaTime;
         if (_cam == null) _cam = Camera.main;
 
+        if (_pendingDoorCheck)
+        {
+            _openDoorCheckTimer -= Time.deltaTime;
+            if (_frontDoor == null || !_frontDoor.IsOpen)
+            {
+                _pendingDoorCheck = false;
+            }
+            else if (_openDoorCheckTimer <= 0f)
+            {
+                _pendingDoorCheck = false;
+                TriggerOpenDoorWarning();
+            }
+        }
+
         if (!_cold.IsOutdoors)
         {
             _outdoorTime = 0f;
-            if (_active) Vanish();
+            if (_active)
+            {
+                bool doorLeftOpen = _frontDoor != null && _frontDoor.IsOpen;
+                Vanish();
+                if (doorLeftOpen)
+                {
+                    _pendingDoorCheck = true;
+                    _openDoorCheckTimer = 2.2f;
+                }
+            }
             return;
         }
 
@@ -108,8 +159,10 @@ public class OutdoorStalker : MonoBehaviour
     {
         Vector3 head = _figure.position + Vector3.up * 1.6f;
         Vector3 toFig = (head - _cam.transform.position).normalized;
+        float dist = Vector3.Distance(_figure.position, _player.position);
         bool watched = Vector3.Dot(_cam.transform.forward, toFig) > 0.82f;
-        float speed = watched ? _speedSeen : _speedUnseen;
+        bool flashlit = watched && _flashlight != null && _flashlight.IsOn && dist < 18f;
+        float speed = flashlit ? _speedFlashlit : (watched ? _speedSeen : _speedUnseen);
 
         FaceHouse();
         // Walk around obstacles instead of through them: if something blocks the way, sidestep along it.
@@ -125,16 +178,38 @@ public class OutdoorStalker : MonoBehaviour
         // Heavy, uneven gait: a slow sway so it does not glide.
         _figure.position += _figure.right * (Mathf.Sin(Time.time * 2.2f) * 0.25f * Time.deltaTime);
 
-        if (_hands != null) _hands.FearTremble = Mathf.Max(_hands.FearTremble, watched ? 0.3f : 0.12f);
+        if (_hands != null) _hands.SetFearSource("stalker", watched ? 0.35f : 0.14f);
 
         Vector3 flat = _figure.position - _player.position; flat.y = 0f;
-        if (flat.magnitude < _vanishDistance) Vanish();
+        float closeDist = Mathf.Min(_strikeDistance, _vanishDistance * 0.55f);
+        if (flat.magnitude < closeDist) StrikeAndVanish();
+    }
+
+    private void StrikeAndVanish()
+    {
+        if (_flashlight != null) _flashlight.Suppress(_flashlightSuppressSeconds);
+        if (_cold != null) _cold.ApplyColdShock(_strikeWarmthLoss, _strikeHealthLoss);
+        if (_tension != null) _tension.AddFright(0.55f);
+        if (_sfx != null && _shockClip != null) _sfx.PlayOneShot(_shockClip, 0.9f);
+        if (_hud != null) _hud.ShowSubtitle("#sys.stalker_close", 5f, true);
+        PlaytestLog.Write("stalker_strike", 0, Time.time);
+        Vanish();
+    }
+
+    private void TriggerOpenDoorWarning()
+    {
+        if (_frontDoor == null || !_frontDoor.IsOpen) return;
+        if (_sfx != null && _scratchClip != null) _sfx.PlayOneShot(_scratchClip, 0.85f);
+        if (_cold != null) _cold.ApplyColdShock(0.10f, 0f);
+        if (_tension != null) _tension.AddFright(0.3f);
+        if (_hud != null) _hud.ShowSubtitle("#sys.stalker_threshold", 5f, true);
+        PlaytestLog.Write("stalker_open_door", 0, Time.time);
     }
 
     private void Vanish()
     {
         _active = false;
         if (_figure != null) _figure.gameObject.SetActive(false);
-        if (_hands != null) _hands.FearTremble = 0f;
+        if (_hands != null) _hands.SetFearSource("stalker", 0f);
     }
 }

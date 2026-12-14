@@ -7,6 +7,8 @@ using UnityEngine;
 /// </summary>
 public class NoteReaderUI : MonoBehaviour
 {
+    private const string LockOwner = "note_reader";
+
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private GameObject _panel;
     [SerializeField] private TMP_Text _title;
@@ -23,28 +25,31 @@ public class NoteReaderUI : MonoBehaviour
 
     private void OnEnable()
     {
+        if (_input == null) return;
         _input.InteractPressed += TryClose;
-        _input.CancelPressed += TryClose;
+        _input.DeviceChanged += OnDeviceChanged;
     }
 
     private void OnDisable()
     {
+        if (_input == null) return;
         _input.InteractPressed -= TryClose;
-        _input.CancelPressed -= TryClose;
+        _input.DeviceChanged -= OnDeviceChanged;
+        if (_open) { _open = false; _input.PopLock(LockOwner); }
     }
 
     public void Show(NoteData note)
     {
         _title.text = Loc.T(note.Title);
         _body.text = Loc.T(note.Body);
-        if (_closeHint != null) _closeHint.text = "[E] " + Loc.T("#ui.close");
+        RefreshCloseHint();
         _panel.SetActive(true);
         _open = true;
         _openedFrame = Time.frameCount;
-        _input.GameplayEnabled = false;
+        _input.PushLock(LockOwner, TryClose);
     }
 
-    private void TryClose()
+    public void TryClose()
     {
         if (!_open || Time.frameCount == _openedFrame) return;
         _open = false;
@@ -52,10 +57,22 @@ public class NoteReaderUI : MonoBehaviour
         _restorePending = true;
     }
 
+    private void OnDeviceChanged(InputDeviceKind _)
+    {
+        if (_open) RefreshCloseHint();
+    }
+
+    private void RefreshCloseHint()
+    {
+        if (_closeHint == null) return;
+        string closeText = Loc.T("#ui.close");
+        _closeHint.text = _input != null ? _input.FormatInteractPrompt(closeText) : "[E] " + closeText;
+    }
+
     private void LateUpdate()
     {
         if (!_restorePending) return;
         _restorePending = false;
-        _input.GameplayEnabled = true;
+        _input.PopLock(LockOwner);
     }
 }

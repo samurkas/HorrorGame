@@ -31,6 +31,8 @@ public class TensionDirector : MonoBehaviour
 
     [Header("Heartbeat")]
     [SerializeField] private float _heartbeatStart = 0.4f;
+    [Tooltip("Optional real heartbeat SFX; falls back to cached procedural heartbeat.")]
+    [SerializeField] private AudioClip _heartbeatClip;
 
     [Header("Debug (read only)")]
     [SerializeField, Range(0f, 1f)] private float _tension;
@@ -60,7 +62,8 @@ public class TensionDirector : MonoBehaviour
         _heart = gameObject.AddComponent<AudioSource>();
         _heart.playOnAwake = false;
         _heart.spatialBlend = 0f;
-        _heartClip = ProceduralAudio.Heartbeat();
+        AudioRouting.Route(_heart, AudioRouting.Bus.Sfx);
+        _heartClip = _heartbeatClip != null ? _heartbeatClip : ProceduralAudio.Heartbeat();
     }
 
     private void OnEnable() => _director.EventFired += OnEventFired;
@@ -116,10 +119,29 @@ public class TensionDirector : MonoBehaviour
         return true;
     }
 
+    private float ConsequencePaceBonus()
+    {
+        float bonus = 0f;
+        if (GameFlags.Has("answered_door_n1")) bonus += 0.25f;
+        if (GameFlags.Has("answered_door_n7")) bonus += 0.25f;
+        if (GameFlags.Has("answered_fake_call")) bonus += 0.30f;
+        return bonus;
+    }
+
+    private float ConsequenceTensionFloor()
+    {
+        float floor = 0f;
+        if (GameFlags.Has("answered_door_any")) floor += 0.07f;
+        if (GameFlags.Has("answered_fake_call")) floor += 0.08f;
+        if (GameFlags.Has("missed_Call_N01_Mother") || GameFlags.Has("missed_Call_N03_Muhtar")) floor += 0.05f;
+        return floor;
+    }
+
     private void ScheduleNext()
     {
         NightData night = NightEvents.CurrentNight;
-        float pace = Mathf.Max(0.05f, night != null ? night.TensionPace : 1f);
+        float basePace = night != null ? night.TensionPace : 1f;
+        float pace = Mathf.Max(0.05f, basePace > 0f ? basePace + ConsequencePaceBonus() : 0f);
         _nextAt = _baseInterval / pace * Mathf.Lerp(0.6f, 1.2f, _tension) * Random.Range(0.75f, 1.25f);
         _calm = 0f;
     }
@@ -165,6 +187,7 @@ public class TensionDirector : MonoBehaviour
                 + 0.15f * storm
                 + (_doorVoice != null && _doorVoice.EncounterActive ? 0.35f : 0f)
                 + 0.3f * (1f - _cold.Health)
+                + ConsequenceTensionFloor()
                 + _fright;
         _tension = Mathf.Lerp(_tension, Mathf.Clamp01(t), 1f - Mathf.Exp(-0.8f * Time.deltaTime));
         if (_hands != null) _hands.TensionTremble = Mathf.Max(0f, _tension - 0.55f) * 0.35f;

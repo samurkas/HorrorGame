@@ -23,11 +23,14 @@ public class Stove : MonoBehaviour, IInteractable
     [SerializeField] private AudioSource _crackle;
     [Tooltip("Optional real fire loop; falls back to the procedural crackle.")]
     [SerializeField] private AudioClip _crackleClip;
+    [Tooltip("Optional real firewood thump SFX; falls back to cached procedural thump.")]
+    [SerializeField] private AudioClip _logThumpClip;
 
     [Header("Prompts")]
     [SerializeField] private string _addWoodPrompt = "#ui.add_wood";
     [SerializeField] private string _needWoodPrompt = "#ui.need_wood";
     [SerializeField] private string _fullPrompt = "#ui.stove_full";
+    [SerializeField] private string _waitDawnPrompt = "#ui.wait_dawn";
 
     [Header("Colour")]
     [SerializeField] private Color _emberColor = new Color(1f, 0.25f, 0.07f);
@@ -49,7 +52,8 @@ public class Stove : MonoBehaviour, IInteractable
     private void Awake()
     {
         _seed = UnityEngine.Random.value * 50f;
-        _logThump = ProceduralAudio.Thump();
+        _inventory = FindAnyObjectByType<Inventory>();
+        _logThump = _logThumpClip != null ? _logThumpClip : ProceduralAudio.Thump();
         if (_crackle != null)
         {
             AudioRouting.Route(_crackle, AudioRouting.Bus.Ambience);
@@ -75,26 +79,42 @@ public class Stove : MonoBehaviour, IInteractable
 
     private void OnNightLoaded(NightData night)
     {
-        if (night != null) BurnMultiplier = night.StoveBurnMultiplier;
+        if (night == null) return;
+        // Rebalance effective burn speed per night so Night 1 stays forgiving while Nights 3+ require yard firewood.
+        float nightScale = night.NightNumber switch
+        {
+            1 => 2.4f,
+            3 => 4.2f,
+            7 => 4.8f,
+            11 => 4.5f,
+            12 => 3.5f,
+            _ => 3.0f
+        };
+        BurnMultiplier = night.StoveBurnMultiplier * nightScale;
     }
+
+    private bool CanWaitForDawn() => IsLit && _fuel >= 0.25f && NightEvents.IsReadyForDawn;
 
     public string GetPrompt()
     {
-        if (_fuel > 0.95f) return _fullPrompt;
-        if (_inventory == null) _inventory = FindAnyObjectByType<Inventory>();
-        if (_inventory != null && !_inventory.Has(_woodItem)) return _needWoodPrompt;
+        if (_fuel > 0.95f) return CanWaitForDawn() ? _waitDawnPrompt : _fullPrompt;
+        if (_inventory != null && !_inventory.Has(_woodItem)) return CanWaitForDawn() ? _waitDawnPrompt : _needWoodPrompt;
         return _addWoodPrompt;
     }
 
     public void Interact(PlayerInteractor interactor)
     {
-        if (_fuel > 0.95f) return;
         Inventory inv = interactor.Inventory;
-        if (inv == null || !inv.Remove(_woodItem)) return;
-        _fuel = Mathf.Min(1f, _fuel + _fuelPerWood);
-        FuelChanged?.Invoke(_fuel);
-        _flare = 1f;
-        if (_crackle != null) _crackle.PlayOneShot(_logThump, 0.7f);
+        if (_fuel <= 0.95f && inv != null && inv.Remove(_woodItem))
+        {
+            _fuel = Mathf.Min(1f, _fuel + _fuelPerWood);
+            FuelChanged?.Invoke(_fuel);
+            _flare = 1f;
+            if (_crackle != null) _crackle.PlayOneShot(_logThump, 0.7f);
+            return;
+        }
+
+        if (CanWaitForDawn()) NightEvents.PublishDawnRequested();
     }
 
     /// <summary>Used by hints: prompt when the player has no wood.</summary>
@@ -107,7 +127,8 @@ public class Stove : MonoBehaviour, IInteractable
     {
         if (_fuel > 0f && NightRunning())
         {
-            _fuel = Mathf.Max(0f, _fuel - BurnMultiplier * Time.deltaTime / _burnSecondsFromFull);
+            float effectiveBurn = BurnMultiplier * NightEvents.OvertimeMultiplier;
+            _fuel = Mathf.Max(0f, _fuel - effectiveBurn * Time.deltaTime / _burnSecondsFromFull);
             // Report in small steps instead of every frame.
             if (Mathf.Abs(_fuel - _lastReported) > 0.005f || _fuel <= 0f) { _lastReported = _fuel; FuelChanged?.Invoke(_fuel); }
         }
@@ -122,6 +143,6 @@ public class Stove : MonoBehaviour, IInteractable
             _light.range = Mathf.Lerp(3.5f, _maxRange, level);
             _light.color = Color.Lerp(_emberColor, _flameColor, level);   // dying fire turns deep red
         }
-        if (_crackle != null) _crackle.volume = level * 0.6f;
+        if (_crackle != null) _crackle.volume = level * 0.6f * AudioRouting.GetBusVolume(AudioRouting.Bus.Ambience);
     }
 }

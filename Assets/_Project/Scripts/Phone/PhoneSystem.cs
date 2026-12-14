@@ -17,6 +17,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     [SerializeField] private HandsRig _hands;
     [SerializeField] private ScareDirector _director;
     [SerializeField] private DoorVoiceSystem _doorVoice;
+    [SerializeField] private ColdSystem _cold;
     [Tooltip("Outgoing call made while the door voice is calling (phoning the real mother).")]
     [SerializeField] private PhoneCallData _checkCall;
     [Tooltip("Recorded ring (optional). Falls back to the synthesized ring.")]
@@ -34,10 +35,8 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     private Vector3 _handsetRest;
     private Quaternion _handsetRestRot;
 
-    private bool _screenOn;
-
-    /// <summary>True while the mobile phone screen is raised (Phone key).</summary>
-    public bool ScreenOn => _screenOn || _state != PhoneState.Idle;
+    /// <summary>True while the landline call banner should be displayed.</summary>
+    public bool ScreenOn => _state != PhoneState.Idle;
     public PhoneState State => _state;
     public bool Busy => _state == PhoneState.Ringing || _state == PhoneState.Talking;
     public PhoneCallData CurrentCall => _current;
@@ -49,6 +48,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         _voiceSource = MakeSource(1.5f, 14f, 1f);
         AudioRouting.Route(_voiceSource, AudioRouting.Bus.Voice);
         _ringClip = _ringAsset != null ? _ringAsset : ProceduralAudio.PhoneRing();
+        if (_cold == null) _cold = FindAnyObjectByType<ColdSystem>();
         if (_handset != null) { _handsetRest = _handset.localPosition; _handsetRestRot = _handset.localRotation; }
     }
 
@@ -65,10 +65,6 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         s.dopplerLevel = 0f;
         return s;
     }
-
-    private void OnEnable() { if (_input != null) _input.PhonePressed += OnPhoneKey; }
-    private void OnDisable() { if (_input != null) _input.PhonePressed -= OnPhoneKey; }
-    private void OnPhoneKey() => _screenOn = !_screenOn;
 
     private void Update()
     {
@@ -176,7 +172,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     private void Frighten(float amount, float seconds)
     {
         if (_hands == null) return;
-        _hands.FearTremble = Mathf.Max(_hands.FearTremble, amount);
+        _hands.SetFearSource("phone", amount);
         _fearUntil = Time.time + seconds;
         StartCoroutine(CalmLater(seconds));
     }
@@ -184,7 +180,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     private IEnumerator CalmLater(float seconds)
     {
         yield return new WaitForSeconds(seconds);
-        if (_hands != null && Time.time >= _fearUntil - 0.05f) _hands.FearTremble = 0f;
+        if (_hands != null && Time.time >= _fearUntil - 0.05f) _hands.SetFearSource("phone", 0f);
     }
 
     private void HangUp()
@@ -201,21 +197,25 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         for (int i = 0; i < call.Lines.Count; i++)
         {
             PhoneLine line = call.Lines[i];
-            float seconds = line.Clip != null ? line.Clip.length : line.FallbackSeconds;
+            AudioClip clip = line.ResolveClip();
+            float seconds = clip != null ? clip.length : line.FallbackSeconds;
             string who = line.FromPlayer ? Loc.T("#speaker.you") : Loc.T(call.Caller);
             if (_hud != null) _hud.ShowSubtitle(who + ": " + Loc.T(line.Text), seconds, true);
-            if (line.Clip != null) _voiceSource.PlayOneShot(line.Clip, 1f);
+            if (clip != null) _voiceSource.PlayOneShot(clip, 1f);
             yield return new WaitForSeconds(seconds + line.PauseAfter);
         }
 
         if (!string.IsNullOrEmpty(call.DoneFlag)) GameFlags.Set(call.DoneFlag);
         PlaytestLog.Write("phone_done", NightNumber(), NightSeconds(), call.Id);
-        if (call == _checkCall && _hud != null) _hud.ShowSubtitle("#phone.check_hint", 6f);
-        // Hearing a real, familiar voice steadies the player (the fake call does the opposite).
-        if (!call.IsFake && call != _checkCall)
+        if (call == _checkCall)
         {
-            ColdSystem cold = FindAnyObjectByType<ColdSystem>();
-            if (cold != null) cold.Comfort(0.2f);
+            SteamService.Unlock("MOTHER_CHECK");
+            if (_hud != null) _hud.ShowSubtitle("#phone.check_hint", 6f);
+        }
+        // Hearing a real, familiar voice steadies the player (the fake call does the opposite).
+        if (!call.IsFake && call != _checkCall && _cold != null)
+        {
+            _cold.Comfort(0.2f);
         }
         _state = PhoneState.Idle;
         _current = null;

@@ -14,6 +14,11 @@ public class Inventory : MonoBehaviour
     public event Action<ItemData> ItemAdded;
     public event Action<ItemData> ItemRemoved;
 
+    private void Start()
+    {
+        InventoryHudUI.AttachTo(this);
+    }
+
     public bool Has(ItemData item) => Count(item) > 0;
 
     public int Count(ItemData item)

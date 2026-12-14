@@ -55,6 +55,6 @@ public class AmbientAudio : MonoBehaviour
     {
         float target = Mathf.Lerp(_minVolume, _maxVolume, Mathf.Clamp01(Storm));
         _volume = Mathf.MoveTowards(_volume, target, _smoothing * Time.deltaTime);
-        _source.volume = _volume;
+        _source.volume = _volume * AudioRouting.GetBusVolume(AudioRouting.Bus.Ambience);
     }
 }

@@ -263,7 +263,6 @@ public static class Phase6Builder
         SerializedObject so = new SerializedObject(c);
         so.FindProperty("_id").stringValue = id;
         so.FindProperty("_caller").stringValue = caller;
-        so.FindProperty("_minSignal").floatValue = minSignal;
         so.FindProperty("_doneFlag").stringValue = doneFlag;
         so.FindProperty("_isFake").boolValue = fake;
         so.FindProperty("_fearOnAnswer").floatValue = fear;
@@ -340,7 +339,6 @@ public static class Phase6Builder
         list.arraySize = pool.Length;
         for (int i = 0; i < pool.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = pool[i];
         so.FindProperty("_tensionPace").floatValue = pace;
-        so.FindProperty("_phoneSignal").floatValue = phoneSignal;
         so.ApplyModifiedProperties();
         EditorUtility.SetDirty(n);
     }

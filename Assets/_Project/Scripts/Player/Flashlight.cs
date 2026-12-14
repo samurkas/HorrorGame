@@ -16,6 +16,7 @@ public class Flashlight : MonoBehaviour
     private bool _on;
     private float _seed;
     private float _warmUp = 1f;
+    private float _suppressUntil;
 
     /// <summary>0 = steady, 1 = violent stutter. Scare events can drive this.</summary>
     public float FlickerIntensity { get; set; }
@@ -34,7 +35,18 @@ public class Flashlight : MonoBehaviour
     private void OnEnable() => _input.FlashlightPressed += Toggle;
     private void OnDisable() => _input.FlashlightPressed -= Toggle;
 
-    public void Toggle() => SetOn(!_on);
+    public void Toggle()
+    {
+        if (Time.time < _suppressUntil) return;
+        SetOn(!_on);
+    }
+
+    /// <summary>Temporarily kills the light and blocks switching it back on for a few seconds.</summary>
+    public void Suppress(float seconds)
+    {
+        _suppressUntil = Mathf.Max(_suppressUntil, Time.time + Mathf.Max(0f, seconds));
+        SetOn(false);
+    }
 
     public void SetOn(bool on)
     {

@@ -9,9 +9,12 @@ public class PhoneLine
     public string Id;
     public string Text;
     public AudioClip Clip;
+    [Tooltip("Optional localized voice overrides; falls back to Clip (authentic Turkish).")] public LocalizedVoiceClip LocalizedClip;
     [Tooltip("Subtitle time when there is no clip.")] public float FallbackSeconds = 3.5f;
     public float PauseAfter = 1.2f;
     [Tooltip("True when Deniz says it (shown with the player's name).")] public bool FromPlayer;
+
+    public AudioClip ResolveClip() => LocalizedAudio.Resolve(Clip, LocalizedClip);
 }
 
 /// <summary>
@@ -26,11 +29,7 @@ public class PhoneCallData : ScriptableObject
     [SerializeField] private string _caller = "#speaker.mother";
     [SerializeField] private List<PhoneLine> _lines = new List<PhoneLine>();
 
-    [Header("Signal")]
-    [Tooltip("Minimum signal (0..1) for the voice to come through. Below it only static plays.")]
-    [SerializeField, Range(0f, 1f)] private float _minSignal = 0.35f;
-    [Tooltip("Seconds of bad signal before the call drops.")]
-    [SerializeField] private float _dropSeconds = 6f;
+    [Header("Ringing")]
     [SerializeField] private float _ringSeconds = 25f;
 
     [Header("Outcome")]
@@ -47,8 +46,6 @@ public class PhoneCallData : ScriptableObject
     public string Id => string.IsNullOrEmpty(_id) ? name : _id;
     public string Caller => _caller;
     public IReadOnlyList<PhoneLine> Lines => _lines;
-    public float MinSignal => _minSignal;
-    public float DropSeconds => _dropSeconds;
     public float RingSeconds => _ringSeconds;
     public string DoneFlag => _doneFlag;
     public bool IsFake => _isFake;

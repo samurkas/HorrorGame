@@ -1,7 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Which built-in placeholder sound a scare action plays when no AudioClip is assigned.</summary>
-public enum FootstepSurface { Wood, Stone, Dirt }
+public enum FootstepSurface { Wood, Stone, Dirt, Snow }
 
 public enum ProceduralSound
 {
@@ -14,12 +15,25 @@ public enum ProceduralSound
 }
 
 /// <summary>
-/// Placeholder sound synthesis so every system can be tested before real recordings exist
-/// (Phase 3 replaces these with Sonniss / ElevenLabs assets). Stateless: only static methods.
+/// Placeholder sound synthesis so every system can be tested before real recordings exist.
+/// All generated AudioClips are cached by deterministic key so repeated calls (such as door knocks)
+/// never leak native AudioClip allocations.
 /// </summary>
 public static class ProceduralAudio
 {
     private const int Rate = 44100;
+    private static readonly Dictionary<string, AudioClip> Cache = new Dictionary<string, AudioClip>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetDomain() => Cache.Clear();
+
+    private static AudioClip GetCached(string key, System.Func<AudioClip> factory)
+    {
+        if (Cache.TryGetValue(key, out AudioClip clip) && clip != null) return clip;
+        clip = factory();
+        Cache[key] = clip;
+        return clip;
+    }
 
     public static AudioClip Create(ProceduralSound sound)
     {
@@ -35,7 +49,7 @@ public static class ProceduralAudio
     }
 
     /// <summary>Seamless looping wind: low-passed noise with slow gusts.</summary>
-    public static AudioClip Wind(float seconds = 12f)
+    public static AudioClip Wind(float seconds = 12f) => GetCached("wind_" + Mathf.RoundToInt(seconds * 10f), () =>
     {
         int n = (int)(seconds * Rate);
         float[] d = new float[n];
@@ -54,10 +68,10 @@ public static class ProceduralAudio
         }
         CrossfadeLoop(d, (int)(0.5f * Rate));
         return Make("proc_wind", d);
-    }
+    });
 
     /// <summary>Fire crackle loop: random short impulses over a faint rumble.</summary>
-    public static AudioClip Crackle(float seconds = 6f)
+    public static AudioClip Crackle(float seconds = 6f) => GetCached("crackle_" + Mathf.RoundToInt(seconds * 10f), () =>
     {
         int n = (int)(seconds * Rate);
         float[] d = new float[n];
@@ -80,10 +94,10 @@ public static class ProceduralAudio
         }
         CrossfadeLoop(d, (int)(0.3f * Rate));
         return Make("proc_crackle", d);
-    }
+    });
 
-    /// <summary>Knuckles on a heavy wooden door.</summary>
-    public static AudioClip Knock(int count, float spacing)
+    /// <summary>Knuckles on a heavy wooden door (cached by count & spacing to prevent leaks).</summary>
+    public static AudioClip Knock(int count, float spacing) => GetCached("knock_" + count + "_" + Mathf.RoundToInt(spacing * 100f), () =>
     {
         float seconds = count * spacing + 0.6f;
         float[] d = new float[(int)(seconds * Rate)];
@@ -100,11 +114,11 @@ public static class ProceduralAudio
                 d[start + i] += (tone + click) * env;
             }
         }
-        return Make("proc_knock", d);
-    }
+        return Make("proc_knock_" + count, d);
+    });
 
     /// <summary>One heavy thud (something falling / a door slam far away).</summary>
-    public static AudioClip Thump()
+    public static AudioClip Thump() => GetCached("thump", () =>
     {
         float[] d = new float[(int)(1.2f * Rate)];
         System.Random rng = new System.Random(9);
@@ -116,32 +130,52 @@ public static class ProceduralAudio
             d[i] = (tone * Mathf.Exp(-t * 6f) + rumble) * 0.9f;
         }
         return Make("proc_thump", d);
-    }
+    });
 
     /// <summary>One footstep: a short low thud plus a surface-dependent texture. Different seeds give variants.</summary>
-    public static AudioClip Footstep(FootstepSurface surface, int seed)
+    public static AudioClip Footstep(FootstepSurface surface, int seed) => GetCached("step_" + surface + "_" + seed, () =>
     {
-        float[] d = new float[(int)(0.28f * Rate)];
+        float dur = surface == FootstepSurface.Snow ? 0.32f : 0.28f;
+        float[] d = new float[(int)(dur * Rate)];
         System.Random rng = new System.Random(seed * 31 + (int)surface);
+        if (surface == FootstepSurface.Snow)
+        {
+            float lp = 0f, prev = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = (float)i / Rate;
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                // Band-passed granular crunch characteristic of boot on dry winter snow.
+                lp += (noise - lp) * 0.38f;
+                float hp = lp - prev;
+                prev = lp;
+                float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / dur));
+                float grain = 0.6f + 0.4f * Mathf.Abs(Mathf.Sin(2f * Mathf.PI * 28f * t + seed));
+                float sub = Mathf.Sin(2f * Mathf.PI * 48f * t) * Mathf.Exp(-t * 24f) * 0.25f;
+                d[i] = (hp * 1.4f * grain * env + sub) * 0.85f;
+            }
+            return Make("proc_step_Snow" + seed, d);
+        }
+
         float baseHz = surface == FootstepSurface.Stone ? 90f : surface == FootstepSurface.Wood ? 70f : 55f;
         baseHz *= 0.92f + (float)rng.NextDouble() * 0.16f;
-        float lp = 0f;
+        float lpf = 0f;
         float cutoff = surface == FootstepSurface.Stone ? 0.45f : surface == FootstepSurface.Wood ? 0.25f : 0.12f;
         for (int i = 0; i < d.Length; i++)
         {
             float t = (float)i / Rate;
             float thud = Mathf.Sin(2f * Mathf.PI * baseHz * t) * Mathf.Exp(-t * 28f);
             float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
-            lp += (noise - lp) * cutoff;
+            lpf += (noise - lpf) * cutoff;
             float texDecay = surface == FootstepSurface.Dirt ? 14f : 38f;
-            float tex = lp * Mathf.Exp(-t * texDecay) * (surface == FootstepSurface.Dirt ? 0.9f : 0.6f);
+            float tex = lpf * Mathf.Exp(-t * texDecay) * (surface == FootstepSurface.Dirt ? 0.9f : 0.6f);
             d[i] = (thud * 0.7f + tex) * 0.8f;
         }
         return Make("proc_step_" + surface + seed, d);
-    }
+    });
 
     /// <summary>Slow scratching (nails or a comb dragged over wood).</summary>
-    public static AudioClip Scratch()
+    public static AudioClip Scratch() => GetCached("scratch", () =>
     {
         float seconds = 2.2f;
         float[] d = new float[(int)(seconds * Rate)];
@@ -157,11 +191,10 @@ public static class ProceduralAudio
             d[i] = (noise - lp) * stroke * env * 0.35f;
         }
         return Make("proc_scratch", d);
-    }
+    });
 
-    /// <summary>Old wood creaking: a slow falling pitch with harmonics.</summary>
     /// <summary>Muffled infant cry: three falling wails with vibrato and a breath between them. Heard through walls.</summary>
-    public static AudioClip BabyCry()
+    public static AudioClip BabyCry() => GetCached("babycry", () =>
     {
         float seconds = 5.2f;
         int n = (int)(seconds * Rate);
@@ -189,9 +222,10 @@ public static class ProceduralAudio
         float m = 0f; for (int i = 0; i < n; i++) m = Mathf.Max(m, Mathf.Abs(d[i]));
         if (m > 0f) for (int i = 0; i < n; i++) d[i] /= m * 1.3f;
         return Make("proc_babycry", d);
-    }
+    });
 
-    public static AudioClip Creak()
+    /// <summary>Old wood creaking: a slow falling pitch with harmonics.</summary>
+    public static AudioClip Creak() => GetCached("creak", () =>
     {
         float seconds = 1.6f;
         float[] d = new float[(int)(seconds * Rate)];
@@ -205,10 +239,10 @@ public static class ProceduralAudio
             d[i] = (Mathf.Sin(phase) + 0.5f * Mathf.Sin(2f * phase) + 0.3f * Mathf.Sin(3.1f * phase)) * env * 0.22f;
         }
         return Make("proc_creak", d);
-    }
+    });
 
     /// <summary>Old bell-style phone ring: two bursts of a fast-trembling two-tone bell, then a pause (2.6 s).</summary>
-    public static AudioClip PhoneRing()
+    public static AudioClip PhoneRing() => GetCached("phonering", () =>
     {
         float[] d = new float[(int)(2.6f * Rate)];
         for (int i = 0; i < d.Length; i++)
@@ -224,10 +258,10 @@ public static class ProceduralAudio
             d[i] = tone * trem * env * 0.22f;
         }
         return Make("proc_phonering", d);
-    }
+    });
 
     /// <summary>Looping radio / line static used when the phone signal is bad.</summary>
-    public static AudioClip StaticNoise(float seconds = 3f)
+    public static AudioClip StaticNoise(float seconds = 3f) => GetCached("static_" + Mathf.RoundToInt(seconds * 10f), () =>
     {
         float[] d = new float[(int)(seconds * Rate)];
         System.Random rng = new System.Random(77);
@@ -243,10 +277,10 @@ public static class ProceduralAudio
         }
         CrossfadeLoop(d, (int)(0.15f * Rate));
         return Make("proc_static", d);
-    }
+    });
 
     /// <summary>Single heartbeat (lub-dub) of about 0.9 s; the tension system loops and speeds it up.</summary>
-    public static AudioClip Heartbeat()
+    public static AudioClip Heartbeat() => GetCached("heartbeat", () =>
     {
         float[] d = new float[(int)(0.9f * Rate)];
         for (int i = 0; i < d.Length; i++)
@@ -258,7 +292,7 @@ public static class ProceduralAudio
             d[i] = (lub + dub) * 0.9f;
         }
         return Make("proc_heartbeat", d);
-    }
+    });
 
     private static void CrossfadeLoop(float[] d, int fade)
     {

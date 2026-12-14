@@ -15,6 +15,11 @@ public class TutorialHints : MonoBehaviour
     private float _playTime;
     private bool _active;
 
+    private void Awake()
+    {
+        if (_doorVoice == null) _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
+    }
+
     private void OnEnable()
     {
         NightEvents.NightLoaded += OnNightLoaded;
@@ -41,8 +46,7 @@ public class TutorialHints : MonoBehaviour
         if (_playTime > 40f) Show("tut_interact", "#tut.interact");
         if (_cold.Warmth < _coldThreshold) Show("tut_cold", "#tut.cold");
         if (_cold.Warmth < 0.5f && _stove != null && _stove.Fuel < 0.3f) Show("tut_wood", "#tut.wood");
-        if (_doorVoice == null) _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
-        if (_doorVoice != null && _doorVoice.EncounterActive) Show("tut_door", "#tut.door");
+        if (NightEvents.DoorEncounterActive || (_doorVoice != null && _doorVoice.EncounterActive)) Show("tut_door", "#tut.door");
     }
 
     private DoorVoiceSystem _doorVoice;

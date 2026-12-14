@@ -23,6 +23,10 @@ public class Drawer : MonoBehaviour, IInteractable
     [Header("Audio")]
     [SerializeField, Range(0f, 1f)] private float _creakVolume = 0.5f;
     [SerializeField, Range(0f, 1f)] private float _slamVolume = 0.35f;
+    [Tooltip("Optional real drawer slide/creak SFX; falls back to cached procedural creak.")]
+    [SerializeField] private AudioClip _creakClip;
+    [Tooltip("Optional real drawer settle/thump SFX; falls back to cached procedural thump.")]
+    [SerializeField] private AudioClip _slamClip;
 
     private Vector3 _closedPos;
     private Quaternion _closedRot;
@@ -45,8 +49,8 @@ public class Drawer : MonoBehaviour, IInteractable
         _audio.minDistance = 1f;
         _audio.maxDistance = 8f;
         AudioRouting.Route(_audio, AudioRouting.Bus.Sfx);
-        _creak = ProceduralAudio.Creak();
-        _thump = ProceduralAudio.Thump();
+        _creak = _creakClip != null ? _creakClip : ProceduralAudio.Creak();
+        _thump = _slamClip != null ? _slamClip : ProceduralAudio.Thump();
     }
 
     public string GetPrompt() => _locked ? _lockedPrompt : (_open ? _closePrompt : _openPrompt);

@@ -8,9 +8,12 @@ public class DoorVoiceLine
 {
     [Tooltip("Dialogue id from Docs/Lore/Diyaloglar.md, e.g. N01_DOOR_MOTHER_01")] public string Id;
     public AudioClip Clip;
+    [Tooltip("Optional localized voice overrides; falls back to Clip (authentic Turkish).")] public LocalizedVoiceClip LocalizedClip;
     [Tooltip("Localization key, e.g. #voice.N01_DOOR_MOTHER_01")] public string Text;
     [Tooltip("Seconds the line is shown when there is no clip.")] public float FallbackSeconds = 3.2f;
     [Tooltip("Silence after the line.")] public float PauseAfter = 2.0f;
+
+    public AudioClip ResolveClip() => LocalizedAudio.Resolve(Clip, LocalizedClip);
 }
 
 /// <summary>

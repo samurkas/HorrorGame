@@ -12,6 +12,7 @@ public static class LightingBuilder
 {
     private static readonly string[] StaticRoots = { "Blockout", "Exterior", "Annex", "Roof" };
     private static readonly string[] BakedLights = { "PorchLight", "Barn_Lamp" };
+    private static readonly string[] ShadowHeroLights = { "StoveLight", "Flashlight", "Spot Light" };
 
     [MenuItem("Zemheri/Build/Baked Lighting + Light Probes")]
     #pragma warning disable CS0618
@@ -21,7 +22,7 @@ public static class LightingBuilder
         GameObject houseRoot = GameObject.Find("HouseRoot");
         if (houseRoot == null) return;
 
-        // 1. static shell
+        // 1. static shell (GI + Occlusion Culling flags)
         int marked = 0, uvFixed = 0;
         foreach (string rootName in StaticRoots)
         {
@@ -30,7 +31,13 @@ public static class LightingBuilder
             foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r.GetComponentInParent<Door>() != null || r.GetComponent<ParticleSystem>() != null) continue;
-                StaticEditorFlags f = GameObjectUtility.GetStaticEditorFlags(r.gameObject) | StaticEditorFlags.ContributeGI;
+                bool isTree = r.name.StartsWith("Spruce");
+                StaticEditorFlags f = GameObjectUtility.GetStaticEditorFlags(r.gameObject)
+                    | StaticEditorFlags.ContributeGI
+                    | StaticEditorFlags.OccludeeStatic
+                    | StaticEditorFlags.BatchingStatic;
+                if (!isTree && (rootName == "Blockout" || rootName == "Annex" || rootName == "Roof"))
+                    f |= StaticEditorFlags.OccluderStatic;
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, f);
                 marked++;
                 MeshFilter mf = r.GetComponent<MeshFilter>();
@@ -45,13 +52,23 @@ public static class LightingBuilder
             }
         }
 
-        // 2. steady lights -> baked, everything else stays realtime
-        int baked = 0;
+        // 2. steady lights -> baked, hero lights (stove + flashlight) keep realtime shadows, fill lights drop shadows
+        int baked = 0, shadowStripped = 0;
         foreach (Light l in Object.FindObjectsByType<Light>(FindObjectsInactive.Include))
         {
             bool steady = System.Array.IndexOf(BakedLights, l.name) >= 0;
             l.lightmapBakeType = steady ? LightmapBakeType.Baked : LightmapBakeType.Realtime;
             if (steady) baked++;
+
+            bool isHero = l.type == LightType.Directional
+                || l.GetComponentInParent<Stove>() != null
+                || l.GetComponentInParent<Flashlight>() != null
+                || System.Array.IndexOf(ShadowHeroLights, l.name) >= 0;
+            if (!steady && !isHero && l.shadows != LightShadows.None)
+            {
+                l.shadows = LightShadows.None;
+                shadowStripped++;
+            }
         }
 
         // 3. light probes through the rooms
@@ -87,7 +104,20 @@ public static class LightingBuilder
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         EditorSceneManager.SaveOpenScenes();
         AssetDatabase.SaveAssets();
-        Debug.Log("[Zemheri] Lighting prepared: " + marked + " static renderers, " + uvFixed + " meshes unwrapped, " + baked + " baked lights, " + pts.Count + " probes. Baking...");
+        Debug.Log("[Zemheri] Lighting prepared: " + marked + " static renderers, " + uvFixed + " meshes unwrapped, " + baked + " baked lights, " + shadowStripped + " fill-light shadows stripped, " + pts.Count + " probes. Baking...");
         Lightmapping.BakeAsync();
+    }
+
+    [MenuItem("Zemheri/Build/Bake Occlusion Culling")]
+    public static void BakeOcclusion()
+    {
+        if (Application.isPlaying) { Debug.LogWarning("[Zemheri] Leave play mode first."); return; }
+        StaticOcclusionCulling.smallestOccluder = 2.0f;
+        StaticOcclusionCulling.smallestHole = 0.25f;
+        StaticOcclusionCulling.backfaceThreshold = 100f;
+        StaticOcclusionCulling.Compute();
+        EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        EditorSceneManager.SaveOpenScenes();
+        Debug.Log("[Zemheri] Occlusion Culling baked.");
     }
 }

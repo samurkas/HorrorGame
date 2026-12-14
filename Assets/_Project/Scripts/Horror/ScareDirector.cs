@@ -29,6 +29,11 @@ public class ScareDirector : MonoBehaviour
     [SerializeField] private PhoneSystem _phone;
 
     private readonly Dictionary<string, AudioSource> _sources = new Dictionary<string, AudioSource>();
+    private readonly Dictionary<string, Transform> _anchorMap = new Dictionary<string, Transform>();
+    private readonly Dictionary<string, Door> _doorMap = new Dictionary<string, Door>();
+    private readonly Dictionary<string, LightGroup> _lightGroupMap = new Dictionary<string, LightGroup>();
+    private readonly Dictionary<Light, float> _originalIntensities = new Dictionary<Light, float>();
+    private readonly Dictionary<string, Coroutine> _activeLightRoutines = new Dictionary<string, Coroutine>();
     private readonly Dictionary<ProceduralSound, AudioClip> _clips = new Dictionary<ProceduralSound, AudioClip>();
     private readonly HashSet<string> _fired = new HashSet<string>();
     private List<ScareEventData> _events = new List<ScareEventData>();
@@ -43,9 +48,11 @@ public class ScareDirector : MonoBehaviour
 
     private void Awake()
     {
-        foreach (SceneAnchor a in _anchors)
+        for (int i = 0; i < _anchors.Count; i++)
         {
+            SceneAnchor a = _anchors[i];
             if (a.Target == null || string.IsNullOrEmpty(a.Id)) continue;
+            _anchorMap[a.Id] = a.Target;
             AudioSource src = a.Target.GetComponent<AudioSource>();
             if (src == null) src = a.Target.gameObject.AddComponent<AudioSource>();
             src.playOnAwake = false;
@@ -55,6 +62,27 @@ public class ScareDirector : MonoBehaviour
             src.rolloffMode = AudioRolloffMode.Linear;
             AudioRouting.Route(src, AudioRouting.Bus.Sfx);
             _sources[a.Id] = src;
+        }
+
+        for (int i = 0; i < _doors.Count; i++)
+        {
+            DoorRef d = _doors[i];
+            if (d != null && d.Door != null && !string.IsNullOrEmpty(d.Id))
+                _doorMap[d.Id] = d.Door;
+        }
+
+        for (int i = 0; i < _lightGroups.Count; i++)
+        {
+            LightGroup g = _lightGroups[i];
+            if (g == null || string.IsNullOrEmpty(g.Id)) continue;
+            _lightGroupMap[g.Id] = g;
+            if (g.Lights == null) continue;
+            for (int k = 0; k < g.Lights.Length; k++)
+            {
+                Light l = g.Lights[k];
+                if (l != null && !_originalIntensities.ContainsKey(l))
+                    _originalIntensities[l] = l.intensity;
+            }
         }
     }
 
@@ -149,10 +177,10 @@ public class ScareDirector : MonoBehaviour
                 StartCoroutine(FlickerFlashlight(a.Intensity, a.Duration));
                 break;
             case ScareActionType.FlickerLights:
-                StartCoroutine(FlickerLights(a.AnchorId, a.Duration, false));
+                StartLightEffect(a.AnchorId, a.Duration, false);
                 break;
             case ScareActionType.LightsOut:
-                StartCoroutine(FlickerLights(a.AnchorId, a.Duration, true));
+                StartLightEffect(a.AnchorId, a.Duration, true);
                 break;
             case ScareActionType.DoorSlam:
                 DoorSlam(a);
@@ -171,9 +199,10 @@ public class ScareDirector : MonoBehaviour
                 break;
             case ScareActionType.OpenDoor:
             {
-                DoorRef d = _doors.Find(x => x.Id == a.AnchorId);
-                if (d != null && d.Door != null) d.Door.SetOpen(true);
-                else Debug.LogWarning("[ScareDirector] Unknown door id: " + a.AnchorId);
+                if (!string.IsNullOrEmpty(a.AnchorId) && _doorMap.TryGetValue(a.AnchorId, out Door door) && door != null)
+                    door.SetOpen(true);
+                else
+                    Debug.LogWarning("[ScareDirector] Unknown door id: " + a.AnchorId);
                 break;
             }
             case ScareActionType.AppearBehind:
@@ -211,11 +240,14 @@ public class ScareDirector : MonoBehaviour
 
     private IEnumerator Apparition(string anchorId, float seconds)
     {
-        SceneAnchor a = _anchors.Find(x => x.Id == anchorId);
-        if (a == null || a.Target == null) { Debug.LogWarning("[ScareDirector] Unknown apparition anchor: " + anchorId); yield break; }
-        a.Target.gameObject.SetActive(true);
+        if (string.IsNullOrEmpty(anchorId) || !_anchorMap.TryGetValue(anchorId, out Transform target) || target == null)
+        {
+            Debug.LogWarning("[ScareDirector] Unknown apparition anchor: " + anchorId);
+            yield break;
+        }
+        target.gameObject.SetActive(true);
         yield return new WaitForSeconds(seconds);
-        a.Target.gameObject.SetActive(false);
+        target.gameObject.SetActive(false);
     }
 
     // Puts the figure on the floor behind the camera, facing the player.
@@ -237,36 +269,40 @@ public class ScareDirector : MonoBehaviour
 
     private IEnumerator AppearBehind(string anchorId, float distance, float seconds)
     {
-        SceneAnchor a = _anchors.Find(x => x.Id == anchorId);
-        if (a == null || a.Target == null) { Debug.LogWarning("[ScareDirector] Unknown figure anchor: " + anchorId); yield break; }
-        if (!PlaceBehind(a.Target, distance)) yield break;
-        a.Target.gameObject.SetActive(true);
-        if (_hands != null) _hands.FearTremble = Mathf.Max(_hands.FearTremble, 0.6f);
+        if (string.IsNullOrEmpty(anchorId) || !_anchorMap.TryGetValue(anchorId, out Transform target) || target == null)
+        {
+            Debug.LogWarning("[ScareDirector] Unknown figure anchor: " + anchorId);
+            yield break;
+        }
+        if (!PlaceBehind(target, distance)) yield break;
+        target.gameObject.SetActive(true);
+        if (_hands != null) _hands.SetFearSource("scare_behind", 0.6f);
         Camera cam = Camera.main;
         float t = 0f, seen = 0f;
         while (t < seconds && seen < 0.5f)
         {
             t += Time.deltaTime;
-            Vector3 to = (a.Target.position + Vector3.up * 1.4f - cam.transform.position).normalized;
+            Vector3 to = (target.position + Vector3.up * 1.4f - cam.transform.position).normalized;
             if (Vector3.Dot(cam.transform.forward, to) > 0.75f) seen += Time.deltaTime;   // it vanishes once the player turns and looks
             yield return null;
         }
-        a.Target.gameObject.SetActive(false);
-        if (_hands != null) _hands.FearTremble = 0f;
+        target.gameObject.SetActive(false);
+        if (_hands != null) _hands.SetFearSource("scare_behind", 0f);
     }
 
     private IEnumerator TouchShoulder(string anchorId, float volume)
     {
-        SceneAnchor a = _anchors.Find(x => x.Id == anchorId);
-        if (a != null && a.Target != null && PlaceBehind(a.Target, 0.55f)) a.Target.gameObject.SetActive(true);
+        Transform target = null;
+        if (!string.IsNullOrEmpty(anchorId)) _anchorMap.TryGetValue(anchorId, out target);
+        if (target != null && PlaceBehind(target, 0.55f)) target.gameObject.SetActive(true);
         PlayAt(anchorId, null, ProceduralSound.Thump, volume);
-        if (_hands != null) _hands.FearTremble = 1f;
+        if (_hands != null) _hands.SetFearSource("scare_touch", 1f);
         if (_flashlight != null) _flashlight.FlickerIntensity = 1f;
         yield return new WaitForSeconds(0.45f);
-        if (a != null && a.Target != null) a.Target.gameObject.SetActive(false);
+        if (target != null) target.gameObject.SetActive(false);
         yield return new WaitForSeconds(1.6f);
         if (_flashlight != null) _flashlight.FlickerIntensity = 0f;
-        if (_hands != null) _hands.FearTremble = 0f;
+        if (_hands != null) _hands.SetFearSource("scare_touch", 0f);
     }
 
     private IEnumerator FlickerFlashlight(float intensity, float seconds)
@@ -280,23 +316,31 @@ public class ScareDirector : MonoBehaviour
     private IEnumerator Tremble(float intensity, float seconds)
     {
         if (_hands == null) yield break;
-        _hands.FearTremble = Mathf.Max(_hands.FearTremble, intensity);
+        string channel = "scare_tremble_" + Time.frameCount;
+        _hands.SetFearSource(channel, intensity);
         yield return new WaitForSeconds(seconds);
-        _hands.FearTremble = 0f;
+        _hands.SetFearSource(channel, 0f);
     }
 
-    private IEnumerator FlickerLights(string groupId, float seconds, bool outOnly)
+    private void StartLightEffect(string groupId, float seconds, bool outOnly)
     {
-        LightGroup group = _lightGroups.Find(g => g.Id == groupId);
-        if (group == null || group.Lights == null) { Debug.LogWarning("[ScareDirector] Unknown light group: " + groupId); yield break; }
+        if (string.IsNullOrEmpty(groupId) || !_lightGroupMap.TryGetValue(groupId, out LightGroup group) || group.Lights == null)
+        {
+            Debug.LogWarning("[ScareDirector] Unknown light group: " + groupId);
+            return;
+        }
+        if (_activeLightRoutines.TryGetValue(groupId, out Coroutine running) && running != null)
+            StopCoroutine(running);
+        _activeLightRoutines[groupId] = StartCoroutine(FlickerLights(groupId, group, seconds, outOnly));
+    }
 
-        float[] original = new float[group.Lights.Length];
-        for (int i = 0; i < original.Length; i++) original[i] = group.Lights[i] != null ? group.Lights[i].intensity : 0f;
-
+    private IEnumerator FlickerLights(string groupId, LightGroup group, float seconds, bool outOnly)
+    {
+        // Always read cached Awake intensities so overlapping LightsOut calls never store 0 as the baseline.
         if (outOnly)
         {
             foreach (Light l in group.Lights) if (l != null) l.intensity = 0f;
-            if (seconds <= 0f) yield break;
+            if (seconds <= 0f) { _activeLightRoutines.Remove(groupId); yield break; }
             yield return new WaitForSeconds(seconds);
         }
         else
@@ -304,19 +348,38 @@ public class ScareDirector : MonoBehaviour
             for (float t = 0f; t < seconds; t += 0.07f)
             {
                 bool on = UnityEngine.Random.value > 0.45f;
-                for (int i = 0; i < original.Length; i++) if (group.Lights[i] != null) group.Lights[i].intensity = on ? original[i] : 0f;
+                for (int i = 0; i < group.Lights.Length; i++)
+                {
+                    Light l = group.Lights[i];
+                    if (l != null) l.intensity = on ? GetOriginalIntensity(l) : 0f;
+                }
                 yield return new WaitForSeconds(0.07f);
             }
         }
-        for (int i = 0; i < original.Length; i++) if (group.Lights[i] != null) group.Lights[i].intensity = original[i];
+        for (int i = 0; i < group.Lights.Length; i++)
+        {
+            Light l = group.Lights[i];
+            if (l != null) l.intensity = GetOriginalIntensity(l);
+        }
+        _activeLightRoutines.Remove(groupId);
+    }
+
+    private float GetOriginalIntensity(Light l)
+    {
+        if (_originalIntensities.TryGetValue(l, out float val)) return val;
+        _originalIntensities[l] = l.intensity;
+        return l.intensity;
     }
 
     private void DoorSlam(ScareAction a)
     {
-        DoorRef d = _doors.Find(x => x.Id == a.AnchorId);
-        if (d == null || d.Door == null) { Debug.LogWarning("[ScareDirector] Unknown door id: " + a.AnchorId); return; }
-        d.Door.SetOpen(false);
+        if (string.IsNullOrEmpty(a.AnchorId) || !_doorMap.TryGetValue(a.AnchorId, out Door door) || door == null)
+        {
+            Debug.LogWarning("[ScareDirector] Unknown door id: " + a.AnchorId);
+            return;
+        }
+        door.SetOpen(false);
         AudioClip clip = a.Clip != null ? a.Clip : GetPlaceholder(a.Placeholder == ProceduralSound.None ? ProceduralSound.Thump : a.Placeholder);
-        if (clip != null) AudioSource.PlayClipAtPoint(clip, d.Door.transform.position + Vector3.up, a.Volume);
+        if (clip != null) AudioRouting.PlayOneShotAt(clip, door.transform.position + Vector3.up, AudioRouting.Bus.Sfx, a.Volume);
     }
 }
