@@ -10,12 +10,13 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private Transform _cameraRoot;
     [SerializeField] private Inventory _inventory;
-    [SerializeField] private float _reach = 2.2f;
+    [SerializeField] private float _reach = 2.5f;
     [SerializeField] private LayerMask _mask = ~0;
     [Tooltip("Aim-assist radius (m): how far off the crosshair a small object can still be picked.")]
-    [SerializeField] private float _assistRadius = 0.18f;
+    [SerializeField] private float _assistRadius = 0.22f;
 
-    private readonly RaycastHit[] _hits = new RaycastHit[16];
+    private readonly RaycastHit[] _hits = new RaycastHit[32];
+    private readonly RaycastHit[] _visHits = new RaycastHit[32];
 
     private IInteractable _current;
     private string _lastPrompt = string.Empty;
@@ -43,17 +44,36 @@ public class PlayerInteractor : MonoBehaviour
         }
     }
 
+    private bool IsSelfCollider(Collider col) => col != null && (col.transform == transform || col.transform.IsChildOf(transform));
+
     private IInteractable FindTarget()
     {
+        if (_cameraRoot == null) return null;
         Ray ray = new Ray(_cameraRoot.position, _cameraRoot.forward);
 
-        // 1) Exact hit: what the crosshair is on wins.
+        // 1) Exact hit: walk hits nearest-first, skipping player self-colliders (CharacterController)
+        //    and non-interactable room/zone triggers (Indoor_House, Zone_Pantry, Indoor_Annex).
         float blockDistance = _reach;
-        if (Physics.Raycast(ray, out RaycastHit hit, _reach, _mask, QueryTriggerInteraction.Collide))
+        int directCount = Physics.RaycastNonAlloc(ray, _hits, _reach, _mask, QueryTriggerInteraction.Collide);
+        if (directCount > 0)
         {
-            IInteractable direct = hit.collider.GetComponentInParent<IInteractable>();
-            if (direct != null) return direct;
-            blockDistance = hit.distance + _assistRadius;   // nothing behind this surface may be picked
+            SortHitsByDistance(_hits, directCount);
+            for (int i = 0; i < directCount; i++)
+            {
+                RaycastHit h = _hits[i];
+                if (IsSelfCollider(h.collider)) continue;
+                IInteractable direct = h.collider.GetComponentInParent<IInteractable>();
+                if (direct != null)
+                {
+                    if (!string.IsNullOrEmpty(direct.GetPrompt())) return direct;
+                    // Interactable currently has no prompt (e.g. idle phone); treat non-trigger geometry as solid.
+                    if (!h.collider.isTrigger) { blockDistance = h.distance + _assistRadius; break; }
+                    continue;
+                }
+                if (h.collider.isTrigger) continue;
+                blockDistance = h.distance + _assistRadius;   // nothing behind this solid surface may be picked
+                break;
+            }
         }
 
         // 2) Aim assist: a thin sphere along the view finds small objects (a note on a table)
@@ -64,10 +84,12 @@ public class PlayerInteractor : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             RaycastHit h = _hits[i];
-            if (h.distance <= 0f) continue;   // overlapping at start: no reliable point
+            if (IsSelfCollider(h.collider)) continue;
             IInteractable candidate = h.collider.GetComponentInParent<IInteractable>();
-            if (candidate == null) continue;
+            if (candidate == null || string.IsNullOrEmpty(candidate.GetPrompt())) continue;
             Vector3 toPoint = h.collider.bounds.center - ray.origin;
+            if (Vector3.Dot(toPoint, ray.direction) <= 0f) continue;
+            if (toPoint.magnitude > _reach + _assistRadius) continue;
             float offset = Vector3.Cross(ray.direction, toPoint).magnitude;   // distance from view line
             if (offset >= bestOffset || !Visible(ray.origin, h.collider, candidate)) continue;
             bestOffset = offset;
@@ -76,12 +98,48 @@ public class PlayerInteractor : MonoBehaviour
         return best;
     }
 
-    // True when nothing else stands between the camera and the collider's centre.
+    // True when no solid non-player surface stands between the camera and the collider.
     private bool Visible(Vector3 origin, Collider target, IInteractable candidate)
     {
-        Vector3 to = target.bounds.center - origin;
-        if (!Physics.Raycast(origin, to.normalized, out RaycastHit h, to.magnitude, _mask, QueryTriggerInteraction.Collide)) return true;
-        return h.collider == target || h.collider.GetComponentInParent<IInteractable>() == candidate;
+        Vector3 center = target.bounds.center;
+        if (LineOfSightClear(origin, center, target, candidate)) return true;
+        // Thin flat notes/cards resting on tables may graze the table top at center; also test just above top face.
+        Vector3 top = new Vector3(center.x, target.bounds.max.y + 0.01f, center.z);
+        return LineOfSightClear(origin, top, target, candidate);
+    }
+
+    private bool LineOfSightClear(Vector3 origin, Vector3 point, Collider target, IInteractable candidate)
+    {
+        Vector3 to = point - origin;
+        float dist = to.magnitude;
+        if (dist <= 0.001f) return true;
+        int count = Physics.RaycastNonAlloc(origin, to / dist, _visHits, dist, _mask, QueryTriggerInteraction.Collide);
+        if (count == 0) return true;
+        SortHitsByDistance(_visHits, count);
+        for (int i = 0; i < count; i++)
+        {
+            Collider col = _visHits[i].collider;
+            if (IsSelfCollider(col)) continue;
+            if (col == target || col.GetComponentInParent<IInteractable>() == candidate) return true;
+            if (col.isTrigger) continue;
+            return false;
+        }
+        return true;
+    }
+
+    private static void SortHitsByDistance(RaycastHit[] hits, int count)
+    {
+        for (int i = 1; i < count; i++)
+        {
+            RaycastHit key = hits[i];
+            int j = i - 1;
+            while (j >= 0 && hits[j].distance > key.distance)
+            {
+                hits[j + 1] = hits[j];
+                j--;
+            }
+            hits[j + 1] = key;
+        }
     }
 
     private void OnInteractPressed()

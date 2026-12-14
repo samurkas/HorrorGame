@@ -235,10 +235,17 @@ public static class GameSettings
         {
             Volume vol = volumes[i];
             if (vol == null || !vol.isGlobal || vol.profile == null) continue;
+            float baseEv = 0f;
+            if (vol.sharedProfile != null
+                && vol.sharedProfile.TryGet(out ColorAdjustments sharedCa)
+                && sharedCa.postExposure.overrideState)
+            {
+                baseEv = sharedCa.postExposure.value;
+            }
             if (!vol.profile.TryGet(out ColorAdjustments ca))
                 ca = vol.profile.Add<ColorAdjustments>(true);
             ca.postExposure.overrideState = true;
-            ca.postExposure.value = ev;
+            ca.postExposure.value = baseEv + ev;
         }
     }
 

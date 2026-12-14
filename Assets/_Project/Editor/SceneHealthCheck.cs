@@ -106,6 +106,9 @@ public static class SceneHealthCheck
                     case ScareActionType.Apparition:
                     case ScareActionType.AppearBehind:
                     case ScareActionType.Touch:
+                    case ScareActionType.ExtinguishCandle:
+                    case ScareActionType.ShiftProp:
+                    case ScareActionType.DistantFootsteps:
                         if (!anchors.Contains(a.AnchorId))
                             problems.Add("ScareEvent " + ev.name + " references unknown anchor '" + a.AnchorId + "'");
                         break;
@@ -174,7 +177,7 @@ public static class SceneHealthCheck
         {
             "answered_door_any", "answered_door_n1", "answered_door_n3", "answered_door_n7", "answered_door_n11",
             "silent_door_n1", "silent_door_n3", "silent_door_n7", "silent_door_n11",
-            "answered_fake_call", "mystery_mastered", "all_cards_collected"
+            "answered_fake_call", "mystery_mastered", "all_cards_collected", "intro_seen"
         };
 
         foreach (NoteInteractable ni in UnityEngine.Object.FindObjectsByType<NoteInteractable>(FindObjectsInactive.Include))
@@ -301,6 +304,20 @@ public static class SceneHealthCheck
             if (ev.Actions == null) continue;
             for (int i = 0; i < ev.Actions.Count; i++)
                 Verify(ev.Actions[i].Text, ev.name + ".Action[" + i + "]");
+        }
+
+        foreach (IntroSequenceData intro in LoadAssets<IntroSequenceData>())
+        {
+            Verify(intro.SkipHintKey, intro.name + ".SkipHintKey");
+            if (intro.Beats == null) continue;
+            for (int i = 0; i < intro.Beats.Count; i++)
+            {
+                IntroBeat b = intro.Beats[i];
+                if (b == null) continue;
+                Verify(b.TitleKey, intro.name + ".Beat[" + i + "].TitleKey");
+                Verify(b.BodyKey, intro.name + ".Beat[" + i + "].BodyKey");
+                Verify(b.SubtitleKey, intro.name + ".Beat[" + i + "].SubtitleKey");
+            }
         }
 
         foreach (InterrogationData idata in LoadAssets<InterrogationData>())

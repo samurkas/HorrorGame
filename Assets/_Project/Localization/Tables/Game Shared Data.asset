@@ -1479,6 +1479,150 @@ MonoBehaviour:
     m_Key: case.short.cards
     m_Metadata:
       m_Items: []
+  - m_Id: 384152024113152
+    m_Key: intro.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027712
+    m_Key: intro.beat1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027713
+    m_Key: intro.beat1.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027714
+    m_Key: intro.beat2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027715
+    m_Key: intro.beat2.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027716
+    m_Key: intro.beat3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027717
+    m_Key: intro.beat3.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027718
+    m_Key: intro.beat3.sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027719
+    m_Key: intro.beat4.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027720
+    m_Key: intro.beat4.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027721
+    m_Key: intro.beat5.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027722
+    m_Key: intro.beat5.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027723
+    m_Key: obj.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027724
+    m_Key: lock.mirror
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027725
+    m_Key: lock.pantry_box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027726
+    m_Key: lock.cellar_box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027727
+    m_Key: note.calendar1985.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027728
+    m_Key: note.calendar1985.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027729
+    m_Key: note.mirror_secret.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027730
+    m_Key: note.mirror_secret.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027731
+    m_Key: note.wall_marks.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027732
+    m_Key: note.wall_marks.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027733
+    m_Key: note.yusuf_tag.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027734
+    m_Key: note.yusuf_tag.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027735
+    m_Key: note.last_will.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027736
+    m_Key: note.last_will.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027737
+    m_Key: case.c29
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027738
+    m_Key: case.c30
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027739
+    m_Key: case.c31
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027740
+    m_Key: case.c32
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027741
+    m_Key: case.c33
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027742
+    m_Key: sys.scare_candle_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027743
+    m_Key: sys.scare_steps_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027744
+    m_Key: sys.scare_door_shut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027745
+    m_Key: sys.scare_prop_shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027746
+    m_Key: sys.scare_snow_steps
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

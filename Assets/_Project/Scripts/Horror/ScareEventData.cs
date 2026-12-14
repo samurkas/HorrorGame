@@ -54,7 +54,13 @@ public enum ScareActionType
     /// <summary>Begin the final interrogation (night 12).</summary>
     StartInterrogation,
     /// <summary>The phone rings with the call in <c>Call</c>.</summary>
-    RingPhone
+    RingPhone,
+    /// <summary>Snuffs a candle/lamp anchor (AnchorId) for Duration seconds (&lt;= 0 stays out).</summary>
+    ExtinguishCandle,
+    /// <summary>Subtly shifts and rotates a prop anchor (AnchorId) by Intensity metres with a wood scrape.</summary>
+    ShiftProp,
+    /// <summary>Plays a short sequence of distant footsteps (Intensity = step count; Clip optional) at AnchorId.</summary>
+    DistantFootsteps
 }
 
 /// <summary>One step of a scare event. Steps run in order; each waits <c>Delay</c> seconds first.</summary>

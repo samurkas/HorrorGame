@@ -1482,6 +1482,150 @@ MonoBehaviour:
     m_Localized: "K\xF6y Kartlar\u0131"
     m_Metadata:
       m_Items: []
+  - m_Id: 384152024113152
+    m_Localized: "[ESC / B] Ge\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027712
+    m_Localized: "KARDERE \u2014 OCAK, ZEMHER\u0130"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027713
+    m_Localized: "Dedem H\xFCsrev'in cenazesi ak\u015Fam\xFCst\xFC bitti.\nK\xF6yl\xFCler hava kararmadan indi; tipi yolu kapatt\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027714
+    m_Localized: "KIRK KI\u015E YALNIZ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027715
+    m_Localized: "K\u0131rk y\u0131ld\u0131r aileden kimse k\u0131\u015F\u0131n bu eve girmedi.\nYaln\u0131z o kald\u0131 \u2014 oca\u011F\u0131 bir gece bile s\xF6nd\xFCrmeden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027716
+    m_Localized: "\u0130STANBUL'DAN SON ARAMA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027717
+    m_Localized: "Hat kopmadan \xF6nce annemin son c\xFCmlesi h\xE2l\xE2 kula\u011F\u0131mda..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027718
+    m_Localized: "Anne: \"Oca\u011F\u0131 s\xF6n\xFCk b\u0131rakma. Ve o evde... neyse. Kendine dikkat et.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027719
+    m_Localized: "GER\u0130DE BIRAKTIKLARI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027720
+    m_Localized: "Mutfak masas\u0131nda dedemin yar\u0131m kalm\u0131\u015F defteri duruyor.\nKuzey odada \u015Fifreli bir sand\u0131k, koridorda \xE7atlak bir ayna..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027721
+    m_Localized: "\u0130LK GECE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027722
+    m_Localized: "Mutfaktaki defteri oku, oca\u011F\u0131 yan\u0131k tut \u2014\nve kap\u0131dan kim seslenirse seslensin, sak\u0131n a\xE7ma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027723
+    m_Localized: "Mutfaktaki dedenin defterini oku ve evde saklad\u0131klar\u0131n\u0131 ara\u015Ft\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027724
+    m_Localized: "\xC7atlak Ayna Gizli B\xF6lmesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027725
+    m_Localized: Kiler Demir Kutusu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027726
+    m_Localized: "Bodrum Demir Kasas\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027727
+    m_Localized: "Y\u0131rt\u0131k 1985 Takvim Yapra\u011F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027728
+    m_Localized: "Ocak 1985. 14'\xFC koyu k\u0131rm\u0131z\u0131 m\xFCrekkeple daire i\xE7ine al\u0131nm\u0131\u015F, kenar\u0131 y\u0131rt\u0131k.\n\nTarihin alt\u0131nda H\xFCsrev'in el yaz\u0131s\u0131: \"Koridordaki aynan\u0131n arkas\u0131, d\xF6rt rakam: ba\u015Flad\u0131\u011F\u0131 g\xFCn ve ay \u2014 1401.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027729
+    m_Localized: "Aynan\u0131n Arkas\u0131ndaki Not"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027730
+    m_Localized: "Yusuf'suz d\xF6nd\xFC\u011F\xFCm gece ayna ortas\u0131ndan \xE7atlad\u0131. Bir daha de\u011Fi\u015Ftirmedim; kendimi b\xFCt\xFCn g\xF6rmeye dayanamad\u0131m.\n\nBodrumdaki demir kasada son s\xF6z\xFCm duruyor. Onu yaln\u0131zca k\u0131rk k\u0131\u015Fla o y\u0131l\u0131n son iki hanesi a\xE7ar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027731
+    m_Localized: "Pervaz \xC7etelesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027732
+    m_Localized: "Kiler raf\u0131na s\u0131k\u0131\u015Ft\u0131r\u0131lm\u0131\u015F bir hu\u015F kabu\u011Funa kaz\u0131nm\u0131\u015F:\n\n\"K\u0131\u015F\u0131n d\xF6v\xFClen yedi demir tarak. Ah\u015Faba \xE7izilen k\u0131rk zemheri. Kilerdeki demir kutu bu iki say\u0131y\u0131 s\u0131rayla ister: \xF6nce yedi, sonra k\u0131rk (0740).\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027733
+    m_Localized: "Yusuf'un Tarak K\xFCnyesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027734
+    m_Localized: "K\u0131rm\u0131z\u0131 y\xFCn iple ba\u011Fl\u0131 kararm\u0131\u015F bir pirin\xE7 k\xFCnye, \xFCst\xFCnde \"YUSUF \u2014 7\" damgal\u0131.\n\nArkas\u0131nda H\xFCsrev'in yaz\u0131s\u0131: \"Tarak\xE7\u0131 yedi tane d\xF6vd\xFC. Alt\u0131s\u0131 evde kal\u0131r; yedincisi kar\u0131n ald\u0131\u011F\u0131na aittir. Her k\u0131\u015F kendisine bor\xE7lu olan ad\u0131 sormaya geri gelir.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027735
+    m_Localized: "H\xFCsrev'in M\xFCh\xFCrl\xFC Vasiyeti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027736
+    m_Localized: "Deniz, kan\u0131m,\n\nBu bodrum kasas\u0131n\u0131 a\xE7t\u0131ysan 14 Ocak 1985'te ne yapt\u0131\u011F\u0131m\u0131 art\u0131k biliyorsun. On ikinci gece kap\u0131 kendili\u011Finden a\xE7\u0131lacak. BEN\u0130M ad\u0131m\u0131 s\xF6yle \u2014 H\xFCsrev \u2014 ki k\u0131rk y\u0131ll\u0131k bor\xE7 senin \xFCst\xFCnde de\u011Fil, \xF6l\xFCn\xFCn \xFCst\xFCnde kapans\u0131n.\n\nBaharda tepe \xE7\xF6z\xFCl\xFCnce o bo\u015F ta\u015Fa Yusuf'un ad\u0131n\u0131 kaz\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027737
+    m_Localized: "Y\u0131rt\u0131k 1985 takvimi: 14 Ocak daire i\xE7inde. H\xFCsrev koridordaki aynan\u0131n arkas\u0131na bir \u015Fey saklam\u0131\u015F (1401)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027738
+    m_Localized: "\xC7atlak aynan\u0131n arkas\u0131: cam Yusuf'un kayboldu\u011Fu gece \xE7atlam\u0131\u015F. Bodrum kasas\u0131 k\u0131rk k\u0131\u015F ve 85 y\u0131l\u0131yla a\xE7\u0131l\u0131yor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027739
+    m_Localized: "Kiler \xE7etelesi: yedi tarak ve k\u0131rk k\u0131\u015F (0740) kilerdeki demir kutuyu a\xE7\u0131yor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027740
+    m_Localized: "Kiler kutusundan \xE7\u0131kan Yusuf'un pirin\xE7 k\xFCnyesi (#7): yedinci tarak kar\u0131n ald\u0131\u011F\u0131 karde\u015Fe aitmi\u015F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027741
+    m_Localized: "Bodrum kasas\u0131ndaki m\xFCh\xFCrl\xFC vasiyet: on ikinci gece 1985 borcunu kapatmak i\xE7in ger\xE7ek ad\u0131n\u0131 ver \u2014 H\xFCsrev."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027742
+    m_Localized: "Buz gibi bir cereyan koridordaki mumu s\xF6nd\xFCr\xFCr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027743
+    m_Localized: "Bo\u015F bir odada yava\u015F ayak sesleri dola\u015F\u0131yor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027744
+    m_Localized: "Evin bir yerinde bir kap\u0131 kendili\u011Finden kapan\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027745
+    m_Localized: "Ah\u015Fap bir \u015Fey d\xF6\u015Femenin \xFCst\xFCnde s\xFCr\xFCklenir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027746
+    m_Localized: "Kap\u0131n\u0131n hemen d\u0131\u015F\u0131nda, karda a\u011F\u0131r ad\u0131mlar g\u0131c\u0131rd\u0131yor."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

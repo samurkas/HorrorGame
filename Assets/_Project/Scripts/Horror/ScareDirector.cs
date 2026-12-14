@@ -27,6 +27,10 @@ public class ScareDirector : MonoBehaviour
     [SerializeField] private DoorVoiceSystem _doorVoice;
     [SerializeField] private InterrogationSystem _interrogation;
     [SerializeField] private PhoneSystem _phone;
+    [Header("Optional scare clips (wood/snow footsteps, scrape)")]
+    [SerializeField] private AudioClip[] _woodStepClips;
+    [SerializeField] private AudioClip[] _snowStepClips;
+    [SerializeField] private AudioClip _propScrapeClip;
 
     private readonly Dictionary<string, AudioSource> _sources = new Dictionary<string, AudioSource>();
     private readonly Dictionary<string, Transform> _anchorMap = new Dictionary<string, Transform>();
@@ -217,6 +221,15 @@ public class ScareDirector : MonoBehaviour
             case ScareActionType.RingPhone:
                 if (_phone != null && a.Call != null) _phone.Ring(a.Call);
                 break;
+            case ScareActionType.ExtinguishCandle:
+                StartCoroutine(ExtinguishCandleRoutine(a.AnchorId, a.Duration, a.Volume));
+                break;
+            case ScareActionType.ShiftProp:
+                ShiftProp(a.AnchorId, a.Intensity, a.Clip, a.Volume);
+                break;
+            case ScareActionType.DistantFootsteps:
+                StartCoroutine(DistantFootstepsRoutine(a.AnchorId, Mathf.Max(2, Mathf.RoundToInt(a.Intensity)), a.Clip, a.Volume, a.Duration));
+                break;
         }
     }
 
@@ -381,5 +394,83 @@ public class ScareDirector : MonoBehaviour
         door.SetOpen(false);
         AudioClip clip = a.Clip != null ? a.Clip : GetPlaceholder(a.Placeholder == ProceduralSound.None ? ProceduralSound.Thump : a.Placeholder);
         if (clip != null) AudioRouting.PlayOneShotAt(clip, door.transform.position + Vector3.up, AudioRouting.Bus.Sfx, a.Volume);
+    }
+
+    private IEnumerator ExtinguishCandleRoutine(string anchorId, float seconds, float volume)
+    {
+        if (string.IsNullOrEmpty(anchorId) || !_anchorMap.TryGetValue(anchorId, out Transform target) || target == null)
+        {
+            Debug.LogWarning("[ScareDirector] Unknown candle anchor: " + anchorId);
+            yield break;
+        }
+
+        OilLampFlicker flicker = target.GetComponentInChildren<OilLampFlicker>(true);
+        Light light = target.GetComponentInChildren<Light>(true);
+        Transform flame = target.Find("Flame");
+        float savedIntensity = light != null ? GetOriginalIntensity(light) : 0f;
+
+        if (flicker != null) flicker.SetExtinguished(true);
+        else if (light != null) light.intensity = 0f;
+        if (flame != null) flame.gameObject.SetActive(false);
+
+        AudioClip puff = GetPlaceholder(ProceduralSound.Creak);
+        if (puff != null && volume > 0.01f) AudioRouting.PlayOneShotAt(puff, target.position, AudioRouting.Bus.Sfx, volume * 0.45f);
+
+        if (seconds <= 0f) yield break;
+        yield return new WaitForSeconds(seconds);
+
+        if (flicker != null) flicker.SetExtinguished(false);
+        else if (light != null) light.intensity = savedIntensity;
+        if (flame != null) flame.gameObject.SetActive(true);
+    }
+
+    private void ShiftProp(string anchorId, float distance, AudioClip clip, float volume)
+    {
+        if (string.IsNullOrEmpty(anchorId) || !_anchorMap.TryGetValue(anchorId, out Transform target) || target == null)
+        {
+            Debug.LogWarning("[ScareDirector] Unknown prop anchor: " + anchorId);
+            return;
+        }
+
+        float move = Mathf.Clamp(distance > 0.01f ? distance : 0.35f, 0.12f, 0.75f);
+        Vector3 dir = target.right;
+        dir.y = 0f;
+        if (dir.sqrMagnitude < 0.01f) dir = Vector3.right;
+        dir.Normalize();
+
+        // Keep the prop grounded on the same Y while subtly shifting and turning it toward the room.
+        target.position += dir * move;
+        target.Rotate(0f, 34f, 0f, Space.World);
+
+        AudioClip scrape = clip != null ? clip : (_propScrapeClip != null ? _propScrapeClip : GetPlaceholder(ProceduralSound.Creak));
+        if (scrape != null) AudioRouting.PlayOneShotAt(scrape, target.position, AudioRouting.Bus.Sfx, Mathf.Clamp01(volume));
+    }
+
+    private IEnumerator DistantFootstepsRoutine(string anchorId, int stepCount, AudioClip overrideClip, float volume, float totalDuration)
+    {
+        if (string.IsNullOrEmpty(anchorId) || !_anchorMap.TryGetValue(anchorId, out Transform target) || target == null)
+        {
+            Debug.LogWarning("[ScareDirector] Unknown footsteps anchor: " + anchorId);
+            yield break;
+        }
+
+        bool outdoors = anchorId.Contains("Door_Front") || anchorId.Contains("Window") || anchorId.Contains("Yard");
+        AudioClip[] pool = outdoors ? _snowStepClips : _woodStepClips;
+        float interval = totalDuration > 0.5f ? totalDuration / stepCount : 0.72f;
+        interval = Mathf.Clamp(interval, 0.45f, 1.35f);
+
+        for (int i = 0; i < stepCount; i++)
+        {
+            AudioClip clip = overrideClip;
+            if (clip == null && pool != null && pool.Length > 0)
+                clip = pool[i % pool.Length];
+            if (clip == null) clip = GetPlaceholder(ProceduralSound.Thump);
+            if (clip != null)
+            {
+                float stepVol = Mathf.Clamp01(volume * UnityEngine.Random.Range(0.75f, 1.0f));
+                PlayAt(anchorId, clip, ProceduralSound.None, stepVol);
+            }
+            if (i < stepCount - 1) yield return new WaitForSeconds(interval);
+        }
     }
 }

@@ -99,6 +99,13 @@ Hedef süre: 1–3 saat.
 - **Gizem–Final bağı:** Gece 12 final sorgusunun üç doğru cevabı yalnızca Gece 11 bodrum notlarıyla değil, gizem bulmacalarıyla da açılır: `1985` sandığı + 3 kaset (`clue_name`), 4 parçalı fotoğraf (`clue_from`), `03:00` duvar saati + kuyu notu (`clue_to`). Gizem bulmacalarını veya 24 Köy Kartını tamamlayan oyunculara finalde ek replik ve genişletilmiş "Kapanan Borç" / "Karın İçine" son varyasyonları açılır.
 - **Kapı/Telefon kararlarının kalıcı etkisi:** Kapıdaki sese `R` ile cevap vermek (`answered_door_n1`, `answered_door_n7`) veya Gece 7 sahte aramayı açmak (`answered_fake_call`) sonraki gecelerde gerilim temposunu artırır ve Karakoncolos'un Deniz'in sesini hatırladığına dair ek tepki tetikler.
 
+## Netleştirilen kararlar (v0.5 — Giriş Sinematiği ve Yeni Gizem Noktaları)
+
+- **Giriş Sinematiği (yeni oyun):** Oyun, cenaze sonrası tipiyle kapanan Kardere yolunda eve varış, ocağın önünde kapanan kapı, annenin İstanbul'dan son uyarısı (`N01_MOTHER_04`), mutfak masasında bekleyen dedenin defteri ve kilitli ön kapıya vurulan üç yavaş tıklamayla açılır (45–55 sn, atlanabilir). Ayrıntı: `Docs/Design/Gizem_ve_Giris.md`.
+- **Çatlak Ayna Gizli Bölmesi (`1401`):** Koridordaki eski aynanın arkasında Hüsrev'in gizli bölmesi bulunur. Şifresi, Yusuf'un kaybolduğu gün olan 14 Ocak'tır (`1401`; mutfaktaki 1985 takvim yaprağı ve doktor raporuyla doğrulanır). İçindeki notta Hüsrev, o gece aynanın kendiliğinden çatladığını ve kırk kışın hesabını bodrumdaki demir kasaya kilitlediğini yazar.
+- **Kiler Demir Kutusu (`0740`):** Kilerde Hüsrev'in kilitli demir kutusu durur. Şifresi yedi demir tarak ve kırk kışı birleştiren `0740`'tır (pervazdaki çetele ve tarakçı makbuzuyla doğrulanır). İçinden Yusuf'un tarak künyesi çıkar.
+- **Bodrum Demir Kasası (`4085`):** Gece 11'de açılan bodrumda, 40 kış ve 1985 yılını birleştiren `4085` şifreli kasada Hüsrev'in mühürlü son vasiyeti ve Yusuf'un boş mezar taşının yazıtı saklıdır.
+
 ## Genişleme v0.2 — Gizem katmanı (İsmail onayladı, 2026-12-13)
 
 Çekirdek hikâye değişmedi. Oyuncunun amacı artık **Dava Defteri**'nde (J tuşu) üç soru olarak görünür:

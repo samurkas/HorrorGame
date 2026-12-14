@@ -423,3 +423,42 @@ case.short.q1 | Grandfather | Dedem
 case.short.q2 | Yusuf | Yusuf
 case.short.q3 | The Questions | Sorgu
 case.short.cards | Village Cards | Köy Kartları
+# ---- Opening cinematic (New Game) ----
+intro.skip | [ESC / B] Skip | [ESC / B] Geç
+intro.beat1.title | KARDERE — JANUARY, ZEMHERI | KARDERE — OCAK, ZEMHERİ
+intro.beat1.body | Grandfather Hüsrev's funeral ended at dusk.\nThe villagers left before dark; the blizzard sealed the road. | Dedem Hüsrev'in cenazesi akşamüstü bitti.\nKöylüler hava kararmadan indi; tipi yolu kapattı.
+intro.beat2.title | FORTY WINTERS ALONE | KIRK KIŞ YALNIZ
+intro.beat2.body | No one from the family stepped inside this house in winter.\nOnly he stayed — never letting the stove go cold. | Kırk yıldır aileden kimse kışın bu eve girmedi.\nYalnız o kaldı — ocağı bir gece bile söndürmeden.
+intro.beat3.title | THE LAST CALL FROM ISTANBUL | İSTANBUL'DAN SON ARAMA
+intro.beat3.body | Mother's last sentence on the crackling line still lingers... | Hat kopmadan önce annemin son cümlesi hâlâ kulağımda...
+intro.beat3.sub | Mother: "Don't let the stove go out. And in that house... never mind. Take care of yourself." | Anne: "Ocağı sönük bırakma. Ve o evde... neyse. Kendine dikkat et."
+intro.beat4.title | WHAT HE LEFT BEHIND | GERİDE BIRAKTIKLARI
+intro.beat4.body | His half-torn notebook waits on the kitchen table.\nA coded chest in the north room, a cracked mirror in the hall... | Mutfak masasında dedemin yarım kalmış defteri duruyor.\nKuzey odada şifreli bir sandık, koridorda çatlak bir ayna...
+intro.beat5.title | FIRST NIGHT | İLK GECE
+intro.beat5.body | Read the notebook in the kitchen, keep the fire alive —\nand whoever calls from the door, never open it. | Mutfaktaki defteri oku, ocağı yanık tut —\nve kapıdan kim seslenirse seslensin, sakın açma.
+obj.01 | Read grandfather's notebook in the kitchen and search the house for what he hid. | Mutfaktaki dedenin defterini oku ve evde sakladıklarını araştır.
+# ---- New mystery locks & notes (v0.5) ----
+lock.mirror | Cracked Mirror Compartment | Çatlak Ayna Gizli Bölmesi
+lock.pantry_box | Iron Pantry Strongbox | Kiler Demir Kutusu
+lock.cellar_box | Cellar Iron Lockbox | Bodrum Demir Kasası
+note.calendar1985.title | Torn 1985 Calendar Page | Yırtık 1985 Takvim Yaprağı
+note.calendar1985.body | January 1985. The 14th is circled in dark red ink, torn along the edge.\n\nIn Hüsrev's hand below the date: "Behind the hall mirror, four digits: the day and the month it began — 1401." | Ocak 1985. 14'ü koyu kırmızı mürekkeple daire içine alınmış, kenarı yırtık.\n\nTarihin altında Hüsrev'in el yazısı: "Koridordaki aynanın arkası, dört rakam: başladığı gün ve ay — 1401."
+note.mirror_secret.title | Note Behind the Mirror | Aynanın Arkasındaki Not
+note.mirror_secret.body | The glass cracked down the middle the night I came home without Yusuf. I never replaced it; I could not bear to see myself whole.\n\nThe iron lockbox down in the cellar holds my last word. Only forty winters and the last two digits of that year will open it. | Yusuf'suz döndüğüm gece ayna ortasından çatladı. Bir daha değiştirmedim; kendimi bütün görmeye dayanamadım.\n\nBodrumdaki demir kasada son sözüm duruyor. Onu yalnızca kırk kışla o yılın son iki hanesi açar.
+note.wall_marks.title | Doorframe Tally Strip | Pervaz Çetelesi
+note.wall_marks.body | Scratched onto a strip of birch bark tucked on the pantry shelf:\n\n"Seven iron combs forged in winter. Forty zemheris counted on the wood. The pantry iron box takes both numbers in order: seven, then forty (0740)." | Kiler rafına sıkıştırılmış bir huş kabuğuna kazınmış:\n\n"Kışın dövülen yedi demir tarak. Ahşaba çizilen kırk zemheri. Kilerdeki demir kutu bu iki sayıyı sırayla ister: önce yedi, sonra kırk (0740)."
+note.yusuf_tag.title | Yusuf's Comb Tag | Yusuf'un Tarak Künyesi
+note.yusuf_tag.body | A tarnished brass tag tied with red wool, stamped "YUSUF — 7".\n\nOn the back, Hüsrev wrote: "The comb-maker forged seven. Six stay in the house; the seventh belongs to the one the snow took. He comes back every winter asking for the name that owes him." | Kırmızı yün iple bağlı kararmış bir pirinç künye, üstünde "YUSUF — 7" damgalı.\n\nArkasında Hüsrev'in yazısı: "Tarakçı yedi tane dövdü. Altısı evde kalır; yedincisi karın aldığına aittir. Her kış kendisine borçlu olan adı sormaya geri gelir."
+note.last_will.title | Hüsrev's Sealed Will | Hüsrev'in Mühürlü Vasiyeti
+note.last_will.body | Deniz, my blood,\n\nIf you opened this cellar box, you know what I did on 14 January 1985. On the twelfth night the door will unlatch by itself. Speak MY name — Hüsrev — so the forty-year debt closes on the dead, not on you.\n\nWhen spring thaws the hill, carve Yusuf's name on the empty stone. | Deniz, kanım,\n\nBu bodrum kasasını açtıysan 14 Ocak 1985'te ne yaptığımı artık biliyorsun. On ikinci gece kapı kendiliğinden açılacak. BENİM adımı söyle — Hüsrev — ki kırk yıllık borç senin üstünde değil, ölünün üstünde kapansın.\n\nBaharda tepe çözülünce o boş taşa Yusuf'un adını kazı.
+case.c29 | Torn 1985 calendar: 14 January is circled. Hüsrev hid something behind the hall mirror (1401). | Yırtık 1985 takvimi: 14 Ocak daire içinde. Hüsrev koridordaki aynanın arkasına bir şey saklamış (1401).
+case.c30 | Behind the cracked mirror: the glass split the night Yusuf vanished. The cellar lockbox opens with forty winters and '85. | Çatlak aynanın arkası: cam Yusuf'un kaybolduğu gece çatlamış. Bodrum kasası kırk kış ve 85 yılıyla açılıyor.
+case.c31 | Pantry tally strip: seven combs and forty winters (0740) open the iron strongbox in the pantry. | Kiler çetelesi: yedi tarak ve kırk kış (0740) kilerdeki demir kutuyu açıyor.
+case.c32 | Yusuf's brass tag (#7) inside the pantry box: the seventh comb belonged to the brother the snow took. | Kiler kutusundan çıkan Yusuf'un pirinç künyesi (#7): yedinci tarak karın aldığı kardeşe aitmiş.
+case.c33 | Hüsrev's sealed will in the cellar lockbox: on the twelfth night, give his real name — Hüsrev — to close the debt of 1985. | Bodrum kasasındaki mühürlü vasiyet: on ikinci gece 1985 borcunu kapatmak için gerçek adını ver — Hüsrev.
+# ---- Subtle scare subtitles ----
+sys.scare_candle_out | A freezing draft snuffs out a candle down the hall. | Buz gibi bir cereyan koridordaki mumu söndürür.
+sys.scare_steps_empty | Slow footsteps cross an empty room. | Boş bir odada yavaş ayak sesleri dolaşıyor.
+sys.scare_door_shut | A door clicks shut somewhere in the house. | Evin bir yerinde bir kapı kendiliğinden kapanır.
+sys.scare_prop_shift | Something wooden scrapes across the floorboards. | Ahşap bir şey döşemenin üstünde sürüklenir.
+sys.scare_snow_steps | Heavy steps crunch in the snow just outside the door. | Kapının hemen dışında, karda ağır adımlar gıcırdıyor.

@@ -14,6 +14,7 @@ public class NightManager : MonoBehaviour
 
     [SerializeField] private List<NightData> _nights = new List<NightData>();
     [SerializeField] private HudMessages _hud;
+    [SerializeField] private IntroCinematicPlayer _introCinematic;
     [SerializeField] private float _titleSeconds = 4f;
 
     private NightData _night;
@@ -66,8 +67,16 @@ public class NightManager : MonoBehaviour
     {
         NightEvents.PublishGameplayEnabled(false);
         _hud.SetFade(1f);
+
+        bool playedIntro = false;
+        if (_introCinematic != null && _introCinematic.ShouldPlay())
+        {
+            playedIntro = true;
+            yield return StartCoroutine(_introCinematic.Play());
+        }
+
         _hud.SetCard(_night.Title, _night.Subtitle);
-        yield return new WaitForSeconds(_titleSeconds);
+        yield return new WaitForSeconds(playedIntro ? Mathf.Min(2.4f, _titleSeconds) : _titleSeconds);
         _hud.SetCard(string.Empty, string.Empty);
         yield return _hud.FadeTo(0f, 2f);
         NightEvents.PublishGameplayEnabled(true);

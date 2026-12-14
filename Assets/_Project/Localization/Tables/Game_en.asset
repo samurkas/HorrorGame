@@ -1573,6 +1573,158 @@ MonoBehaviour:
     m_Localized: Village Cards
     m_Metadata:
       m_Items: []
+  - m_Id: 384152024113152
+    m_Localized: '[ESC / B] Skip'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027712
+    m_Localized: "KARDERE \u2014 JANUARY, ZEMHERI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027713
+    m_Localized: "Grandfather H\xFCsrev's funeral ended at dusk.\nThe villagers left before dark; the blizzard sealed the road."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027714
+    m_Localized: FORTY WINTERS ALONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027715
+    m_Localized: "No one from the family stepped inside this house in winter.\nOnly he stayed \u2014 never letting the stove go cold."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027716
+    m_Localized: THE LAST CALL FROM ISTANBUL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027717
+    m_Localized: Mother's last sentence on the crackling line still lingers...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027718
+    m_Localized: 'Mother: "Don''t let the stove go out. And in that house... never mind. Take care of yourself."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027719
+    m_Localized: WHAT HE LEFT BEHIND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027720
+    m_Localized: 'His half-torn notebook waits on the kitchen table.
+
+      A coded chest in the north room, a cracked mirror in the hall...'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027721
+    m_Localized: FIRST NIGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027722
+    m_Localized: "Read the notebook in the kitchen, keep the fire alive \u2014\nand whoever calls from the door, never open it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027723
+    m_Localized: Read grandfather's notebook in the kitchen and search the house for what he hid.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027724
+    m_Localized: Cracked Mirror Compartment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027725
+    m_Localized: Iron Pantry Strongbox
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027726
+    m_Localized: Cellar Iron Lockbox
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027727
+    m_Localized: Torn 1985 Calendar Page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027728
+    m_Localized: "January 1985. The 14th is circled in dark red ink, torn along the edge.\n\nIn H\xFCsrev's hand below the date: \"Behind the hall mirror, four digits: the day and the month it began \u2014 1401.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027729
+    m_Localized: Note Behind the Mirror
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027730
+    m_Localized: 'The glass cracked down the middle the night I came home without Yusuf. I never replaced it; I could not bear to see myself whole.
+
+
+      The iron lockbox down in the cellar holds my last word. Only forty winters and the last two digits of that year will open it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027731
+    m_Localized: Doorframe Tally Strip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027732
+    m_Localized: 'Scratched onto a strip of birch bark tucked on the pantry shelf:
+
+
+      "Seven iron combs forged in winter. Forty zemheris counted on the wood. The pantry iron box takes both numbers in order: seven, then forty (0740)."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027733
+    m_Localized: Yusuf's Comb Tag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027734
+    m_Localized: "A tarnished brass tag tied with red wool, stamped \"YUSUF \u2014 7\".\n\nOn the back, H\xFCsrev wrote: \"The comb-maker forged seven. Six stay in the house; the seventh belongs to the one the snow took. He comes back every winter asking for the name that owes him.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027735
+    m_Localized: "H\xFCsrev's Sealed Will"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027736
+    m_Localized: "Deniz, my blood,\n\nIf you opened this cellar box, you know what I did on 14 January 1985. On the twelfth night the door will unlatch by itself. Speak MY name \u2014 H\xFCsrev \u2014 so the forty-year debt closes on the dead, not on you.\n\nWhen spring thaws the hill, carve Yusuf's name on the empty stone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027737
+    m_Localized: "Torn 1985 calendar: 14 January is circled. H\xFCsrev hid something behind the hall mirror (1401)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027738
+    m_Localized: 'Behind the cracked mirror: the glass split the night Yusuf vanished. The cellar lockbox opens with forty winters and ''85.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027739
+    m_Localized: 'Pantry tally strip: seven combs and forty winters (0740) open the iron strongbox in the pantry.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027740
+    m_Localized: 'Yusuf''s brass tag (#7) inside the pantry box: the seventh comb belonged to the brother the snow took.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027741
+    m_Localized: "H\xFCsrev's sealed will in the cellar lockbox: on the twelfth night, give his real name \u2014 H\xFCsrev \u2014 to close the debt of 1985."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027742
+    m_Localized: A freezing draft snuffs out a candle down the hall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027743
+    m_Localized: Slow footsteps cross an empty room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027744
+    m_Localized: A door clicks shut somewhere in the house.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027745
+    m_Localized: Something wooden scrapes across the floorboards.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384152087027746
+    m_Localized: Heavy steps crunch in the snow just outside the door.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
