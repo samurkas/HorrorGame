@@ -53,6 +53,10 @@ public class MainMenuController : MonoBehaviour
         bool save = SaveSystem.HasSave;
         _continue.gameObject.SetActive(save);
         if (save) _continueLabel.text = Loc.T("#menu.continue") + " - " + string.Format(Loc.T("#menu.night"), SaveSystem.NightNumber());
+
+        // Give gamepad / keyboard navigation a starting point (nothing was selected before).
+        UnityEngine.EventSystems.EventSystem es = UnityEngine.EventSystems.EventSystem.current;
+        if (es != null) es.SetSelectedGameObject(save ? _continue.gameObject : _newGame.gameObject);
     }
 
     private void OnNewGame()
