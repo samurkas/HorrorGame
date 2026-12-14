@@ -19,13 +19,13 @@ Oyuncu oyuna doğrudan karanlık bir odada bağlamsız başlamamalı; **ilk 50 s
 
 | Sahne | Süre | Kamera Hareketi | Ses | Metin Kartı / Altyazı (TR) |
 |---|---|---|---|---|
-| 1. Kar Yolunda Varış | 0–10 sn | Avludan sundurma ışığına doğru yavaş yaklaşma (`(-5.5, 2.2, 4.0) -> (-2.2, 1.85, 6.2)`) | Tipi rüzgârı + karda yavaş adımlar | **KARDERE — OCAK, ZEMHERİ** / Dedem Hüsrev'in cenazesi bitti. Köylüler hava kararmadan indi; tipi yolu kapattı. |
-| 2. Ocak ve Kapanan Kapı | 10–20 sn | Oturma odasından yanan ocağa yavaş süzülüş | Ağır kapı kapanışı + ocak çıtırtısı | Kırk yıldır bu eve kışın kimse girmedi. Yalnız o kaldı — ocağı hiç sönük bırakmadan. |
-| 3. Annenin Son Sözleri | 20–31 sn | Koridorda sabit telefona doğru kayış | `N01_MOTHER_04.mp3` (annenin gerçek sesi) | İstanbul'dan annemin son sözleri hâlâ kulağımda: *"Ocağı sönük bırakma. Ve o evde... neyse. Kendine dikkat et."* |
-| 4. Yarım Kalan Defter | 31–41 sn | Mutfak masasında mum ışığındaki deftere iniş | Eski ahşap gıcırtısı | Masada dedemin yarım kalmış defteri duruyor. Kuzey odada şifreli bir sandık, koridorda çatlak bir ayna... |
-| 5. İlk Kanca ve Kapı | 41–48 sn | Ön kapıya doğru ağır yakınlaşma | Kilitli ön kapıda 3 yavaş vurma | **İLK HEDEF** / Mutfaktaki defteri oku, ocağı yanık tut — ve kapıdan kim seslenirse seslensin, sakın açma. |
+| 1. Kar Yolunda Varış | 0–10 sn | Avludan sundurma ışığına doğru yavaş yaklaşma (`(-5.5, 2.2, 4.0) -> (-2.2, 1.85, 6.2)`) | Tipi rüzgârı + karda yavaş adımlar | **KARDERE — OCAK, ZEMHERİ** / Dedem Hüsrev'in cenazesi akşamüstü bitti. Köylüler beni köye çağırdı ama sabah dönmek için evde kaldım; hava kararırken tipi yolu kapattı. |
+| 2. Ocak ve Kapanan Kapı | 10–20 sn | Oturma odasından yanan ocağa yavaş süzülüş | Ağır kapı kapanışı + ocak çıtırtısı | Çocukluğumdaki o tek geceden sonra aileden kimse kışın bu eve girmedi. Yalnız o kaldı — ocağı bir gece bile söndürmeden. |
+| 3. Annenin Uyarısı | 20–31 sn | Koridorda sabit telefona doğru kayış | `N01_MOTHER_04.mp3` (annenin gerçek sesi — uyarı yankısı) | İstanbul'dan annemin sesi hâlâ kulağımda: *"Ocağı sönük bırakma. Ve o evde... neyse. Kendine dikkat et."* |
+| 4. Yarım Kalan Defter | 31–41 sn | Mutfak masasında mum ışığındaki deftere iniş | Eski ahşap gıcırtısı | Mutfak masasında dedemin yarım kalmış defteri duruyor. Evin sessizliğinde hâlâ onun kırk yıllık izi var... |
+| 5. İlk Kanca ve Kapı | 41–48 sn | Ön kapıya doğru ağır yakınlaşma | Kilitli ön kapıda 3 yavaş vurma | **İLK GECE** / Mutfaktaki defteri oku, ocağı yanık tut — dışarıda tipi şiddetlenirken ön kapıda üç yavaş vurma duyulur. |
 
-Sinematiğin sonunda Gece 1 kısa kartla başlar ve oyuncuya net ilk görev verilir: mutfaktaki defteri okumak ve evdeki gizemleri çözmeye başlamak.
+Sinematiğin sonunda Gece 1 kısa kartla başlar ve oyuncuya kuralı/şifreleri ifşa etmeden ilk görev verilir: mutfaktaki defteri okumak, ocağı yanık tutmak ve evdeki ilk izleri araştırmak.
 
 ---
 
@@ -35,32 +35,32 @@ Mevcut iki şifreli nokta (**Kuzey Sandık `1985`** ve **Duvar Saati `0300`**) k
 
 ### A. Çatlak Ayna Arkası Gizli Bölme — `Mirror_Cache` (Gece 1+)
 - **Konum:** Koridor kuzey duvarı (`x = 5.40, y = 1.65, z = 8.62`), Yatak Odası ile Kiler kapıları arasında.
-- **Şifre:** `1401` (14 Ocak — Yusuf'un tipide kaybolduğu gün).
+- **Şifre:** `1401` (14 Ocak — 1985'teki kayıp gecesi).
 - **İpucu Zinciri:**
-  1. Mutfak dolabı üstündeki yırtık takvim yaprağı (`Doc_Calendar1985`, Gece 1): *"14 Ocak 1985 kırmızıyla daire içine alınmış. Hüsrev'in notu: 'Aynanın arkasında dört rakam: günü ve ayı — 1401.'"*
-  2. Doktor Raporu (`Doc_Doctor`, 14 Ocak 1985) tarihi doğrular.
-- **Ödül:** Ayna kapağı açılır; içinden **Aynanın Arkasındaki İtiraf (`Note_MirrorSecret`)** çıkar. Hüsrev, Yusuf'un kaybolduğu gece aynanın kendi kendine çatladığını, kırk kışın hesabını bodrumdaki kutuda sakladığını yazar. Dava Defteri'ne (`q1`, `mirror_cache_open`) düşer.
+  1. Mutfak dolabı üstündeki yırtık takvim yaprağı (`Doc_Calendar1985`, Gece 1): *"14 Ocak 1985 kırmızıyla daire içine alınmış. Hüsrev'in notu: 'Koridordaki aynanın arkası, dört rakam: başladığı gün ve ay — 1401.'"*
+  2. Doktor Raporu (`Doc_Doctor`, Gece 7 — 14 Ocak 1985) tarihi doğrular ve Köy Kayıt Defteri'ndeki 16 Ocak 1985 ile 2 günlük tarih kaymasını ortaya çıkarır.
+- **Ödül:** Ayna kapağı açılır; içinden **Aynanın Arkasındaki Not (`Note_MirrorSecret`)** çıkar. Hüsrev, 14 Ocak gecesi eve tek başına döndüğünde aynanın kendiliğinden çatladığını, kırk kışın hesabını bodrumdaki demir kasaya kilitlediğini yazar (Gece 1'de Yusuf'un adını ve final sırrını erkenden ifşa etmez). Dava Defteri'ne (`q1`, `mirror_cache_open`) düşer.
 
-### B. Kilerdeki Demir Kutu — `IronBox_Pantry` (Gece 1+, Kiler Anahtarı ile kilere girilince)
+### B. Kilerdeki Demir Kutu — `IronBox_Pantry` (Gece 3+ tarak gecesi ile tematik bağ; Kiler Anahtarı ile kilere girilince)
 - **Konum:** Kiler raf/sandık alanı (`x = 8.95, y = 0.68, z = 11.60`, `wooden_crate_02` üstünde).
-- **Şifre:** `0740` (7 demir tarak, 40 kış).
+- **Şifre:** `0740` (1984 kışında dövülen 7 demir tarak, 40 kış).
 - **İpucu Zinciri:**
   1. `Note_Journal_01` → Mutfak çekmecesinden `Pickup_PantryKey` → Kiler kapısı açılır.
-  2. Kiler rafındaki **Kapı Pervazı Çetelesi (`Doc_WallMarks`, Gece 1)**: *"Yedi demir tarak dövdürdüm, kırk zemheri saydım. Kutunun ağzı bu iki sayıyla açılır: önce yedi, sonra kırk."*
-  3. Tarakçı Makbuzu (`Receipt`) ve Odun Defteri (`Doc_Ledger`) 7 tarak ve 40 kış sayısını doğrular.
-- **Ödül:** Kutu açılır; içinden **Yusuf'un Tarak Künyesi (`Note_YusufNameTag`)** çıkar. Yedinci tarağın sapındaki adın neden kazındığı ve Hüsrev'in kırk yıl boyunca kimin adını sakladığı netleşir. Dava Defteri'ne (`q2`, `pantry_box_open`) düşer.
+  2. Kiler rafındaki **Pervaz Çetelesi (`Doc_WallMarks`, hedef: Gece 3+)**: *"Kışın dövülen yedi demir tarak. Ahşaba çizilen kırk zemheri. Kilerdeki demir kutu bu iki sayıyı sırayla ister: önce yedi, sonra kırk (0740)."*
+  3. 1984 Tarakçı Makbuzu (`Receipt`) ve Odun Defteri (`Doc_Ledger`) 7 tarak ve 40 kış sayısını doğrular.
+- **Ödül:** Kutu açılır; içinden **Yusuf'un Tarak Künyesi (`Note_YusufNameTag`)** çıkar. 1984 kışında dövülen 7 taraktan 1'inin 14 Ocak gecesi (ayna çatladığında) Yusuf'la karda kaldığı, 2'sinin kırk kışta kırılıp gömüldüğü, evde kalan 4 sağlam tarağın Gece 3'te kilitlendiği netleşir (finaldeki "doğru ad" sırrı Gece 11'e saklanır). Dava Defteri'ne (`q2`, `pantry_box_open`) düşer.
 
 ### C. Bodrum Demir Kasası — `Cellar_Lockbox` (Gece 11+)
 - **Konum:** Bodrum (`x = 12.10, y = -3.18, z = -3.80`).
 - **Şifre:** `4085` (40 kış, 1985 yılı).
 - **İpucu Zinciri:**
-  1. `Note_MirrorSecret` (Ayna arkası): *"Bodrumdaki demir kutuyu yalnızca kırk kışla o yılın son iki hanesi açar."*
+  1. `Note_MirrorSecret` (Ayna arkası): *"Bodrumdaki demir kasada son sözüm duruyor — onu yalnızca kırk kışla o yılın son iki hanesi açar."*
   2. `Doc_Scratches` (40 çizik) + `Chest_North` (`1985`) iki parçayı birleştirir → `4085`.
-- **Ödül:** Kasa açılır; içinden **Hüsrev'in Mühürlü Vasiyeti (`Note_LastWill`)** çıkar. Gece 12'deki üç sorunun ardındaki son sır ve Yusuf'un boş mezar taşının yazıtı açılır. Dava Defteri'ne (`q3`, `cellar_box_open`) düşer.
+- **Ödül:** Kasa açılır; içinden **Hüsrev'in Mühürlü Vasiyeti (`Note_LastWill`)** çıkar. Gece 12'deki üç sorunun ardındaki son sır ve Yusuf'un boş mezar taşının yazıtı açılır. `Note_YusufNameTag` ile birlikte okunduğunda (`read_last_will && read_yusuf_tag`) finalde `N12_KARAKONCOLOS_WILL_ACK` ve "Hüsrev — Mühürlü Vasiyet" sonu tetiklenir. Dava Defteri'ne (`q3`, `cellar_box_open`) düşer.
 
 ### D. Mevcut İki Bulmaca ile Bütünlük
-- **Kuzey Sandık (`Chest_North`, `1985`):** Gülsüm Nine'nin Zarfı + 1985 Takvim Yaprağı + Odun Defteri ile artık Gece 1'den itibaren net çözülebilir.
-- **Duvar Saati (`WallClock`, `0300`):** Odun Defteri kenar notu ile bağlantılı; Gece 1+ çözülebilir.
+- **Dede'nin Odası (Kuzeydoğu) Sandığı (`Chest_North`, `1985`):** Gülsüm Nine'nin Zarfı + Odun Defteri + Gece 7 Doktor Raporu ile kesinleşir; içinden Çocuk Resmi, 1984 Tarakçı Makbuzu ve 2. Fotoğraf Parçası çıkar (Gece 11 sırrını bozmaz).
+- **Duvar Saati (`WallClock`, `0300`):** Odun Defteri kenar notu ile bağlantılı; Vakit Notu ve 4. Fotoğraf Parçası'nı açar (`03:00` + Kuyu Notu birleşimi `clue_to` ipucunu doğrular).
 
 ---
 
@@ -88,7 +88,7 @@ Mevcut iki şifreli nokta (**Kuzey Sandık `1985`** ve **Duvar Saati `0300`**) k
 - **Gece 7 (+3 olay):**
   1. `Scare_N07_CandleAndSteps` (28. sn): Koridor doğu mumu söner + yatak odasından ayak sesleri.
   2. `Scare_N07_PantryDoor` (105. sn): Kiler kapısı sertçe kapanır + el titremesi.
-  3. `Scare_N07_ChairAndCeiling` (245. sn): Dede'nin odasında sandalye sürüklenir + tavan üstünde ayak sesleri.
+  3. `Scare_N07_ChairAndCeiling` (245. sn): Dede'nin odasında sandalye sürüklenir + tavan arasında/damda ayak sesleri.
 - **Gece 11 (+2 olay):**
   1. `Scare_N11_CellarCandle` (50. sn): Bodrum mumu söner + bodrumda yavaş adımlar.
   2. `Scare_N11_HouseStir` (160. sn): Yatak odası kapısı kapanır + oturma odası sandalyesi döner + koridor ışıkları titrer.

@@ -1,128 +1,139 @@
 # ZEMHERİ — Hikâye Dokümanı (Story Bible)
 
-> Çalışma adı: **ZEMHERİ**. Durum: Taslak v0.1. Bu belge hikâyenin tek kaynağıdır;
-> değişiklikler önce burada yapılır, sonra oyuna taşınır.
+> Oyun adı: **ZEMHERİ** (kesinleşti). Durum: **v1.0 — Tek Kaynak**.
+> Bu belge hikâyenin tek kaynağıdır; değişiklikler önce burada yapılır, sonra bağlı tasarım dokümanlarına ve oyuna taşınır.
 
 ## Tek cümlelik özet
 
-Dedesinin cenazesi için karlı bir Doğu Anadolu köyüne dönen şehirli torun, tipide köy evinde
-mahsur kalır; zemherinin gecelerinde kapıya gelip sevdiklerinin sesiyle onu çağıran
-**Karakoncolos**'tan, dedesinin kırk yıl önce verdiği yanlış bir cevabın bedelini öğrenerek
-kurtulmaya çalışır.
+Dedesinin cenazesi için Doğu Anadolu – Doğu Karadeniz geçidindeki karlı bir dağ köyü mezrasına dönen şehirli torun **Deniz**, tipide dedesinin evinde mahsur kalır; zemherinin on iki gecesinde kapıya gelip sevdiklerinin sesiyle onu çağıran **Karakoncolos**'tan, dedesinin kırk yıl önce verdiği yanlış bir cevabın bedelini çözerek kurtulmaya çalışır.
 
-## Folklor temeli (gerçek inanış)
+---
 
-Oyundaki her kural gerçek Anadolu/Karadeniz inanışlarına dayanır:
+## Mekân ve Bölge
+
+- **Köy / Mezra adı:** **Kardere** — Doğu Anadolu ile Doğu Karadeniz geçiş kuşağında (yüksek dağ geçidi), kışın yolları tipi ve çığla kapanan dağ köyü.
+- **Ev:** Köy merkezinin birkaç kilometre üstünde, orman sınırında tek katlı taş-ahşap bir dağ evi + ahır altında bodrum ve kapalı tavan arası/dam boşluğu. Bu konum hem sert zemheri tipisini hem Doğu Karadeniz–Anadolu **Karakoncolos / kuymak / demir yün tarağı** folklorunu doğal biçimde birleştirir; ayrıca tipide yaya olarak köye inmeyi ölümcül kılar.
+- **Ön kapı vs. Avlu kapısı:**
+  - **Ön kapı (`Door_Front`):** Eve kabul eşiğidir; Gece 12'ye kadar kilitli kalır ("kapıyı açma" kuralı bozulmaz).
+  - **Avlu kapısı (`Door_Yard`):** Koridorun batı ucunda, odun ve kuyu işleri için kullanılan arka çıkıştır. Eşikte Hüsrev'in çaktığı eski demir koruması ve içeride yanan ocağın etkisi yüzünden yaratık kapı kapalıyken içeri giremez; ancak kapı açık bırakılırsa eşiğe dayanır. Dışarısı ölümcül soğuktur (~60–70 sn içinde donma riski; can çubuğu yalnızca dışarıdayken veya can eksikken görünür).
+
+---
+
+## Folklor temeli (gerçek inanış ve uyarlama)
+
+Oyundaki temel kurallar gerçek Anadolu/Karadeniz **Karakoncolos** inanışlarından beslenir; final sorgusunun cevapları ise Hüsrev'in kırk yıllık borcuna uyarlanmıştır (folklor saygılı ve karikatürleştirilmeden işlenir, kaynaklar: `Docs/Lore/Kaynaklar.md`):
 
 | İnanış | Oyundaki karşılığı |
 |---|---|
-| Karakoncolos kışın en soğuk dönemi olan **zemheri**de ortaya çıkar | Oyun zemherinin gecelerinde geçer |
-| Kapının önüne gelip evden birinin **adını seslenir** | Kapıdan gelen tanıdık sesler; cevap vermemek / kapıyı açmamak |
-| İnsanı **taklit edebilir** | Annenin, dedenin, çocukluk arkadaşının sesi |
-| Rastladığına "**Adın ne? Nereden gelip nereye gidiyorsun?**" diye sorar, istediği cevabı alamazsa yün tarağıyla vurur | Final sorgusu; cevaplar oyun boyunca bulunan ipuçlarıyla verilir |
-| Evlerdeki ağır **demir yün tarakları** zemheride saklanır | Evde dağılmış tarakları bulup saklama görevi |
-| Kapıya **yemek (kuymak)** bırakılır | Ritüel: kapı eşiğine yemek bırakma |
-| Gelişini **fırtına** haber verir | Fırtına şiddetlendikçe tehlike artar |
-| **Ateşten** korkar, havalar ısınınca yok olur | Ocak (soba/tandır) sürekli yanık tutulmalı; final sabahı |
+| Karakoncolos kışın en sert dönemi olan **zemheri**de, özellikle **On İki Gece** döngüsünde ortaya çıkar | Oyun zemherinin 12 gecelik kırılma döngüsünde (seçilmiş geceler: Gece 1, 3, 7, 11, 12) geçer |
+| Kapının önüne gelip evden birinin **adını seslenir**, insanı **taklit edebilir** | Kapıdan gelen tanıdık sesler (anne, dede) ve geçmişte öğrendiği bebek ağlaması; kapıyı açmamak ve cevap vermemek |
+| Rastladığına **"Adın ne? Nereden gelip nereye gidiyorsun?"** diye sorar; geleneksel koruyucu cevaplar *"kara"* kelimesi içerir (ör. *"Karasu'dan gelip Karadağ'a giderim"*), yanlış cevaba **demir yün tarağıyla** vurur | Final sorgusu (Gece 12): Geleneksel *"kara"* inanışı İnanış Kartı'nda anılır; oyunda ise kırk yıllık borç yüzünden cevaplar Hüsrev'in sırrına ve oyun boyunca toplanan kanıtlara bağlanır |
+| Evlerdeki ağır **demir yün tarakları** zemheride saklanır | Evde kalan 4 demir tarağı bulup mutfaktaki sandığa kilitleme görevi (Gece 3) |
+| Kapıya **kuymak** (mısır unu, tereyağı, peynir) bırakılır | Ritüel: Gece 7'de eşiğe sıcak kuymak bırakma |
+| Gelişini **fırtına / tipi** haber verir | Tipi şiddetlendikçe tehlike artar; Gece 3 sonrası çığ yolu ve hatları kapatır |
+| **Ateşten** korkar; zemheri döngüsü bitip havalar dönünce çekilir | Ocak sürekli yanık tutulmalı; Gece 12'de borç kapandığında sabah güneş açar ve çatıdan karlar çözülür |
 
-Kaynak notları: `Docs/Lore/Kaynaklar.md` (araştırma linkleri) — folklor saygılı ve
-karikatürleştirilmeden işlenir.
+- **Görünüm ilkesi:** Karakoncolos neredeyse hiç tam görünmez (sis, kar, pencere silüeti, ayak izleri, tarak sürtmesi). Çocuk çiziminde bile Batı/Slav boynuzlu/dallı klişelerinden kaçınılır: **kardan uzun, kapkara tüylü/gölgeli, elinde demir dişli yün tarağı taşıyan bir kış varlığı**.
+
+---
+
+## Zaman Çizelgesi ve Aile (Kesinleşmiş Kronoloji)
+
+- **1970'ler:** Hüsrev (~20'li yaşlar) ve küçük kardeşi Yusuf (çocuk) Kardere'deki evde büyür; çocukluklarından kalma eski bir kar tarlası fotoğrafları vardır.
+- **1984 Kışı:** Hüsrev artık ~32–34 yaşlarında evli bir adamdır; eşi, küçük kızı **Elif** ve ~18–20 yaşlarındaki küçük kardeşi **Yusuf** aynı evde yaşamaktadır. Hüsrev o kış tarakçıya hane halkı için **7 demir yün tarağı** dövdürür (babası, annesi, eşi, kızı Elif, kendisi, kardeşi Yusuf ve bir hane büyüğü — 7 isim saplara kazınır). Kiler kavanozları o kışa kadar iki el yazısıyla (Hüsrev ve eşi) ev halkı için tutulur.
+- **14 Ocak 1985 (O Gece):** Ağır zemheri tipisinde Hüsrev ve Yusuf sürüye bakmak için dışarı çıkar. Tipide Karakoncolos karşılarına çıkar. *"Adın ne?"* sorusuna Hüsrev korkudan **kendi adı yerine kardeşi Yusuf'un adını** söyler. Karakoncolos o gece Yusuf'u alır; Yusuf'un **7. tarağı** karda kalır. Hüsrev eve tek başına döndüğünde koridordaki ayna ortasından çatlar. Doktor raporuna göre 14 Ocak 1985'te Hüsrev sağ salim bulunur, ancak Yusuf'tan ne iz ne ceset vardır.
+- **16 Ocak 1985 (Tarih Kayması):** Hüsrev olayı iki gün sakladıktan sonra muhtarlığa bildirir; Köy Kayıt Defteri'ne *"16 Ocak 1985 — tipide kayboldu, mezar kazılmadı"* diye düşülür (Doktor Raporu'ndaki 14 Ocak ile 2 günlük **tarih kayması**).
+- **1985 Baharı:** Travma ve Hüsrev'in eve kapanması üzerine eşi ve küçük kızı Elif şehre (İstanbul'a) taşınır. Hüsrev o günden sonra **kırk kış** boyunca evde **tek başına** kalır; kiler kavanozları artık tek kişi için yazılır, odun stoğu iki katına çıkarılır.
+- **40 Kış Boyunca (1985–2025):** Karakoncolos her zemheri kapıya gelir ve **"doğru adı"** ister. Hüsrev kendi adını vermeye korktuğu ve suçluluğuyla yüzleşemediği için kırk yıl boyunca yalnızca ritüellerle (ocak, tarak saklama, kuymak, saat 03:00'te durdurma) onu eşikte oyalar. 7 demir taraktan **1'i** 1985'te Yusuf'la karda kalmış, **2'si** kırk kış içinde paslanıp kırıldığı için gömülmüş, geriye evde saklanan **4 sağlam tarak** kalmıştır. Hüsrev *"adını ve sırrını açıkta bırakırsan O evde iz sürer"* inancıyla sırrını tek bir yere açıkça yazmaz; yalnızca kendi kanından biri parça parça çözsün diye şifreli bölmelere, kasetlere (gündüzleri ocak harlıyken fısıldayarak) ve bodruma kilitler.
+- **~15 Yıl Önce (Deniz'in Çocukluk Ziyareti):** Elif, küçük çocuğu Deniz'i kışın bir kez Kardere'ye getirir. Gece Deniz evde olmayan bir bebek ağlamasıyla uyanınca Elif bir daha kışın köye hiç dönmez; yıllar içinde bunu "çocukluk kâbusu ve babasının yaşlılık takıntısı" olarak bastırır.
+- **2025 Ocak (Oyun Zamanı):** Hüsrev ~72–75 yaşında vefat eder. Ölmeden bir hafta önce Gülsüm Nine'ye *"kanımdan biri gelince ver"* diye bir zarf bırakır. Yetişkin torun **Deniz** (~23–26 yaş) cenaze için İstanbul'dan Kardere'ye gelir. Köylüler hava kararmadan inerken Deniz'i köye çağırır; ancak Deniz dedesinin eşyalarını toplayıp ertesi sabah dönmek ve evin ocağını ilk gece söndürmemek için kalmakta ısrar eder. Gece tipi yolu kapatır, ritüeller bozulur ve evde Hüsrev'in kanından biri vardır: **Deniz**.
+
+---
 
 ## Karakterler
 
-- **Oyuncu — Deniz** (cinsiyeti belirsiz bırakılan ad; oyuncu sesi yok, düşünceler not
-  defterine yazılır). İstanbul'da büyümüş, köye çocukken bir kez gelmiş, inanışları bilmez.
-  Oyuncu bu dünyayı Deniz'le birlikte öğrenir.
-- **Dede — Hüsrev**. Cenazesi oyunun başında kalkmış. Kırk yıldır her zemheri evin
-  ritüellerini tek başına sürdürmüş; kimseye anlatmamış. Bıraktığı **defter** oyunun ana
-  anlatı aracıdır.
-- **Küçük kardeş — Yusuf** (dedenin kardeşi). Kırk yıl önceki zemheride kaybolmuş;
-  köyde "tipide dondu" diye bilinir.
-- **Anne** — Şehirde. Telefonla konuşulur (köyde çekim zayıf). Sesi kapıda taklit edilen ilk ses.
-- **Karakoncolos** — Neredeyse hiç tam görünmez. Sis, kar, kapı aralığı, pencere buğusu,
-  ayak izleri, tarak sesi. Ne zaman görünürse kısa ve rahatsız edici.
+- **Deniz (Oyuncu):** Cinsiyeti belirsiz bırakılan ad; ~23–26 yaş, İstanbul'da büyümüş. **Seslendirilmez** (oyuncu sesi yoktur); telefon cevapları, düşünceleri ve giriş anlatısı yazılı altyazı ve **Dava Defteri** (`J`) üzerinden aktarılır. İnanışları bilmez; oyuncu bu dünyayı Deniz'le birlikte öğrenir.
+- **Dede — Hüsrev:** Cenazesi oyunun başında kalkmış. Kırk yıl boyunca suçluluk ve korku arasında sıkışıp sırrını kimseye anlatmamış, yalnızca ritüellerle Karakoncolos'u kapıda tutmuştur. Bıraktığı defter, kasetler ve kilitli bölmeler ana anlatı aracıdır.
+- **Küçük Kardeş — Yusuf:** Hüsrev'in küçük kardeşi; 14 Ocak 1985 gecesi Hüsrev'in yanlış cevabı yüzünden Karakoncolos tarafından alınmıştır. Köyde "tipide dondu" diye bilinir; köyün üstündeki tepede adına ayrılmış **boş, isimsiz bir mezar taşı** durur.
+- **Anne — Elif:** Hüsrev'in kızı, İstanbul'da yaşar. Çocukluk ziyaretindeki bebek ağlaması yüzünden kışın köye bir daha gelmemiş, ancak olayı bastırdığı için Gece 1'deki telefonda bile açıkça konuşamayıp *"Ve o evde... neyse"* diye yarım bırakır. Gece 3'ten sonra çığ köy hatlarını kopardığı için bir daha Deniz'e ulaşamaz.
+- **Gülsüm Nine, Muhtar ve İmam:** Köyün yaşlıları evin "kendi havası olduğunu" bilir. İmam eve girmez, Gülsüm Nine hava kararmadan zarfı bırakıp iner, Muhtar Gece 3'te sabit hattan arayıp tarakları kilitlemesini ve kapıyı açmamasını tembihler. Deniz'in kalmakta ısrar etmesi ve tipinin aniden bastırması yüzünden onu alamadan inmişlerdir.
+- **Karakoncolos:** Yıllar önce bu evde ilk taklit ettiği ses **bebek ağlamasıdır**; Deniz'in kapısında kullandığı ilk insan sesi ise **annesinin sesidir**. Gece 7'de dedenin sesiyle *"Kırk yıldır dışarıdayım"* demesi, taklidin maskesinin düştüğü kasıtlı bir kaymadır (kırk yıl içeride kalan Hüsrev'di, dışarıda olan Yusuf/Karakoncolos'tur).
 
-## Sır (oyuncunun sonunda öğrendiği)
+---
 
-Kırk yıl önceki ağır zemheride genç Hüsrev, gece dışarıda Karakoncolos'la karşılaşır.
-"Adın ne?" sorusuna korkudan **kendi adı yerine kardeşi Yusuf'un adını** söyler.
-Karakoncolos o gece Yusuf'u alır. O günden beri her zemheri eve gelir ve **"doğru adı"**
-ister. Hüsrev ritüellerle kırk yıl onu kapıda tutmuştur. Şimdi Hüsrev öldü, ritüeller
-bozuldu ve evde **onun kanından** biri var: Deniz.
+## Oyuncunun Amacı — Dava Defteri (`J`)
 
-## Yapı — Geceler (bölümler)
+Oyunun çekirdek gizemi Dava Defteri'nde üç soru etrafında toplanır:
+1. **Dedem kırk yıl neden saklandı?** (Gece 1–3)
+2. **Yusuf'a ne oldu?** (Gece 3–11)
+3. **Bana ne soracak, ne cevap vermeliyim?** (Gece 11–12)
 
-Oyun **aynı evde, zemherinin seçilmiş gecelerinde** geçer. Her gece ev biraz değişir
-(daha çok kar, sönen ışıklar, kaybolan eşyalar). Bu, az asset ile uzun oynanış sağlar.
-Hedef süre: 1–3 saat.
+- **Köy Kartları:** Evde saklı toplanabilir **24 kart** (8 Kişi, 8 İnanış, 8 Eşya/İz). 24 kartın tamamlanması veya temel gizem bulmacalarının (kasetler + 4 parçalı fotoğraf) çözülmesi finalde genişletilmiş gizem varyasyonlarını açar.
+- **Sahte iz (red herring):** Gece 1–7 arasında oyuncu dışarıdaki varlığı *"Yusuf'un intikamı"* sanabilir; bu yanılgı Gece 11 bodrum belgeleriyle kırılır.
+- **Kapı/Telefon kararlarının kalıcı etkisi:** Kapıdaki sese `R` ile cevap vermek (`answered_door_n1`, `answered_door_n7`) veya Gece 7 sahte aramayı açmak (`answered_fake_call`) sonraki gecelerde gerilimi artırır ve Karakoncolos'un Deniz'in sesini hatırladığına dair ek tepki tetikler.
 
-1. **Gece 1 — Cenaze sonrası.** Köylüler gider, tipi başlar, yol kapanır. Ev tanıtımı:
-   ocak yakma, fener, telefon (zayıf çekim). Gece yarısı kapı çalar: annenin sesi.
-   *Öğrenilen kural:* Kapıyı açma, cevap verme. Defterin ilk sayfaları.
-2. **Gece 3 — Tarak.** Evde garip sesler, tarak sesi. Defter: "Tarakları sakla." Ahır ve
-   kiler keşfi; dağılmış demir tarakları bulup sandığa kilitleme. İlk kısa görünme
-   (pencerede).
-3. **Gece 7 — Kuymak.** Fırtına güçlenir. Eşiğe yemek bırakma ritüeli. Elektrik gider;
-   sadece gaz lambası ve ocak. Dedenin sesi kapıda: "Deniz, aç, üşüdüm." Defterin
-   yırtık sayfaları evin farklı yerlerinde.
-4. **Gece 11 — Yusuf.** Bodrum / samanlık. Yusuf'un eşyaları, köy kayıtları, eski
-   fotoğraf. Gerçek açığa çıkar. Karabasan benzeri kısa bir kâbus sahnesi (opsiyonel).
-5. **Gece 12 — Sorgu (final).** Ocak sönmek üzere, kapı kendiliğinden açılır.
-   Karakoncolos üç soruyu sorar. Oyuncunun cevapları sonu belirler.
+---
 
-## Sonlar
+## Yapı — Giriş Sinematiği ve Geceler
 
-- **İyi son — "Hüsrev":** "Adın ne?" sorusuna dedenin gerçek adını vermek (kırk yıllık
-  borcu ölünün adıyla kapatmak). "Nereden geliyorsun / nereye gidiyorsun" sorularının
-  doğru cevapları defterde ve evde gizli. Sabah olur, kar erir, Yusuf'un mezar taşı
-  için dedenin son notu.
-- **Kötü son — "Deniz":** Kendi adını vermek → Deniz kaybolur; ertesi kış kapıda
-  "Deniz"in sesi.
-- **Kötü son — "Kapı":** Herhangi bir gece kapıyı tanıdık sese açmak → anında son.
-- (Opsiyonel) **Gizli son — "Yusuf":** Kardeşin adını tekrar vermek → döngü devam eder.
+Oyun aynı evde, zemherinin **12 gecelik döngüsünün seçilmiş 5 kırılma gecesinde** geçer (hedef süre: 1–3 saat). Ara geceler (Gece 2, 4–6, 8–10) yalnızca ocak yakılıp hayatta kalınan sakin geçiş geceleridir.
 
-## Ton ve korku ilkeleri
+### Giriş Sinematiği (45–55 sn, yalnızca Yeni Oyun, atlanabilir)
+Cenaze akşamüstü biter; köylüler Deniz'in kalma ısrarı üzerine hava kararmadan iner ve tipi Kardere yolunu kapatır. Deniz içeri girip ocağı yakar; annesinin İstanbul'dan son uyarısı (`N01_MOTHER_04`) kulağında yankılanır. Mutfak masasında dedenin defteri beklerken kilitli ön kapıya üç yavaş tıklama duyulur. *(Kural veya sandık/ayna şifreleri sinematikte ifşa edilmez; oyuncu bunları Gece 1'de defterden öğrenir.)* Ayrıntı: `Docs/Design/Gizem_ve_Giris.md`.
 
-- Kovalamaca yok (ya da çok az). Gerilim: ses, bekleme, karar, karanlık, soğuk.
-- Jump scare sayısı az ve hak edilmiş olmalı; her gece en fazla 1–2.
-- Soğuk bir mekanik olarak hissedilmeli: ocaktan uzak kalınca ekran buğulanır, nefes
-  buharı, titreyen el feneri.
-- Ses tasarımı birinci öncelik: rüzgâr, kar sürtünmesi, ahşap gıcırtısı, uzaktan çan,
-  kapıda tırnak, tarak sesi.
+### Geceler (Bölümler)
+1. **Gece 1 — Cenaze sonrası.** Ev tanıtımı: ocak yakma, fener, sabit telefon (anne araması + kapı sesi sonrası doğrulama araması), Mutfak'ta Defter 1 ve çekmecede Kiler Anahtarı. Kiler'de ilk **bebek ağlaması** (`N01_BABY`) ve duvar sürtünmesi. Gece yarısı kapı çalar: **annenin sesi** (ilk insan sesi taklidi). *Öğrenilen kural:* Kapıyı açma, cevap verme.
+   - *Gizem katmanı:* Takvim yaprağı (`14 Ocak 1985`) → Koridordaki **Çatlak Ayna (`1401`)** açılır; notta 14 Ocak gecesi aynanın çatladığı ve bodrum kasası ipucu yer alır (Yusuf'un sırrı henüz ifşa edilmez). Odun Defteri ve Gülsüm Nine'nin zarfı ilk soruları başlatır.
+2. **Gece 3 — Tarak.** Muhtar sabit hattan arar: yol kapalı, kepçe en erken öbür gün gelir; defteri oku, tarakları kilitle, kapıyı açma. Tavan arasında/damda demir sürtünmesi, bebek ağlaması, ilk kısa pencere görünmesi. Evdeki **4 sağlam demir tarağı** (Kiler, Yatak Odası, Ahır ×2) bulup mutfaktaki sandığa kilitleme. Avlu kuyusunda Hüsrev'in notu ve karda ilk ayak izleri.
+   - *Gizem katmanı:* Kiler pervaz çetelesi → **Kiler Demir Kutusu (`0740` — 7 tarak, 40 kış)** açılır; içinden **Yusuf'un Pirinç Tarak Künyesi (`YUSUF — 7`)** çıkar (7 taraktan 1'i karda kaldı, 2'si kırıldı, 4'ü evde). Pilli kasetçalar (Mutfak) ve Kaset 1 bulunur; Annemin Mektubu ve Kiler Kavanozları (Kiler'de) okunur.
+3. **Gece 7 — Kuymak.** Gece 3 sonrasında dağ geçidine **çığ düşmüş**, yol bir hafta daha kapanmış ve köyün dış telefon hatları kesilmiştir. Elektrik gider; yalnızca ocak, gaz lambaları ve pilli teyp çalışır. Kilerden mısır unu, tereyağı ve peynirle **kuymak** pişirip eşiğe bırakma. Kapıda **dedenin sesi** (*"Aç kapıyı. Kırk yıldır dışarıdayım"* — kasıtlı taklit kayması). Dış hat kesik olmasına rağmen sabit telefondan **sahte anne araması** gelir. Defter 3'te elektrik kesintisi, kuymak ritüeli ve bebek ağlamasının kökeni açıklanır; yırtık sayfalar (2–4), Doktor Raporu (`14 Ocak 1985`), Kaset 2 ve Fotoğraf Parçası 1 bulunur.
+   - *Gizem katmanı:* `1985` yılı kesinleşir → Dede'nin odasındaki (kuzeydoğu) **Şifreli Sandık (`1985`)** (Çocuk Resmi, 1984 Tarakçı Makbuzu, Fotoğraf Parçası 2) ve oturma odasındaki **Duvar Saati (`0300`)** (Vakit notu, Fotoğraf Parçası 4) çözülür.
+4. **Gece 11 — Yusuf.** Ahır zeminindeki tahtalar kalkar ve **Bodrum** açılır. Bilinmeyen numaradan nefes ve demir tarak sürtmesi sesi gelir. Bodrumda Yusuf'un eşyaları, **Son Sayfa (`clue_name`)**, **Eski Fotoğraf (`clue_from`)**, **Köy Kayıt Defteri (`clue_to`, 16 Ocak 1985 tarih kaymasıyla)**, 40 Çizik, Boş Mezar Haritası, Kaset 3 ve Fotoğraf Parçası 3 bulunur; tüm gerçek açığa çıkar ve "Yusuf'un intikamı" yanlış izi kırılır. *(Not: Opsiyonel Karabasan kâbus sahnesi mevcut kapsam dışındadır, ileriki sürüm için ayrılmıştır.)*
+   - *Gizem katmanı:* **Bodrum Demir Kasası (`4085` — 40 kış + 1985)** açılır; içinden **Hüsrev'in Mühürlü Vasiyeti** ve Yusuf'un boş mezar taşının yazıtı çıkar.
+5. **Gece 12 — Sorgu (Final).** Zemheri'nin on ikinci gecesinde borç vakti dolar; ocak ateşi zayıflar ve ön kapının sürgüsü kendiliğinden açılır. Karakoncolos eşikte **üç soruyu** sorar; cevaplar toplanan kanıt bayraklarına göre açılır.
 
-## Netleştirilen kararlar (v0.4)
+---
 
-- **Oyun adı:** **ZEMHERİ** (kesinleşti).
-- **Köy adı:** **Kardere** (kurgusal Doğu Anadolu dağ köyü; kışın yollar tipiyle kapanır).
-- **Anne–Deniz geçmişi:** Anne (Elif), Deniz küçükken bir kış ziyaretinde gece olmayan bir bebek ağlamasıyla uyanmasından sonra bir daha kışın köye dönmemiştir (`note.mother`). Bu yüzden Gece 1'de sabit telefondan arayıp İstanbul'da olduğunu söyler; kapıdaki sesin taklit olduğu bu telefonla doğrulanır.
-- **Gülsüm Nine:** Dede Hüsrev'i yıkayan yaşlı komşu. Hava kararmadan evden ayrılır; Hüsrev'in "kanımdan biri gelince ver" dediği zarfı ve kuzey odadaki sandığın ipucunu (`1985`) Deniz'e bırakır (`note.envelope`).
-- **Gizem–Final bağı:** Gece 12 final sorgusunun üç doğru cevabı yalnızca Gece 11 bodrum notlarıyla değil, gizem bulmacalarıyla da açılır: `1985` sandığı + 3 kaset (`clue_name`), 4 parçalı fotoğraf (`clue_from`), `03:00` duvar saati + kuyu notu (`clue_to`). Gizem bulmacalarını veya 24 Köy Kartını tamamlayan oyunculara finalde ek replik ve genişletilmiş "Kapanan Borç" / "Karın İçine" son varyasyonları açılır.
-- **Kapı/Telefon kararlarının kalıcı etkisi:** Kapıdaki sese `R` ile cevap vermek (`answered_door_n1`, `answered_door_n7`) veya Gece 7 sahte aramayı açmak (`answered_fake_call`) sonraki gecelerde gerilim temposunu artırır ve Karakoncolos'un Deniz'in sesini hatırladığına dair ek tepki tetikler.
+## Final Sorgusu ve İpucu–Son Bağlantıları
 
-## Netleştirilen kararlar (v0.5 — Giriş Sinematiği ve Yeni Gizem Noktaları)
+| Soru | Doğru Cevap(lar) | Açan Kanıt Yolu (İpucu Bayrağı) |
+|---|---|---|
+| **1. "Adın ne?"** | **"Hüsrev."** *(veya mühürlü vasiyet varyantı: "Hüsrev — 14 Ocak 1985'in mühürlü vasiyetiyle geldim.")* | `clue_name`: Bodrum Son Sayfa **VEYA** `1985` Sandığı + 3 Kaset (Kaset 3 borcun Hüsrev'in adında olduğunu söyler) **VEYA** Bodrum Mühürlü Vasiyeti (`read_last_will`) |
+| **2. "Nereden geliyorsun?"** | **"O gecenin karından."** *(veya künye/ayna varyantı: "Aynanın çatladığı, yedinci tarağın karda kaldığı geceden.")* | `clue_from`: Bodrum Eski Fotoğraf **VEYA** 4 Parçalı Fotoğraf (`photo_complete` — 4. parça arkasında yarım cümle) / `read_yusuf_tag` (künye notu ayna çatlağına ve 7. tarağa bağlanır) |
+| **3. "Nereye gidiyorsun?"** | **"Yusuf'u eve getirmeye."** *(veya vasiyet varyantı: "Köyün üstündeki tepeye, boş taşa Yusuf'un adını kazımaya.")* | `clue_to`: Bodrum Köy Kayıt Defteri ("kardeşim eve dönmeden, adı taşına kazınmadan...") **VEYA** `03:00` Duvar Saati + Kuyu Notu (kuyu notu Yusuf'u eve getirme yeminini içerir) / `read_last_will` |
 
-- **Giriş Sinematiği (yeni oyun):** Oyun, cenaze sonrası tipiyle kapanan Kardere yolunda eve varış, ocağın önünde kapanan kapı, annenin İstanbul'dan son uyarısı (`N01_MOTHER_04`), mutfak masasında bekleyen dedenin defteri ve kilitli ön kapıya vurulan üç yavaş tıklamayla açılır (45–55 sn, atlanabilir). Ayrıntı: `Docs/Design/Gizem_ve_Giris.md`.
-- **Çatlak Ayna Gizli Bölmesi (`1401`):** Koridordaki eski aynanın arkasında Hüsrev'in gizli bölmesi bulunur. Şifresi, Yusuf'un kaybolduğu gün olan 14 Ocak'tır (`1401`; mutfaktaki 1985 takvim yaprağı ve doktor raporuyla doğrulanır). İçindeki notta Hüsrev, o gece aynanın kendiliğinden çatladığını ve kırk kışın hesabını bodrumdaki demir kasaya kilitlediğini yazar.
-- **Kiler Demir Kutusu (`0740`):** Kilerde Hüsrev'in kilitli demir kutusu durur. Şifresi yedi demir tarak ve kırk kışı birleştiren `0740`'tır (pervazdaki çetele ve tarakçı makbuzuyla doğrulanır). İçinden Yusuf'un tarak künyesi çıkar.
-- **Bodrum Demir Kasası (`4085`):** Gece 11'de açılan bodrumda, 40 kış ve 1985 yılını birleştiren `4085` şifreli kasada Hüsrev'in mühürlü son vasiyeti ve Yusuf'un boş mezar taşının yazıtı saklıdır.
+- **Özel yaratık tepkileri:** Oyuncu hem Mühürlü Vasiyeti hem Yusuf'un Pirinç Künyesini okumuşsa (`read_last_will && read_yusuf_tag`) Karakoncolos `N12_KARAKONCOLOS_WILL_ACK` ile başlar; yoksa gizem ustalığı varsa (`tapes_played && photo_complete` veya `24 kart`) `N12_KARAKONCOLOS_MYSTERY_ACK` tetiklenir.
 
-## Genişleme v0.2 — Gizem katmanı (İsmail onayladı, 2026-12-13)
+---
 
-Çekirdek hikâye değişmedi. Oyuncunun amacı artık **Dava Defteri**'nde (J tuşu) üç soru olarak görünür:
+## Sonlar (Tam Liste)
 
-1. Dedem kırk yıl neden saklandı? (Gece 1–3)
-2. Yusuf'a ne oldu? (Gece 7–11)
-3. Bana ne soracak, ne cevap vermeliyim? (Gece 11–12) — Final sorgusunun cevapları bu defterde toplanır.
+| Son | Koşul | Özet |
+|---|---|---|
+| **İyi Son — "Hüsrev — Mühürlü Vasiyet"** *(En kapsamlı iyi son)* | 3 doğru cevap + `read_last_will && read_yusuf_tag` (Bodrum kasası + Kiler künyesi) | 14 Ocak 1985 borcu mühürlü vasiyetle ve 7. pirinç künyeyle tamamen kapanır; çatlak aynaya sabah ışığı vurur, tepedeki boş taşa Yusuf'un adı kazınır. |
+| **İyi Son — "Hüsrev — Kapanan Borç"** *(Gizem ustalığı varyantı)* | 3 doğru cevap + kasetler & 4 parçalı fotoğraf veya 24 Köy Kartı (vasiyet+künye ikilisi olmadan) | Kasetler, birleşen fotoğraf ve duran saat arkandayken 1985 borcu kapanır; sabaha tepedeki kar erir, Yusuf'un taşı adını alır. |
+| **İyi Son — "Hüsrev"** *(Standart iyi son)* | 3 doğru cevap | Ölünün adını vererek borcu kapatırsın; sabaha çatıdan kar erir, tepedeki boş taş bir ad bekler. |
+| **Kötü Son — "Tarak"** | 1. soru doğru ("Hüsrev"), 2. veya 3. soruda yanlış cevap | Ad doğru ama gerisi eksik; demir yün tarağı bir kez vurur, ocak söner. |
+| **Kötü Son — "Deniz"** | 1. soruda kendi adını ("Deniz") vermek | Anında son: Deniz kaybolur; ertesi kış biri karın içinde bir kapıda durup senin sesinle çağırır. |
+| **Gizli Döngü Sonu — "Yusuf"** *(+ Gizem/vasiyetle "Yusuf — Karın İçine")* | 1. soruda "Yusuf" adını tekrar vermek | Anında son: Kardeşin adını bir kez daha verirsin; kırk yıllık döngü başa sarar (tüm sırrı bilerek verdiysen *"Bir kardeş eve döner; bir başkası tipiye yürür"* varyantı açılır). |
+| **Kötü Son — "Kapı"** | Herhangi bir gece ön kapıyı tanıdık sese açmak | Anında son: Sevdiğin bir sese kapıyı açtın; kış kendi kendine içeri girdi. |
+| **Kötü Son — "Donma"** | Evde ocak sönüp donmak veya avluda canın tükenmesi | Anında son: Ocak söndü / soğuk seni sabahtan önce aldı. |
 
-- **Köy Kartları:** evde saklı toplanabilir 24 kart (kişi / inanış / eşya).
-- **Bebek ağlaması:** Gece 3, 7, 11'de duvarların ardından; Karakoncolos'un taklit ettiği ilk ses (defterde Gece 7 sayfasında açıklanacak).
-- **Sahte izler:** oyuncu yanlış çıkarım yapabilir ("Yusuf'un intikamı"); Gece 11'de kırılır.
-- **Planlanan (henüz yapılmadı):** 14 yeni belge, 7 yeni bulmaca (sandık şifresi, duvar saati, yırtık fotoğraf parçaları, ses kasetleri, tarak–isim eşleştirme, kiler etiketleri, mezar haritası), gece başına 8–10 dk. Ayrıntı: `Docs/Design/Gizem_Genisleme.md`.
+---
 
-### Avlu kararı (v0.3)
-- **Ön kapı** (Door_Front) Gece 12'ye kadar **kilitli** kalır; "kapıyı açma" kuralı bozulmaz.
-- Koridorun batı ucunda **avlu kapısı** (Door_Yard) vardır; Dede'nin odun/kuyu işleri için kullandığı arka çıkış. Her gece açıktır.
-- Avluda odun yığını, kuyu ve sundurma lambası vardır. Sınır: evin etrafında yaklaşık 4–6 m; ötesi görünmez çitle kapalı (orman yalnızca silüet).
-- **Dışarısı ölümcül soğuktur:** ocağın etkisi yoktur, oyuncu yaklaşık 70 saniyede donar. Avlu kısa, riskli görevler içindir (odun, kuyu, ipucu), karakoncolos'a sahip çıkma yeri değil.
-- **Avlu görevi (v0.3):** Evdeki odun azdır (2 kütük). Ocağı yanık tutmak için asıl odun avludaki odun yığınındadır (5 kütük). Kuyu başında Hüsrev'in notu (Gece 3'ten itibaren) durur: kuyu, seslenenin kendi sesiyle cevap verir.
-- **Can çubuğu:** Dışarıda soğuk hızla işler ve can azalır (≈1 dakikada ölüm); içeride, ısınınca can yavaşça yenilenir. Çubuk yalnızca dışarıdayken veya can eksikken görünür.
+## Ton ve Korku İlkeleri
+
+- Kovalamaca yok (ya da çok az). Gerilim: ses, bekleme, karar, karanlık ve soğuk.
+- Jump scare sayısı az ve hak edilmiş olmalı; her gece en fazla 1–2 (`NightData.MaxJumpScares`).
+- Soğuk bir mekanik olarak hissedilir: ocaktan uzak kalınca ekran buğulanır, nefes buharı, titreyen el feneri; avluda hızlı can kaybı.
+- Ses tasarımı birinci öncelik: rüzgâr, kar sürtünmesi, ahşap gıcırtısı, uzaktan çan, kapıda tırnak, demir tarak sesi.
+
+---
+
+## Değişiklik Özeti (v0.1–v0.5 → v1.0)
+
+- **Tek kaynak birleştirmesi:** Dağınık v0.2/v0.3/v0.4/v0.5 ekleri ana bölümlere entegre edildi; tüm 8 son/varyant tek tabloda toplandı.
+- **Zaman çizelgesi ve aile düzeltmesi:** 1985'te Hüsrev ~32–34 yaşlarında evli (eşi ve küçük kızı Elif o bahar şehre taşınır; Yusuf ~18–20 yaşlarında küçük kardeş) olarak sabitlendi; Deniz'in çocukluk ziyaretiyle Giriş Sinematiği arasındaki çelişki giderildi.
+- **Tarak sayısı ve tarih kayması:** 7 tarak 1984 kışında dövüldü (1'i 14 Ocak 1985'te Yusuf'la karda kaldı, 2'si kırk kışta kırıldı, 4'ü Gece 3'te toplanır). Doktor Raporu (`14 Ocak 1985`) ile Köy Kayıt Defteri (`16 Ocak 1985`) arasına 2 günlük gerçek tarih kayması eklendi.
+- **Karakter motivasyonu ve gece akışı:** Köylülerin Deniz'i çağırması ama Deniz'in kalmakta ısrarı, Gece 3 sonrası çığla yol/hat kesilmesi, Hüsrev'in *"açıkta bırakırsan O duyar"* tabusu ve gizem kilitlerinin gecelere kademeli yayılımı netleştirildi.
+- **Folklor ve mekân uyumu:** Kardere Doğu Anadolu–Doğu Karadeniz geçiş kuşağına konumlandırıldı; "başında dallar" yerine Anadolu Karakoncolos betimlemesi, "üst kat" yerine "tavan arası/dam", Gece 7 dede repliğindeki kasıtlı taklit kayması, pilli teyp/bakır hat ve `read_last_will && read_yusuf_tag` final kuralı sabitlendi.

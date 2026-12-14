@@ -5,12 +5,12 @@
 
 ## Proje özeti
 
-- **Oyun:** ZEMHERİ (çalışma adı) — Anadolu folklorundaki **Karakoncolos** inanışına
+- **Oyun:** ZEMHERİ — Anadolu/Karadeniz folklorundaki **Karakoncolos** inanışına
   dayanan, birinci şahıs, psikolojik/paranormal korku oyunu.
-- **Hikâye:** Dedesinin cenazesi için karlı bir Doğu Anadolu köyüne dönen şehirli torun
-  (Deniz), tipide köy evinde mahsur kalır. Zemheri gecelerinde kapıya gelip sevdiklerinin
-  sesiyle onu çağıran Karakoncolos'tan, dedesinin kırk yıl önceki sırrını çözerek kurtulmaya
-  çalışır. Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
+- **Hikâye:** Dedesinin cenazesi için Doğu Anadolu – Doğu Karadeniz geçidindeki karlı bir dağ
+  köyüne (**Kardere**) dönen şehirli torun (**Deniz**), tipide köy evinde mahsur kalır.
+  Zemherinin on iki gecesinde kapıya gelip sevdiklerinin sesiyle onu çağıran Karakoncolos'tan,
+  dedesinin kırk yıl önceki sırrını çözerek kurtulmaya çalışır. Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md` (v1.0).
 - **Mekân:** Tek bir köy evi + avlu, ahır, kiler, bodrum. Kapsam dar ve kapalı.
 - **Yapı:** Oyun "geceler" halinde ilerler (Gece 1, 3, 7, 11, 12). Aynı ev her gece değişir.
 - **Süre hedefi:** 1–3 saat. **Tek oyunculu**, ağ kodu yok.
@@ -231,9 +231,9 @@ Tools/                   # Asset indirme betikleri vb. (Unity dışı)
   işaretlenir; Steam mağaza sayfasında beyan edilir (ör. "This game uses AI-generated
   voice performances (ElevenLabs).").
 
-## Henüz karar verilmedi
+## Henüz karar verilmedi (Açık işler)
 
-- Oyunun kesin adı (ZEMHERİ çalışma adı)
-- Köyün adı ve evin oda planı (`Docs/Design/` altına)
-- Final sorgusunun tam metinleri ve ipuçlarının yerleri
-- Kayıt sistemi detayları
+- Steam Direct AppID, mağaza capsule görselleri ve oynanış fragmanı (`Docs/Design/Steam_Sayfasi.md`)
+- İngilizce (`en/`) seslendirme üretimi (mevcut sürüm otantik TR ses + TR/EN altyazı)
+- İleriki sürüm / Faz 7 kapsamı: ara geceler, gündüz bölümleri ve opsiyonel kâbus sahnesi
+- *(Oyun adı **ZEMHERİ**, köy adı **Kardere**, ev planı `Docs/Design/Ev_Plani.md`, kayıt sistemi ve final sorgusu metinleri `Docs/Lore/Zemheri_Hikaye.md` v1.0 ile kesinleşti.)*

@@ -229,7 +229,7 @@ public static class MysteryBuilder
         Doc1(root, reader, paper, pSize, Doc("Envelope", "envelope"), "Envelope", Grandfather, 0.35f, 0.0f, 1, 20f);
         Doc1(root, reader, paper, pSize, Doc("Ledger", "ledger"), "Ledger", Pantry, 0.3f, 0.0f, 1, 75f);
         Doc1(root, reader, paper, pSize, Doc("MotherLetter", "mother"), "MotherLetter", Grandfather, -0.3f, 0.3f, 3, 140f);
-        Doc1(root, reader, paper, pSize, Doc("PantryJars", "jars"), "PantryJars", Shelf, -0.3f, 0.0f, 3, 10f);
+        Doc1(root, reader, paper, pSize, Doc("PantryJars", "jars"), "PantryJars", Pantry, -0.45f, -0.3f, 3, 10f);
         Doc1(root, reader, paper, pSize, Doc("Doctor", "doctor"), "Doctor", Pantry, -0.3f, 0.0f, 7, 200f);
         Doc1(root, reader, paper, pSize, Doc("Well", "well"), "Well", new Vector2(-3.5f, 1.5f), 0f, 0f, 3, 0f);
         Doc1(root, reader, paper, pSize, Doc("Scratches", "scratches"), "Scratches", Cellar, 0.5f, 0.2f, 11, 35f);

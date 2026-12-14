@@ -88,7 +88,7 @@ public class InterrogationSystem : MonoBehaviour
         if (_hint == null) return;
         string baseHint = Loc.T("#ui.choose") + "   " + Loc.T("#ui.interrogation_replay");
         string ackKey = string.Empty;
-        if ((HasReadWill() || HasReadYusufTag()) && !string.IsNullOrEmpty(_data.WillAckKey))
+        if (HasWillAndTag() && !string.IsNullOrEmpty(_data.WillAckKey))
             ackKey = _data.WillAckKey;
         else if (HasMysteryMastery() && !string.IsNullOrEmpty(_data.MysteryAckKey))
             ackKey = _data.MysteryAckKey;
@@ -172,12 +172,14 @@ public class InterrogationSystem : MonoBehaviour
     private static bool HasReadYusufTag() =>
         GameFlags.Has("read_yusuf_tag") || GameFlags.Has("note_Note_YusufNameTag");
 
+    private bool HasWillAndTag() => HasReadWill() && HasReadYusufTag();
+
     private bool HasMysteryMastery() =>
         GameFlags.Has("mystery_mastered")
         || GameFlags.Has("all_cards_collected")
         || GameFlags.Has("sealed_truth_found")
         || (GameFlags.Has("tapes_played") && GameFlags.Has("photo_complete"))
-        || (HasReadWill() && HasReadYusufTag());
+        || HasWillAndTag();
 
     private int FirstAvailable(InterrogationQuestion q, int from, int step)
     {
@@ -261,7 +263,7 @@ public class InterrogationSystem : MonoBehaviour
                 Finish(_data.Self.TitleKey, _data.Self.BodyKey, true, "ENDING_DENIZ");
                 yield break;
             case AnswerOutcome.Brother:
-                if ((HasMysteryMastery() || HasReadWill() || HasReadYusufTag()) && HasText(_data.BrotherTruth))
+                if ((HasMysteryMastery() || HasWillAndTag()) && HasText(_data.BrotherTruth))
                     Finish(_data.BrotherTruth.TitleKey, _data.BrotherTruth.BodyKey, true, "ENDING_YUSUF");
                 else
                     Finish(_data.Brother.TitleKey, _data.Brother.BodyKey, true, "ENDING_YUSUF");
@@ -277,7 +279,7 @@ public class InterrogationSystem : MonoBehaviour
         else
         {
             if (!GameFlags.Has("answered_door_any")) SteamService.Unlock("SILENT_HOUSE");
-            if (HasReadWill() && HasText(_data.GoodWill))
+            if (HasWillAndTag() && HasText(_data.GoodWill))
             {
                 SteamService.Unlock("ENDING_GOOD");
                 Finish(_data.GoodWill.TitleKey, _data.GoodWill.BodyKey, true, "ENDING_GOOD_WILL");

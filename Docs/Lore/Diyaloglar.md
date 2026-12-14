@@ -1,9 +1,9 @@
 # Diyaloglar — ZEMHERİ
 
-Her repliğin bir ID'si vardır (`N<gece>_<KONUM>_<KARAKTER>_<sıra>`). Sesler
-`Assets/_Project/Audio/Voice/<dil>/<ID>.wav` olarak tutulur (ör. `tr/N01_DOOR_MOTHER_01.wav`).
-Metinler oyunda `DoorVoiceData` / not asset'lerinden okunur; Aşama 3'te Localization tablosuna taşınır.
-Durum: **Taslak** (İsmail onayına açık; yeni repliklerde önce burası güncellenir, sonra seslendirilir).
+Her repliğin bir ID'si vardır (`N<gece>_<KONUM>_<KARAKTER>_<sıra>`). Üretilen sesler
+`Assets/_Project/Audio/Voice/<dil>/<ID>.mp3` olarak tutulur (ör. `tr/N01_DOOR_MOTHER_01.mp3`; ham yedekler gerekirse `.wav`).
+Metinler oyunda `DoorVoiceData` / not asset'lerinden ve `Assets/_Project/Localization/Strings.txt` tablosundan okunur.
+Durum: **v1.0** (`Docs/Lore/Zemheri_Hikaye.md` v1.0 ile hizalı; yeni repliklerde önce burası güncellenir, sonra seslendirilir).
 
 ## Ses kimlikleri (ElevenLabs)
 
@@ -54,6 +54,8 @@ Not: Sesler şimdilik mp3 olarak Assets/_Project/Audio/Voice/tr/ altında. İngi
 
 ## Gece 7 — Kapıdaki dede (`DoorVoice_Grandfather_N07`)
 
+> Not: `N07_DOOR_GRANDFATHER_03` (*"Kırk yıldır dışarıdayım."*) kasıtlı bir **taklit kaymasıdır** (uncanny slip): Hüsrev kırk yıl evin içinde kalmıştır; kırk yıldır dışarıda olan Yusuf / Karakoncolos'un kendisidir.
+
 | ID | TR | EN |
 |---|---|---|
 | `N07_DOOR_GRANDFATHER_01` | Deniz, aç. Üşüdüm. | Deniz, open up. I'm cold. |
@@ -68,8 +70,8 @@ Not: Sesler şimdilik mp3 olarak Assets/_Project/Audio/Voice/tr/ altında. İngi
 | `N12_QUESTION_KARAKONCOLOS_02` | Nereden geliyorsun? | Where do you come from? |
 | `N12_QUESTION_KARAKONCOLOS_03` | Nereye gidiyorsun? | Where are you going? |
 
-Doğru cevaplar (ipucu bayrağı gerektirir): Hüsrev (`clue_name` — dedenin son sayfası, `1985` sandığı + kasetler veya mühürlü vasiyet `read_last_will`) · "O gecenin karından" (`clue_from` — eski fotoğraf veya 4 parçalı fotoğraf) · "Yusuf'u eve getirmeye" (`clue_to` — köy kayıt defteri veya `03:00` saati + kuyu notu).
-Bodrum kasasından (`4085`) çıkan mühürlü vasiyet (`read_last_will`) ve kiler kutusundan (`0740`) çıkan Yusuf künyesi (`read_yusuf_tag`) okunmuşsa ilgili sorularda ek doğru cevap seçenekleri açılır; vasiyet okunmamışsa oyun mevcut üç cevapla yine bitirilebilir.
+Doğru cevaplar (ipucu bayrağı gerektirir): Hüsrev (`clue_name` — dedenin son sayfası, `1985` sandığı + 3 kaset [Kaset 3 borcun Hüsrev'in adında olduğunu söyler] veya mühürlü vasiyet `read_last_will`) · "O gecenin karından" (`clue_from` — eski fotoğraf veya 4 parçalı fotoğraf [4. parça arkasında yarım cümle]) · "Yusuf'u eve getirmeye" (`clue_to` — köy kayıt defteri veya `03:00` saati + kuyu notu [kuyu notu Yusuf'u eve getirme yeminini içerir]).
+Bodrum kasasından (`4085`) çıkan mühürlü vasiyet (`read_last_will`) ve kiler kutusundan (`0740`) çıkan Yusuf künyesi (`read_yusuf_tag`) okunmuşsa ilgili sorularda ek doğru cevap seçenekleri açılır; `N12_KARAKONCOLOS_WILL_ACK` ve "Hüsrev — Mühürlü Vasiyet" sonu **ikisi birden** (`read_last_will && read_yusuf_tag`) okunduğunda tetiklenir. Vasiyet okunmamışsa oyun mevcut üç cevapla yine bitirilebilir.
 "Deniz" ve "Yusuf" anında son; 2./3. soruda yanlış cevap = "Tarak" sonu.
 
 ### Gece 12 — Gizem / Vasiyet Tepkileri (yalnızca metin; ses üretilmez)
@@ -96,6 +98,8 @@ Metinler `Assets/_Project/Localization/Strings.txt` içinde (`phone.<ID>`), alty
 `Assets/_Project/Audio/Voice/tr/<ID>.mp3` olarak eklenirse `Phase6Builder` otomatik bağlar (menü: Zemheri/Build/Phase 6).
 Ses kimlikleri: Anne (`6aPWuEzqMuo2yGu0TqKS`), Dede/Muhtar için yeni ses tasarımı gerekir. Üretim öncesi kredi onayı alınacak.
 
+> Not: Deniz seslendirilmez; telefon cevapları yalnızca yazılı altyazıdır. `N01_MOTHER_04.mp3` Giriş Sinematiği'nde annenin uyarısının yankısı olarak da kullanılır. Gece 3 sonrasında çığ köyün dış telefon hatlarını koparır; bu yüzden Gece 7'deki sahte anne araması (`N07_FAKE_01..03`) elektrik ve dış hat yokken eski bakır hattan gelen doğaüstü bir müdahaledir.
+
 | ID | Konuşan | TR |
 |---|---|---|
 | `N01_MOTHER_01` | Anne | Deniz? Alo? Sesim geliyor mu? Cenaze nasıl geçti? |
@@ -103,10 +107,12 @@ Ses kimlikleri: Anne (`6aPWuEzqMuo2yGu0TqKS`), Dede/Muhtar için yeni ses tasar�
 | `N01_MOTHER_03` | Anne | Biliyorum, haberlerde dediler. Ben İstanbul'dayım, bu hâlde yola çıkamam. Sabah ararım. |
 | `N01_MOTHER_04` | Anne | Ocağı sönük bırakma. Ve o evde... neyse. Kendine dikkat et. |
 | `N01_CHECK_01` | Anne (uykulu) | Deniz? Saat kaç şimdi... Ben evdeyim, yataktayım. İyi misin? |
+| `N01_CHECK_02` | Deniz (sessiz) | Yani yolda değilsin. |
 | `N01_CHECK_03` | Anne | Ne yolu? Tipide kim yola çıkar? Deniz, ne oluyor orada? |
-| `N03_MUHTAR_01..03` | Muhtar | Yol kapalı; defteri oku, tarakları sandığa kilitle; kim gelirse gelsin açma. |
-| `N07_FAKE_01..03` | Taklit (Anne sesi) | Deniz... ben yoldayım. Kapının önündeyim. / Aç kapıyı. Üşüdüm. / Neden cevap vermiyorsun? |
-| `N11_UNKNOWN_01..02` | — | Nefes ve tarak sesi (ses efekti; ElevenLabs SFX ile üretilecek). |
+| `N01_CHECK_04` | Deniz (sessiz) | Hiçbir şey. Uyumana devam et. Sabah ararım. |
+| `N03_MUHTAR_01..03` | Muhtar | Yol hâlâ kapalı, kepçe en erken öbür gün gelir; defteri oku, tarakları sandığa kilitle; kim gelirse gelsin açma. |
+| `N07_FAKE_01..03` | Taklit (Anne sesi) | Deniz... ben yoldayım. Kapının önündeyim. / Aç kapıyı. Üşüdüm. / Neden cevap vermiyorsun? Sen de mi gidiyorsun? |
+| `N11_UNKNOWN_01..02` | — | Nefes ve yün üstünde demir tarak sürtmesi (ElevenLabs SFX). |
 
 ## Telefon repliklerinin ses kayıtları (ElevenLabs, 2026-12-13, model eleven_v4, 1 üretim)
 - Anne sesi `6aPWuEzqMuo2yGu0TqKS`: N01_MOTHER_01/03/04, N01_CHECK_01/03 (ton etiketleri: warm/tired/softly/sleepy/alarmed). N07_FAKE_01..03 aynı ses, `[eerie, flat/cold/hollow]` etiketleriyle.
