@@ -58,6 +58,20 @@ public class ScareDirector : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        NightEvents.NightStarted += Begin;
+        NightEvents.NightCompleted += OnNightCompleted;
+    }
+
+    private void OnDisable()
+    {
+        NightEvents.NightStarted -= Begin;
+        NightEvents.NightCompleted -= OnNightCompleted;
+    }
+
+    private void OnNightCompleted(NightData _) => Stop();
+
     /// <summary>Start a night: resets the clock and the fired-set and loads its events.</summary>
     public void Begin(NightData night)
     {

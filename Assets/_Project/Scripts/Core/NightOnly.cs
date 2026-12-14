@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Makes a scene object exist only during some nights (the house changes night by night).
-/// NightManager calls <see cref="Apply"/> once at the start of the night.
+/// NightManager calls <see cref="Apply"/> once at the start of the night (it may start inactive).
 /// </summary>
 public class NightOnly : MonoBehaviour
 {

@@ -9,8 +9,9 @@ public static class SaveSystem
 {
     public const string MenuScene = "MainMenu";
     public const string GameScene = "House_Blockout";
+    public const string NightIndexKey = "zemheri_night_index";
 
-    public static int NightIndex => PlayerPrefs.GetInt(NightManager.NightIndexKey, 0);
+    public static int NightIndex => PlayerPrefs.GetInt(NightIndexKey, 0);
 
     public static bool HasSave => NightIndex > 0 || GameFlags.Any();
 
@@ -21,5 +22,10 @@ public static class SaveSystem
         return numbers[Mathf.Clamp(NightIndex, 0, numbers.Length - 1)];
     }
 
-    public static void NewGame() => NightManager.ResetProgress();
+    public static void NewGame()
+    {
+        PlayerPrefs.DeleteKey(NightIndexKey);
+        GameFlags.ResetAll();
+        PlayerPrefs.Save();
+    }
 }

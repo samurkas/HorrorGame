@@ -44,6 +44,22 @@ public class ColdSystem : MonoBehaviour
     /// <summary>0 (dead) .. 1 (healthy). Drains in the yard and when freezing, regenerates by the fire.</summary>
     public float Health => _health;
 
+    private void OnEnable()
+    {
+        NightEvents.NightLoaded += OnNightLoaded;
+        if (NightEvents.CurrentNight != null) OnNightLoaded(NightEvents.CurrentNight);
+    }
+
+    private void OnDisable()
+    {
+        NightEvents.NightLoaded -= OnNightLoaded;
+    }
+
+    private void OnNightLoaded(NightData night)
+    {
+        if (night != null) ColdMultiplier = night.ColdMultiplier;
+    }
+
     private void Start() => _volumes = FindObjectsByType<IndoorVolume>();
 
     /// <summary>A comforting moment (a loved voice on the phone): warms the player and restores some health.</summary>

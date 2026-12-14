@@ -75,6 +75,7 @@ public class PlayerInputReader : MonoBehaviour
         _cancel.performed += OnCancel;
         _answer.performed += OnAnswer;
         _phone.performed += OnPhone;
+        NightEvents.GameplayEnabledChanged += OnGameplayEnabledChanged;
         _actions.FindActionMap("Player", true).Enable();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -87,8 +88,11 @@ public class PlayerInputReader : MonoBehaviour
         _cancel.performed -= OnCancel;
         _answer.performed -= OnAnswer;
         _phone.performed -= OnPhone;
+        NightEvents.GameplayEnabledChanged -= OnGameplayEnabledChanged;
         _actions.FindActionMap("Player", true).Disable();
     }
+
+    private void OnGameplayEnabledChanged(bool enabled) => GameplayEnabled = enabled;
 
     // Interact / Cancel are always forwarded: the note reader needs them while gameplay is locked.
     private void OnInteract(InputAction.CallbackContext _) => InteractPressed?.Invoke();

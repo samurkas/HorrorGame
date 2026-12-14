@@ -15,7 +15,6 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private HudMessages _hud;
     [SerializeField] private HandsRig _hands;
-    [SerializeField] private NightManager _night;
     [SerializeField] private ScareDirector _director;
     [SerializeField] private DoorVoiceSystem _doorVoice;
     [Tooltip("Outgoing call made while the door voice is calling (phoning the real mother).")]
@@ -222,6 +221,6 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         _current = null;
     }
 
-    private int NightNumber() => _night != null && _night.CurrentNight != null ? _night.CurrentNight.NightNumber : 0;
-    private float NightSeconds() => _night != null ? _night.NightSeconds : 0f;
+    private int NightNumber() => NightEvents.CurrentNight != null ? NightEvents.CurrentNight.NightNumber : 0;
+    private float NightSeconds() => NightEvents.NightSeconds;
 }

@@ -7,7 +7,6 @@ using UnityEngine;
 /// </summary>
 public class TutorialHints : MonoBehaviour
 {
-    [SerializeField] private NightManager _night;
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private HudMessages _hud;
     [SerializeField] private ColdSystem _cold;
@@ -16,16 +15,24 @@ public class TutorialHints : MonoBehaviour
     private float _playTime;
     private bool _active;
 
-    private bool _resolved;
+    private void OnEnable()
+    {
+        NightEvents.NightLoaded += OnNightLoaded;
+        if (NightEvents.CurrentNight != null) OnNightLoaded(NightEvents.CurrentNight);
+    }
+
+    private void OnDisable()
+    {
+        NightEvents.NightLoaded -= OnNightLoaded;
+    }
+
+    private void OnNightLoaded(NightData night)
+    {
+        _active = night != null && night.NightNumber == 1;
+    }
 
     private void Update()
     {
-        // NightManager picks the night in its own Start, so resolve lazily here
-        if (!_resolved && _night.CurrentNight != null)
-        {
-            _resolved = true;
-            _active = _night.CurrentNight.NightNumber == 1;
-        }
         if (!_active || !_input.GameplayEnabled) return;
         _playTime += Time.deltaTime;
 

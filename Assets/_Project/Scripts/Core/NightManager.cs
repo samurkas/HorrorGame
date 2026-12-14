@@ -4,22 +4,16 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Runs the night structure: picks the current night (saved in PlayerPrefs), applies its settings
-/// (storm, stove burn, cold), starts its scare events, shows the title card, and when the clock
+/// Runs the night structure: picks the current night (saved in PlayerPrefs), broadcasts its settings
+/// and lifecycle transitions through <see cref="NightEvents"/>, shows the title card, and when the clock
 /// runs out ends the night and moves on to the next one (the same house, changed by the data).
 /// </summary>
 public class NightManager : MonoBehaviour
 {
-    public const string NightIndexKey = "zemheri_night_index";
+    public const string NightIndexKey = SaveSystem.NightIndexKey;
 
     [SerializeField] private List<NightData> _nights = new List<NightData>();
-    [SerializeField] private ScareDirector _director;
-    [SerializeField] private Stove _stove;
-    [SerializeField] private ColdSystem _cold;
-    [SerializeField] private AmbientAudio _ambient;
     [SerializeField] private HudMessages _hud;
-    [SerializeField] private PlayerInputReader _input;
-    [SerializeField] private EndingController _ending;
     [SerializeField] private float _titleSeconds = 4f;
 
     private NightData _night;
@@ -37,47 +31,61 @@ public class NightManager : MonoBehaviour
     {
         int index = Mathf.Clamp(PlayerPrefs.GetInt(NightIndexKey, 0), 0, _nights.Count - 1);
         _night = _nights[index];
-        _stove.BurnMultiplier = _night.StoveBurnMultiplier;
-        _cold.ColdMultiplier = _night.ColdMultiplier;
+        // NightOnly objects may start inactive (Awake never runs on them), so find them directly.
         foreach (NightOnly n in FindObjectsByType<NightOnly>(FindObjectsInactive.Include)) n.Apply(_night.NightNumber);
-        _ambient.Storm = _night.StormStart;
         GameFlags.SnapshotNightStart();
         PlaytestLog.Write("night_start", _night.NightNumber, 0f);
+        NightEvents.PublishNightLoaded(_night);
         StartCoroutine(Intro());
+    }
+
+    private void OnDestroy()
+    {
+        NightEvents.ClearState();
     }
 
     private IEnumerator Intro()
     {
-        _input.GameplayEnabled = false;
+        NightEvents.PublishGameplayEnabled(false);
         _hud.SetFade(1f);
         _hud.SetCard(_night.Title, _night.Subtitle);
         yield return new WaitForSeconds(_titleSeconds);
         _hud.SetCard(string.Empty, string.Empty);
         yield return _hud.FadeTo(0f, 2f);
-        _input.GameplayEnabled = true;
-        _director.Begin(_night);
-        if (!string.IsNullOrEmpty(_night.ObjectiveHint)) _hud.ShowSubtitle(_night.ObjectiveHint, 8f);
+        NightEvents.PublishGameplayEnabled(true);
         _clock = 0f;
         _running = true;
+        NightEvents.PublishNightStarted(_night);
+        if (!string.IsNullOrEmpty(_night.ObjectiveHint)) _hud.ShowSubtitle(_night.ObjectiveHint, 8f);
     }
 
     private void Update()
     {
         if (!_running) return;
         _clock += Time.deltaTime;
-        _ambient.Storm = Mathf.Lerp(_night.StormStart, _night.StormEnd, NightProgress);
+        float progress = NightProgress;
+        float storm = Mathf.Lerp(_night.StormStart, _night.StormEnd, progress);
+        NightEvents.PublishTick(_clock, progress, storm);
         if (_clock >= _night.DurationSeconds)
         {
             _running = false;
-            if (MissingFlag()) { PlaytestLog.Write("night_failed_missing_objective", _night.NightNumber, _clock); if (_ending != null) _ending.Trigger(_night.FailTitle, _night.FailBody); }
-            else StartCoroutine(CompleteNight());
+            NightEvents.SetRunning(false);
+            if (MissingFlag())
+            {
+                PlaytestLog.Write("night_failed_missing_objective", _night.NightNumber, _clock);
+                NightEvents.PublishNightFailed(_night.FailTitle, _night.FailBody);
+            }
+            else
+            {
+                StartCoroutine(CompleteNight());
+            }
         }
     }
 
     private IEnumerator CompleteNight()
     {
-        _director.Stop();
-        _input.GameplayEnabled = false;
+        NightEvents.PublishNightCompleted(_night);
+        NightEvents.PublishGameplayEnabled(false);
         yield return _hud.FadeTo(1f, 2.5f);
 
         int index = PlayerPrefs.GetInt(NightIndexKey, 0);
@@ -99,10 +107,5 @@ public class NightManager : MonoBehaviour
     }
 
     /// <summary>Editor / debug helper: back to the first night.</summary>
-    public static void ResetProgress()
-    {
-        PlayerPrefs.DeleteKey(NightIndexKey);
-        GameFlags.ResetAll();
-        PlayerPrefs.Save();
-    }
+    public static void ResetProgress() => SaveSystem.NewGame();
 }

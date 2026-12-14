@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -119,14 +119,14 @@ public static class Phase6Builder
 
         // ---------- Components ----------
         PhoneSystem phone = BuildLandline();
-        P(phone, "_input", input); P(phone, "_hud", messages); P(phone, "_hands", hands); P(phone, "_night", nights);
+        P(phone, "_input", input); P(phone, "_hud", messages); P(phone, "_hands", hands);
         P(phone, "_director", director); P(phone, "_doorVoice", doorVoice); P(phone, "_checkCall", check);
         P(phone, "_ringAsset", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/phone_ring.mp3"));
         P(phone, "_handset", phone.transform.parent.Find("Handset"));
         P(director, "_phone", phone);
 
         TensionDirector tension = horror.AddComponent<TensionDirector>();
-        P(tension, "_night", nights); P(tension, "_director", director); P(tension, "_cold", cold); P(tension, "_stove", stove);
+        P(tension, "_director", director); P(tension, "_cold", cold); P(tension, "_stove", stove);
         P(tension, "_flashlight", flash); P(tension, "_hands", hands); P(tension, "_doorVoice", doorVoice); P(tension, "_phone", phone);
         P(tension, "_input", input);
 
@@ -175,7 +175,7 @@ public static class Phase6Builder
         }
 
         PhoneUI ui = panel.GetComponent<PhoneUI>();
-        P(ui, "_phone", phone); P(ui, "_night", nights); P(ui, "_group", panel.GetComponent<CanvasGroup>());
+        P(ui, "_phone", phone); P(ui, "_group", panel.GetComponent<CanvasGroup>());
         P(ui, "_clock", clock); P(ui, "_title", title); P(ui, "_status", status);
         SerializedObject so = new SerializedObject(ui);
         SerializedProperty arr = so.FindProperty("_bars");

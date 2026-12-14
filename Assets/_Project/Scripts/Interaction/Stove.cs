@@ -62,6 +62,22 @@ public class Stove : MonoBehaviour, IInteractable
         }
     }
 
+    private void OnEnable()
+    {
+        NightEvents.NightLoaded += OnNightLoaded;
+        if (NightEvents.CurrentNight != null) OnNightLoaded(NightEvents.CurrentNight);
+    }
+
+    private void OnDisable()
+    {
+        NightEvents.NightLoaded -= OnNightLoaded;
+    }
+
+    private void OnNightLoaded(NightData night)
+    {
+        if (night != null) BurnMultiplier = night.StoveBurnMultiplier;
+    }
+
     public string GetPrompt()
     {
         if (_fuel > 0.95f) return _fullPrompt;
@@ -84,14 +100,8 @@ public class Stove : MonoBehaviour, IInteractable
     /// <summary>Used by hints: prompt when the player has no wood.</summary>
     public string NeedWoodPrompt => _needWoodPrompt;
 
-    private NightManager _nightManager;
-
     // The fire only burns down once the night clock runs (not during the title card).
-    private bool NightRunning()
-    {
-        if (_nightManager == null) _nightManager = FindAnyObjectByType<NightManager>();
-        return _nightManager == null || _nightManager.IsRunning;
-    }
+    private static bool NightRunning() => NightEvents.CurrentNight == null || NightEvents.IsRunning;
 
     private void Update()
     {

@@ -13,7 +13,6 @@ public class TensionDirector : MonoBehaviour
     public enum Phase { Build, Peak, Relax }
 
     [Header("Systems")]
-    [SerializeField] private NightManager _night;
     [SerializeField] private ScareDirector _director;
     [SerializeField] private ColdSystem _cold;
     [SerializeField] private Stove _stove;
@@ -77,14 +76,16 @@ public class TensionDirector : MonoBehaviour
         if (e == _poolPick)
         {
             _poolPick = null;
-            PlaytestLog.Write("tension_event", _night.CurrentNight.NightNumber, _night.NightSeconds, e.Id + " tension=" + _tension.ToString("0.00"));
+            NightData night = NightEvents.CurrentNight;
+            PlaytestLog.Write("tension_event", night != null ? night.NightNumber : 0, NightEvents.NightSeconds, e.Id + " tension=" + _tension.ToString("0.00"));
         }
     }
 
     private void Update()
     {
-        if (_night.CurrentNight == null) return;
-        if (_pool == null) { _pool = _night.CurrentNight.AmbientPool; ScheduleNext(); }
+        NightData night = NightEvents.CurrentNight;
+        if (night == null) return;
+        if (_pool == null) { _pool = night.AmbientPool; ScheduleNext(); }
 
         UpdateTension();
         UpdateHeartbeat();
@@ -117,14 +118,16 @@ public class TensionDirector : MonoBehaviour
 
     private void ScheduleNext()
     {
-        float pace = Mathf.Max(0.05f, _night.CurrentNight.TensionPace);
+        NightData night = NightEvents.CurrentNight;
+        float pace = Mathf.Max(0.05f, night != null ? night.TensionPace : 1f);
         _nextAt = _baseInterval / pace * Mathf.Lerp(0.6f, 1.2f, _tension) * Random.Range(0.75f, 1.25f);
         _calm = 0f;
     }
 
     private void TryPlayPoolEvent()
     {
-        if (_pool == null || _pool.Count == 0 || _night.CurrentNight.TensionPace <= 0f) { ScheduleNext(); return; }
+        NightData night = NightEvents.CurrentNight;
+        if (_pool == null || _pool.Count == 0 || night == null || night.TensionPace <= 0f) { ScheduleNext(); return; }
 
         _candidates.Clear();
         float total = 0f;
@@ -153,8 +156,8 @@ public class TensionDirector : MonoBehaviour
 
     private void UpdateTension()
     {
-        NightData night = _night.CurrentNight;
-        float storm = Mathf.Lerp(night.StormStart, night.StormEnd, _night.NightProgress);
+        NightData night = NightEvents.CurrentNight;
+        float storm = Mathf.Lerp(night.StormStart, night.StormEnd, NightEvents.NightProgress);
         float t = 0.25f * _cold.Coldness
                 + (_stove != null && !_stove.IsLit ? 0.2f : 0f)
                 + (_cold.IsOutdoors ? 0.25f : 0f)

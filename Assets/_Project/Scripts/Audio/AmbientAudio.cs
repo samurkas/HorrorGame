@@ -31,6 +31,26 @@ public class AmbientAudio : MonoBehaviour
         _source.Play();
     }
 
+    private void OnEnable()
+    {
+        NightEvents.NightLoaded += OnNightLoaded;
+        NightEvents.StormUpdated += OnStormUpdated;
+        if (NightEvents.CurrentNight != null) Storm = NightEvents.Storm;
+    }
+
+    private void OnDisable()
+    {
+        NightEvents.NightLoaded -= OnNightLoaded;
+        NightEvents.StormUpdated -= OnStormUpdated;
+    }
+
+    private void OnNightLoaded(NightData night)
+    {
+        if (night != null) Storm = night.StormStart;
+    }
+
+    private void OnStormUpdated(float progress, float storm) => Storm = storm;
+
     private void Update()
     {
         float target = Mathf.Lerp(_minVolume, _maxVolume, Mathf.Clamp01(Storm));

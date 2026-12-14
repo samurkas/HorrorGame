@@ -21,20 +21,23 @@ public class EndingController : MonoBehaviour
     private void OnEnable()
     {
         if (_cold != null) _cold.OnFrozen += OnFrozen;
+        NightEvents.NightFailed += OnNightFailed;
     }
 
     private void OnDisable()
     {
         if (_cold != null) _cold.OnFrozen -= OnFrozen;
+        NightEvents.NightFailed -= OnNightFailed;
     }
 
     private void OnFrozen() => Trigger(_frozenTitle, _frozenBody);
+    private void OnNightFailed(string title, string body) => Trigger(title, body);
 
     public void Trigger(string title, string body, bool resetProgress = false)
     {
         if (_running) return;
-        NightManager nm = FindAnyObjectByType<NightManager>();
-        PlaytestLog.Write("ending", nm != null && nm.CurrentNight != null ? nm.CurrentNight.NightNumber : 0, nm != null ? nm.NightSeconds : 0f, title);
+        NightData night = NightEvents.CurrentNight;
+        PlaytestLog.Write("ending", night != null ? night.NightNumber : 0, NightEvents.NightSeconds, title);
         _running = true;
         StartCoroutine(Run(title, body, resetProgress));
     }
@@ -45,7 +48,7 @@ public class EndingController : MonoBehaviour
         if (_director != null) _director.Stop();
         yield return _hud.FadeTo(1f, 1.6f);
         yield return _hud.ShowCard(title, body, _cardSeconds);
-        if (resetProgress) NightManager.ResetProgress();
+        if (resetProgress) SaveSystem.NewGame();
         else GameFlags.RestoreNightStart();   // retrying the night: undo what this attempt changed
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }

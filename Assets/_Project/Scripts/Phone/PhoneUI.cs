@@ -9,7 +9,6 @@ using UnityEngine.UI;
 public class PhoneUI : MonoBehaviour
 {
     [SerializeField] private PhoneSystem _phone;
-    [SerializeField] private NightManager _night;
     [SerializeField] private CanvasGroup _group;
     [SerializeField] private TMP_Text _clock;
     [SerializeField] private TMP_Text _title;
@@ -26,7 +25,7 @@ public class PhoneUI : MonoBehaviour
         if (_group.alpha <= 0.01f) return;
 
         // Night runs 23:00 -> 06:00 (the wall clock puzzle's 03:00 falls at 57 % of Night 1).
-        float hours = 23f + _night.NightProgress * 7f;
+        float hours = 23f + NightEvents.NightProgress * 7f;
         int h = Mathf.FloorToInt(hours) % 24;
         int m = Mathf.FloorToInt((hours - Mathf.Floor(hours)) * 60f);
         _clock.text = h.ToString("00") + ":" + m.ToString("00");

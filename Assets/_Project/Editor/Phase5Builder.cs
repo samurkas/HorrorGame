@@ -1,4 +1,4 @@
-using UnityEditor;
+﻿using UnityEditor;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,7 +27,6 @@ public static class Phase5Builder
         TutorialHints old = horror.GetComponent<TutorialHints>();
         if (old != null) Object.DestroyImmediate(old);
         TutorialHints hints = horror.AddComponent<TutorialHints>();
-        P(hints, "_night", horror.GetComponent<NightManager>());
         P(hints, "_input", player.GetComponent<PlayerInputReader>());
         P(hints, "_hud", hud.GetComponent<HudMessages>());
         P(hints, "_cold", player.GetComponent<ColdSystem>());
