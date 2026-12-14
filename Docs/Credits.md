@@ -23,6 +23,22 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | wooden_crate_02 (model, 1K PBR) | https://polyhaven.com/a/wooden_crate_02 | CC0 | Assets/ThirdParty/PolyHaven/wooden_crate_02/ | Hayır |
 | wooden_bucket_01 (model, 1K PBR) | https://polyhaven.com/a/wooden_bucket_01 | CC0 | Assets/ThirdParty/PolyHaven/wooden_bucket_01/ | Hayır |
 | wicker_basket_01 (model, 1K PBR) | https://polyhaven.com/a/wicker_basket_01 | CC0 | Assets/ThirdParty/PolyHaven/wicker_basket_01/ | Hayır |
+| Fabric Pattern 07 (2K PBR) | https://polyhaven.com/a/fabric_pattern_07 | CC0 | Assets/ThirdParty/PolyHaven/fabric_pattern_07/ | Hayır |
+| Rusty Metal 02 (2K PBR) | https://polyhaven.com/a/rusty_metal_02 | CC0 | Assets/ThirdParty/PolyHaven/rusty_metal_02/ | Hayır |
+| Bark Brown 02 (2K PBR) | https://polyhaven.com/a/bark_brown_02 | CC0 | Assets/ThirdParty/PolyHaven/bark_brown_02/ | Hayır |
+| Stone Wall (2K PBR) | https://polyhaven.com/a/stone_wall | CC0 | Assets/ThirdParty/PolyHaven/stone_wall/ | Hayır |
+| Plaster Grey 04 (2K PBR) | https://polyhaven.com/a/plaster_grey_04 | CC0 | Assets/ThirdParty/PolyHaven/plaster_grey_04/ | Hayır |
+| Dikhololo Night (HDRI, 2K EXR) | https://polyhaven.com/a/dikhololo_night | CC0 | Assets/ThirdParty/PolyHaven/HDRI/ | Hayır |
+| Fabric026 (2K PBR) | https://ambientcg.com/view?id=Fabric026 | CC0 | Assets/ThirdParty/AmbientCG/Fabric026/ | Hayır |
+| Fabric030 (2K PBR) | https://ambientcg.com/view?id=Fabric030 | CC0 | Assets/ThirdParty/AmbientCG/Fabric030/ | Hayır |
+| Fabric048 (2K PBR) | https://ambientcg.com/view?id=Fabric048 | CC0 | Assets/ThirdParty/AmbientCG/Fabric048/ | Hayır |
+| Metal046A (2K PBR) | https://ambientcg.com/view?id=Metal046A | CC0 | Assets/ThirdParty/AmbientCG/Metal046A/ | Hayır |
+| Metal040 (2K PBR) | https://ambientcg.com/view?id=Metal040 | CC0 | Assets/ThirdParty/AmbientCG/Metal040/ | Hayır |
+| Rock035 (2K PBR) | https://ambientcg.com/view?id=Rock035 | CC0 | Assets/ThirdParty/AmbientCG/Rock035/ | Hayır |
+| Paper004 (2K PBR) | https://ambientcg.com/view?id=Paper004 | CC0 | Assets/ThirdParty/AmbientCG/Paper004/ | Hayır |
+| Leaking004 (2K PBR) | https://ambientcg.com/view?id=Leaking004 | CC0 | Assets/ThirdParty/AmbientCG/Leaking004/ | Hayır |
+| Ice003 (2K PBR) | https://ambientcg.com/view?id=Ice003 | CC0 | Assets/ThirdParty/AmbientCG/Ice003/ | Hayır |
+| Cormorant Garamond (font, variable TTF) | https://fonts.google.com/specimen/Cormorant+Garamond | SIL OFL 1.1 (OFL.txt dahil) | Assets/ThirdParty/GoogleFonts/CormorantGaramond/ | Hayır |
 | wooden_broom (model, 1K PBR) | https://polyhaven.com/a/wooden_broom | CC0 | Assets/ThirdParty/PolyHaven/wooden_broom/ | Hayır |
 | wooden_axe (model, 1K PBR) | https://polyhaven.com/a/wooden_axe | CC0 | Assets/ThirdParty/PolyHaven/wooden_axe/ | Hayır |
 | wooden_ladder (model, 1K PBR) | https://polyhaven.com/a/wooden_ladder | CC0 | Assets/ThirdParty/PolyHaven/wooden_ladder/ | Hayır |
