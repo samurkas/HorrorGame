@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 /// <summary>Which built-in placeholder sound a scare action plays when no AudioClip is assigned.</summary>
@@ -19,6 +20,7 @@ public enum ProceduralSound
 /// All generated AudioClips are cached by deterministic key so repeated calls (such as door knocks)
 /// never leak native AudioClip allocations.
 /// </summary>
+[NoAutoStaticsCleanup]
 public static class ProceduralAudio
 {
     private const int Rate = 44100;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -7,6 +8,7 @@ using UnityEngine.Audio;
 /// (Sfx / Voice / Ambience) both through exposed mixer parameters (when available) and as a fallback
 /// gain tracker so separate audio sliders work immediately without rebuilding the mixer asset.
 /// </summary>
+[NoAutoStaticsCleanup]
 public static class AudioRouting
 {
     public enum Bus { Sfx, Voice, Ambience }

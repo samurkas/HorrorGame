@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 /// <summary>
@@ -12,6 +13,7 @@ using UnityEngine;
 /// causes frame hitches on PC or Android storage. Enabled by default in development/editor builds and
 /// optionally toggleable in release builds via <see cref="Enabled"/>.
 /// </summary>
+[NoAutoStaticsCleanup]
 public static class PlaytestLog
 {
     private const string FileName = "playtest_log.csv";

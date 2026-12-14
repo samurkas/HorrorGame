@@ -80,7 +80,7 @@ public static class Phase5Builder
             LODGroup lod = t.AddComponent<LODGroup>();
             lod.SetLODs(new[] { new LOD(0.04f, new Renderer[] { mr }) });
             lod.RecalculateBounds();
-            GameObjectUtility.SetStaticEditorFlags(t, StaticEditorFlags.OccludeeStatic | StaticEditorFlags.BatchingStatic);
+            GameObjectUtility.SetStaticEditorFlags(t, StaticEditorFlags.BatchingStatic);
         }
 
         // A few far-off village windows glowing through the fog.

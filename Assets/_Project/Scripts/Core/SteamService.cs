@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 /// <summary>
@@ -8,6 +9,7 @@ using UnityEngine;
 /// Achievement ids: NIGHT_1, NIGHT_3, NIGHT_7, NIGHT_11, ENDING_GOOD, ENDING_DENIZ, ENDING_YUSUF,
 /// ENDING_COMB, ENDING_DOOR, ENDING_FROZEN, ALL_CARDS, SILENT_HOUSE, MOTHER_CHECK, ALL_TAPES.
 /// </summary>
+[NoAutoStaticsCleanup]
 public class SteamService : MonoBehaviour
 {
     [Tooltip("Assigned Steam AppID (leave 0 until Steamworks AppID is issued).")]

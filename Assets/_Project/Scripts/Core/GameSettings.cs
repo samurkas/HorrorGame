@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Rendering;
@@ -9,6 +10,7 @@ using UnityEngine.Rendering.Universal;
 /// look sensitivity, text & voice language). Safe with domain reload disabled. Call <see cref="Apply"/>
 /// once per scene start.
 /// </summary>
+[NoAutoStaticsCleanup]
 public static class GameSettings
 {
     private const string VolumeKey = "zemheri_volume";

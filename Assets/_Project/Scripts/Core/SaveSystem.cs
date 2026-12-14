@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 /// <summary>
@@ -9,6 +10,7 @@ using UnityEngine;
 /// (unlocked endings + collected Village Cards) so starting a new game preserves player achievements
 /// and collection history. Uses atomic write-then-replace and migrates legacy PlayerPrefs saves.
 /// </summary>
+[NoAutoStaticsCleanup]
 public static class SaveSystem
 {
     public const string MenuScene = "MainMenu";

@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 /// <summary>
@@ -6,6 +7,7 @@ using UnityEngine;
 /// Decouples NightManager from gameplay systems (stove, cold, ambient audio, scare director,
 /// endings, input, phone, tension, tutorials, night-only props) so neither side holds direct references.
 /// </summary>
+[NoAutoStaticsCleanup]
 public static class NightEvents
 {
     /// <summary>Currently active night data (null before NightManager initializes).</summary>
