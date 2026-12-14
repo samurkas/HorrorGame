@@ -103,9 +103,11 @@ public class ColdSystem : MonoBehaviour
         return true;
     }
 
+    private static bool NightRunning() => NightEvents.CurrentNight == null || NightEvents.IsRunning;
+
     private void Update()
     {
-        if (_frozen) return;
+        if (_frozen || !NightRunning()) return;
         float dt = Time.deltaTime;
         _outdoors = ComputeOutdoors();
 

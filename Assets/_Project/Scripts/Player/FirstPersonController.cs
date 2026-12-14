@@ -40,6 +40,7 @@ public class FirstPersonController : MonoBehaviour
     private Vector3 _bobOffset;
     private CinemachineCamera _vcam;
     private float _baseFov;
+    private Vector3 _cameraBaseLocalPos;
 
     private bool _reducedMotion;
 
@@ -51,6 +52,7 @@ public class FirstPersonController : MonoBehaviour
         _cc = GetComponent<CharacterController>();
         _cc.height = _standHeight;
         _cc.center = new Vector3(0f, _standHeight * 0.5f, 0f);
+        if (_cameraRoot != null) _cameraBaseLocalPos = _cameraRoot.localPosition;
         _vcam = GetComponentInChildren<CinemachineCamera>();
         if (_vcam != null) _baseFov = _vcam.Lens.FieldOfView;
         ApplySettings();
@@ -85,8 +87,7 @@ public class FirstPersonController : MonoBehaviour
 
         if (_cameraRoot != null)
         {
-            Vector3 p = _cameraRoot.localPosition;
-            p.y = _cc.height - _eyeOffsetFromTop;
+            Vector3 p = new Vector3(_cameraBaseLocalPos.x, _cc.height - _eyeOffsetFromTop, _cameraBaseLocalPos.z);
             _cameraRoot.localPosition = p + _bobOffset;
         }
     }

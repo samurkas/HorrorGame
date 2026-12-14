@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Handles the end of a run: black fade, a title card, then the night restarts.
-/// (Final endings from the story bible arrive in Phase 3; this covers the death endings so far.)
+/// Handles the end of a run: black fade, a title card, then returns to the main menu on final
+/// endings (resetProgress = true) or reloads the current night on death/retry endings.
 /// </summary>
 public class EndingController : MonoBehaviour
 {
@@ -42,6 +42,7 @@ public class EndingController : MonoBehaviour
     {
         if (_running) return;
         NightData night = NightEvents.CurrentNight;
+        NightEvents.SetRunning(false);
         SaveSystem.RecordEnding(title);
         PlaytestLog.Write("ending", night != null ? night.NightNumber : 0, NightEvents.NightSeconds, title);
         _running = true;
@@ -54,8 +55,15 @@ public class EndingController : MonoBehaviour
         if (_director != null) _director.Stop();
         yield return _hud.FadeTo(1f, 1.6f);
         yield return _hud.ShowCard(title, body, _cardSeconds);
-        if (resetProgress) SaveSystem.NewGame();
-        else GameFlags.RestoreNightStart();   // retrying the night: undo what this attempt changed
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (resetProgress)
+        {
+            SaveSystem.NewGame();
+            SceneManager.LoadScene(SaveSystem.MenuScene);
+        }
+        else
+        {
+            GameFlags.RestoreNightStart();   // retrying the night: undo what this attempt changed
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
     }
 }

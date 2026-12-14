@@ -40,8 +40,26 @@ public class InterrogationSystem : MonoBehaviour
         if (_panel != null) _panel.SetActive(false);
     }
 
-    private void OnEnable() => _input.InteractPressed += OnConfirm;
-    private void OnDisable() => _input.InteractPressed -= OnConfirm;
+    private void OnEnable()
+    {
+        if (_input == null) return;
+        _input.InteractPressed += OnConfirm;
+        _input.UiSubmitPressed += OnConfirm;
+        _input.UiNavigate += OnUiNavigate;
+    }
+
+    private void OnDisable()
+    {
+        if (_input == null) return;
+        _input.InteractPressed -= OnConfirm;
+        _input.UiSubmitPressed -= OnConfirm;
+        _input.UiNavigate -= OnUiNavigate;
+        if (_active)
+        {
+            _active = false;
+            _input.PopLock("interrogation");
+        }
+    }
 
     public void Begin()
     {
@@ -49,6 +67,7 @@ public class InterrogationSystem : MonoBehaviour
         _active = true;
         _questionIndex = 0;
         _failedLater = false;
+        NightEvents.SetRunning(false);
         _input.PushLock("interrogation");
         if (_director != null) _director.Stop();
         _panel.SetActive(true);
@@ -123,15 +142,26 @@ public class InterrogationSystem : MonoBehaviour
         }
     }
 
+    private void OnUiNavigate(Vector2Int dir)
+    {
+        if (!_active || !_awaitingAnswer || dir.y == 0) return;
+        StepSelection(dir.y < 0 ? 1 : -1);
+    }
+
+    private void StepSelection(int step)
+    {
+        InterrogationQuestion q = _data.Questions[_questionIndex];
+        _selection = FirstAvailable(q, _selection + step, step);
+        Refresh();
+    }
+
     private void Update()
     {
         if (!_active || !_awaitingAnswer) return;
         float y = _input.MoveRaw.y;
         if (Mathf.Abs(y) < 0.6f || Time.unscaledTime - _lastNavTime < 0.25f) return;
         _lastNavTime = Time.unscaledTime;
-        InterrogationQuestion q = _data.Questions[_questionIndex];
-        _selection = FirstAvailable(q, _selection + (y < 0f ? 1 : -1), y < 0f ? 1 : -1);
-        Refresh();
+        StepSelection(y < 0f ? 1 : -1);
     }
 
     private void OnConfirm()

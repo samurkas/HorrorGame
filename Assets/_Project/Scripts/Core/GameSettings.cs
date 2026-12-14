@@ -179,7 +179,7 @@ public static class GameSettings
     public static void ApplyBrightness()
     {
         float ev = Brightness;
-        Volume[] volumes = UnityEngine.Object.FindObjectsByType<Volume>(FindObjectsSortMode.None);
+        Volume[] volumes = UnityEngine.Object.FindObjectsByType<Volume>();
         for (int i = 0; i < volumes.Length; i++)
         {
             Volume vol = volumes[i];

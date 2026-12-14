@@ -93,18 +93,27 @@ public class DoorVoiceSystem : MonoBehaviour
         if (_routine != null) StopCoroutine(_routine);
         _voiceSource.Stop();
         if (_hud != null) _hud.ShowSubtitle(_data.AnsweredSubtitle, 4f, true);
-        StartCoroutine(Aftermath());
+        _routine = StartCoroutine(Aftermath());
     }
 
     private IEnumerator Aftermath()
     {
-        _voiceSource.PlayOneShot(ProceduralAudio.Knock(5, 0.28f));
+        const int angryKnocks = 5;
+        const float knockInterval = 0.28f;
+        float knockBeat = angryKnocks * knockInterval + 1.2f;
+
+        _voiceSource.PlayOneShot(ProceduralAudio.Knock(angryKnocks, knockInterval));
         if (_hands != null) _hands.SetFearSource("door_voice", _data.FearOnAnswer);
         if (_data.OnAnswer != null && _director != null) _director.Fire(_data.OnAnswer);
-        yield return new WaitForSeconds(_data.FearSeconds);
-        if (_hands != null) _hands.SetFearSource("door_voice", 0f);
+
+        // End the active door encounter once the violent knocking stops, while letting fear linger.
+        yield return new WaitForSeconds(Mathf.Min(knockBeat, _data.FearSeconds));
         _state = State.Resolved;
         NightEvents.SetDoorEncounterState(false, true);
+
+        float remainingFear = _data.FearSeconds - knockBeat;
+        if (remainingFear > 0f) yield return new WaitForSeconds(remainingFear);
+        if (_hands != null) _hands.SetFearSource("door_voice", 0f);
     }
 
     private void OnDoorTouched(Door door)
@@ -113,6 +122,7 @@ public class DoorVoiceSystem : MonoBehaviour
         // The player reached for the handle while the voice was still there.
         if (_routine != null) StopCoroutine(_routine);
         _voiceSource.Stop();
+        if (_hands != null) _hands.SetFearSource("door_voice", 0f);
         _state = State.Resolved;
         NightEvents.SetDoorEncounterState(false, true);
         SteamService.Unlock("ENDING_DOOR");

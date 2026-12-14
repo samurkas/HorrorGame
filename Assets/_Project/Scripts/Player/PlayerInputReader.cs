@@ -57,6 +57,8 @@ public class PlayerInputReader : MonoBehaviour
     // Virtual touch overrides (driven by TouchControlsUI on mobile / touch devices).
     private Vector2 _touchMove;
     private Vector2 _touchLookDelta;
+    private Vector2 _frameTouchLookDelta;
+    private int _touchLookLatchedFrame = -1;
     private bool _touchSprint;
     private bool _touchCrouch;
 
@@ -143,11 +145,15 @@ public class PlayerInputReader : MonoBehaviour
     {
         get
         {
-            if (!GameplayEnabled)
+            if (_touchLookLatchedFrame != Time.frameCount)
             {
+                _touchLookLatchedFrame = Time.frameCount;
+                _frameTouchLookDelta = _touchLookDelta;
                 _touchLookDelta = Vector2.zero;
-                return Vector2.zero;
             }
+
+            if (!GameplayEnabled)
+                return Vector2.zero;
 
             Vector2 delta = Vector2.zero;
             if (_look != null)
@@ -160,11 +166,8 @@ public class PlayerInputReader : MonoBehaviour
                     : raw * (_mouseSensitivity * _sensitivity);
             }
 
-            if (_touchLookDelta.sqrMagnitude > 0f)
-            {
-                delta += _touchLookDelta * _sensitivity;
-                _touchLookDelta = Vector2.zero;
-            }
+            if (_frameTouchLookDelta.sqrMagnitude > 0f)
+                delta += _frameTouchLookDelta * _sensitivity;
 
             if (_invertY) delta.y = -delta.y;
             return delta;

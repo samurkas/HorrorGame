@@ -44,6 +44,7 @@ public class OutdoorStalker : MonoBehaviour
     private AudioClip _scratchClip;
     private float _openDoorCheckTimer;
     private bool _pendingDoorCheck;
+    private Door _yardDoor;
 
     public bool IsVisible => _active;
 
@@ -52,13 +53,11 @@ public class OutdoorStalker : MonoBehaviour
         _cam = Camera.main;
         if (_figure != null) _figure.gameObject.SetActive(false);
         if (_flashlight == null && _player != null) _flashlight = _player.GetComponentInChildren<Flashlight>(true);
-        if (_frontDoor == null)
+        Door[] doors = FindObjectsByType<Door>();
+        for (int i = 0; i < doors.Length; i++)
         {
-            Door[] doors = FindObjectsByType<Door>();
-            for (int i = 0; i < doors.Length; i++)
-            {
-                if (doors[i].name == "Door_Front") { _frontDoor = doors[i]; break; }
-            }
+            if (_frontDoor == null && doors[i].name == "Door_Front") _frontDoor = doors[i];
+            if (_yardDoor == null && doors[i].name == "Door_Yard") _yardDoor = doors[i];
         }
         _sfx = gameObject.AddComponent<AudioSource>();
         _sfx.playOnAwake = false;
@@ -68,6 +67,9 @@ public class OutdoorStalker : MonoBehaviour
         _scratchClip = ProceduralAudio.Scratch();
     }
 
+    private bool HasOpenExteriorDoor() =>
+        (_frontDoor != null && _frontDoor.IsOpen) || (_yardDoor != null && _yardDoor.IsOpen);
+
     private void Update()
     {
         if (_cooldown > 0f) _cooldown -= Time.deltaTime;
@@ -76,7 +78,7 @@ public class OutdoorStalker : MonoBehaviour
         if (_pendingDoorCheck)
         {
             _openDoorCheckTimer -= Time.deltaTime;
-            if (_frontDoor == null || !_frontDoor.IsOpen)
+            if (!HasOpenExteriorDoor())
             {
                 _pendingDoorCheck = false;
             }
@@ -92,7 +94,7 @@ public class OutdoorStalker : MonoBehaviour
             _outdoorTime = 0f;
             if (_active)
             {
-                bool doorLeftOpen = _frontDoor != null && _frontDoor.IsOpen;
+                bool doorLeftOpen = HasOpenExteriorDoor();
                 Vanish();
                 if (doorLeftOpen)
                 {
@@ -198,7 +200,7 @@ public class OutdoorStalker : MonoBehaviour
 
     private void TriggerOpenDoorWarning()
     {
-        if (_frontDoor == null || !_frontDoor.IsOpen) return;
+        if (!HasOpenExteriorDoor()) return;
         if (_sfx != null && _scratchClip != null) _sfx.PlayOneShot(_scratchClip, 0.85f);
         if (_cold != null) _cold.ApplyColdShock(0.10f, 0f);
         if (_tension != null) _tension.AddFright(0.3f);

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Runtime light and exterior-visibility budget manager. Smoothly disables distant secondary realtime
@@ -27,8 +28,19 @@ public class RoomLightBudget : MonoBehaviour
     private bool _sprucesHidden;
     private float _timer;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Bootstrap()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void RegisterSceneHook()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        EnsureInScene();
+    }
+
+    private static void EnsureInScene()
     {
         ColdSystem cold = FindAnyObjectByType<ColdSystem>();
         if (cold == null) return;
@@ -42,7 +54,7 @@ public class RoomLightBudget : MonoBehaviour
         _cold = FindAnyObjectByType<ColdSystem>();
         if (_cold != null) _player = _cold.transform;
 
-        Light[] allLights = FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Light[] allLights = FindObjectsByType<Light>(FindObjectsInactive.Include);
         for (int i = 0; i < allLights.Length; i++)
         {
             Light l = allLights[i];

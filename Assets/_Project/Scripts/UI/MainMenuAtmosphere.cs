@@ -103,6 +103,7 @@ public class MainMenuAtmosphere : MonoBehaviour
         vel.enabled = true;
         vel.x = new ParticleSystem.MinMaxCurve(-0.9f, -0.35f);
         vel.y = new ParticleSystem.MinMaxCurve(-1.2f, -0.6f);
+        vel.z = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
 
         var rend = ps.GetComponent<ParticleSystemRenderer>();
         Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Particles/Standard Unlit");

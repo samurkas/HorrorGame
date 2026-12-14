@@ -82,7 +82,7 @@ public class NightManager : MonoBehaviour
 
     private void Update()
     {
-        if (!_running) return;
+        if (!_running || !NightEvents.IsRunning) return;
         _clock += Time.deltaTime;
         float progress = NightProgress;
         float storm = _overtime ? 1f : Mathf.Lerp(_night.StormStart, _night.StormEnd, progress);
