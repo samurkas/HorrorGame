@@ -1278,6 +1278,162 @@ MonoBehaviour:
     m_Localized: "Kap\u0131da biri var. ASLA a\xE7ma. Sessiz kal ya da oldu\u011Fun yerden R ile cevap ver"
     m_Metadata:
       m_Items: []
+  - m_Id: 328829380845568
+    m_Localized: "Ocak ba\u015F\u0131nda \u015Fafa\u011F\u0131 bekle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205696
+    m_Localized: "\u0130\u015F tamam. Oca\u011F\u0131 yan\u0131k tutup \u015Fafa\u011F\u0131 bekleyebilirsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205697
+    m_Localized: "Tipi eve dayan\u0131yor. Ocak s\xF6nmeden i\u015Fi bitir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205698
+    m_Localized: "Dondurucu bir hava g\xF6\u011Fs\xFCne \xE7arpar. I\u015F\u0131\u011F\u0131n s\xF6ner."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205699
+    m_Localized: "A\xE7\u0131k kap\u0131 pervaz\u0131nda bir \u015Fey t\u0131rmal\u0131yor. Kap\u0131y\u0131 kapat!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205700
+    m_Localized: Seslendirme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205701
+    m_Localized: "T\xFCrk\xE7e Ses + Altyaz\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205702
+    m_Localized: Metin Dili (Yedek TR)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205703
+    m_Localized: "Daha \xF6nceki bir geceden sesini hat\u0131rl\u0131yor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205704
+    m_Localized: "Kasetleri tekrar \xE7al"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205705
+    m_Localized: "Onun sesini dinledin, kardaki izi birle\u015Ftirdin... \xD6yleyse do\u011Fru cevap ver."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205706
+    m_Localized: "H\xFCsrev \u2014 Kapanan Bor\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205707
+    m_Localized: "Kasetler, birle\u015Fen foto\u011Fraf ve \xFC\xE7te duran saat arkandayken do\u011Fru cevab\u0131 verdin.\n1985'in borcu b\xFCt\xFCn\xFCyle kapand\u0131.\nSabaha tepedeki kar eriyor ve Yusuf'un ta\u015F\u0131 sonunda ad\u0131n\u0131 ta\u015F\u0131yor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205708
+    m_Localized: "Yusuf \u2014 Kar\u0131n \u0130\xE7ine"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205709
+    m_Localized: "1985'in b\xFCt\xFCn s\u0131rr\u0131n\u0131 bildi\u011Fin h\xE2lde yine onun ad\u0131n\u0131 s\xF6yledin.\nKap\u0131 beyaz sessizli\u011Fe a\xE7\u0131l\u0131r. Bir karde\u015F eve d\xF6ner; bir ba\u015Fkas\u0131 tipiye y\xFCr\xFCr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205710
+    m_Localized: Efekt Sesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205711
+    m_Localized: Seslendirme Sesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205712
+    m_Localized: Ortam Sesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205713
+    m_Localized: "Parlakl\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205714
+    m_Localized: "G\xF6r\xFC\u015F A\xE7\u0131s\u0131 (FOV)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205715
+    m_Localized: "Y-Eksenini Ters \xC7evir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205716
+    m_Localized: "Ba\u015F Sallanmas\u0131n\u0131 Azalt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205717
+    m_Localized: Ekran Modu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205718
+    m_Localized: "\xC7er\xE7evesiz Tam Ekran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205719
+    m_Localized: Tam Ekran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205720
+    m_Localized: Pencere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205721
+    m_Localized: "\xC7\xF6z\xFCn\xFCrl\xFCk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205722
+    m_Localized: VSync / FPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205723
+    m_Localized: "S\u0131n\u0131rs\u0131z"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205724
+    m_Localized: Kalite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205725
+    m_Localized: "A\xE7\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205726
+    m_Localized: "Kapal\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205727
+    m_Localized: "Cepler bo\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205728
+    m_Localized: Kullan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205729
+    m_Localized: Cevap Ver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205730
+    m_Localized: Fener
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205731
+    m_Localized: "E\u011Fil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205732
+    m_Localized: Defter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205733
+    m_Localized: "Men\xFC"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

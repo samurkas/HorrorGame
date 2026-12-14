@@ -1275,6 +1275,162 @@ MonoBehaviour:
     m_Key: tut.door
     m_Metadata:
       m_Items: []
+  - m_Id: 328829380845568
+    m_Key: ui.wait_dawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205696
+    m_Key: ui.dawn_ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205697
+    m_Key: sys.overtime_storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205698
+    m_Key: sys.stalker_close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205699
+    m_Key: sys.stalker_threshold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205700
+    m_Key: settings.voice_language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205701
+    m_Key: settings.voice_tr_sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205702
+    m_Key: settings.voice_match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205703
+    m_Key: sys.door_remembers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205704
+    m_Key: ui.replay_tapes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205705
+    m_Key: karakoncolos.mystery_ack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205706
+    m_Key: end.good_true.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205707
+    m_Key: end.good_true.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205708
+    m_Key: end.yusuf_truth.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205709
+    m_Key: end.yusuf_truth.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205710
+    m_Key: settings.sfx_volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205711
+    m_Key: settings.voice_volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205712
+    m_Key: settings.ambience_volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205713
+    m_Key: settings.brightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205714
+    m_Key: settings.fov
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205715
+    m_Key: settings.invert_y
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205716
+    m_Key: settings.reduced_motion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205717
+    m_Key: settings.display_mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205718
+    m_Key: settings.display_borderless
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205719
+    m_Key: settings.display_exclusive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205720
+    m_Key: settings.display_windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205721
+    m_Key: settings.resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205722
+    m_Key: settings.vsync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205723
+    m_Key: settings.fps_unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205724
+    m_Key: settings.quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205725
+    m_Key: settings.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205726
+    m_Key: settings.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205727
+    m_Key: ui.inv_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205728
+    m_Key: touch.interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205729
+    m_Key: touch.answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205730
+    m_Key: touch.flashlight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205731
+    m_Key: touch.crouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205732
+    m_Key: touch.journal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205733
+    m_Key: touch.pause
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

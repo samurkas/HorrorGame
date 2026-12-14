@@ -77,14 +77,8 @@ public static class AudioRouting
         linear01 = Mathf.Clamp01(linear01);
         BusGains[(int)bus] = linear01;
 
-        bool appliedToMixer = false;
-        if (Mixer != null)
-        {
-            float db = linear01 <= 0.0001f ? -80f : Mathf.Log10(linear01) * 20f;
-            appliedToMixer = Mixer.SetFloat(bus + "Volume", db);
-        }
-
-        if (!appliedToMixer)
+        // ZemheriMixer exposes no per-bus volume parameters (querying a missing one logs a warning
+        // every call), so bus volume always scales the routed sources directly.
         {
             for (int i = Routed.Count - 1; i >= 0; i--)
             {
@@ -97,7 +91,6 @@ public static class AudioRouting
     private static void ApplyFallbackToSource(RoutedEntry entry)
     {
         if (entry.Source == null) return;
-        if (Mixer != null && Mixer.GetFloat(entry.Bus + "Volume", out _)) return;
         // Skip dynamically modulated looping sources (AmbientAudio / Stove) unless muted; they read GetBusVolume().
         entry.Source.volume = entry.BaseVolume * BusGains[(int)entry.Bus];
     }

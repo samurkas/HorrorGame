@@ -1363,6 +1363,168 @@ MonoBehaviour:
     m_Localized: Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with R
     m_Metadata:
       m_Items: []
+  - m_Id: 328829380845568
+    m_Localized: Wait for dawn by the stove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205696
+    m_Localized: The work is done. Keep the fire lit and wait for dawn at the stove.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205697
+    m_Localized: The storm is breaking through. Finish before the fire dies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205698
+    m_Localized: Freezing air slams into your chest. Your light dies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205699
+    m_Localized: Something scratches at the open doorframe. Shut the door!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205700
+    m_Localized: Voice Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205701
+    m_Localized: Turkish Voice + Subtitles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205702
+    m_Localized: Match Text Language (TR fallback)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205703
+    m_Localized: It remembers the sound of your voice from an earlier night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205704
+    m_Localized: Replay tapes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205705
+    m_Localized: You listened to his voice and pieced together the snow... Then answer me truly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205706
+    m_Localized: "Husrev \u2014 The Whole Debt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205707
+    m_Localized: 'You answered with the tapes, the photograph and the stopped hour behind you.
+
+      The debt of 1985 closes completely.
+
+      By morning the snow melts off the hill, and Yusuf''s stone finally bears his name.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205708
+    m_Localized: "Yusuf \u2014 Into the Snow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205709
+    m_Localized: 'You knew every secret of 1985, yet you still spoke his name.
+
+      The door swings wide into white silence. One brother comes home; another walks into the storm.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205710
+    m_Localized: SFX Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205711
+    m_Localized: Voice Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205712
+    m_Localized: Ambience Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205713
+    m_Localized: Brightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205714
+    m_Localized: Field of View
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205715
+    m_Localized: Invert Y-Axis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205716
+    m_Localized: Reduce Motion / Head Bob
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205717
+    m_Localized: Display Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205718
+    m_Localized: Borderless Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205719
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205720
+    m_Localized: Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205721
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205722
+    m_Localized: VSync / FPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205723
+    m_Localized: Unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205724
+    m_Localized: Quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205725
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205726
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205727
+    m_Localized: Pockets empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205728
+    m_Localized: Use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205729
+    m_Localized: Answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205730
+    m_Localized: Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205731
+    m_Localized: Crouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205732
+    m_Localized: Notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328829410205733
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -188,7 +188,7 @@ public static class SceneHealthCheck
 
         foreach (ItemDeposit dep in UnityEngine.Object.FindObjectsByType<ItemDeposit>(FindObjectsInactive.Include))
         {
-            string f = new SerializedObject(dep).FindProperty("_doneFlag").stringValue;
+            string f = new SerializedObject(dep).FindProperty("_flagId").stringValue;
             if (!string.IsNullOrEmpty(f)) flags.Add(f);
         }
 
