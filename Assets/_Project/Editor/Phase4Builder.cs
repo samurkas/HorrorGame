@@ -55,7 +55,18 @@ public static class Phase4Builder
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = pos; rt.sizeDelta = size;
         Image img = go.GetComponent<Image>();
-        img.color = new Color(0.12f, 0.1f, 0.1f, 0.85f);
+        img.color = new Color(0.11f, 0.10f, 0.10f, 0.88f);
+        Outline outline = go.AddComponent<Outline>();
+        outline.effectColor = new Color(0.37f, 0.30f, 0.22f, 0.55f);
+        outline.effectDistance = new Vector2(1f, -1f);
+        GameObject accent = new GameObject("Accent", typeof(RectTransform), typeof(Image));
+        accent.transform.SetParent(go.transform, false);
+        RectTransform art = accent.GetComponent<RectTransform>();
+        art.anchorMin = new Vector2(0f, 0.15f); art.anchorMax = new Vector2(0f, 0.85f);
+        art.pivot = new Vector2(0f, 0.5f); art.anchoredPosition = Vector2.zero; art.sizeDelta = new Vector2(3f, 0f);
+        Image aimg = accent.GetComponent<Image>();
+        aimg.color = new Color(0.784f, 0.482f, 0.227f, 0.85f);
+        aimg.raycastTarget = false;
         Button b = go.GetComponent<Button>();
         ColorBlock cb = b.colors;
         cb.normalColor = Color.white;
@@ -84,6 +95,10 @@ public static class Phase4Builder
         rt.anchoredPosition = pos; rt.sizeDelta = new Vector2(420f, 28f);
         Slider s = go.GetComponent<Slider>();
         s.minValue = min; s.maxValue = max; s.value = 1f;
+        Transform bgTr = go.transform.Find("Background");
+        if (bgTr != null && bgTr.GetComponent<Image>() != null) bgTr.GetComponent<Image>().color = new Color(0.118f, 0.110f, 0.102f, 1f);
+        if (s.fillRect != null && s.fillRect.GetComponent<Image>() != null) s.fillRect.GetComponent<Image>().color = new Color(0.784f, 0.482f, 0.227f, 1f);
+        if (s.handleRect != null && s.handleRect.GetComponent<Image>() != null) s.handleRect.GetComponent<Image>().color = new Color(0.918f, 0.886f, 0.827f, 1f);
         return s;
     }
 
@@ -175,8 +190,8 @@ public static class Phase4Builder
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
-        // Cold night backdrop: dark blue vertical feel with a faint warm glow strip at the bottom
-        Panel(canvasGo.transform, "Backdrop", new Color(0.03f, 0.05f, 0.09f, 1f));
+        // Translucent cold night vignette so the 3D snow & warm window behind MainMenuAtmosphere remain visible
+        Panel(canvasGo.transform, "Backdrop", new Color(0.02f, 0.035f, 0.065f, 0.44f));
         Image glow = Panel(canvasGo.transform, "Glow", new Color(0.55f, 0.25f, 0.08f, 0.10f)).GetComponent<Image>();
         RectTransform grt = glow.GetComponent<RectTransform>();
         grt.anchorMin = new Vector2(0f, 0f); grt.anchorMax = new Vector2(1f, 0.28f);

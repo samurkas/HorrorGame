@@ -41,6 +41,7 @@ public class PlayerInputReader : MonoBehaviour
     private InputAction _uiNavRight;
     private InputAction _uiSubmit;
     private InputAction _uiBackspace;
+    private InputAction _uiReplay;
     private InputAction[] _uiDigits;
 
     private struct LockEntry
@@ -183,6 +184,7 @@ public class PlayerInputReader : MonoBehaviour
     public event Action<Vector2Int> UiNavigate;
     public event Action UiSubmitPressed;
     public event Action UiBackspacePressed;
+    public event Action UiReplayPressed;
     public event Action<int> UiDigitPressed;
     public event Action<InputDeviceKind> DeviceChanged;
 
@@ -307,6 +309,10 @@ public class PlayerInputReader : MonoBehaviour
         _uiBackspace.AddBinding("<Keyboard>/backspace");
         _uiBackspace.AddBinding("<Gamepad>/buttonEast");
 
+        _uiReplay = _uiMap.AddAction("Replay", InputActionType.Button);
+        _uiReplay.AddBinding("<Keyboard>/r");
+        _uiReplay.AddBinding("<Gamepad>/buttonWest");
+
         _uiDigits = new InputAction[10];
         for (int n = 0; n < 10; n++)
         {
@@ -334,6 +340,7 @@ public class PlayerInputReader : MonoBehaviour
         _uiNavRight.performed += OnNavRight;
         _uiSubmit.performed += OnUiSubmit;
         _uiBackspace.performed += OnUiBackspace;
+        _uiReplay.performed += OnUiReplay;
 
         NightEvents.GameplayEnabledChanged += OnGameplayEnabledChanged;
         _actions.FindActionMap("Player", true).Enable();
@@ -361,6 +368,7 @@ public class PlayerInputReader : MonoBehaviour
         _uiNavRight.performed -= OnNavRight;
         _uiSubmit.performed -= OnUiSubmit;
         _uiBackspace.performed -= OnUiBackspace;
+        _uiReplay.performed -= OnUiReplay;
 
         NightEvents.GameplayEnabledChanged -= OnGameplayEnabledChanged;
         _actions.FindActionMap("Player", true).Disable();
@@ -417,4 +425,5 @@ public class PlayerInputReader : MonoBehaviour
     private void OnNavRight(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.right); }
     private void OnUiSubmit(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiSubmitPressed?.Invoke(); }
     private void OnUiBackspace(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiBackspacePressed?.Invoke(); }
+    private void OnUiReplay(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiReplayPressed?.Invoke(); }
 }

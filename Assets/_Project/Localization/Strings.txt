@@ -409,3 +409,17 @@ touch.flashlight | Light | Fener
 touch.crouch | Crouch | Eğil
 touch.journal | Notes | Defter
 touch.pause | Menu | Menü
+# ---- Subtitles, interrogation replay & quality profiles ----
+settings.subtitles | Subtitles | Altyazı
+settings.subtitles_required | On (Translation) | Açık (Çeviri)
+ui.interrogation_replay | [R] Hear question again | [R] Soruyu tekrar dinle
+settings.quality_mobile | Mobile / Low | Düşük (Mobil)
+settings.quality_low | Low | Düşük
+settings.quality_medium | Medium | Orta
+settings.quality_high | High | Yüksek
+settings.quality_ultra | Ultra | Ultra
+# ---- Case Journal short tab labels ----
+case.short.q1 | Grandfather | Dedem
+case.short.q2 | Yusuf | Yusuf
+case.short.q3 | The Questions | Sorgu
+case.short.cards | Village Cards | Köy Kartları

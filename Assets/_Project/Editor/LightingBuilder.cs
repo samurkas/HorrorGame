@@ -11,8 +11,8 @@ using UnityEngine;
 public static class LightingBuilder
 {
     private static readonly string[] StaticRoots = { "Blockout", "Exterior", "Annex", "Roof" };
-    private static readonly string[] BakedLights = { "PorchLight", "Barn_Lamp" };
-    private static readonly string[] ShadowHeroLights = { "StoveLight", "Flashlight", "Spot Light" };
+    private static readonly string[] BakedLights = { "PorchLight", "Barn_Lamp", "WindowGlow" };
+    private static readonly string[] ShadowHeroLights = { "StoveLight", "Ocak_Light", "Flashlight", "Spot Light", "MoonLight" };
 
     [MenuItem("Zemheri/Build/Baked Lighting + Light Probes")]
     #pragma warning disable CS0618
@@ -46,22 +46,25 @@ public static class LightingBuilder
                     string p = AssetDatabase.GetAssetPath(mf.sharedMesh);
                     if (p.EndsWith(".asset")) { Unwrapping.GenerateSecondaryUVSet(mf.sharedMesh); EditorUtility.SetDirty(mf.sharedMesh); uvFixed++; }
                 }
-                // Interior shell: baked ambient would be occluded by the closed house and turn it black, so it keeps
-                // realtime lights + probes; only the outside (snow, trees, roof) uses lightmaps.
-                r.receiveGI = rootName == "Blockout" ? ReceiveGI.LightProbes : ReceiveGI.Lightmaps;
+                // All static architectural geometry (interior + exterior) receives lightmaps with baked AO.
+                r.receiveGI = ReceiveGI.Lightmaps;
             }
         }
 
-        // 2. steady lights -> baked, hero lights (stove + flashlight) keep realtime shadows, fill lights drop shadows
+        // 2. steady lights -> baked, directional moonlight -> mixed, hero lights keep realtime shadows
         int baked = 0, shadowStripped = 0;
         foreach (Light l in Object.FindObjectsByType<Light>(FindObjectsInactive.Include))
         {
+            if (l.type == LightType.Directional)
+            {
+                l.lightmapBakeType = LightmapBakeType.Mixed;
+                continue;
+            }
             bool steady = System.Array.IndexOf(BakedLights, l.name) >= 0;
             l.lightmapBakeType = steady ? LightmapBakeType.Baked : LightmapBakeType.Realtime;
             if (steady) baked++;
 
-            bool isHero = l.type == LightType.Directional
-                || l.GetComponentInParent<Stove>() != null
+            bool isHero = l.GetComponentInParent<Stove>() != null
                 || l.GetComponentInParent<Flashlight>() != null
                 || System.Array.IndexOf(ShadowHeroLights, l.name) >= 0;
             if (!steady && !isHero && l.shadows != LightShadows.None)
@@ -71,21 +74,39 @@ public static class LightingBuilder
             }
         }
 
-        // 3. light probes through the rooms
+        // 3. light probes covering main rooms, doorways, barn, cellar, and exterior yard (HouseRoot local coords, scale 1.25)
         Transform old = houseRoot.transform.Find("LightProbes");
         if (old != null) Object.DestroyImmediate(old.gameObject);
         GameObject probes = new GameObject("LightProbes");
         probes.transform.SetParent(houseRoot.transform, false);
         LightProbeGroup group = probes.AddComponent<LightProbeGroup>();
         List<Vector3> pts = new List<Vector3>();
-        for (float x = 1f; x <= 11.5f; x += 2.5f)
-            for (float z = 1f; z <= 10.5f; z += 2.5f)
-                foreach (float y in new[] { 0.5f, 1.6f }) pts.Add(new Vector3(x, y, z));
-        for (float x = -3f; x <= 15f; x += 6f)               // outside the walls
-            foreach (float z in new[] { -3f, 13f }) pts.Add(new Vector3(x, 1.2f, z));
+        // Main house interior (X: 0..12, Z: 0..11 in local space)
+        for (float x = 1.0f; x <= 11.5f; x += 2.5f)
+            for (float z = 1.0f; z <= 10.5f; z += 2.5f)
+                foreach (float y in new[] { 0.55f, 1.75f }) pts.Add(new Vector3(x, y, z));
+        // Barn (local X: 6.6..11.2, Z: -4.6..-0.6, Y: 0.6 & 1.8)
+        for (float x = 6.8f; x <= 11.2f; x += 2.2f)
+            for (float z = -4.4f; z <= -0.8f; z += 1.8f)
+                foreach (float y in new[] { 0.6f, 1.8f }) pts.Add(new Vector3(x, y, z));
+        // Cellar (local X: 6.6..11.2, Z: -4.6..-0.6, Y: -2.2 & -1.1)
+        for (float x = 6.8f; x <= 11.2f; x += 2.2f)
+            for (float z = -4.4f; z <= -0.8f; z += 1.8f)
+                foreach (float y in new[] { -2.2f, -1.1f }) pts.Add(new Vector3(x, y, z));
+        // Exterior yard & perimeter transitions
+        for (float z = -2.5f; z <= 12.5f; z += 3.5f)
+            pts.Add(new Vector3(-2.4f, 1.2f, z));
+        for (float x = 1.0f; x <= 13.0f; x += 4.0f)
+        {
+            pts.Add(new Vector3(x, 1.2f, -2.5f));
+            pts.Add(new Vector3(x, 1.2f, 12.8f));
+        }
         group.probePositions = pts.ToArray();
 
-        // 4. low-cost lighting settings
+        // 4. Baked Reflection Probes (box-projected per zone)
+        BuildReflectionProbes(houseRoot.transform);
+
+        // 5. Quality lighting settings with Baked AO
         LightingSettings ls = AssetDatabase.LoadAssetAtPath<LightingSettings>("Assets/_Project/Settings/ZemheriLighting.lighting");
         if (ls == null)
         {
@@ -94,9 +115,11 @@ public static class LightingBuilder
         }
         ls.lightmapper = LightingSettings.Lightmapper.ProgressiveCPU;
         ls.bakedGI = true; ls.realtimeGI = false;
-        ls.lightmapResolution = 12f; ls.lightmapMaxSize = 1024;
+        ls.mixedBakeMode = MixedLightingMode.Shadowmask;
+        ls.lightmapResolution = 16f; ls.lightmapMaxSize = 1024;
         ls.directSampleCount = 32; ls.indirectSampleCount = 64; ls.environmentSampleCount = 64;
-        ls.ao = false; ls.lightmapCompression = LightmapCompression.NormalQuality;
+        ls.ao = true; ls.aoMaxDistance = 0.8f; ls.aoExponentIndirect = 1.0f; ls.aoExponentDirect = 0.35f;
+        ls.lightmapCompression = LightmapCompression.NormalQuality;
         ls.filteringMode = LightingSettings.FilterMode.Auto;
         Lightmapping.lightingSettings = ls;
         EditorUtility.SetDirty(ls);
@@ -119,5 +142,37 @@ public static class LightingBuilder
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         EditorSceneManager.SaveOpenScenes();
         Debug.Log("[Zemheri] Occlusion Culling baked.");
+    }
+
+    private static void BuildReflectionProbes(Transform houseRoot)
+    {
+        Transform old = houseRoot.Find("ReflectionProbes");
+        if (old != null) Object.DestroyImmediate(old.gameObject);
+        GameObject container = new GameObject("ReflectionProbes");
+        container.transform.SetParent(houseRoot, false);
+
+        CreateProbe(container.transform, "RP_LivingRoom", new Vector3(3.2f, 1.5f, 2.5f), new Vector3(6.8f, 3.2f, 5.4f), 128, 2, true);
+        CreateProbe(container.transform, "RP_Kitchen", new Vector3(9.0f, 1.5f, 2.5f), new Vector3(6.2f, 3.2f, 5.4f), 128, 2, true);
+        CreateProbe(container.transform, "RP_Corridor_Bedrooms", new Vector3(6.0f, 1.5f, 8.2f), new Vector3(12.2f, 3.2f, 6.4f), 128, 2, true);
+        CreateProbe(container.transform, "RP_Barn_Cellar", new Vector3(9.0f, 0.0f, -2.5f), new Vector3(6.8f, 6.2f, 5.6f), 128, 2, true);
+        CreateProbe(container.transform, "RP_Yard", new Vector3(-4.5f, 2.4f, 5.0f), new Vector3(24.0f, 10.0f, 26.0f), 256, 1, false);
+    }
+
+    private static void CreateProbe(Transform parent, string name, Vector3 localPos, Vector3 size, int resolution, int importance, bool boxProjection)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPos;
+        ReflectionProbe rp = go.AddComponent<ReflectionProbe>();
+        rp.mode = UnityEngine.Rendering.ReflectionProbeMode.Baked;
+        rp.resolution = resolution;
+        rp.size = size;
+        rp.boxProjection = boxProjection;
+        rp.importance = importance;
+        rp.intensity = 0.85f;
+        rp.hdr = true;
+        rp.blendDistance = 0.75f;
+        rp.nearClipPlane = 0.2f;
+        rp.farClipPlane = 40f;
     }
 }

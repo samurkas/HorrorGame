@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// Pacing brain. Measures how tense the player is right now (cold, dark, stove out, outside, storm, a voice
@@ -49,6 +51,8 @@ public class TensionDirector : MonoBehaviour
     private float _phaseTimer;
     private float _nextAt;
     private float _heartTimer;
+    private ChromaticAberration _chromatic;
+    private float _baseChromatic = 0.02f;
 
     /// <summary>0 (relaxed) .. 1 (terrified).</summary>
     public float Tension => _tension;
@@ -64,6 +68,22 @@ public class TensionDirector : MonoBehaviour
         _heart.spatialBlend = 0f;
         AudioRouting.Route(_heart, AudioRouting.Bus.Sfx);
         _heartClip = _heartbeatClip != null ? _heartbeatClip : ProceduralAudio.Heartbeat();
+        CachePostFx();
+    }
+
+    private void CachePostFx()
+    {
+        Volume[] volumes = FindObjectsByType<Volume>();
+        for (int i = 0; i < volumes.Length; i++)
+        {
+            Volume v = volumes[i];
+            if (v != null && v.isGlobal && v.profile != null && v.profile.TryGet(out ChromaticAberration ca))
+            {
+                _chromatic = ca;
+                _baseChromatic = ca.intensity.value;
+                return;
+            }
+        }
     }
 
     private void OnEnable() => _director.EventFired += OnEventFired;
@@ -191,6 +211,11 @@ public class TensionDirector : MonoBehaviour
                 + _fright;
         _tension = Mathf.Lerp(_tension, Mathf.Clamp01(t), 1f - Mathf.Exp(-0.8f * Time.deltaTime));
         if (_hands != null) _hands.TensionTremble = Mathf.Max(0f, _tension - 0.55f) * 0.35f;
+        if (_chromatic != null)
+        {
+            float spike = Mathf.Clamp01(Mathf.Max(_fright * 0.85f, Mathf.InverseLerp(0.65f, 1f, _tension)));
+            _chromatic.intensity.value = Mathf.Lerp(_baseChromatic, 0.32f, spike);
+        }
     }
 
     private void UpdateHeartbeat()

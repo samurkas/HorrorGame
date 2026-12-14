@@ -41,6 +41,8 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | pine_tree_01 (Faz 5 dış dünya) | https://polyhaven.com/a/pine_tree_01 | CC0 | Assets/ThirdParty/PolyHaven/pine_tree_01/ | Hayır |
 | dead_tree_trunk (Faz 5 dış dünya) | https://polyhaven.com/a/dead_tree_trunk | CC0 | Assets/ThirdParty/PolyHaven/dead_tree_trunk/ | Hayır |
 | fir_sapling_medium (Faz 5 dış dünya) | https://polyhaven.com/a/fir_sapling_medium | CC0 | Assets/ThirdParty/PolyHaven/fir_sapling_medium/ | Hayır |
+| Inter Regular & SemiBold Font (Unity App UI paketi kaynaklı TMP SDF) | https://rsms.me/inter/ | SIL Open Font License 1.1 | Assets/_Project/Fonts/Zemheri_Body_SDF.asset, Zemheri_Display_SDF.asset | Hayır |
+| Prosedürel gökyüzü, fener cookie, Anadolu kilim, dökme demir, pencere kırağısı ve is/rutubet/ıslak eşik dekal dokuları | Kod ile üretildi | Proje içi, üçüncü taraf lisansı yok | Assets/_Project/Textures/ | Hayır (prosedürel) |
 | Anne sesi: N01_DOOR_MOTHER_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Anne" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
 | Dede sesi: N07_DOOR_GRANDFATHER_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Dede" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
 | Karakoncolos sesi: N12_QUESTION_KARAKONCOLOS_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Karakoncolos" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |

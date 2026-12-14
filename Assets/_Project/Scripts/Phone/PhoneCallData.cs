@@ -15,6 +15,7 @@ public class PhoneLine
     [Tooltip("True when Deniz says it (shown with the player's name).")] public bool FromPlayer;
 
     public AudioClip ResolveClip() => LocalizedAudio.Resolve(Clip, LocalizedClip);
+    public AudioClip ResolveClip(out string resolvedLocale) => LocalizedAudio.Resolve(Clip, LocalizedClip, out resolvedLocale);
 }
 
 /// <summary>

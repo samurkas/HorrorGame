@@ -58,16 +58,16 @@ public class DoorVoiceSystem : MonoBehaviour
         // If the player answered an earlier night's door or the fake call, the creature remembers their voice.
         if ((GameFlags.Has("answered_door_any") || GameFlags.Has("answered_fake_call")) && _hud != null)
         {
-            _hud.ShowSubtitle("#sys.door_remembers", 4.5f, true);
+            _hud.ShowSystemMessage("#sys.door_remembers", 4.5f, true);
             yield return new WaitForSeconds(3.2f);
         }
 
         foreach (DoorVoiceLine line in _data.Lines)
         {
             if (_state != State.Calling) yield break;
-            AudioClip clip = line.ResolveClip();
+            AudioClip clip = line.ResolveClip(out string voiceLocale);
             float dur = clip != null ? clip.length : line.FallbackSeconds;
-            if (_hud != null) _hud.ShowSubtitle(Loc.T(_data.Speaker) + ": " + Loc.T(line.Text), dur, true);
+            if (_hud != null) _hud.ShowVoiceSubtitle(Loc.T(_data.Speaker) + ": " + Loc.T(line.Text), dur, voiceLocale, clip != null);
             if (clip != null) _voiceSource.PlayOneShot(clip);
             yield return new WaitForSeconds(dur + line.PauseAfter);
         }
@@ -92,7 +92,7 @@ public class DoorVoiceSystem : MonoBehaviour
         PlaytestLog.Write("door_answered", nightNum, NightEvents.NightSeconds);
         if (_routine != null) StopCoroutine(_routine);
         _voiceSource.Stop();
-        if (_hud != null) _hud.ShowSubtitle(_data.AnsweredSubtitle, 4f, true);
+        if (_hud != null) _hud.ShowSystemMessage(_data.AnsweredSubtitle, 4f, true);
         _routine = StartCoroutine(Aftermath());
     }
 
@@ -135,7 +135,7 @@ public class DoorVoiceSystem : MonoBehaviour
         int nightNum = NightEvents.CurrentNight != null ? NightEvents.CurrentNight.NightNumber : 0;
         if (nightNum > 0) GameFlags.Set("silent_door_n" + nightNum);
         NightEvents.SetDoorEncounterState(false, true);
-        if (_hud != null) _hud.ShowSubtitle(_data.ResolvedSubtitle, 5f, true);
+        if (_hud != null) _hud.ShowSystemMessage(_data.ResolvedSubtitle, 5f, true);
         if (_director != null) _director.PlayAt("Door_Front", null, ProceduralSound.Scratch, 0.5f);
     }
 }

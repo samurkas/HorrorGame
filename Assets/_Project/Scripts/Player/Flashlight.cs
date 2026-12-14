@@ -8,11 +8,16 @@ public class Flashlight : MonoBehaviour
 {
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private Light _light;
+    [SerializeField] private Renderer _lensRenderer;
+    [SerializeField] private GameObject _beamObject;
+    [SerializeField] private Color _lensEmissionColor = new Color(1f, 0.91f, 0.74f) * 2.4f;
     [SerializeField] private float _baseIntensity = 2.5f;
     [SerializeField, Range(0f, 1f)] private float _idleFlicker = 0.05f;
     [SerializeField] private float _flickerSpeed = 9f;
     [SerializeField] private bool _startOn = true;
 
+    private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+    private MaterialPropertyBlock _lensBlock;
     private bool _on;
     private float _seed;
     private float _warmUp = 1f;
@@ -29,6 +34,7 @@ public class Flashlight : MonoBehaviour
     private void Awake()
     {
         _seed = Random.value * 100f;
+        _lensBlock = new MaterialPropertyBlock();
         SetOn(_startOn);
     }
 
@@ -53,6 +59,17 @@ public class Flashlight : MonoBehaviour
         _on = on;
         _light.enabled = on;
         _warmUp = 0f;   // each switch-on fades in quickly instead of popping
+        if (_beamObject != null) _beamObject.SetActive(on);
+        UpdateLensEmission(on ? 0.1f : 0f);
+    }
+
+    private void UpdateLensEmission(float factor)
+    {
+        if (_lensRenderer == null) return;
+        if (_lensBlock == null) _lensBlock = new MaterialPropertyBlock();
+        _lensRenderer.GetPropertyBlock(_lensBlock);
+        _lensBlock.SetColor(EmissionColorId, _lensEmissionColor * Mathf.Clamp01(factor));
+        _lensRenderer.SetPropertyBlock(_lensBlock);
     }
 
     private void Update()
@@ -63,6 +80,9 @@ public class Flashlight : MonoBehaviour
         float amount = Mathf.Clamp01(_idleFlicker + scare);
         float noise = Mathf.PerlinNoise(_seed, Time.time * _flickerSpeed);
         float dip = scare > 0.6f && noise < 0.25f ? 0f : 1f - amount * (1f - noise);
-        _light.intensity = _baseIntensity * dip * _warmUp;
+        float factor = dip * _warmUp;
+        _light.intensity = _baseIntensity * factor;
+        UpdateLensEmission(factor);
+        if (_beamObject != null) _beamObject.SetActive(factor > 0.05f);
     }
 }

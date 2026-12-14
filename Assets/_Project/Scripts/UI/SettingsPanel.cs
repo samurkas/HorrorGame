@@ -34,10 +34,18 @@ public class SettingsPanel : MonoBehaviour
     {
         BuildResolutionList();
 
-        if (_volume != null) _volume.onValueChanged.AddListener(v => GameSettings.Volume = v);
-        if (_sensitivity != null) _sensitivity.onValueChanged.AddListener(v => { GameSettings.Sensitivity = v; if (_input != null) _input.ReloadSettings(); });
+        if (_volume != null)
+        {
+            StyleSlider(_volume);
+            _volume.onValueChanged.AddListener(v => GameSettings.Volume = v);
+        }
+        if (_sensitivity != null)
+        {
+            StyleSlider(_sensitivity);
+            _sensitivity.onValueChanged.AddListener(v => { GameSettings.Sensitivity = v; if (_input != null) _input.ReloadSettings(); });
+        }
         if (_language != null) _language.onClick.AddListener(ToggleLanguage);
-        if (_voiceMode != null) _voiceMode.onClick.AddListener(ToggleVoiceMode);
+        if (_voiceMode != null) _voiceMode.gameObject.SetActive(false);
         if (_back != null) _back.onClick.AddListener(Close);
 
         BuildExtendedControlsIfNeeded();
@@ -159,13 +167,11 @@ public class SettingsPanel : MonoBehaviour
         AddSliderRow(contentRt, font, "#settings.brightness", -0.8f, 1.4f, () => GameSettings.Brightness, v => GameSettings.Brightness = v, v => (v >= 0f ? "+" : "") + v.ToString("0.0") + " EV");
         AddSliderRow(contentRt, font, "#settings.fov", 60f, 95f, () => GameSettings.FieldOfView, v => GameSettings.FieldOfView = v, v => Mathf.RoundToInt(v) + "\u00B0");
 
-        // Voice mode ("Turkish Voice + Subtitles" / "Match Text Language")
-        if (_voiceMode == null)
-        {
-            AddToggleRow(contentRt, font, "#settings.voice_language",
-                () => Loc.T(GameSettings.VoiceMode == LocalizedAudio.AuthenticTurkish ? "#settings.voice_tr_sub" : "#settings.voice_match"),
-                ToggleVoiceMode);
-        }
+        // Subtitles (Turkish: OFF by default, toggleable; English: always ON and locked)
+        AddToggleRow(contentRt, font, "#settings.subtitles",
+            FormatSubtitlesLabel,
+            ToggleSubtitles,
+            () => !LocalizedAudio.RequiresSubtitlesForTranslation);
 
         // Accessibility & Controls
         AddToggleRow(contentRt, font, "#settings.invert_y",
@@ -193,13 +199,43 @@ public class SettingsPanel : MonoBehaviour
             CycleVSyncAndFps);
 
         AddToggleRow(contentRt, font, "#settings.quality",
-            () => QualitySettings.names.Length > 0 ? QualitySettings.names[Mathf.Clamp(GameSettings.QualityLevel, 0, QualitySettings.names.Length - 1)] : "-",
+            FormatQualityLabel,
             () =>
             {
                 int count = Mathf.Max(1, QualitySettings.names.Length);
                 GameSettings.QualityLevel = (GameSettings.QualityLevel + 1) % count;
                 RefreshAllLabels();
             });
+    }
+
+    private static string FormatQualityLabel()
+    {
+        if (QualitySettings.names.Length == 0) return "-";
+        string raw = QualitySettings.names[Mathf.Clamp(GameSettings.QualityLevel, 0, QualitySettings.names.Length - 1)];
+        switch (raw.ToLowerInvariant())
+        {
+            case "mobile": return Loc.T("#settings.quality_mobile");
+            case "low": return Loc.T("#settings.quality_low");
+            case "medium": return Loc.T("#settings.quality_medium");
+            case "high":
+            case "pc": return Loc.T("#settings.quality_high");
+            case "ultra": return Loc.T("#settings.quality_ultra");
+            default: return raw;
+        }
+    }
+
+    private string FormatSubtitlesLabel()
+    {
+        if (LocalizedAudio.RequiresSubtitlesForTranslation)
+            return Loc.T("#settings.subtitles_required");
+        return Loc.T(GameSettings.SubtitlesEnabled ? "#settings.on" : "#settings.off");
+    }
+
+    private void ToggleSubtitles()
+    {
+        if (LocalizedAudio.RequiresSubtitlesForTranslation) return;
+        GameSettings.SubtitlesEnabled = !GameSettings.SubtitlesEnabled;
+        RefreshAllLabels();
     }
 
     private string FormatDisplayMode()
@@ -276,6 +312,7 @@ public class SettingsPanel : MonoBehaviour
         vrt.offsetMin = Vector2.zero; vrt.offsetMax = Vector2.zero;
 
         Slider slider = Instantiate(_volume, row.transform);
+        StyleSlider(slider);
         slider.onValueChanged.RemoveAllListeners();
         RectTransform srt = slider.GetComponent<RectTransform>();
         srt.anchorMin = new Vector2(0f, 0f); srt.anchorMax = new Vector2(1f, 0.45f);
@@ -297,7 +334,7 @@ public class SettingsPanel : MonoBehaviour
         });
     }
 
-    private void AddToggleRow(Transform parent, TMP_FontAsset font, string labelKey, Func<string> valueGetter, Action onClick)
+    private void AddToggleRow(Transform parent, TMP_FontAsset font, string labelKey, Func<string> valueGetter, Action onClick, Func<bool> interactableGetter = null)
     {
         GameObject row = new GameObject("Row_" + labelKey, typeof(RectTransform), typeof(LayoutElement));
         row.transform.SetParent(parent, false);
@@ -328,7 +365,29 @@ public class SettingsPanel : MonoBehaviour
         {
             lbl.text = Loc.T(labelKey);
             if (btnText != null) btnText.text = valueGetter();
+            if (interactableGetter != null) btn.interactable = interactableGetter();
         });
+    }
+
+    private static void StyleSlider(Slider slider)
+    {
+        if (slider == null) return;
+        Transform bgTr = slider.transform.Find("Background");
+        if (bgTr != null)
+        {
+            Image bgImg = bgTr.GetComponent<Image>();
+            if (bgImg != null) bgImg.color = new Color(0.118f, 0.110f, 0.102f, 1f); // #1E1C1A
+        }
+        if (slider.fillRect != null)
+        {
+            Image fillImg = slider.fillRect.GetComponent<Image>();
+            if (fillImg != null) fillImg.color = new Color(0.784f, 0.482f, 0.227f, 1f); // #C87B3A
+        }
+        if (slider.handleRect != null)
+        {
+            Image handleImg = slider.handleRect.GetComponent<Image>();
+            if (handleImg != null) handleImg.color = new Color(0.918f, 0.886f, 0.827f, 1f); // #EAE2D3
+        }
     }
 
     private static TextMeshProUGUI MakeText(Transform parent, string name, TMP_FontAsset font, float size, TextAlignmentOptions align)

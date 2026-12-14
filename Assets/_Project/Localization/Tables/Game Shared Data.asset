@@ -1431,6 +1431,54 @@ MonoBehaviour:
     m_Key: touch.pause
     m_Metadata:
       m_Items: []
+  - m_Id: 358972514099200
+    m_Key: settings.subtitles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013760
+    m_Key: settings.subtitles_required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013761
+    m_Key: ui.interrogation_replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013762
+    m_Key: settings.quality_mobile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013763
+    m_Key: settings.quality_low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013764
+    m_Key: settings.quality_medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013765
+    m_Key: settings.quality_high
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013766
+    m_Key: settings.quality_ultra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 362429287489536
+    m_Key: case.short.q1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 362429392347136
+    m_Key: case.short.q2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 362429392347137
+    m_Key: case.short.q3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 362429392347138
+    m_Key: case.short.cards
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

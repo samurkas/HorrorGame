@@ -46,6 +46,7 @@ public class InterrogationSystem : MonoBehaviour
         _input.InteractPressed += OnConfirm;
         _input.UiSubmitPressed += OnConfirm;
         _input.UiNavigate += OnUiNavigate;
+        _input.UiReplayPressed += OnReplayQuestion;
     }
 
     private void OnDisable()
@@ -54,6 +55,7 @@ public class InterrogationSystem : MonoBehaviour
         _input.InteractPressed -= OnConfirm;
         _input.UiSubmitPressed -= OnConfirm;
         _input.UiNavigate -= OnUiNavigate;
+        _input.UiReplayPressed -= OnReplayQuestion;
         if (_active)
         {
             _active = false;
@@ -72,15 +74,31 @@ public class InterrogationSystem : MonoBehaviour
         if (_director != null) _director.Stop();
         _panel.SetActive(true);
         _speaker.text = Loc.T(_data.SpeakerKey);
-        _hint.text = HasMysteryMastery() ? Loc.T("#karakoncolos.mystery_ack") + "\n" + Loc.T("#ui.choose") : Loc.T("#ui.choose");
+        UpdateHintText();
         ShowQuestion();
+    }
+
+    private void UpdateHintText()
+    {
+        if (_hint == null) return;
+        string baseHint = Loc.T("#ui.choose") + "   " + Loc.T("#ui.interrogation_replay");
+        _hint.text = HasMysteryMastery() ? Loc.T("#karakoncolos.mystery_ack") + "\n" + baseHint : baseHint;
+    }
+
+    private void OnReplayQuestion()
+    {
+        if (!_active || !_awaitingAnswer || _data == null || _questionIndex >= _data.Questions.Count) return;
+        AudioClip voiceClip = _data.Questions[_questionIndex].ResolveVoice(out _);
+        if (voiceClip != null && _director != null) _director.PlayAt("Door_Front", voiceClip, ProceduralSound.None, 1f);
     }
 
     private void ShowQuestion()
     {
         InterrogationQuestion q = _data.Questions[_questionIndex];
-        _question.text = Loc.T(q.PromptKey);
-        AudioClip voiceClip = q.ResolveVoice();
+        AudioClip voiceClip = q.ResolveVoice(out string voiceLocale);
+        bool showQuestionText = LocalizedAudio.ShouldShowVoiceSubtitle(voiceLocale, voiceClip != null);
+        _question.gameObject.SetActive(showQuestionText);
+        _question.text = showQuestionText ? Loc.T(q.PromptKey) : string.Empty;
         if (voiceClip != null && _director != null) _director.PlayAt("Door_Front", voiceClip, ProceduralSound.None, 1f);
 
         for (int i = 0; i < _optionLabels.Length; i++)

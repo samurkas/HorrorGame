@@ -118,7 +118,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         if (_state != PhoneState.Idle) { StartCoroutine(RingWhenFree(call, 0)); return; }
         _current = call;
         _state = PhoneState.Ringing;
-        if (!GameFlags.Has("tut_phone") && _hud != null) { GameFlags.Set("tut_phone"); _hud.ShowSubtitle("#tut.phone", 7f); }
+        if (!GameFlags.Has("tut_phone") && _hud != null) { GameFlags.Set("tut_phone"); _hud.ShowSystemMessage("#tut.phone", 7f); }
         _routine = StartCoroutine(RingRoutine(call, 0));
     }
 
@@ -136,7 +136,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
             _ringSource.Stop();
             _state = PhoneState.Idle;
             _current = null;
-            if (_hud != null) _hud.ShowSubtitle(call.MissedText, 4f);
+            if (_hud != null) _hud.ShowSystemMessage(call.MissedText, 4f);
             PlaytestLog.Write("phone_missed", NightNumber(), NightSeconds(), call.Id);
             // A missed call is not lost: it rings again (twice at most) before it counts as missed.
             if (redial < MaxRedials) StartCoroutine(RingWhenFree(call, redial + 1, 35f));
@@ -197,10 +197,10 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         for (int i = 0; i < call.Lines.Count; i++)
         {
             PhoneLine line = call.Lines[i];
-            AudioClip clip = line.ResolveClip();
+            AudioClip clip = line.ResolveClip(out string voiceLocale);
             float seconds = clip != null ? clip.length : line.FallbackSeconds;
             string who = line.FromPlayer ? Loc.T("#speaker.you") : Loc.T(call.Caller);
-            if (_hud != null) _hud.ShowSubtitle(who + ": " + Loc.T(line.Text), seconds, true);
+            if (_hud != null) _hud.ShowVoiceSubtitle(who + ": " + Loc.T(line.Text), seconds, voiceLocale, clip != null);
             if (clip != null) _voiceSource.PlayOneShot(clip, 1f);
             yield return new WaitForSeconds(seconds + line.PauseAfter);
         }
@@ -210,7 +210,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         if (call == _checkCall)
         {
             SteamService.Unlock("MOTHER_CHECK");
-            if (_hud != null) _hud.ShowSubtitle("#phone.check_hint", 6f);
+            if (_hud != null) _hud.ShowSystemMessage("#phone.check_hint", 6f);
         }
         // Hearing a real, familiar voice steadies the player (the fake call does the opposite).
         if (!call.IsFake && call != _checkCall && _cold != null)

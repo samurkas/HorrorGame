@@ -1434,6 +1434,54 @@ MonoBehaviour:
     m_Localized: "Men\xFC"
     m_Metadata:
       m_Items: []
+  - m_Id: 358972514099200
+    m_Localized: "Altyaz\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013760
+    m_Localized: "A\xE7\u0131k (\xC7eviri)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013761
+    m_Localized: '[R] Soruyu tekrar dinle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013762
+    m_Localized: "D\xFC\u015F\xFCk (Mobil)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013763
+    m_Localized: "D\xFC\u015F\xFCk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013764
+    m_Localized: Orta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013765
+    m_Localized: "Y\xFCksek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358972577013766
+    m_Localized: Ultra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 362429287489536
+    m_Localized: Dedem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 362429392347136
+    m_Localized: Yusuf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 362429392347137
+    m_Localized: Sorgu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 362429392347138
+    m_Localized: "K\xF6y Kartlar\u0131"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

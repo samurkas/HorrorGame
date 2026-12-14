@@ -3,7 +3,7 @@
 > **Proje:** ZEMHERİ (Unity `6000.7` LTS, URP) — Doğu Anadolu köy evi, kış, Karakoncolos psikolojik korku oyunu  
 > **İncelenen Sahne & Kaynaklar:** `Assets/_Project/Scenes/House_Blockout.unity`, `Assets/_Project/Scenes/MainMenu.unity`, `Assets/Settings/PC_RPAsset.asset`, `Assets/Settings/Mobile_RPAsset.asset`, `Assets/Settings/PC_Renderer.asset`, `Assets/Settings/Mobile_Renderer.asset`, `Assets/_Project/Settings/Zemheri_PostFX.asset`, `Assets/_Project/Settings/ZemheriLighting.lighting` ve ilgili C# / Editor script'leri  
 > **Hedef:** Orta seviye PC'de **1080p / 60 FPS** performans hedefini ve ilerideki **Android** taşınabilirliğini bozmadan görsel gerçekçiliği, ışık/atmosfer kontrastını, Doğu Anadolu köy evi otantikliğini, tipografi kalitesini ve altyazı deneyimini yayın seviyesine çıkarmak.  
-> **Durum:** Salt okuma incelemesi tamamlandı; bu belge uygulama rehberidir (kod veya sahne değişikliği içermez).
+> **Durum:** Faz 0, 1, 2, 3 ve 4 sırayla uygulandı ve Play testleriyle doğrulandı (harici indirme gerektiren CC0/SIL OFL asset'ler ve Blender modelleri `Docs/Design/Indirme_Listesi.md` dosyasına aktarıldı).
 
 ---
 
@@ -653,38 +653,38 @@ Tüm öneriler **%100 CC0** lisanslıdır (`CLAUDE.md` lisans kuralına tam uyum
 
 Her faz kendi içinde test edilip onaylandıktan sonra bir sonraki faza geçilir (`CLAUDE.md` çalışma ilkesine uygun).
 
-### Faz 0 — Hızlı Kazanımlar ve Kritik Hata Düzeltmeleri (**P0**, ~1 gün)
+### Faz 0 — Hızlı Kazanımlar ve Kritik Hata Düzeltmeleri (**P0**, ~1 gün) — ✅ Tamamlandı
 *En az eforla en büyük görsel + işlevsel sıçrama:*
-1. **Altyazı değişikliği (Bölüm 6):** 8 script + `Strings.txt` güncellemesi, erişilebilirlik ayarı (`Altyazı: Açık/Kapalı`), 3 senaryo testi.
-2. **URP & Post-Processing hızlı düzeltme (Bölüm 2.1–2.2):** `PC_RPAsset` → `HDR Color Grading`, `Shadow Atlas = 2048`, `Cascades = 2`, `Shadow Distance = 38`; `Main Camera` → `Dithering = On`, `Stop NaN = On`; `Zemheri_PostFX` → `ColorFilter = #FFFFFF`, `Split Toning` (soğuk gölge / sıcak vurgu), `FilmGrain = 0.18`, `ChromaticAberration = 0.02`; `PC_Renderer` → SSAO `Intensity = 0.75, Radius = 0.45` + `Decal` Feature.
-3. **`SnowFX` ölçek hatası düzeltmesi (Bölüm 4.2):** Evin içine ve ahıra kar yağmasının giderilmesi.
-4. **Diskteki 44 PBR Roughness haritasının paketlenmesi + 4 bozuk materyal + `Exterior_Spruce` GPU Instancing (Bölüm 3.2):** `PbrMaterialFixer.cs` ile sıfır indirmeyle tüm yüzeylere gerçekçi parlaklık/pürüzlülük kazandırma.
+1. ☑ **Altyazı değişikliği (Bölüm 6):** 8+ script + `Strings.txt` güncellemesi, erişilebilirlik ayarı (`Altyazı: Açık/Kapalı`; TR'de varsayılan Kapalı, EN'de zorunlu Açık; sessiz replikler ve sistem mesajları her zaman görünür), Localization Tables güncellendi, 3 senaryo çalışma zamanında doğrulandı.
+2. ☑ **URP & Post-Processing hızlı düzeltme (Bölüm 2.1–2.2):** `PC_RPAsset` → `HDR Color Grading`, `Shadow Atlas = 2048`, `Cascades = 2`, `Shadow Distance = 38`, `SoftShadow = Medium`; `Mobile_RPAsset` → `AddShadows = On`, `Atlas = 512`; `Main Camera` → `Dithering = On`, `Stop NaN = On`; `Zemheri_PostFX` → `ColorFilter = #FFFFFF`, `Split Toning` (soğuk gölge / sıcak vurgu), `Lift Gamma Gain`, `Bloom HighQuality`, `FilmGrain = 0.18`, `ChromaticAberration = 0.02` (+ `TensionDirector` dinamik spike); `PC_Renderer` → SSAO `Intensity = 0.75, Radius = 0.45, Direct = 0.40` + `Decal` (Screen Space) Feature.
+3. ☑ **`SnowFX` ölçek hatası düzeltmesi (Bölüm 4.2):** Evin içine ve ahıra kar yağmasının giderilmesi (`House_Blockout.unity` + `Phase2Builder.VfxAndUi.cs`).
+4. ☑ **Diskteki 44 PBR Roughness haritasının paketlenmesi + 4 bozuk materyal + `Exterior_Spruce` GPU Instancing (Bölüm 3.2):** `PbrMaterialFixer.cs` ile 34 materyal `_MetallicGlossMap` ile paketlendi, 6 bozuk PolyHaven materyali düzeltildi, `Exterior_Spruce` GPU Instancing açıldı.
 
-### Faz 1 — Işıklandırma, Gece Kontrastı ve Kahraman Işıklar (**P0**, ~1–1.5 gün)
+### Faz 1 — Işıklandırma, Gece Kontrastı ve Kahraman Işıklar (**P0**, ~1–1.5 gün) — ✅ Tamamlandı
 *Korku oyununun atmosferini asıl kuran aşama:*
-1. **Gece HDRI Skybox + `Trilight` Ambient + `MoonLight` Directional Light (Bölüm 1.2):** Düz parlak mavi ortam ışığından gerçek gece karanlığı ve sıcak/soğuk kontrasta geçiş.
-2. **Light Probes (Bodrum + Ahır dahil) + 5 Baked Reflection Probe + Lightmap AO pişirme (Bölüm 1.3):** Metalik bakır/pirinç yansımalarının ve karanlık köşe derinliğinin canlanması.
-3. **Kahraman ışıklar (Bölüm 1.4):** El feneri `Cookie` + lens emisyonu, Ocak kor/alev emisyonu + ateş/kıvılcım partikülü, Gaz lambalarına `OilLampFlicker` + alev emisyonu.
+1. ☑ **Gece Skybox + `Trilight` Ambient + `MoonLight` Directional Light (Bölüm 1.2):** Prosedürel kış gecesi gökyüzü (`Sky_ZemheriNight.png` / `.mat` — Poly Haven HDRI önerisi `Indirme_Listesi.md`'ye eklenecek), `Trilight` ambient (`#121B2E`/`#0D1320`/`#06070A`), `Main Camera = Skybox`, `MoonLight` (`#6B8FCC`, `Mixed`, Soft Shadows), 5× `WindowGlow` (`#4A74D9`, `Baked`).
+2. ☑ **Light Probes (Bodrum + Ahır dahil 89 prob) + 5 Baked Reflection Probe + Lightmap AO ayarları (Bölüm 1.3):** `LightingBuilder.cs` güncellendi, `Blockout` dahil `ReceiveGI.Lightmaps` açıldı, 5 Reflection Probe (`.exr`) pişirildi, `ZemheriLighting.lighting` AO=true + 16 texels/unit yapılandırıldı (son tam lightmap bake Faz 4 sonunda `BakeAsync` ile başlatılacak).
+3. ☑ **Kahraman ışıklar (Bölüm 1.4):** `Flashlight_Cookie.png` + `FlashlightLens` emisyon senkronizasyonu (`Flashlight.cs`), `Ocak_Stove` kor mesh (`Ocak_Embers`) + `Ocak_FireFX` + `Ocak_SmokeFX` (`Stove.cs`), 3 gaz lambasına `OilLampFlicker.cs` eklendi.
 
-### Faz 2 — Tipografi, Türkçe Font ve UI Okunabilirliği (**P0/P1**, ~1 gün)
+### Faz 2 — Tipografi, Türkçe Font ve UI Okunabilirliği (**P0/P1**, ~1 gün) — ✅ Tamamlandı
 *Oyunun "prototip" değil "yayın ürünü" gibi hissetmesini sağlayan aşama:*
-1. **2'li Google Fonts (SIL OFL) TMP Font Sistemi (Bölüm 5.1):** `2048×2048` SDF atlas, eksiksiz Türkçe glifler (`Ğ, Ş, İ, ı, Ç, Ö, Ü`), fallback ayarı.
-2. **HUD & Okuyucu cilası (Bölüm 5.2):** Altyazı arka plan bandı + gölge, `NotePanel` parşömen/kâğıt tasarımı (`820 px` satır genişliği), `CaseJournal` sekme göstergeleri, koyu temalı Slider/Butonlar ve `MainMenu` 3D arka plan görünürlüğü.
+1. ☑ **2'li TMP Font Sistemi (Bölüm 5.1):** Diskteki SIL OFL `Inter-Regular.ttf` ve `Inter-SemiBold.ttf` fontlarından `2048×2048` `SDFAA` (`Zemheri_Body_SDF.asset` + `Zemheri_Display_SDF.asset`) 125 glifle eksiksiz Türkçe karakter desteği (`çğıöşüÇĞİÖŞÜâîû`) üretildi, `TMP Settings.asset` varsayılan + fallback listesi güncellendi (opsiyonel Display Serif `Cormorant Garamond` `Indirme_Listesi.md`'ye eklendi).
+2. ☑ **HUD & Okuyucu cilası (Bölüm 5.2):** `Zemheri_HUD_Underlay.mat` + `SubtitleBg` koyu bant (`HudMessages`), kehribar `[E]` vurgusu + dinamik `Crosshair` (`InteractionPromptUI`), `NotePanel` parşömen kart (`820 px`, `lineSpacing=14`), `CaseJournal` 4 sekmeli `TabBar` + `960 px` `ScrollRect`, koyu temalı Slider/Butonlar (`PauseMenu`, `SettingsPanel`, `MainMenu`) ve `MainMenu` yarı saydam `Backdrop` (3D arka plan görünürlüğü).
 
-### Faz 3 — Kahraman Nesneler, Anadolu Dokuları ve Kalite Profilleri (**P0/P1**, ~2–3 gün)
-*Primitive/gri kutu görüntüsünün tamamen kaldırılması:*
-1. **Mevcut Poly Haven modellerinin etkileşimli kutulara giydirilmesi (Bölüm 3.2):** Sandıklar, tencereler, masa/dolap, duvar saati (`mantel_clock_01` / `brass_pot_01` / `treasure_chest`).
-2. **CC0 Doku indirme (Bölüm 3.3):** Kilim, dövme bakır, dökme demir, kuru köy taşı, kerpiç sıva, odun kabuğu, saman, eski kâğıt (`Tools/download_visual_assets.ps1` + `Docs/Credits.md`).
-3. **5 Anadolu kahraman modeli (Blender MCP — Bölüm 3.3):** Kuzine/sac soba (`Ocak_Stove`), çevirmeli sabit telefon (`Landline`), demir yün tarağı (`WoolComb`), retro el feneri (`Flashlight`), kasetçalar (`TapeRecorder`) + panelli köy kapısı.
-4. **4 PC + 1 Mobil Kalite Profili ve AA ayarı (Bölüm 2.3):** `Low / Medium / High / Ultra` profillerinin `SettingsPanel`'e bağlanması.
+### Faz 3 — Kahraman Nesneler, Anadolu Dokuları ve Kalite Profilleri (**P0/P1**, ~2–3 gün) — ✅ Tamamlandı (İndirme gerektirenler `Indirme_Listesi.md`'ye aktarıldı)
+*Primitive/gri kutu görüntüsünün kaldırılması ve kalite profillerinin kurulması:*
+1. ☑ **Mevcut Poly Haven modellerinin etkileşimli kutulara giydirilmesi (Bölüm 3.2):** 12 etkileşimli/dekor primitive (`KuymakPot`, `BigPot`, `CopperPot0..2`, `Doorstep_Bowl`, `Chest_North`, `Crate_Yusuf`, `Barn_Crate`, `WallClock`, `Kitchen_Table`, `GF_Table`) mevcut CC0 Poly Haven FBX modelleriyle (collider/script bozulmadan) giydirildi; 10 düz renk materyal prosedürel Anadolu kilimi (`Kilim_Anatolian.png`), dökme demir (`CastIron_Grain.png`) ve mevcut ahşap/taş PBR haritalarıyla yükseltildi.
+2. ⏭ **CC0 Doku indirme (Bölüm 3.3 — İndirme yapılmadı):** Tüm önerilen Poly Haven / ambientCG dokuları (kaynak URL, lisans, çözünürlük, kullanım yeri) `Docs/Design/Indirme_Listesi.md` dosyasına yazıldı.
+3. ⏭ **5+1 Anadolu kahraman modeli (Blender MCP — Bölüm 3.3):** `Docs/Design/Indirme_Listesi.md` Bölüm 5'e detaylarıyla eklendi (sonraki Blender MCP oturumunda üretilecek).
+4. ☑ **4 PC + 1 Mobil Kalite Profili ve AA ayarı (Bölüm 2.3):** `PC_Medium_RPAsset`, `PC_Ultra_RPAsset`, `PC_Medium_Renderer`, `PC_Ultra_Renderer` oluşturuldu; `QualitySettings` 5 seviyeye (`Mobile`, `Low`, `Medium`, `High` [PC varsayılan], `Ultra`) çıkarıldı; `GameSettings` otomatik AA eşleştirmesi + `SettingsPanel` yerelleştirilmiş kalite etiketleri bağlandı.
 
-### Faz 4 — Çevresel Detaylar, Volumetrik Atmosfer ve Set Dressing (**P1/P2**, ~1.5–2 gün)
+### Faz 4 — Çevresel Detaylar, Volumetrik Atmosfer ve Set Dressing (**P1/P2**, ~1.5–2 gün) — ✅ Tamamlandı
 *Son cila ve yaşanmışlık katmanı:*
-1. **URP `DecalProjector` geçişi + is/rutubet/ıslak eşik dekalleri (Bölüm 4.1).**
-2. **Buzlu/buğulu pencere camları + iç mekân toz/kül partikülleri + pencere ışık hüzmeleri + avlu yer sisi (Bölüm 1.5, 4.3).**
-3. **Geceye göre artan kar birikimi + buz sarkıtları (Bölüm 4.2).**
-4. **Süpürgelik, kapı pervazı ve Doğu Anadolu köy evi mikro set dressing (Bölüm 4.4).**
-5. **Son performans doğrulaması (`Docs/Design/Performans.md`):** 1080p/60 FPS Profiler ölçümü, Occlusion Culling doğrulaması ve `Docs/Credits.md` son kontrolü.
+1. ☑ **URP `DecalProjector` geçişi + is/rutubet/ıslak eşik dekalleri (Bölüm 4.1):** Prosedürel `Decal_Soot.png`, `Decal_Damp.png`, `Decal_WetThreshold.png` + `Shader Graphs/Decal` materyalleri oluşturuldu; 8 adet `URP DecalProjector` (soba arkası/tavan isi, kiler/bodrum/dede odası rutubeti, ön/avlu kapısı ıslak eşik) sahneye yerleştirildi.
+2. ☑ **Buzlu/buğulu pencere camları + iç mekân toz/kül partikülleri + pencere ışık hüzmeleri + avlu yer sisi + dinamik sis/kırağı (Bölüm 1.5, 4.3):** `Window_Glass.mat` buzlu yarı saydam cama yükseltildi (`Window_Frost_Mask.png` + `Window_Frost_Normal.png`), 4 pencereye `WindowShafts` ay ışığı hüzmesi, el fenerine `FlashlightBeam` volumetrik konisi, `YardFogFX`, `IndoorDustFX` (Oturma Odası & Bodrum) ve `AtmosphereZoneController.cs` eklendi.
+3. ☑ **Geceye göre artan kar birikimi + buz sarkıtları (Bölüm 4.2):** 11 kar birikimi (`NightOnly` ile Gece 7 ve 11'de derinleşen tipi birikimi dahil) + 15 yarı saydam çatı buz sarkıtı eklendi.
+4. ☑ **Süpürgelik, kapı pervazı ve Doğu Anadolu köy evi mikro set dressing (Bölüm 4.4):** 6 kapının tamamına koyu ahşap kapı pervazı (collider'sız, kapı hareketini engellemez), iç duvarlara ahşap süpürgelik, soba maşası ve çerçeveli sepya aile fotoğrafı eklendi.
+5. ☑ **Son doğrulama ve pişirme:** Occlusion Culling pişirildi, `Docs/Credits.md` güncellendi, 0 Console hatası ile Play testi tamamlandı, `SaveSystem.NewGame()` çağrıldı ve nihai `Lightmapping.BakeAsync()` başlatıldı (1080p/60 FPS canlı Profiler ölçümü İsmail'in makinesinde yapılacak).
 
 ---
 

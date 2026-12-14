@@ -32,6 +32,7 @@ public class InterrogationQuestion
     public List<InterrogationOption> Options = new List<InterrogationOption>();
 
     public AudioClip ResolveVoice() => LocalizedAudio.Resolve(Voice, LocalizedVoice);
+    public AudioClip ResolveVoice(out string resolvedLocale) => LocalizedAudio.Resolve(Voice, LocalizedVoice, out resolvedLocale);
 }
 
 [Serializable]

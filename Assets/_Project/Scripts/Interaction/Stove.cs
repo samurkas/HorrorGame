@@ -32,10 +32,15 @@ public class Stove : MonoBehaviour, IInteractable
     [SerializeField] private string _fullPrompt = "#ui.stove_full";
     [SerializeField] private string _waitDawnPrompt = "#ui.wait_dawn";
 
-    [Header("Colour")]
+    [Header("Colour & Visuals")]
     [SerializeField] private Color _emberColor = new Color(1f, 0.25f, 0.07f);
     [SerializeField] private Color _flameColor = new Color(1f, 0.58f, 0.22f);
+    [SerializeField] private Renderer _emberRenderer;
+    [SerializeField] private ParticleSystem _fireParticles;
+    [SerializeField] private ParticleSystem _smokeParticles;
 
+    private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+    private MaterialPropertyBlock _emberBlock;
     private float _seed;
     private float _flare;            // brief brightness burst after adding wood
     private AudioClip _logThump;
@@ -52,6 +57,7 @@ public class Stove : MonoBehaviour, IInteractable
     private void Awake()
     {
         _seed = UnityEngine.Random.value * 50f;
+        _emberBlock = new MaterialPropertyBlock();
         _inventory = FindAnyObjectByType<Inventory>();
         _logThump = _logThumpClip != null ? _logThumpClip : ProceduralAudio.Thump();
         if (_crackle != null)
@@ -134,15 +140,40 @@ public class Stove : MonoBehaviour, IInteractable
         }
 
         float level = Mathf.Clamp01(_fuel * 1.6f);   // dims noticeably once fuel is low
+        float noise = Mathf.PerlinNoise(_seed, Time.time * _flickerSpeed);
+        _flare = Mathf.MoveTowards(_flare, 0f, Time.deltaTime * 0.8f);
+        float pulse = 0.82f + 0.3f * noise + 0.5f * _flare;
+        Color fireTint = Color.Lerp(_emberColor, _flameColor, level);
+
         if (_light != null)
         {
-            float noise = Mathf.PerlinNoise(_seed, Time.time * _flickerSpeed);
             _light.enabled = _fuel > 0.01f;
-            _flare = Mathf.MoveTowards(_flare, 0f, Time.deltaTime * 0.8f);
-            _light.intensity = _maxIntensity * level * (0.82f + 0.3f * noise + 0.5f * _flare);
+            _light.intensity = _maxIntensity * level * pulse;
             _light.range = Mathf.Lerp(3.5f, _maxRange, level);
-            _light.color = Color.Lerp(_emberColor, _flameColor, level);   // dying fire turns deep red
+            _light.color = fireTint;   // dying fire turns deep red
         }
+
+        if (_emberRenderer != null)
+        {
+            if (_emberBlock == null) _emberBlock = new MaterialPropertyBlock();
+            _emberRenderer.GetPropertyBlock(_emberBlock);
+            float emitStrength = _fuel > 0.01f ? Mathf.Lerp(0.4f, 3.6f, level) * pulse : 0f;
+            _emberBlock.SetColor(EmissionColorId, fireTint * emitStrength);
+            _emberRenderer.SetPropertyBlock(_emberBlock);
+        }
+
+        if (_fireParticles != null)
+        {
+            ParticleSystem.EmissionModule em = _fireParticles.emission;
+            em.rateOverTime = _fuel > 0.02f ? Mathf.Lerp(2f, 14f, level) * (1f + 0.8f * _flare) : 0f;
+        }
+
+        if (_smokeParticles != null)
+        {
+            ParticleSystem.EmissionModule em = _smokeParticles.emission;
+            em.rateOverTime = _fuel > 0.02f ? Mathf.Lerp(1.5f, 5f, level) : 0f;
+        }
+
         if (_crackle != null) _crackle.volume = level * 0.6f * AudioRouting.GetBusVolume(AudioRouting.Bus.Ambience);
     }
 }

@@ -20,6 +20,7 @@ public static class GameSettings
     private const string SensitivityKey = "zemheri_sensitivity";
     private const string LocaleKey = "zemheri_locale";             // "en" or "tr"
     private const string VoiceModeKey = "zemheri_voice_mode";      // "tr" or "match"
+    private const string SubtitlesKey = "zemheri_subtitles";       // 0 = off (default in TR), 1 = on
     private const string InvertYKey = "zemheri_invert_y";
     private const string ReducedMotionKey = "zemheri_reduced_motion";
     private const string FovKey = "zemheri_fov";
@@ -78,6 +79,16 @@ public static class GameSettings
     {
         get => PlayerPrefs.GetString(VoiceModeKey, LocalizedAudio.AuthenticTurkish);
         set { PlayerPrefs.SetString(VoiceModeKey, string.IsNullOrEmpty(value) ? LocalizedAudio.AuthenticTurkish : value); Notify(); }
+    }
+
+    /// <summary>
+    /// Accessibility toggle for Turkish spoken dialogue subtitles (default OFF in Turkish).
+    /// When English is selected, subtitles are always forced ON regardless of this setting.
+    /// </summary>
+    public static bool SubtitlesEnabled
+    {
+        get => PlayerPrefs.GetInt(SubtitlesKey, 0) == 1;
+        set { PlayerPrefs.SetInt(SubtitlesKey, value ? 1 : 0); Notify(); }
     }
 
     public static bool InvertY
@@ -139,6 +150,7 @@ public static class GameSettings
             int clamped = Mathf.Clamp(value, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
             PlayerPrefs.SetInt(QualityKey, clamped);
             QualitySettings.SetQualityLevel(clamped, true);
+            ApplyCameraAntialiasing(clamped);
             Notify();
         }
     }
@@ -167,6 +179,7 @@ public static class GameSettings
             int q = Mathf.Clamp(QualityLevel, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
             if (QualitySettings.GetQualityLevel() != q) QualitySettings.SetQualityLevel(q, true);
         }
+        ApplyCameraAntialiasing(QualitySettings.GetQualityLevel());
 
         if (!Application.isMobilePlatform && PlayerPrefs.HasKey(ResWidthKey) && PlayerPrefs.HasKey(ResHeightKey))
         {
@@ -176,6 +189,42 @@ public static class GameSettings
                 Screen.SetResolution(w, h, ScreenMode);
         }
         Notify();
+    }
+
+    public static void ApplyCameraAntialiasing(int qualityIndex)
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return;
+        UniversalAdditionalCameraData data = cam.GetComponent<UniversalAdditionalCameraData>();
+        if (data == null) return;
+
+        string tier = qualityIndex >= 0 && qualityIndex < QualitySettings.names.Length
+            ? QualitySettings.names[qualityIndex]
+            : string.Empty;
+
+        if (tier.Equals("Mobile", StringComparison.OrdinalIgnoreCase))
+        {
+            data.antialiasing = AntialiasingMode.None;
+        }
+        else if (tier.Equals("Low", StringComparison.OrdinalIgnoreCase))
+        {
+            data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+        }
+        else if (tier.Equals("Medium", StringComparison.OrdinalIgnoreCase))
+        {
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            data.antialiasingQuality = AntialiasingQuality.Medium;
+        }
+        else if (tier.Equals("Ultra", StringComparison.OrdinalIgnoreCase))
+        {
+            data.antialiasing = AntialiasingMode.TemporalAntiAliasing;
+        }
+        else
+        {
+            // High / PC default
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            data.antialiasingQuality = AntialiasingQuality.High;
+        }
     }
 
     public static void ApplyBrightness()

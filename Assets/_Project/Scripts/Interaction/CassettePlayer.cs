@@ -54,7 +54,7 @@ public class CassettePlayer : MonoBehaviour, IInteractable
 
         if (_queue.Count == 0)
         {
-            if (_hud != null) _hud.ShowSubtitle("#ui.need_tapes", 3.5f, true);
+            if (_hud != null) _hud.ShowSystemMessage("#ui.need_tapes", 3.5f, true);
             return;
         }
         StartCoroutine(PlayQueue());
@@ -84,11 +84,11 @@ public class CassettePlayer : MonoBehaviour, IInteractable
             int i = _queue[q];
             AudioClip baseClip = (_clips != null && i < _clips.Length) ? _clips[i] : null;
             LocalizedVoiceClip locClip = (_localizedClips != null && i < _localizedClips.Length) ? _localizedClips[i] : null;
-            AudioClip clip = LocalizedAudio.Resolve(baseClip, locClip);
+            AudioClip clip = LocalizedAudio.Resolve(baseClip, locClip, out string voiceLocale);
             float duration = clip != null ? clip.length : 4f;
             string subKey = (_subtitleKeys != null && i < _subtitleKeys.Length) ? _subtitleKeys[i] : string.Empty;
 
-            if (_hud != null && !string.IsNullOrEmpty(subKey)) _hud.ShowSubtitle(subKey, duration, true);
+            if (_hud != null && !string.IsNullOrEmpty(subKey)) _hud.ShowVoiceSubtitle(subKey, duration, voiceLocale, clip != null);
             if (_source != null && clip != null) _source.PlayOneShot(clip);
             yield return new WaitForSeconds(duration + 0.8f);
             GameFlags.Set(PlayedFlag(i));

@@ -14,6 +14,7 @@ public class DoorVoiceLine
     [Tooltip("Silence after the line.")] public float PauseAfter = 2.0f;
 
     public AudioClip ResolveClip() => LocalizedAudio.Resolve(Clip, LocalizedClip);
+    public AudioClip ResolveClip(out string resolvedLocale) => LocalizedAudio.Resolve(Clip, LocalizedClip, out resolvedLocale);
 }
 
 /// <summary>

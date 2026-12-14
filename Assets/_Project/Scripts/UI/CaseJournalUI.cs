@@ -25,6 +25,7 @@ public class CaseJournalUI : MonoBehaviour
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private HudMessages _hud;
     [SerializeField] private GameObject _panel;
+    [SerializeField] private TMP_Text _tabBar;
     [SerializeField] private TMP_Text _heading;
     [SerializeField] private TMP_Text _body;
     [SerializeField] private string[] _groups = { "q1", "q2", "q3", "cards" };
@@ -122,6 +123,18 @@ public class CaseJournalUI : MonoBehaviour
     private void Refresh()
     {
         string group = _groups[_tab];
+        if (_tabBar != null)
+        {
+            _sb.Clear();
+            for (int t = 0; t < _groups.Length; t++)
+            {
+                if (t > 0) _sb.Append("   <color=#5A554E>\u00B7</color>   ");
+                string label = Loc.T("#case.short." + _groups[t]);
+                if (t == _tab) _sb.Append("<color=#E6B86A><b>[").Append(t + 1).Append("] ").Append(label).Append("</b></color>");
+                else _sb.Append("<color=#8A867E>[").Append(t + 1).Append("] ").Append(label).Append("</color>");
+            }
+            _tabBar.text = _sb.ToString();
+        }
         _heading.text = Loc.T("#case.tab." + group);
         _sb.Clear();
         int found = 0, total = 0;

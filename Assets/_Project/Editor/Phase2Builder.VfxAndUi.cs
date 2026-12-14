@@ -99,11 +99,26 @@ public static partial class Phase2Builder
     public static void BuildSnow(Material mat)
     {
         GameObject root = new GameObject("SnowFX");
+        // World-space positions calibrated for 1.25x HouseRoot (Blockout X:[-0.25..15.25], Z:[-0.25..14.0]; Annex/Barn X:[7.25..15.25], Z:[-6.5..0.25]).
+        // Every emitter stays cleanly outside walls and barn, with wind blowing toward -X.
         Vector3[] spots =
         {
-            new Vector3(1.3f, 1.5f, -0.8f), new Vector3(4.8f, 1.5f, -0.8f), new Vector3(9.0f, 1.5f, -0.8f),
-            new Vector3(2.5f, 1.5f, 11.8f), new Vector3(10.25f, 1.5f, 11.8f)
+            new Vector3(1.63f, 2.2f, -1.6f),     // Living room south window 1 (outside)
+            new Vector3(5.40f, 2.2f, -1.6f),     // Living room south window 2 (outside, clear of barn)
+            new Vector3(-3.80f, 2.8f, 5.5f),     // Yard blizzard volume (outside west wall)
+            new Vector3(3.13f, 2.2f, 15.2f),     // Bedroom north window (outside)
+            new Vector3(12.81f, 2.2f, 15.2f)     // Grandfather room north window (outside)
         };
+        Vector3[] shapes =
+        {
+            new Vector3(2.2f, 2.6f, 1.0f),
+            new Vector3(2.2f, 2.6f, 1.0f),
+            new Vector3(4.5f, 3.0f, 9.0f),
+            new Vector3(2.8f, 2.6f, 1.0f),
+            new Vector3(2.8f, 2.6f, 1.0f)
+        };
+        float[] rates = { 65f, 65f, 110f, 65f, 65f };
+
         for (int i = 0; i < spots.Length; i++)
         {
             GameObject g = new GameObject("Snow_" + i);
@@ -116,15 +131,15 @@ public static partial class Phase2Builder
             main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.06f);
             main.startColor = new Color(0.9f, 0.95f, 1f, 0.9f);
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = 300;
-            ParticleSystem.EmissionModule em = ps.emission; em.rateOverTime = 70f;
-            ParticleSystem.ShapeModule shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = new Vector3(2.4f, 2.4f, 1.4f);
+            main.maxParticles = i == 2 ? 420 : 280;
+            ParticleSystem.EmissionModule em = ps.emission; em.rateOverTime = rates[i];
+            ParticleSystem.ShapeModule shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = shapes[i];
             ParticleSystem.VelocityOverLifetimeModule vel = ps.velocityOverLifetime; vel.enabled = true;
             vel.space = ParticleSystemSimulationSpace.World;
             vel.x = new ParticleSystem.MinMaxCurve(-1.4f, -0.5f);
             vel.y = new ParticleSystem.MinMaxCurve(-1.0f, -0.4f);
-            vel.z = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
-            ParticleSystem.NoiseModule noise = ps.noise; noise.enabled = true; noise.strength = 0.5f; noise.frequency = 0.8f;
+            vel.z = new ParticleSystem.MinMaxCurve(-0.22f, 0.22f);
+            ParticleSystem.NoiseModule noise = ps.noise; noise.enabled = true; noise.strength = 0.4f; noise.frequency = 0.8f;
             ParticleSystemRenderer r = ps.GetComponent<ParticleSystemRenderer>();
             r.sharedMaterial = mat;
             r.shadowCastingMode = ShadowCastingMode.Off;
