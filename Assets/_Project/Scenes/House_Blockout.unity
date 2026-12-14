@@ -19554,6 +19554,145 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 348641455}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &349531960
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 349531961}
+  - component: {fileID: 349531963}
+  - component: {fileID: 349531962}
+  m_Layer: 0
+  m_Name: Option3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &349531961
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 349531960}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1865095318}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -175}
+  m_SizeDelta: {x: 1420, y: 64}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &349531962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 349531960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 
+  m_TextDirection: 0
+  m_fontAsset: {fileID: 11400000, guid: 3e9e3b10da3ac5b45a08b5b59caa1c04, type: 2}
+  m_sharedMaterial: {fileID: -694216270921457576, guid: 3e9e3b10da3ac5b45a08b5b59caa1c04, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: 0
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 36
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 24
+  m_fontSizeMax: 36
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_EnableAdvancedText: 0
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &349531963
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 349531960}
+  m_CullTransparentMesh: 1
 --- !u!1 &349818074
 GameObject:
   m_ObjectHideFlags: 0
@@ -21545,7 +21684,7 @@ MonoBehaviour:
   _note: {fileID: 11400000, guid: c191182e4a23ece4ab51629c1c21eeb1, type: 2}
   _reader: {fileID: 694638112}
   _prompt: '#ui.read'
-  _flagOnRead: 
+  _flagOnRead: read_mirror_secret
 --- !u!23 &391123304
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -21884,7 +22023,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 0.5}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 0.65}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -21972,8 +22111,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -320}
-  m_SizeDelta: {x: 1200, y: 50}
+  m_AnchoredPosition: {x: 0, y: -310}
+  m_SizeDelta: {x: 1420, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &409601649
 GameObject:
@@ -26543,12 +26682,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 40
-  m_fontSizeBase: 40
+  m_fontSize: 36
+  m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 24
+  m_fontSizeMax: 36
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -26614,8 +26753,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 20}
-  m_SizeDelta: {x: 1300, y: 70}
+  m_AnchoredPosition: {x: 0, y: 35}
+  m_SizeDelta: {x: 1420, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &528351006
 GameObject:
@@ -31211,7 +31350,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 250}
+  m_AnchoredPosition: {x: 0, y: 260}
   m_SizeDelta: {x: 1200, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &703025354
@@ -32259,230 +32398,287 @@ MonoBehaviour:
     Flag: note_Note_Journal_01
     TitleKey: 
     BodyKey: '#case.c1'
+    HintKey: '#case.hint.journal01'
   - Group: q1
     Flag: note_Note_TornPage_01
     TitleKey: 
     BodyKey: '#case.c2'
+    HintKey: 
   - Group: q1
     Flag: note_Note_Envelope
     TitleKey: 
     BodyKey: '#case.c15'
+    HintKey: '#case.hint.envelope'
   - Group: q1
     Flag: note_Note_Ledger
     TitleKey: 
     BodyKey: '#case.c16'
+    HintKey: 
   - Group: q1
     Flag: note_Note_Journal_02
     TitleKey: 
     BodyKey: '#case.c3'
+    HintKey: 
   - Group: q1
     Flag: note_Note_CombReceipt
     TitleKey: 
     BodyKey: '#case.c18'
+    HintKey: 
   - Group: q1
     Flag: combs_locked
     TitleKey: 
     BodyKey: '#case.c4'
+    HintKey: 
   - Group: q1
     Flag: note_Note_Journal_03
     TitleKey: 
     BodyKey: '#case.c5'
+    HintKey: 
   - Group: q1
     Flag: kuymak_left
     TitleKey: 
     BodyKey: '#case.c6'
+    HintKey: 
   - Group: q1
     Flag: note_Note_PantryJars
     TitleKey: 
     BodyKey: '#case.c19'
+    HintKey: 
   - Group: q1
     Flag: note_Note_MotherLetter
     TitleKey: 
     BodyKey: '#case.c17'
+    HintKey: 
   - Group: q1
     Flag: chest_open
     TitleKey: 
     BodyKey: '#case.c27'
+    HintKey: '#case.hint.chest'
   - Group: q1
     Flag: clock_solved
     TitleKey: 
     BodyKey: '#case.c20'
+    HintKey: '#case.hint.clock'
   - Group: q2
     Flag: note_Note_TornPage_02
     TitleKey: 
     BodyKey: '#case.c7'
+    HintKey: 
   - Group: q2
     Flag: note_Note_TornPage_03
     TitleKey: 
     BodyKey: '#case.c8'
+    HintKey: 
   - Group: q2
     Flag: note_Note_TornPage_04
     TitleKey: 
     BodyKey: '#case.c9'
+    HintKey: 
   - Group: q2
     Flag: note_Note_Doctor
     TitleKey: 
     BodyKey: '#case.c22'
+    HintKey: 
   - Group: q2
     Flag: note_Note_ChildDrawing
     TitleKey: 
     BodyKey: '#case.c23'
+    HintKey: 
   - Group: q2
     Flag: tapes_played
     TitleKey: 
     BodyKey: '#case.c21'
+    HintKey: '#case.hint.tapes'
   - Group: q2
     Flag: photo_complete
     TitleKey: 
     BodyKey: '#case.c26'
+    HintKey: '#case.hint.photo'
   - Group: q2
     Flag: note_Note_Record
     TitleKey: 
     BodyKey: '#case.c10'
+    HintKey: 
   - Group: q2
     Flag: note_Note_Photo
     TitleKey: 
     BodyKey: '#case.c11'
+    HintKey: 
   - Group: q2
     Flag: note_Note_Scratches
     TitleKey: 
     BodyKey: '#case.c24'
+    HintKey: 
   - Group: q2
     Flag: note_Note_GraveMap
     TitleKey: 
     BodyKey: '#case.c25'
+    HintKey: 
   - Group: q2
     Flag: note_Note_Well
     TitleKey: 
     BodyKey: '#case.c28'
+    HintKey: 
   - Group: q3
     Flag: clue_name
     TitleKey: 
     BodyKey: '#case.c12'
+    HintKey: '#case.hint.clue_name'
   - Group: q3
     Flag: clue_from
     TitleKey: 
     BodyKey: '#case.c13'
+    HintKey: '#case.hint.clue_from'
   - Group: q3
     Flag: clue_to
     TitleKey: 
     BodyKey: '#case.c14'
+    HintKey: '#case.hint.clue_to'
   - Group: cards
     Flag: card_husrev
     TitleKey: '#card.husrev.title'
     BodyKey: '#card.husrev.body'
+    HintKey: 
   - Group: cards
     Flag: card_zemheri
     TitleKey: '#card.zemheri.title'
     BodyKey: '#card.zemheri.body'
+    HintKey: 
   - Group: cards
     Flag: card_stove
     TitleKey: '#card.stove.title'
     BodyKey: '#card.stove.body'
+    HintKey: 
   - Group: cards
     Flag: card_anne
     TitleKey: '#card.anne.title'
     BodyKey: '#card.anne.body'
+    HintKey: 
   - Group: cards
     Flag: card_comb
     TitleKey: '#card.comb.title'
     BodyKey: '#card.comb.body'
+    HintKey: 
   - Group: cards
     Flag: card_lamp
     TitleKey: '#card.lamp.title'
     BodyKey: '#card.lamp.body'
+    HintKey: 
   - Group: cards
     Flag: card_gulsum
     TitleKey: '#card.gulsum.title'
     BodyKey: '#card.gulsum.body'
+    HintKey: 
   - Group: cards
     Flag: card_karakoncolos
     TitleKey: '#card.karakoncolos.title'
     BodyKey: '#card.karakoncolos.body'
+    HintKey: 
   - Group: cards
     Flag: card_key
     TitleKey: '#card.key.title'
     BodyKey: '#card.key.body'
+    HintKey: 
   - Group: cards
     Flag: card_kuymak
     TitleKey: '#card.kuymak.title'
     BodyKey: '#card.kuymak.body'
+    HintKey: 
   - Group: cards
     Flag: card_threshold
     TitleKey: '#card.threshold.title'
     BodyKey: '#card.threshold.body'
+    HintKey: 
   - Group: cards
     Flag: card_yusuf
     TitleKey: '#card.yusuf.title'
     BodyKey: '#card.yusuf.body'
+    HintKey: 
   - Group: cards
     Flag: card_muhtar
     TitleKey: '#card.muhtar.title'
     BodyKey: '#card.muhtar.body'
+    HintKey: 
   - Group: cards
     Flag: card_name
     TitleKey: '#card.name.title'
     BodyKey: '#card.name.body'
+    HintKey: 
   - Group: cards
     Flag: card_fire
     TitleKey: '#card.fire.title'
     BodyKey: '#card.fire.body'
+    HintKey: 
   - Group: cards
     Flag: card_storm
     TitleKey: '#card.storm.title'
     BodyKey: '#card.storm.body'
+    HintKey: 
   - Group: cards
     Flag: card_imam
     TitleKey: '#card.imam.title'
     BodyKey: '#card.imam.body'
+    HintKey: 
   - Group: cards
     Flag: card_mimic
     TitleKey: '#card.mimic.title'
     BodyKey: '#card.mimic.body'
+    HintKey: 
   - Group: cards
     Flag: card_tarakci
     TitleKey: '#card.tarakci.title'
     BodyKey: '#card.tarakci.body'
+    HintKey: 
   - Group: cards
     Flag: card_doctor
     TitleKey: '#card.doctor.title'
     BodyKey: '#card.doctor.body'
+    HintKey: 
   - Group: cards
     Flag: card_chest
     TitleKey: '#card.chest.title'
     BodyKey: '#card.chest.body'
+    HintKey: 
   - Group: cards
     Flag: card_clock
     TitleKey: '#card.clock.title'
     BodyKey: '#card.clock.body'
+    HintKey: 
   - Group: cards
     Flag: card_photo
     TitleKey: '#card.photo.title'
     BodyKey: '#card.photo.body'
+    HintKey: 
   - Group: cards
     Flag: card_tape
     TitleKey: '#card.tape.title'
     BodyKey: '#card.tape.body'
+    HintKey: 
   - Group: q1
     Flag: note_Note_Calendar1985
     TitleKey: 
     BodyKey: '#case.c29'
+    HintKey: '#case.hint.calendar1985'
   - Group: q1
-    Flag: mirror_cache_open
+    Flag: note_Note_MirrorSecret
     TitleKey: 
     BodyKey: '#case.c30'
+    HintKey: '#case.hint.mirror'
   - Group: q2
     Flag: note_Note_WallMarks
     TitleKey: 
     BodyKey: '#case.c31'
+    HintKey: '#case.hint.wall_marks'
   - Group: q2
-    Flag: pantry_box_open
+    Flag: note_Note_YusufNameTag
     TitleKey: 
     BodyKey: '#case.c32'
+    HintKey: '#case.hint.pantry_box'
   - Group: q3
-    Flag: cellar_box_open
+    Flag: note_Note_LastWill
     TitleKey: 
     BodyKey: '#case.c33'
+    HintKey: '#case.hint.cellar_box'
 --- !u!1 &716179840
 GameObject:
   m_ObjectHideFlags: 0
@@ -37998,7 +38194,7 @@ MonoBehaviour:
   _note: {fileID: 11400000, guid: 7738a96d44455644c8467a0765375720, type: 2}
   _reader: {fileID: 694638112}
   _prompt: '#ui.read'
-  _flagOnRead: 
+  _flagOnRead: read_yusuf_tag
 --- !u!23 &781914697
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -50351,6 +50547,7 @@ MonoBehaviour:
   - {fileID: 525335053}
   - {fileID: 1704224153}
   - {fileID: 1605740209}
+  - {fileID: 349531962}
   _hint: {fileID: 405504254}
   _normal: {r: 1, g: 1, b: 1, a: 0.55}
   _selected: {r: 1, g: 0.82, b: 0.45, a: 1}
@@ -52866,7 +53063,7 @@ MonoBehaviour:
   _note: {fileID: 11400000, guid: 7743cbe85ce37f945bb0e0e46b1afe4c, type: 2}
   _reader: {fileID: 694638112}
   _prompt: '#ui.read'
-  _flagOnRead: 
+  _flagOnRead: read_last_will
 --- !u!23 &1124905264
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -75799,12 +75996,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 62
-  m_fontSizeBase: 62
+  m_fontSize: 54
+  m_fontSizeBase: 54
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 30
+  m_fontSizeMax: 54
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -75870,8 +76067,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 150}
-  m_SizeDelta: {x: 1500, y: 120}
+  m_AnchoredPosition: {x: 0, y: 160}
+  m_SizeDelta: {x: 1500, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1541205082
 GameObject:
@@ -78509,12 +78706,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 40
-  m_fontSizeBase: 40
+  m_fontSize: 36
+  m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 24
+  m_fontSizeMax: 36
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -78580,8 +78777,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -140}
-  m_SizeDelta: {x: 1300, y: 70}
+  m_AnchoredPosition: {x: 0, y: -105}
+  m_SizeDelta: {x: 1420, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &1609446200
 PrefabInstance:
@@ -82412,12 +82609,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 40
-  m_fontSizeBase: 40
+  m_fontSize: 36
+  m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 24
+  m_fontSizeMax: 36
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -82483,8 +82680,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -60}
-  m_SizeDelta: {x: 1300, y: 70}
+  m_AnchoredPosition: {x: 0, y: -35}
+  m_SizeDelta: {x: 1420, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1706949684
 GameObject:
@@ -90172,6 +90369,7 @@ RectTransform:
   - {fileID: 525335055}
   - {fileID: 1704224155}
   - {fileID: 1605740211}
+  - {fileID: 349531961}
   - {fileID: 405504256}
   m_Father: {fileID: 694638113}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -94520,7 +94718,7 @@ MonoBehaviour:
   m_fontSizeBase: 23
   m_fontWeight: 400
   m_enableAutoSizing: 0
-  m_fontSizeMin: 18
+  m_fontSizeMin: 15
   m_fontSizeMax: 28
   m_fontStyle: 0
   m_HorizontalAlignment: 1

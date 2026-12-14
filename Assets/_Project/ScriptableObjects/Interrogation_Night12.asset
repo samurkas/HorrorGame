@@ -13,52 +13,115 @@ MonoBehaviour:
   m_Name: Interrogation_Night12
   m_EditorClassIdentifier: Assembly-CSharp::InterrogationData
   _speakerKey: '#speaker.karakoncolos'
+  _mysteryAckKey: '#karakoncolos.mystery_ack'
+  _willAckKey: '#voice.N12_KARAKONCOLOS_WILL_ACK'
+  _willRequiredFlag: read_last_will
   _questions:
   - PromptKey: '#karakoncolos.q1'
     Voice: {fileID: 8300000, guid: 29a865ccdcb43334b851c88fed610738, type: 3}
+    LocalizedVoice:
+      _overrides: []
     Options:
     - TextKey: '#answer.q1.deniz'
       Outcome: 2
       RequiredFlag: 
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: 
     - TextKey: '#answer.q1.yusuf'
       Outcome: 3
       RequiredFlag: 
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: 
     - TextKey: '#answer.q1.husrev'
       Outcome: 1
       RequiredFlag: clue_name
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: 
+    - TextKey: '#answer.q1.husrev_will'
+      Outcome: 1
+      RequiredFlag: read_last_will
+      HideWhenLocked: 1
+      FlagOnChoose: answered_with_will
+      ReactionLineKey: '#voice.N12_REACT_KARAKONCOLOS_WILL'
   - PromptKey: '#karakoncolos.q2'
     Voice: {fileID: 8300000, guid: 0624892691fa2b9488e3debc8b5f4588, type: 3}
+    LocalizedVoice:
+      _overrides: []
     Options:
     - TextKey: '#answer.q2.istanbul'
       Outcome: 0
       RequiredFlag: 
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: 
     - TextKey: '#answer.q2.snow'
       Outcome: 1
       RequiredFlag: clue_from
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: 
     - TextKey: '#answer.q2.house'
       Outcome: 0
       RequiredFlag: 
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: 
+    - TextKey: '#answer.q2.mirror_tag'
+      Outcome: 1
+      RequiredFlag: read_yusuf_tag
+      HideWhenLocked: 1
+      FlagOnChoose: answered_with_yusuf_tag
+      ReactionLineKey: '#voice.N12_REACT_KARAKONCOLOS_TAG'
   - PromptKey: '#karakoncolos.q3'
     Voice: {fileID: 8300000, guid: c8bbec9247a03094eb6c928bb43de6c6, type: 3}
+    LocalizedVoice:
+      _overrides: []
     Options:
     - TextKey: '#answer.q3.stove'
       Outcome: 0
       RequiredFlag: 
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: 
     - TextKey: '#answer.q3.home'
       Outcome: 1
       RequiredFlag: clue_to
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: 
     - TextKey: '#answer.q3.nowhere'
       Outcome: 0
       RequiredFlag: 
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: 
+    - TextKey: '#answer.q3.stone_epitaph'
+      Outcome: 1
+      RequiredFlag: read_last_will
+      HideWhenLocked: 1
+      FlagOnChoose: answered_with_epitaph
+      ReactionLineKey: '#voice.N12_REACT_KARAKONCOLOS_EPITAPH'
   _good:
     TitleKey: '#end.good.title'
     BodyKey: '#end.good.body'
+  _goodTrue:
+    TitleKey: '#end.good_true.title'
+    BodyKey: '#end.good_true.body'
+  _goodWill:
+    TitleKey: '#end.good_will.title'
+    BodyKey: '#end.good_will.body'
   _self:
     TitleKey: '#end.deniz.title'
     BodyKey: '#end.deniz.body'
   _brother:
     TitleKey: '#end.yusuf.title'
     BodyKey: '#end.yusuf.body'
+  _brotherTruth:
+    TitleKey: '#end.yusuf_truth.title'
+    BodyKey: '#end.yusuf_truth.body'
   _comb:
     TitleKey: '#end.comb.title'
     BodyKey: '#end.comb.body'

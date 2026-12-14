@@ -37,13 +37,12 @@ Doğru davranış: açma, cevap verme. Metinler cinsiyet belirtmez.
 | `END_FROZEN_TITLE` | Frozen | Donma |
 | `END_FROZEN_BODY` | The stove went out. The cold took you before the morning. | Ocak söndü. Soğuk seni sabahtan önce aldı. |
 
-## Sonraki geceler (planlanan, henüz yazılmadı)
+## Sonraki geceler özeti
 
-- Gece 3: tarak sesi, ahır/kiler keşfi (yalnızca ses efekti; diyalog yok)
-- Gece 7: kapıda dedenin sesi — "Deniz, aç, üşüdüm." (`N07_DOOR_GRANDFATHER_*`)
-- Gece 11: Yusuf'un eşyaları, defter sayfaları
-- Gece 12: Karakoncolos'un üç sorusu — "Adın ne?", "Nereden geliyorsun?", "Nereye gidiyorsun?"
-  (`N12_QUESTION_KARAKONCOLOS_01..03`); metinler final tasarımıyla birlikte yazılacak
+- Gece 3: tarak sesi, ahır/kiler keşfi (yalnızca ses efekti ve Muhtar araması; kapı diyaloğu yok)
+- Gece 7: kapıda dedenin sesi (`N07_DOOR_GRANDFATHER_01..03`) ve sahte anne araması (`N07_FAKE_01..03`)
+- Gece 11: Yusuf'un eşyaları, defter sayfaları, bodrum kasası (`4085`) ve bilinmeyen arama (`N11_UNKNOWN_01..02`)
+- Gece 12: Karakoncolos'un üç sorusu (`N12_QUESTION_KARAKONCOLOS_01..03`) ve gizem/vasiyet tepkileri (aşağıda)
 
 ## Üretim kaydı
 
@@ -69,9 +68,21 @@ Not: Sesler şimdilik mp3 olarak Assets/_Project/Audio/Voice/tr/ altında. İngi
 | `N12_QUESTION_KARAKONCOLOS_02` | Nereden geliyorsun? | Where do you come from? |
 | `N12_QUESTION_KARAKONCOLOS_03` | Nereye gidiyorsun? | Where are you going? |
 
-Doğru cevaplar (ipucu bayrağı gerektirir): Hüsrev (`clue_name`, dedenin son sayfası) · "O gecenin karından"
-(`clue_from`, eski fotoğraf) · "Yusuf'u eve getirmeye" (`clue_to`, köy kayıt defteri).
+Doğru cevaplar (ipucu bayrağı gerektirir): Hüsrev (`clue_name` — dedenin son sayfası, `1985` sandığı + kasetler veya mühürlü vasiyet `read_last_will`) · "O gecenin karından" (`clue_from` — eski fotoğraf veya 4 parçalı fotoğraf) · "Yusuf'u eve getirmeye" (`clue_to` — köy kayıt defteri veya `03:00` saati + kuyu notu).
+Bodrum kasasından (`4085`) çıkan mühürlü vasiyet (`read_last_will`) ve kiler kutusundan (`0740`) çıkan Yusuf künyesi (`read_yusuf_tag`) okunmuşsa ilgili sorularda ek doğru cevap seçenekleri açılır; vasiyet okunmamışsa oyun mevcut üç cevapla yine bitirilebilir.
 "Deniz" ve "Yusuf" anında son; 2./3. soruda yanlış cevap = "Tarak" sonu.
+
+### Gece 12 — Gizem / Vasiyet Tepkileri (yalnızca metin; ses üretilmez)
+
+> Not: Aşağıdaki replikler için ElevenLabs sesi üretilmemiştir. Ses dosyası olmadığından oyun içi mevcut altyazı kuralı (`LocalizedAudio.ShouldShowVoiceSubtitle`, sesi olmayan replik her zaman yazılı) geçerlidir.
+
+| ID | Strings.txt Anahtarı | TR | EN |
+|---|---|---|---|
+| `N12_KARAKONCOLOS_MYSTERY_ACK` | `karakoncolos.mystery_ack` | Onun sesini dinledin, kardaki izi birleştirdin... Öyleyse doğru cevap ver. | You listened to his voice and pieced together the snow... Then answer me truly. |
+| `N12_KARAKONCOLOS_WILL_ACK` | `voice.N12_KARAKONCOLOS_WILL_ACK` | Bodrumdaki mührü kırdın, pirinç künyeyi buldun... Öyleyse doğru adı söyle. | You broke the seal in the cellar and found the brass tag... Speak the name, then. |
+| `N12_REACT_KARAKONCOLOS_WILL` | `voice.N12_REACT_KARAKONCOLOS_WILL` | ...O mühür kırk kış toprağın altındaydı. Yine de onun adını taşıyorsun. | ...That seal was buried forty winters deep. Yet you carry his name. |
+| `N12_REACT_KARAKONCOLOS_TAG` | `voice.N12_REACT_KARAKONCOLOS_TAG` | ...Yedinci tarak. Ayna çatladı, gerisini kar sakladı. | ...The seventh comb. The glass split, and the snow kept the rest. |
+| `N12_REACT_KARAKONCOLOS_EPITAPH` | `voice.N12_REACT_KARAKONCOLOS_EPITAPH` | ...Tepede boş bir taş. Öyleyse kışın burada alacağı kalmadı. | ...An empty stone on the hill. Then the winter has nothing left to claim here. |
 
 ## Üretim kaydı (devam)
 
@@ -79,7 +90,7 @@ Doğru cevaplar (ipucu bayrağı gerektirir): Hüsrev (`clue_name`, dedenin son 
 |---|---|---|
 | 2026-12-13 | Voice Design Dede + Karakoncolos; `N07_DOOR_GRANDFATHER_01..03`, `N12_QUESTION_KARAKONCOLOS_01..03` (TR, 1 take) | ~76 kredi (konuşma) + tasarım |
 
-## Telefon aramaları (Aşama 6) — henüz seslendirilmedi
+## Telefon aramaları (Aşama 6)
 
 Metinler `Assets/_Project/Localization/Strings.txt` içinde (`phone.<ID>`), altyazı olarak çalışır. Ses dosyası
 `Assets/_Project/Audio/Voice/tr/<ID>.mp3` olarak eklenirse `Phase6Builder` otomatik bağlar (menü: Zemheri/Build/Phase 6).

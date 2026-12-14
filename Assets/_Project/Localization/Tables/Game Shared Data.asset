@@ -1623,6 +1623,98 @@ MonoBehaviour:
     m_Key: sys.scare_snow_steps
     m_Metadata:
       m_Items: []
+  - m_Id: 426029259677696
+    m_Key: answer.q1.husrev_will
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758080
+    m_Key: answer.q2.mirror_tag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758081
+    m_Key: answer.q3.stone_epitaph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758082
+    m_Key: voice.N12_KARAKONCOLOS_WILL_ACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758083
+    m_Key: voice.N12_REACT_KARAKONCOLOS_WILL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758084
+    m_Key: voice.N12_REACT_KARAKONCOLOS_TAG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758085
+    m_Key: voice.N12_REACT_KARAKONCOLOS_EPITAPH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758086
+    m_Key: end.good_will.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758087
+    m_Key: end.good_will.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758088
+    m_Key: case.hint.journal01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146688
+    m_Key: case.hint.envelope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146689
+    m_Key: case.hint.calendar1985
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146690
+    m_Key: case.hint.mirror
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146691
+    m_Key: case.hint.chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146692
+    m_Key: case.hint.clock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146693
+    m_Key: case.hint.wall_marks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146694
+    m_Key: case.hint.pantry_box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146695
+    m_Key: case.hint.tapes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146696
+    m_Key: case.hint.photo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146697
+    m_Key: case.hint.clue_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146698
+    m_Key: case.hint.clue_from
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146699
+    m_Key: case.hint.clue_to
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146700
+    m_Key: case.hint.cellar_box
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

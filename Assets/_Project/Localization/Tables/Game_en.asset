@@ -197,7 +197,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3089076265
-    m_Localized: "If you are reading this, I am gone and the winter has started.\n\nThe nights of zemheri are long. Keep the stove burning. Never let it go out.\n\nIf someone calls your name from the door - even if it is a voice you love - do not open. Do not answer.\n\nThe key to the pantry is in the kitchen drawer.\n\n- H\xFCsrev"
+    m_Localized: "If you are reading this, I am gone and the winter has started.\n\nThe nights of zemheri are long. Keep the stove burning. Never let it go out.\n\nIf someone calls your name from the door - even if it is a voice you love - do not open. Do not answer.\n\nThe key to the pantry is in the kitchen drawer. Check the calendar on the cabinet and the cracked mirror in the hall \u2014 I left what I could not say aloud.\n\n- H\xFCsrev"
     m_Metadata:
       m_Items: []
   - m_Id: 3089076266
@@ -550,7 +550,7 @@ MonoBehaviour:
 
       By morning the snow was melting off the roof.
 
-      Behind the barn, in the thaw, a small stone waited for a name.'
+      On the hill above the village, in the thaw, an empty stone waited for a name.'
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118666
@@ -935,7 +935,7 @@ MonoBehaviour:
     m_Localized: 'He gave me this a week before he died. "For my blood, when it comes."
 
 
-      Inside: a key tied with red thread, and a line: "The chest in the north room. Open it with the year it took him."'
+      Inside: a folded slip tied with red wool, and a line: "The chest in the north room. Open it with the year it took him."'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617870
@@ -980,10 +980,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617879
-    m_Localized: 'The hill above the village, and a stone marked with Yusuf''s name.
+    m_Localized: 'The hill above the village, and an unmarked stone set aside for Yusuf.
 
 
-      In the margin: "Empty. I could never bury him. The ground would not take it."'
+      In the margin: "Empty. I could never bury him, and I could not bear to carve his name. The ground would not take it."'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617880
@@ -1055,7 +1055,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617897
-    m_Localized: "G\xFCls\xFCm Nine kept a key and a line for me: the chest in the north room opens with \"the year it took him\"."
+    m_Localized: "G\xFCls\xFCm Nine kept an envelope and a line for me: the chest in the north room opens with \"the year it took him\"."
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617898
@@ -1095,7 +1095,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617907
-    m_Localized: 'A hand-drawn map of the hill. Yusuf''s stone is empty: "The ground would not take it."'
+    m_Localized: 'A hand-drawn map of the hill. The stone set aside for Yusuf is empty and unmarked: "The ground would not take it."'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617908
@@ -1594,11 +1594,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027716
-    m_Localized: THE LAST CALL FROM ISTANBUL
+    m_Localized: A WARNING FROM ISTANBUL
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027717
-    m_Localized: Mother's last sentence on the crackling line still lingers...
+    m_Localized: Mother's parting words from Istanbul before I set out still linger...
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027718
@@ -1624,7 +1624,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027723
-    m_Localized: Read grandfather's notebook in the kitchen and search the house for what he hid.
+    m_Localized: Read grandfather's notebook on the kitchen table, then check the cabinet drawer, the 1985 calendar, and the cracked hall mirror.
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027724
@@ -1652,10 +1652,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027730
-    m_Localized: 'The glass cracked down the middle the night I came home without Yusuf. I never replaced it; I could not bear to see myself whole.
-
-
-      The iron lockbox down in the cellar holds my last word. Only forty winters and the last two digits of that year will open it.'
+    m_Localized: "The glass cracked down the middle the night I came home without Yusuf. I never replaced it; I could not bear to see myself whole.\n\nDo not overlook the iron box in the pantry or the tally strip on its shelf. The iron lockbox down in the cellar holds my last word \u2014 only forty winters and the last two digits of that year will open it."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027731
@@ -1674,7 +1671,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027734
-    m_Localized: "A tarnished brass tag tied with red wool, stamped \"YUSUF \u2014 7\".\n\nOn the back, H\xFCsrev wrote: \"The comb-maker forged seven. Six stay in the house; the seventh belongs to the one the snow took. He comes back every winter asking for the name that owes him.\""
+    m_Localized: "A tarnished brass tag tied with red wool, stamped \"YUSUF \u2014 7\".\n\nOn the back, H\xFCsrev wrote: \"The comb-maker forged seven; six I hid away over the years, and the seventh tag belonged to Yusuf \u2014 the brother the snow took. The one at the door comes back every winter asking for the true name that owes the debt.\""
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027735
@@ -1723,6 +1720,98 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 384152087027746
     m_Localized: Heavy steps crunch in the snow just outside the door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029259677696
+    m_Localized: "H\xFCsrev \u2014 and I carry his sealed will from 14 January 1985."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758080
+    m_Localized: From the night the mirror cracked and the seventh comb was lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758081
+    m_Localized: To the hill above the village, to carve Yusuf's name on the empty stone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758082
+    m_Localized: You broke the seal in the cellar and found the brass tag... Speak the name, then.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758083
+    m_Localized: ...That seal was buried forty winters deep. Yet you carry his name.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758084
+    m_Localized: ...The seventh comb. The glass split, and the snow kept the rest.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758085
+    m_Localized: ...An empty stone on the hill. Then the winter has nothing left to claim here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758086
+    m_Localized: "H\xFCsrev \u2014 The Sealed Will"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758087
+    m_Localized: "You spoke H\xFCsrev's name with his sealed will in hand, and the forty-year debt of 14 January 1985 closed for good.\nBy morning the cracked mirror reflects only clear dawn light, and Yusuf's seventh brass tag rests at peace.\nOn the hill above Kardere, as the snow melts away, the empty stone finally bears Yusuf's name."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029347758088
+    m_Localized: Grandfather's notebook waits on the kitchen table.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146688
+    m_Localized: "G\xFCls\xFCm Nine left a sealed envelope on the bedroom nightstand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146689
+    m_Localized: An old calendar page rests on top of the kitchen cabinet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146690
+    m_Localized: Behind the cracked mirror in the hall lies a four-digit compartment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146691
+    m_Localized: The coded chest in grandfather's room is locked; look for the year.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146692
+    m_Localized: The living room wall clock waits to be set to the right hour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146693
+    m_Localized: A carved tally strip is tucked on the pantry shelf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146694
+    m_Localized: The iron strongbox in the pantry is locked; it asks for two numbers in order.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146695
+    m_Localized: Find the cassettes hidden in the house and play them on the kitchen recorder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146696
+    m_Localized: Four pieces of a torn photograph are scattered through the house and cellar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146697
+    m_Localized: The answer to the first question is hidden in the cellar or on the tapes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146698
+    m_Localized: The clue to the second question is on the back of an old photograph.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146699
+    m_Localized: The clue to the third question is written in the margin of the village register.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426029356146700
+    m_Localized: The cellar iron lockbox is sealed; the note behind the mirror whispers both halves of its code.
     m_Metadata:
       m_Items: []
   references:

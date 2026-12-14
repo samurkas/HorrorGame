@@ -18,39 +18,44 @@ public static class MysteryBuilder
     private static Vector2 Shelf => new Vector2(11.2f, 8.8f);
     private static Vector2 Cellar => new Vector2(8.1f, -3.8f);
 
-    // group, flag, body key
+    // group, flag, body key, optional spoiler-free hint key
     private static string[][] ClueTable()
     {
         return new[]
         {
-            new[] { "q1", "note_Note_Journal_01", "#case.c1" },
-            new[] { "q1", "note_Note_TornPage_01", "#case.c2" },
-            new[] { "q1", "note_Note_Envelope", "#case.c15" },
-            new[] { "q1", "note_Note_Ledger", "#case.c16" },
-            new[] { "q1", "note_Note_Journal_02", "#case.c3" },
-            new[] { "q1", "note_Note_CombReceipt", "#case.c18" },
-            new[] { "q1", "combs_locked", "#case.c4" },
-            new[] { "q1", "note_Note_Journal_03", "#case.c5" },
-            new[] { "q1", "kuymak_left", "#case.c6" },
-            new[] { "q1", "note_Note_PantryJars", "#case.c19" },
-            new[] { "q1", "note_Note_MotherLetter", "#case.c17" },
-            new[] { "q1", "chest_open", "#case.c27" },
-            new[] { "q1", "clock_solved", "#case.c20" },
-            new[] { "q2", "note_Note_TornPage_02", "#case.c7" },
-            new[] { "q2", "note_Note_TornPage_03", "#case.c8" },
-            new[] { "q2", "note_Note_TornPage_04", "#case.c9" },
-            new[] { "q2", "note_Note_Doctor", "#case.c22" },
-            new[] { "q2", "note_Note_ChildDrawing", "#case.c23" },
-            new[] { "q2", "tapes_played", "#case.c21" },
-            new[] { "q2", "photo_complete", "#case.c26" },
-            new[] { "q2", "note_Note_Record", "#case.c10" },
-            new[] { "q2", "note_Note_Photo", "#case.c11" },
-            new[] { "q2", "note_Note_Scratches", "#case.c24" },
-            new[] { "q2", "note_Note_GraveMap", "#case.c25" },
-            new[] { "q2", "note_Note_Well", "#case.c28" },
-            new[] { "q3", "clue_name", "#case.c12" },
-            new[] { "q3", "clue_from", "#case.c13" },
-            new[] { "q3", "clue_to", "#case.c14" },
+            new[] { "q1", "note_Note_Journal_01", "#case.c1", "#case.hint.journal01" },
+            new[] { "q1", "note_Note_TornPage_01", "#case.c2", "" },
+            new[] { "q1", "note_Note_Envelope", "#case.c15", "#case.hint.envelope" },
+            new[] { "q1", "note_Note_Ledger", "#case.c16", "" },
+            new[] { "q1", "note_Note_Calendar1985", "#case.c29", "#case.hint.calendar1985" },
+            new[] { "q1", "note_Note_MirrorSecret", "#case.c30", "#case.hint.mirror" },
+            new[] { "q1", "note_Note_Journal_02", "#case.c3", "" },
+            new[] { "q1", "note_Note_CombReceipt", "#case.c18", "" },
+            new[] { "q1", "combs_locked", "#case.c4", "" },
+            new[] { "q1", "note_Note_Journal_03", "#case.c5", "" },
+            new[] { "q1", "kuymak_left", "#case.c6", "" },
+            new[] { "q1", "note_Note_PantryJars", "#case.c19", "" },
+            new[] { "q1", "note_Note_MotherLetter", "#case.c17", "" },
+            new[] { "q1", "chest_open", "#case.c27", "#case.hint.chest" },
+            new[] { "q1", "clock_solved", "#case.c20", "#case.hint.clock" },
+            new[] { "q2", "note_Note_WallMarks", "#case.c31", "#case.hint.wall_marks" },
+            new[] { "q2", "note_Note_YusufNameTag", "#case.c32", "#case.hint.pantry_box" },
+            new[] { "q2", "note_Note_TornPage_02", "#case.c7", "" },
+            new[] { "q2", "note_Note_TornPage_03", "#case.c8", "" },
+            new[] { "q2", "note_Note_TornPage_04", "#case.c9", "" },
+            new[] { "q2", "note_Note_Doctor", "#case.c22", "" },
+            new[] { "q2", "note_Note_ChildDrawing", "#case.c23", "" },
+            new[] { "q2", "tapes_played", "#case.c21", "#case.hint.tapes" },
+            new[] { "q2", "photo_complete", "#case.c26", "#case.hint.photo" },
+            new[] { "q2", "note_Note_Record", "#case.c10", "" },
+            new[] { "q2", "note_Note_Photo", "#case.c11", "" },
+            new[] { "q2", "note_Note_Scratches", "#case.c24", "" },
+            new[] { "q2", "note_Note_GraveMap", "#case.c25", "" },
+            new[] { "q2", "note_Note_Well", "#case.c28", "" },
+            new[] { "q3", "clue_name", "#case.c12", "#case.hint.clue_name" },
+            new[] { "q3", "clue_from", "#case.c13", "#case.hint.clue_from" },
+            new[] { "q3", "clue_to", "#case.c14", "#case.hint.clue_to" },
+            new[] { "q3", "note_Note_LastWill", "#case.c33", "#case.hint.cellar_box" },
         };
     }
 
@@ -125,6 +130,7 @@ public static class MysteryBuilder
             e.FindPropertyRelative("Flag").stringValue = clues[i][1];
             e.FindPropertyRelative("TitleKey").stringValue = string.Empty;
             e.FindPropertyRelative("BodyKey").stringValue = clues[i][2];
+            e.FindPropertyRelative("HintKey").stringValue = clues[i].Length > 3 ? clues[i][3] : string.Empty;
         }
         for (int i = 0; i < cards.Length; i++)
         {
@@ -134,6 +140,7 @@ public static class MysteryBuilder
             e.FindPropertyRelative("Flag").stringValue = "card_" + id;
             e.FindPropertyRelative("TitleKey").stringValue = "#card." + id + ".title";
             e.FindPropertyRelative("BodyKey").stringValue = "#card." + id + ".body";
+            e.FindPropertyRelative("HintKey").stringValue = string.Empty;
         }
         so.ApplyModifiedProperties();
         panel.SetActive(false);

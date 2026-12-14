@@ -29,6 +29,11 @@ public class FlagCombiner : MonoBehaviour
         "chest_open", "clock_solved", "photo_complete", "tapes_played"
     };
 
+    private static readonly string[] SealedMysteryFlags =
+    {
+        "mirror_cache_open", "pantry_box_open", "cellar_box_open"
+    };
+
     private void Update()
     {
         _timer -= Time.unscaledDeltaTime;
@@ -45,6 +50,9 @@ public class FlagCombiner : MonoBehaviour
 
         if (!GameFlags.Has("mystery_mastered") && HasAll(MysteryFlags))
             GameFlags.Set("mystery_mastered");
+
+        if (!GameFlags.Has("sealed_truth_found") && HasAll(SealedMysteryFlags))
+            GameFlags.Set("sealed_truth_found");
 
         if (!GameFlags.Has("all_cards_collected") && HasAll(AllCardFlags))
         {

@@ -12,6 +12,7 @@ public class CaseEntry
     [Tooltip("GameFlags id that unlocks this entry (note_<asset name>, clue_*, card_*).")] public string Flag;
     [Tooltip("Optional bold title (localization key).")] public string TitleKey;
     [Tooltip("Text (localization key).")] public string BodyKey;
+    [Tooltip("Optional spoiler-free hint localization key shown while this entry is still locked.")] public string HintKey;
 }
 
 /// <summary>
@@ -143,12 +144,19 @@ public class CaseJournalUI : MonoBehaviour
             CaseEntry e = _entries[i];
             if (e.Group != group) continue;
             total++;
-            if (!GameFlags.Has(e.Flag)) { _sb.Append("<color=#6c6a66>- ? -</color>\n\n"); continue; }
+            if (!GameFlags.Has(e.Flag))
+            {
+                if (!string.IsNullOrEmpty(e.HintKey))
+                    _sb.Append("<color=#9C927E>- ? -  <i>").Append(Loc.T(e.HintKey)).Append("</i></color>\n");
+                else
+                    _sb.Append("<color=#6c6a66>- ? -</color>\n");
+                continue;
+            }
             found++;
             if (!string.IsNullOrEmpty(e.TitleKey)) _sb.Append("<b>").Append(Loc.T(e.TitleKey)).Append("</b>  ");
             _sb.Append(Loc.T(e.BodyKey)).Append("\n\n");
         }
-        _sb.Append("<color=#8a867e>").Append(found).Append(" / ").Append(total).Append("</color>");
+        _sb.Append("\n<color=#8a867e>").Append(found).Append(" / ").Append(total).Append("</color>");
         _body.text = _sb.ToString();
     }
 }

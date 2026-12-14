@@ -177,7 +177,7 @@ public static class SceneHealthCheck
         {
             "answered_door_any", "answered_door_n1", "answered_door_n3", "answered_door_n7", "answered_door_n11",
             "silent_door_n1", "silent_door_n3", "silent_door_n7", "silent_door_n11",
-            "answered_fake_call", "mystery_mastered", "all_cards_collected", "intro_seen"
+            "answered_fake_call", "mystery_mastered", "sealed_truth_found", "all_cards_collected", "intro_seen"
         };
 
         foreach (NoteInteractable ni in UnityEngine.Object.FindObjectsByType<NoteInteractable>(FindObjectsInactive.Include))
@@ -228,6 +228,17 @@ public static class SceneHealthCheck
         {
             if (!string.IsNullOrEmpty(call.DoneFlag)) flags.Add(call.DoneFlag);
             flags.Add("missed_" + call.Id);
+        }
+
+        foreach (InterrogationData idata in LoadAssets<InterrogationData>())
+        {
+            if (idata.Questions == null) continue;
+            foreach (InterrogationQuestion q in idata.Questions)
+            {
+                if (q.Options == null) continue;
+                foreach (InterrogationOption o in q.Options)
+                    if (!string.IsNullOrEmpty(o.FlagOnChoose)) flags.Add(o.FlagOnChoose);
+            }
         }
 
         return flags;
@@ -323,9 +334,14 @@ public static class SceneHealthCheck
         foreach (InterrogationData idata in LoadAssets<InterrogationData>())
         {
             Verify(idata.SpeakerKey, idata.name + ".SpeakerKey");
+            Verify(idata.MysteryAckKey, idata.name + ".MysteryAckKey");
+            Verify(idata.WillAckKey, idata.name + ".WillAckKey");
             if (idata.Good != null) { Verify(idata.Good.TitleKey, idata.name + ".Good"); Verify(idata.Good.BodyKey, idata.name + ".Good"); }
+            if (idata.GoodTrue != null) { Verify(idata.GoodTrue.TitleKey, idata.name + ".GoodTrue"); Verify(idata.GoodTrue.BodyKey, idata.name + ".GoodTrue"); }
+            if (idata.GoodWill != null) { Verify(idata.GoodWill.TitleKey, idata.name + ".GoodWill"); Verify(idata.GoodWill.BodyKey, idata.name + ".GoodWill"); }
             if (idata.Self != null) { Verify(idata.Self.TitleKey, idata.name + ".Self"); Verify(idata.Self.BodyKey, idata.name + ".Self"); }
             if (idata.Brother != null) { Verify(idata.Brother.TitleKey, idata.name + ".Brother"); Verify(idata.Brother.BodyKey, idata.name + ".Brother"); }
+            if (idata.BrotherTruth != null) { Verify(idata.BrotherTruth.TitleKey, idata.name + ".BrotherTruth"); Verify(idata.BrotherTruth.BodyKey, idata.name + ".BrotherTruth"); }
             if (idata.Comb != null) { Verify(idata.Comb.TitleKey, idata.name + ".Comb"); Verify(idata.Comb.BodyKey, idata.name + ".Comb"); }
             if (idata.Questions != null)
             {
@@ -333,7 +349,13 @@ public static class SceneHealthCheck
                 {
                     Verify(q.PromptKey, idata.name + ".Question");
                     if (q.Options != null)
-                        foreach (InterrogationOption o in q.Options) Verify(o.TextKey, idata.name + ".Option");
+                    {
+                        foreach (InterrogationOption o in q.Options)
+                        {
+                            Verify(o.TextKey, idata.name + ".Option");
+                            Verify(o.ReactionLineKey, idata.name + ".Option.Reaction");
+                        }
+                    }
                 }
             }
         }
@@ -347,6 +369,8 @@ public static class SceneHealthCheck
                 SerializedProperty e = entries.GetArrayElementAtIndex(i);
                 Verify(e.FindPropertyRelative("TitleKey").stringValue, "CaseJournalUI[" + i + "].TitleKey");
                 Verify(e.FindPropertyRelative("BodyKey").stringValue, "CaseJournalUI[" + i + "].BodyKey");
+                SerializedProperty hintProp = e.FindPropertyRelative("HintKey");
+                if (hintProp != null) Verify(hintProp.stringValue, "CaseJournalUI[" + i + "].HintKey");
             }
         }
 

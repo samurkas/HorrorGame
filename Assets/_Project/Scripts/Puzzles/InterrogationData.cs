@@ -21,6 +21,12 @@ public class InterrogationOption
     public AnswerOutcome Outcome;
     [Tooltip("Story flag (a clue the player has read) needed to be able to say this. Empty = always available.")]
     public string RequiredFlag;
+    [Tooltip("If true, this option is hidden instead of showing '...' when its RequiredFlag is missing.")]
+    public bool HideWhenLocked;
+    [Tooltip("Optional story flag set when the player chooses this answer.")]
+    public string FlagOnChoose;
+    [Tooltip("Optional text-only reaction line key spoken by the creature when chosen (no audio required).")]
+    public string ReactionLineKey;
 }
 
 [Serializable]
@@ -50,16 +56,28 @@ public class InterrogationEndingText
 public class InterrogationData : ScriptableObject
 {
     [SerializeField] private string _speakerKey = "#speaker.karakoncolos";
+    [SerializeField] private string _mysteryAckKey = "#karakoncolos.mystery_ack";
+    [SerializeField] private string _willAckKey = "#voice.N12_KARAKONCOLOS_WILL_ACK";
+    [SerializeField] private string _willRequiredFlag = "read_last_will";
     [SerializeField] private List<InterrogationQuestion> _questions = new List<InterrogationQuestion>();
     [SerializeField] private InterrogationEndingText _good;
+    [SerializeField] private InterrogationEndingText _goodTrue;
+    [SerializeField] private InterrogationEndingText _goodWill;
     [SerializeField] private InterrogationEndingText _self;
     [SerializeField] private InterrogationEndingText _brother;
+    [SerializeField] private InterrogationEndingText _brotherTruth;
     [SerializeField] private InterrogationEndingText _comb;
 
     public string SpeakerKey => _speakerKey;
+    public string MysteryAckKey => _mysteryAckKey;
+    public string WillAckKey => _willAckKey;
+    public string WillRequiredFlag => _willRequiredFlag;
     public IReadOnlyList<InterrogationQuestion> Questions => _questions;
     public InterrogationEndingText Good => _good;
+    public InterrogationEndingText GoodTrue => _goodTrue;
+    public InterrogationEndingText GoodWill => _goodWill;
     public InterrogationEndingText Self => _self;
     public InterrogationEndingText Brother => _brother;
+    public InterrogationEndingText BrotherTruth => _brotherTruth;
     public InterrogationEndingText Comb => _comb;
 }
