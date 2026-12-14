@@ -116,7 +116,7 @@ public static partial class PlayerAndPropsBuilder
         P(fpc, "_input", input); P(fpc, "_cameraRoot", camRoot.transform);
         P(look, "_input", input); P(look, "_cameraRoot", camRoot.transform);
         P(interactor, "_input", input); P(interactor, "_cameraRoot", camRoot.transform); P(interactor, "_inventory", inv);
-        P(flash, "_input", input); P(flash, "_light", spot); P(flash, "_baseIntensity", 12f);
+        P(flash, "_input", input); P(flash, "_light", spot); P(flash, "_baseIntensity", 20f);
         P(fpc, "_standHeight", 1.7f); P(fpc, "_eyeOffsetFromTop", 0.15f); P(fpc, "_crouchHeight", 1.05f);
         HandsRig hands = player.AddComponent<HandsRig>();
         P(hands, "_controller", fpc); P(hands, "_input", input); P(hands, "_hands", handsRoot); P(hands, "_flashlight", flash);
