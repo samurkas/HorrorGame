@@ -2697,8 +2697,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: menu.title
   m_TextDirection: 0
-  m_fontAsset: {fileID: 11400000, guid: 92f26985fa8d35941a2e5788d0737744, type: 2}
-  m_sharedMaterial: {fileID: 7706695795577076102, guid: 92f26985fa8d35941a2e5788d0737744, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6e5f8dac75b4c3c458f890c058c6dff2, type: 2}
+  m_sharedMaterial: {fileID: 3993607110094880927, guid: 6e5f8dac75b4c3c458f890c058c6dff2, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
