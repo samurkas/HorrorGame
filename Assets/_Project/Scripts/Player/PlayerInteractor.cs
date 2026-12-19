@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -14,6 +15,9 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private LayerMask _mask = ~0;
     [Tooltip("Aim-assist radius (m): how far off the crosshair a small object can still be picked.")]
     [SerializeField] private float _assistRadius = 0.22f;
+
+    // FindTarget runs every frame from Update, so the collider -> IInteractable lookup is cached.
+    private readonly Dictionary<Collider, IInteractable> _interactableCache = new Dictionary<Collider, IInteractable>();
 
     private readonly RaycastHit[] _hits = new RaycastHit[32];
     private readonly RaycastHit[] _visHits = new RaycastHit[32];
@@ -44,6 +48,16 @@ public class PlayerInteractor : MonoBehaviour
         }
     }
 
+    private IInteractable InteractableFor(Collider col)
+    {
+        if (_interactableCache.TryGetValue(col, out IInteractable cached) && !IsDestroyed(cached)) return cached;
+        IInteractable found = col.GetComponentInParent<IInteractable>();
+        _interactableCache[col] = found;
+        return found;
+    }
+
+    private static bool IsDestroyed(IInteractable target) => target is UnityEngine.Object unityObject && unityObject == null;
+
     private bool IsSelfCollider(Collider col) => col != null && (col.transform == transform || col.transform.IsChildOf(transform));
 
     private IInteractable FindTarget()
@@ -62,7 +76,7 @@ public class PlayerInteractor : MonoBehaviour
             {
                 RaycastHit h = _hits[i];
                 if (IsSelfCollider(h.collider)) continue;
-                IInteractable direct = h.collider.GetComponentInParent<IInteractable>();
+                IInteractable direct = InteractableFor(h.collider);
                 if (direct != null)
                 {
                     if (!string.IsNullOrEmpty(direct.GetPrompt())) return direct;
@@ -85,7 +99,7 @@ public class PlayerInteractor : MonoBehaviour
         {
             RaycastHit h = _hits[i];
             if (IsSelfCollider(h.collider)) continue;
-            IInteractable candidate = h.collider.GetComponentInParent<IInteractable>();
+            IInteractable candidate = InteractableFor(h.collider);
             if (candidate == null || string.IsNullOrEmpty(candidate.GetPrompt())) continue;
             Vector3 toPoint = h.collider.bounds.center - ray.origin;
             if (Vector3.Dot(toPoint, ray.direction) <= 0f) continue;
@@ -120,7 +134,7 @@ public class PlayerInteractor : MonoBehaviour
         {
             Collider col = _visHits[i].collider;
             if (IsSelfCollider(col)) continue;
-            if (col == target || col.GetComponentInParent<IInteractable>() == candidate) return true;
+            if (col == target || InteractableFor(col) == candidate) return true;
             if (col.isTrigger) continue;
             return false;
         }
