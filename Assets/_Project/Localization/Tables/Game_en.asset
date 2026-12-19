@@ -2277,6 +2277,26 @@ MonoBehaviour:
     m_Localized: "[X / \u25A1] Hear question again"
     m_Metadata:
       m_Items: []
+  - m_Id: 2188707695157248
+    m_Localized: Items you find go into your pockets. Open them with Tab or I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957888
+    m_Localized: Items you find go into your pockets. Open them with LB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957889
+    m_Localized: Items you find go into your pockets. Tap Items to open them
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957890
+    m_Localized: Items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957891
+    m_Localized: Hear again
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

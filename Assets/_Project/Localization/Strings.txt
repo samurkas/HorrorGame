@@ -381,6 +381,9 @@ tut.wood.touch | The stove is dying. Pick up wood (one piece lies near the front
 tut.door | Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with R | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden R ile cevap ver
 tut.door.pad | Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with RB / R1 | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden RB / R1 ile cevap ver
 tut.door.touch | Someone is at the door. NEVER open it. Stay silent, or tap Answer to reply from where you stand | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden Cevap Ver'e dokunarak cevap ver
+tut.inventory | Items you find go into your pockets. Open them with Tab or I | Bulduğun eşyalar cebine girer. Tab ya da I ile aç
+tut.inventory.pad | Items you find go into your pockets. Open them with LB | Bulduğun eşyalar cebine girer. LB ile aç
+tut.inventory.touch | Items you find go into your pockets. Tap Items to open them | Bulduğun eşyalar cebine girer. Açmak için Eşyalar'a dokun
 # ---- Night pacing, stove dawn, stalker ----
 ui.wait_dawn | Wait for dawn by the stove | Ocak başında şafağı bekle
 ui.dawn_ready | The work is done. Keep the fire lit and wait for dawn at the stove. | İş tamam. Ocağı yanık tutup şafağı bekleyebilirsin.
@@ -425,6 +428,8 @@ touch.flashlight | Light | Fener
 touch.crouch | Crouch | Eğil
 touch.journal | Notes | Defter
 touch.pause | Menu | Menü
+touch.inventory | Items | Eşyalar
+touch.replay | Hear again | Tekrar dinle
 # ---- Subtitles, interrogation replay & quality profiles ----
 settings.subtitles | Subtitles | Altyazı
 settings.subtitles_required | On (Translation) | Açık (Çeviri)

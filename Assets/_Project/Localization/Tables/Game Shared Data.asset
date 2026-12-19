@@ -2207,6 +2207,26 @@ MonoBehaviour:
     m_Key: ui.interrogation_replay.pad
     m_Metadata:
       m_Items: []
+  - m_Id: 2188707695157248
+    m_Key: tut.inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957888
+    m_Key: tut.inventory.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957889
+    m_Key: tut.inventory.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957890
+    m_Key: touch.inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957891
+    m_Key: touch.replay
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

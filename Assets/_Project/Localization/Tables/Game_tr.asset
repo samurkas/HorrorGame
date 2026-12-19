@@ -2210,6 +2210,26 @@ MonoBehaviour:
     m_Localized: "[X / \u25A1] Soruyu tekrar dinle"
     m_Metadata:
       m_Items: []
+  - m_Id: 2188707695157248
+    m_Localized: "Buldu\u011Fun e\u015Fyalar cebine girer. Tab ya da I ile a\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957888
+    m_Localized: "Buldu\u011Fun e\u015Fyalar cebine girer. LB ile a\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957889
+    m_Localized: "Buldu\u011Fun e\u015Fyalar cebine girer. A\xE7mak i\xE7in E\u015Fyalar'a dokun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957890
+    m_Localized: "E\u015Fyalar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188707841957891
+    m_Localized: Tekrar dinle
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
