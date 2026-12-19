@@ -153,6 +153,8 @@ answer.q3.stove | To the stove, where it is warm. | Ocağa, sıcak olan yere.
 answer.q3.nowhere | Nowhere. I stay here. | Hiçbir yere. Burada kalıyorum.
 answer.locked | ... | ...
 ui.choose | [W/S] choose   [E] answer | [W/S] seç   [E] cevap ver
+ui.choose.pad | [Left stick / D-pad] choose   [A / ×] answer | [Sol çubuk / Yön tuşları] seç   [A / ×] cevap ver
+ui.choose.touch | Tap an answer | Bir cevaba dokun
 
 # --- Endings ---
 end.good.title | Husrev | Hüsrev
@@ -188,8 +190,14 @@ credits.body | ZEMHERI\n\nDesign, code and story: İsmail Samurkaş\n\nBased on 
 
 # ---- Phase 5: tutorial hints ----
 tut.move | Move: W A S D   Look: mouse   Run: Shift   Crouch: Ctrl | Yürü: W A S D   Bak: fare   Koş: Shift   Eğil: Ctrl
+tut.move.pad | Move: left stick   Look: right stick   Run: press the left stick   Crouch: B / ○ | Yürü: sol çubuk   Bak: sağ çubuk   Koş: sol çubuğa bas   Eğil: B / ○
+tut.move.touch | Move: the stick on the left (push it all the way to run)   Look: drag on the right side of the screen | Yürü: soldaki çubuk (koşmak için sonuna kadar it)   Bak: ekranın sağ yanında sürükle
 tut.flashlight | The house is dark. Flashlight: F | Ev karanlık. El feneri: F
+tut.flashlight.pad | The house is dark. Flashlight: X / □ | Ev karanlık. El feneri: X / □
+tut.flashlight.touch | The house is dark. Tap Light for the flashlight | Ev karanlık. El feneri için Fener'e dokun
 tut.interact | Look at things and press E to use them | Bir şeye bakıp E'ye basarak kullan
+tut.interact.pad | Look at things and press A / × to use them | Bir şeye bakıp A / × tuşuyla kullan
+tut.interact.touch | Look at things and tap Use | Bir şeye bakıp Kullan'a dokun
 tut.cold | You are getting cold. Stay near the stove and keep it burning | Üşüyorsun. Ocağa yakın dur ve yanık tut
 # ---- Baby cry ----
 sys.baby | Somewhere in the house, a baby is crying. There is no baby here. | Evin bir yerinde bir bebek ağlıyor. Bu evde bebek yok.
@@ -247,6 +255,8 @@ ui.need_tapes | The tape recorder is empty. There must be cassettes somewhere in
 lock.chest | THE CHEST - FOUR DIGITS | SANDIK - DÖRT RAKAM
 lock.clock | THE CLOCK - SET THE HOUR (HHMM) | SAAT - VAKTİ AYARLA (SSDD)
 lock.footer | Digits / Up Down: change    Left Right: move    Enter: confirm    Esc: close | Rakamlar / Yukarı Aşağı: değiştir    Sol Sağ: ilerle    Enter: onayla    Esc: kapat
+lock.footer.pad | D-pad up/down: change    Left/right: move    A / ×: confirm    B / ○: erase    Y / △: close | Yön tuşları yukarı/aşağı: değiştir    Sol/sağ: ilerle    A / ×: onayla    B / ○: sil    Y / △: kapat
+lock.footer.touch | Tap ▲ and ▼ to set each digit, then tap UNLOCK | Her rakamı ▲ ve ▼ ile ayarla, sonra AÇ'a dokun
 # ---- Puzzles: new notes ----
 note.doctor.title | Doctor's Report | Doktor Raporu
 note.doctor.body | 14 January 1985.\n\nHüsrev was brought in unharmed after a night in the storm. He will not say where his younger brother Yusuf is. The searchers found nothing: no tracks, no body. | 14 Ocak 1985.\n\nHüsrev, bir gece tipide kaldıktan sonra sağ salim getirildi. Küçük kardeşi Yusuf'un nerede olduğunu söylemiyor. Arayanlar hiçbir şey bulamadı: ne iz, ne ceset.
@@ -341,6 +351,8 @@ phone.nosignal | No signal. Only the landline works | Çekim yok. Yalnızca sabi
 phone.dropped | The line drops. | Hat koptu.
 phone.missed | The phone stops ringing. | Telefon susar.
 tut.phone | The phone is ringing somewhere in the house. Follow the sound and press E to answer | Evin bir yerinde telefon çalıyor. Sesi takip et, açmak için E'ye bas
+tut.phone.pad | The phone is ringing somewhere in the house. Follow the sound and press A / × to answer | Evin bir yerinde telefon çalıyor. Sesi takip et, açmak için A / × tuşuna bas
+tut.phone.touch | The phone is ringing somewhere in the house. Follow the sound and tap Use to answer | Evin bir yerinde telefon çalıyor. Sesi takip et, açmak için Kullan'a dokun
 phone.check_hint | The voice at the door is not your mother. | Kapıdaki ses annen değil.
 phone.N01_MOTHER_01 | Deniz? Hello? Can you hear me? How did the funeral go? | Deniz? Alo? Sesim geliyor mu? Cenaze nasıl geçti?
 phone.N01_MOTHER_02 | It's over. Everyone left. The storm started and the road is closed. | Geçti. Herkes gitti. Tipi başladı, yol kapanmış.
@@ -364,7 +376,11 @@ ui.phone_hangup | Hang up | Telefonu kapat
 ui.phone_call_mother | Call mother | Annemi ara
 phone.landline_ring | The landline is ringing | Sabit telefon çalıyor
 tut.wood | The stove is dying. Pick up wood (one piece lies near the front room) and feed it with E | Ocak sönüyor. Odun al (ön odanın yakınında bir parça var), E ile ocağa at
+tut.wood.pad | The stove is dying. Pick up wood (one piece lies near the front room) and feed it with A / × | Ocak sönüyor. Odun al (ön odanın yakınında bir parça var), A / × tuşuyla ocağa at
+tut.wood.touch | The stove is dying. Pick up wood (one piece lies near the front room) and feed it with Use | Ocak sönüyor. Odun al (ön odanın yakınında bir parça var), Kullan ile ocağa at
 tut.door | Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with R | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden R ile cevap ver
+tut.door.pad | Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with RB / R1 | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden RB / R1 ile cevap ver
+tut.door.touch | Someone is at the door. NEVER open it. Stay silent, or tap Answer to reply from where you stand | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden Cevap Ver'e dokunarak cevap ver
 # ---- Night pacing, stove dawn, stalker ----
 ui.wait_dawn | Wait for dawn by the stove | Ocak başında şafağı bekle
 ui.dawn_ready | The work is done. Keep the fire lit and wait for dawn at the stove. | İş tamam. Ocağı yanık tutup şafağı bekleyebilirsin.
@@ -413,6 +429,7 @@ touch.pause | Menu | Menü
 settings.subtitles | Subtitles | Altyazı
 settings.subtitles_required | On (Translation) | Açık (Çeviri)
 ui.interrogation_replay | [R] Hear question again | [R] Soruyu tekrar dinle
+ui.interrogation_replay.pad | [X / □] Hear question again | [X / □] Soruyu tekrar dinle
 settings.quality_mobile | Mobile / Low | Düşük (Mobil)
 settings.quality_low | Low | Düşük
 settings.quality_medium | Medium | Orta

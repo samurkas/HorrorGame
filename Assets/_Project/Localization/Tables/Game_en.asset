@@ -2209,6 +2209,74 @@ MonoBehaviour:
     m_Localized: Not yet discovered
     m_Metadata:
       m_Items: []
+  - m_Id: 2127716311621632
+    m_Localized: "[Left stick / D-pad] choose   [A / \xD7] answer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147584
+    m_Localized: Tap an answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147585
+    m_Localized: "Move: left stick   Look: right stick   Run: press the left stick   Crouch: B / \u25CB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147586
+    m_Localized: 'Move: the stick on the left (push it all the way to run)   Look: drag on the right side of the screen'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147587
+    m_Localized: "The house is dark. Flashlight: X / \u25A1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147588
+    m_Localized: The house is dark. Tap Light for the flashlight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147589
+    m_Localized: "Look at things and press A / \xD7 to use them"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147590
+    m_Localized: Look at things and tap Use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147591
+    m_Localized: "D-pad up/down: change    Left/right: move    A / \xD7: confirm    B / \u25CB: erase    Y / \u25B3: close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147592
+    m_Localized: "Tap \u25B2 and \u25BC to set each digit, then tap UNLOCK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147593
+    m_Localized: "The phone is ringing somewhere in the house. Follow the sound and press A / \xD7 to answer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147594
+    m_Localized: The phone is ringing somewhere in the house. Follow the sound and tap Use to answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147595
+    m_Localized: "The stove is dying. Pick up wood (one piece lies near the front room) and feed it with A / \xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147596
+    m_Localized: The stove is dying. Pick up wood (one piece lies near the front room) and feed it with Use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147597
+    m_Localized: Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with RB / R1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147598
+    m_Localized: Someone is at the door. NEVER open it. Stay silent, or tap Answer to reply from where you stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716374536192
+    m_Localized: "[X / \u25A1] Hear question again"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

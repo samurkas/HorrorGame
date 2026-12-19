@@ -278,7 +278,9 @@ public class InterrogationSystem : MonoBehaviour
     private void UpdateHintText()
     {
         if (_hint == null) return;
-        string baseHint = Loc.T("#ui.choose") + "   " + Loc.T("#ui.interrogation_replay");
+        string baseHint = Loc.T(Loc.ForDevice("#ui.choose"));
+        if (PlayerInputReader.CurrentDevice != InputDeviceKind.Touch)   // touch answers are tapped; there is no replay control
+            baseHint += "   " + Loc.T(Loc.ForDevice("#ui.interrogation_replay"));
         string ackKey = string.Empty;
         if (HasWillAndTag() && !string.IsNullOrEmpty(_data.WillAckKey))
             ackKey = _data.WillAckKey;

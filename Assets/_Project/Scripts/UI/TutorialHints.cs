@@ -63,6 +63,6 @@ public class TutorialHints : MonoBehaviour
         if (!isDoorWarn && (Time.time - _lastShown < 8f || _hud.IsUrgentShowing)) return;
         GameFlags.Set(flag);
         _lastShown = Time.time;
-        _hud.ShowSubtitle(key, 6f, isDoorWarn);
+        _hud.ShowSubtitle(Loc.ForDevice(key), 6f, isDoorWarn);   // gamepad / touch wording when defined
     }
 }

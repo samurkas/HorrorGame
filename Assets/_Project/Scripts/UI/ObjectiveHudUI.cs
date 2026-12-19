@@ -45,6 +45,7 @@ public class ObjectiveHudUI : MonoBehaviour
         NightEvents.ActChanged += OnActOrObjectiveChanged;
         NightEvents.ObjectiveChanged += OnObjectiveChanged;
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        if (_input != null) _input.DeviceChanged += OnDeviceChanged;
         RefreshText();
     }
 
@@ -53,9 +54,11 @@ public class ObjectiveHudUI : MonoBehaviour
         NightEvents.ActChanged -= OnActOrObjectiveChanged;
         NightEvents.ObjectiveChanged -= OnObjectiveChanged;
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        if (_input != null) _input.DeviceChanged -= OnDeviceChanged;
     }
 
     private void OnLocaleChanged(UnityEngine.Localization.Locale _) => RefreshText();
+    private void OnDeviceChanged(InputDeviceKind _) => RefreshText();
 
     private void OnActOrObjectiveChanged(int _)
     {
@@ -73,7 +76,9 @@ public class ObjectiveHudUI : MonoBehaviour
     {
         if (_actLabel == null || _leadLabel == null) return;
         int act = Mathf.Clamp(NightEvents.CurrentAct, 1, 5);
-        _actLabel.text = string.Format(Loc.T("#menu.act"), act) + "   \u00B7   [J]";
+        string journal = _input != null ? _input.JournalGlyph : "[J]";   // was always [J], even on a gamepad
+        _actLabel.text = string.Format(Loc.T("#menu.act"), act)
+            + (string.IsNullOrEmpty(journal) ? string.Empty : "   \u00B7   " + journal);
         string key = NightEvents.CurrentObjectiveKey;
         _leadLabel.text = string.IsNullOrEmpty(key) ? string.Empty : Loc.T(key);
     }

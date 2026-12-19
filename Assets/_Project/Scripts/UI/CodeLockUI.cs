@@ -23,6 +23,7 @@ public class CodeLockUI : MonoBehaviour
     private TMP_Text _hintLabel;
     private TMP_Text _submitLabel;
     private TMP_Text _closeLabel;
+    private LocText _footer;
     private CodeLock _lock;
     private int _pos;
     private bool _open, _restore;
@@ -66,6 +67,7 @@ public class CodeLockUI : MonoBehaviour
             _hintLabel.text = !string.IsNullOrEmpty(l.HintKey) ? Loc.T(l.HintKey) : string.Empty;
         if (_submitLabel != null) _submitLabel.text = Loc.T("#ui.unlock_btn");
         if (_closeLabel != null) _closeLabel.text = Loc.T("#ui.close");
+        if (_footer != null) _footer.SetKey(Loc.ForDevice("#lock.footer", _input.ActiveDevice));   // keys, pad buttons or taps
 
         _open = true;
         _restore = false;
@@ -314,6 +316,7 @@ public class CodeLockUI : MonoBehaviour
             frt.anchorMin = frt.anchorMax = new Vector2(0.5f, 0.5f);
             frt.anchoredPosition = new Vector2(0f, -268f);
             frt.sizeDelta = new Vector2(820f, 44f);
+            _footer = footerTr.GetComponent<LocText>();
             TMP_Text ft = footerTr.GetComponent<TMP_Text>();
             if (ft != null) { ft.fontSize = 20f; ft.enableAutoSizing = true; ft.fontSizeMin = 14f; ft.fontSizeMax = 21f; }
         }

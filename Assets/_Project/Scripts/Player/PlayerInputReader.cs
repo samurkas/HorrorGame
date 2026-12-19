@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,6 +17,7 @@ public enum InputDeviceKind
 /// to gameplay and UI code. Manages a reference-counted gameplay lock stack (<see cref="PushLock"/> /
 /// <see cref="PopLock"/>) so stacked overlays never overwrite each other's locks or collide on Cancel.
 /// </summary>
+[NoAutoStaticsCleanup]
 public class PlayerInputReader : MonoBehaviour
 {
     [SerializeField] private InputActionAsset _actions;
@@ -76,6 +78,15 @@ public class PlayerInputReader : MonoBehaviour
 
     /// <summary>Most recently used input device type.</summary>
     public InputDeviceKind ActiveDevice => _activeDevice;
+
+    /// <summary>
+    /// Same as <see cref="ActiveDevice"/>, for code without a reader reference (e.g. <see cref="Loc.ForDevice(string)"/>
+    /// picking the gamepad or touch wording of a hint).
+    /// </summary>
+    public static InputDeviceKind CurrentDevice { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetDomain() => CurrentDevice = InputDeviceKind.KeyboardMouse;
 
     /// <summary>Re-reads saved sensitivity and invert-Y preferences.</summary>
     public void ReloadSettings()
@@ -274,12 +285,28 @@ public class PlayerInputReader : MonoBehaviour
     }
 
     /// <summary>Formats an interaction prompt with a device-appropriate glyph prefix.</summary>
+    /// <summary>Case journal button for the active device; empty on touch, which has its own Notes button.</summary>
+    public string JournalGlyph
+    {
+        get
+        {
+            switch (_activeDevice)
+            {
+                case InputDeviceKind.Gamepad: return "[View / Share]";
+                case InputDeviceKind.Touch: return string.Empty;
+                default: return "[J]";
+            }
+        }
+    }
+
     public string FormatInteractPrompt(string localizedAction)
     {
         if (string.IsNullOrEmpty(localizedAction)) return string.Empty;
         switch (_activeDevice)
         {
-            case InputDeviceKind.Gamepad: return "[A / \u2715] " + localizedAction;
+            // \u00D7 (multiplication sign), not \u2715: Inter has no \u2715 and TMP swapped it for \u25A1, so the
+            // prompt read "[A / \u25A1]" and sent PlayStation players to Square (the flashlight).
+            case InputDeviceKind.Gamepad: return "[A / \u00D7] " + localizedAction;
             case InputDeviceKind.Touch: return localizedAction;
             default: return "[E] " + localizedAction;
         }
@@ -288,6 +315,7 @@ public class PlayerInputReader : MonoBehaviour
     private void Awake()
     {
         _activeDevice = Application.isMobilePlatform ? InputDeviceKind.Touch : InputDeviceKind.KeyboardMouse;
+        CurrentDevice = _activeDevice;
         ReloadSettings();
 
         InputActionMap map = _actions.FindActionMap("Player", true);
@@ -314,7 +342,7 @@ public class PlayerInputReader : MonoBehaviour
         _uiInventory = _uiMap.AddAction("Inventory", InputActionType.Button);
         _uiInventory.AddBinding("<Keyboard>/tab");
         _uiInventory.AddBinding("<Keyboard>/i");
-        _uiInventory.AddBinding("<Gamepad>/buttonNorth");
+        _uiInventory.AddBinding("<Gamepad>/leftShoulder");   // not buttonNorth: that is Cancel, so Y opened the pause menu instead
 
         _uiNavUp = _uiMap.AddAction("NavUp", InputActionType.Button);
         _uiNavUp.AddBinding("<Keyboard>/upArrow");
@@ -361,6 +389,8 @@ public class PlayerInputReader : MonoBehaviour
 
     private void OnEnable()
     {
+        _move.performed += OnAnalogInput;
+        _look.performed += OnAnalogInput;
         _interact.performed += OnInteract;
         _flashlight.performed += OnFlashlight;
         _cancel.performed += OnCancel;
@@ -389,6 +419,8 @@ public class PlayerInputReader : MonoBehaviour
 
     private void OnDisable()
     {
+        _move.performed -= OnAnalogInput;
+        _look.performed -= OnAnalogInput;
         _interact.performed -= OnInteract;
         _flashlight.performed -= OnFlashlight;
         _cancel.performed -= OnCancel;
@@ -433,6 +465,7 @@ public class PlayerInputReader : MonoBehaviour
     {
         if (_activeDevice == kind) return;
         _activeDevice = kind;
+        CurrentDevice = kind;
         DeviceChanged?.Invoke(_activeDevice);
     }
 
@@ -446,6 +479,10 @@ public class PlayerInputReader : MonoBehaviour
         }
         CancelPressed?.Invoke();
     }
+
+    // Move and Look are polled, so without this a gamepad player who only uses the sticks stayed on
+    // keyboard hints until they pressed a button.
+    private void OnAnalogInput(InputAction.CallbackContext ctx) => UpdateDeviceFromControl(ctx.control);
 
     private void OnInteract(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); InteractPressed?.Invoke(); }
     private void OnCancel(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); DispatchCancel(); }

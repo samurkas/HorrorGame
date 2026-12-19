@@ -2139,6 +2139,74 @@ MonoBehaviour:
     m_Key: archive.locked
     m_Metadata:
       m_Items: []
+  - m_Id: 2127716311621632
+    m_Key: ui.choose.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147584
+    m_Key: ui.choose.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147585
+    m_Key: tut.move.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147586
+    m_Key: tut.move.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147587
+    m_Key: tut.flashlight.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147588
+    m_Key: tut.flashlight.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147589
+    m_Key: tut.interact.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147590
+    m_Key: tut.interact.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147591
+    m_Key: lock.footer.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147592
+    m_Key: lock.footer.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147593
+    m_Key: tut.phone.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147594
+    m_Key: tut.phone.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147595
+    m_Key: tut.wood.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147596
+    m_Key: tut.wood.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147597
+    m_Key: tut.door.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716366147598
+    m_Key: tut.door.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2127716374536192
+    m_Key: ui.interrogation_replay.pad
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

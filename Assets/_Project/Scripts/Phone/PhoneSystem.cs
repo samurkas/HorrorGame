@@ -135,7 +135,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         }
         _current = call;
         _state = PhoneState.Ringing;
-        if (!GameFlags.Has("tut_phone") && _hud != null) { GameFlags.Set("tut_phone"); _hud.ShowSystemMessage("#tut.phone", 7f); }
+        if (!GameFlags.Has("tut_phone") && _hud != null) { GameFlags.Set("tut_phone"); _hud.ShowSystemMessage(Loc.ForDevice("#tut.phone"), 7f); }
         _routine = StartCoroutine(RingRoutine(call, 0));
     }
 
