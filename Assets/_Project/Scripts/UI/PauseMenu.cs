@@ -64,6 +64,19 @@ public class PauseMenu : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(_resume.gameObject);
     }
 
+    // Player Settings keep "Run In Background" on, so without this an Alt-Tab (or a phone call on
+    // Android) leaves the night running: the stove burns down, cold and hunts carry on unattended.
+    // Skipped in the Editor, where clicking the Inspector or Console would pause every Play session.
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus && !Application.isEditor) OnCancel();
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        if (pauseStatus && !Application.isEditor) OnCancel();
+    }
+
     private void OnCancel()
     {
         if (_paused || _input == null) return;
