@@ -95,7 +95,7 @@ public class HandsRig : MonoBehaviour
         float dt = Time.deltaTime;
         float t = Time.time;
 
-        float speed = _controller.CurrentSpeed;
+        float speed = (_controller != null && _controller.enabled) ? _controller.CurrentSpeed : 0f;
         float moveFactor = Mathf.Clamp01(speed / 3f);
         _bobPhase += dt * _bobFrequency * Mathf.Lerp(0.4f, 1.3f, moveFactor) * (moveFactor > 0.05f ? 1f : 0.2f);
 

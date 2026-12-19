@@ -46,6 +46,10 @@ public class FirstPersonController : MonoBehaviour
 
     public bool IsCrouching => _crouching;
     public float CurrentSpeed => _horizontalVelocity.magnitude;
+    /// <summary>Additive local camera offset (meters) for visceral hunching/heaving reactions.</summary>
+    public Vector3 AdditiveCameraOffset { get; set; }
+    /// <summary>Runtime movement speed scale (1 = normal, &lt;1 = stumbling during blood cough).</summary>
+    public float SpeedMultiplier { get; set; } = 1f;
 
     private void Awake()
     {
@@ -77,7 +81,8 @@ public class FirstPersonController : MonoBehaviour
 
     private void UpdateCrouch()
     {
-        bool wantCrouch = _input.CrouchHeld;
+        // Preserve crouch state while reading notes/locks so modals don't force the player to stand up.
+        bool wantCrouch = _input != null && _input.GameplayEnabled ? _input.CrouchHeld : _crouching;
         if (!wantCrouch && _crouching && !CanStand()) wantCrouch = true;
         _crouching = wantCrouch;
 
@@ -88,7 +93,7 @@ public class FirstPersonController : MonoBehaviour
         if (_cameraRoot != null)
         {
             Vector3 p = new Vector3(_cameraBaseLocalPos.x, _cc.height - _eyeOffsetFromTop, _cameraBaseLocalPos.z);
-            _cameraRoot.localPosition = p + _bobOffset;
+            _cameraRoot.localPosition = p + _bobOffset + AdditiveCameraOffset;
         }
     }
 
@@ -128,8 +133,16 @@ public class FirstPersonController : MonoBehaviour
 
     private void UpdateMovement()
     {
+        if (_input == null || !_input.GameplayEnabled)
+        {
+            _horizontalVelocity = Vector3.zero;
+            if (_cc.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
+            _verticalVelocity += _gravity * Time.deltaTime;
+            _cc.Move(Vector3.up * (_verticalVelocity * Time.deltaTime));
+            return;
+        }
         Vector2 move = _input.Move;
-        float speed = _crouching ? _crouchSpeed : (_input.SprintHeld && move.y > 0.1f ? _sprintSpeed : _walkSpeed);
+        float speed = (_crouching ? _crouchSpeed : (_input.SprintHeld && move.y > 0.1f ? _sprintSpeed : _walkSpeed)) * Mathf.Clamp(SpeedMultiplier, 0.15f, 1.5f);
         Vector3 wish = (transform.right * move.x + transform.forward * move.y);
         if (wish.sqrMagnitude > 1f) wish.Normalize();
         _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, wish * speed, _acceleration * Time.deltaTime * speed);

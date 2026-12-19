@@ -10,8 +10,8 @@ using UnityEngine;
 /// </summary>
 public static class LightingBuilder
 {
-    private static readonly string[] StaticRoots = { "Blockout", "Exterior", "Annex", "Roof" };
-    private static readonly string[] BakedLights = { "PorchLight", "Barn_Lamp", "WindowGlow" };
+    private static readonly string[] StaticRoots = { "Blockout", "Exterior", "Annex", "Roof", "Attic" };
+    private static readonly string[] BakedLights = { "PorchLight", "WindowGlow" };
     private static readonly string[] ShadowHeroLights = { "StoveLight", "Ocak_Light", "Flashlight", "Spot Light", "MoonLight" };
 
     [MenuItem("Zemheri/Build/Baked Lighting + Light Probes")]
@@ -72,6 +72,18 @@ public static class LightingBuilder
                 l.shadows = LightShadows.None;
                 shadowStripped++;
             }
+            else if (l.GetComponentInParent<Stove>() != null || l.name == "Ocak_Light")
+            {
+                var urp = l.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>()
+                    ?? l.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>();
+                HouseBlockoutBuilder.SetProp(urp, "m_AdditionalLightsShadowResolutionTier", 0);
+            }
+            else if (l.GetComponentInParent<Flashlight>() != null)
+            {
+                var urp = l.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>()
+                    ?? l.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>();
+                HouseBlockoutBuilder.SetProp(urp, "m_AdditionalLightsShadowResolutionTier", 1);
+            }
         }
 
         // 3. light probes covering main rooms, doorways, barn, cellar, and exterior yard (HouseRoot local coords, scale 1.25)
@@ -93,6 +105,10 @@ public static class LightingBuilder
         for (float x = 6.8f; x <= 11.2f; x += 2.2f)
             for (float z = -4.4f; z <= -0.8f; z += 1.8f)
                 foreach (float y in new[] { -2.2f, -1.1f }) pts.Add(new Vector3(x, y, z));
+        // Attic (local X: 2.0..9.2, Z: 4.5..7.2, Y: 3.4 & 4.2)
+        for (float x = 2.2f; x <= 9.0f; x += 2.2f)
+            for (float z = 4.8f; z <= 7.0f; z += 1.8f)
+                foreach (float y in new[] { 3.4f, 4.2f }) pts.Add(new Vector3(x, y, z));
         // Exterior yard & perimeter transitions
         for (float z = -2.5f; z <= 12.5f; z += 3.5f)
             pts.Add(new Vector3(-2.4f, 1.2f, z));
@@ -151,14 +167,14 @@ public static class LightingBuilder
         GameObject container = new GameObject("ReflectionProbes");
         container.transform.SetParent(houseRoot, false);
 
-        CreateProbe(container.transform, "RP_LivingRoom", new Vector3(3.2f, 1.5f, 2.5f), new Vector3(6.8f, 3.2f, 5.4f), 128, 2, true);
-        CreateProbe(container.transform, "RP_Kitchen", new Vector3(9.0f, 1.5f, 2.5f), new Vector3(6.2f, 3.2f, 5.4f), 128, 2, true);
-        CreateProbe(container.transform, "RP_Corridor_Bedrooms", new Vector3(6.0f, 1.5f, 8.2f), new Vector3(12.2f, 3.2f, 6.4f), 128, 2, true);
-        CreateProbe(container.transform, "RP_Barn_Cellar", new Vector3(9.0f, 0.0f, -2.5f), new Vector3(6.8f, 6.2f, 5.6f), 128, 2, true);
-        CreateProbe(container.transform, "RP_Yard", new Vector3(-4.5f, 2.4f, 5.0f), new Vector3(24.0f, 10.0f, 26.0f), 256, 1, false);
+        CreateProbe(container.transform, "RP_LivingRoom", new Vector3(3.2f, 1.5f, 2.5f), new Vector3(6.8f, 3.2f, 5.4f), 128, 2, true, 0.24f);
+        CreateProbe(container.transform, "RP_Kitchen", new Vector3(9.0f, 1.5f, 2.5f), new Vector3(6.2f, 3.2f, 5.4f), 128, 2, true, 0.24f);
+        CreateProbe(container.transform, "RP_Corridor_Bedrooms", new Vector3(6.0f, 1.5f, 8.2f), new Vector3(12.2f, 3.2f, 6.4f), 128, 2, true, 0.22f);
+        CreateProbe(container.transform, "RP_Barn_Cellar", new Vector3(9.0f, 0.0f, -2.5f), new Vector3(6.8f, 6.2f, 5.6f), 128, 2, true, 0.18f);
+        CreateProbe(container.transform, "RP_Yard", new Vector3(-4.5f, 2.4f, 5.0f), new Vector3(24.0f, 10.0f, 26.0f), 256, 1, false, 0.16f);
     }
 
-    private static void CreateProbe(Transform parent, string name, Vector3 localPos, Vector3 size, int resolution, int importance, bool boxProjection)
+    private static void CreateProbe(Transform parent, string name, Vector3 localPos, Vector3 size, int resolution, int importance, bool boxProjection, float intensity = 0.24f)
     {
         GameObject go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -169,7 +185,7 @@ public static class LightingBuilder
         rp.size = size;
         rp.boxProjection = boxProjection;
         rp.importance = importance;
-        rp.intensity = 0.85f;
+        rp.intensity = intensity;
         rp.hdr = true;
         rp.blendDistance = 0.75f;
         rp.nearClipPlane = 0.2f;

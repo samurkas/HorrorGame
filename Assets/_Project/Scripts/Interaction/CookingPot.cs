@@ -16,7 +16,6 @@ public class CookingPot : MonoBehaviour, IInteractable
 
     [Header("Texts (localization keys)")]
     [SerializeField] private string _promptCook = "#ui.cook";
-    [SerializeField] private string _promptBusy = "#ui.cooking";
     [SerializeField] private string _needFire = "#ui.cook_need_fire";
     [SerializeField] private string _needIngredients = "#ui.cook_need_ingredients";
     [SerializeField] private string _started = "#ui.cook_started";
@@ -26,9 +25,31 @@ public class CookingPot : MonoBehaviour, IInteractable
     [SerializeField] private AudioClip _boilClip;
     [SerializeField] private ParticleSystem _steam;
 
+    private const string CookedFlag = "kuymak_cooked";
+
     private bool _cooking;
     private bool _done;
     private AudioSource _audio;
+    private Coroutine _cookRoutine;
+
+    private void Start()
+    {
+        if (GameFlags.Has(CookedFlag) || GameFlags.Has("kuymak_left"))
+            _done = true;
+        else if (_result != null)
+        {
+            Inventory inv = FindAnyObjectByType<Inventory>();
+            if (inv != null && inv.Has(_result)) _done = true;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (_cookRoutine != null) { StopCoroutine(_cookRoutine); _cookRoutine = null; }
+        if (_steam != null) _steam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (_audio != null) _audio.Stop();
+        _cooking = false;
+    }
 
     private void Awake()
     {
@@ -94,20 +115,34 @@ public class CookingPot : MonoBehaviour, IInteractable
 
     public string GetPrompt()
     {
-        if (_done) return string.Empty;
-        return Loc.T(_cooking ? _promptBusy : _promptCook);
+        if (_done || _cooking) return string.Empty;
+        return Loc.T(_promptCook);
     }
 
     public void Interact(PlayerInteractor interactor)
     {
-        if (_cooking || _done || interactor.Inventory == null) return;
+        if (_cooking || _done || interactor == null || interactor.Inventory == null) return;
         if (_stove != null && !_stove.IsLit) { Say(_needFire); return; }
-        foreach (ItemData ing in _ingredients)
-            if (!interactor.Inventory.Has(ing)) { Say(_needIngredients); return; }
+        if (!HasAllIngredients(interactor.Inventory)) { Say(_needIngredients); return; }
 
-        foreach (ItemData ing in _ingredients) interactor.Inventory.Remove(ing);
         Say(_started);
-        StartCoroutine(Cook(interactor.Inventory));
+        _cookRoutine = StartCoroutine(Cook(interactor.Inventory));
+    }
+
+    private bool HasAllIngredients(Inventory inventory)
+    {
+        if (inventory == null) return false;
+        Dictionary<ItemData, int> needed = new Dictionary<ItemData, int>();
+        for (int i = 0; i < _ingredients.Count; i++)
+        {
+            ItemData ing = _ingredients[i];
+            if (ing == null) continue;
+            needed.TryGetValue(ing, out int count);
+            needed[ing] = count + 1;
+        }
+        foreach (var kv in needed)
+            if (inventory.Count(kv.Key) < kv.Value) return false;
+        return true;
     }
 
     private IEnumerator Cook(Inventory inventory)
@@ -115,12 +150,40 @@ public class CookingPot : MonoBehaviour, IInteractable
         _cooking = true;
         if (_steam != null) _steam.Play();
         if (_audio != null && _audio.clip != null) _audio.Play();
-        yield return new WaitForSeconds(_cookSeconds);
+
+        float elapsed = 0f;
+        while (elapsed < _cookSeconds)
+        {
+            if (_stove != null && !_stove.IsLit)
+            {
+                if (_steam != null) _steam.Stop();
+                if (_audio != null) _audio.Stop();
+                _cooking = false;
+                _cookRoutine = null;
+                Say(_needFire);
+                yield break;
+            }
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
         if (_steam != null) _steam.Stop();
         if (_audio != null) _audio.Stop();
         _cooking = false;
+        _cookRoutine = null;
+
+        if (!HasAllIngredients(inventory))
+        {
+            Say(_needIngredients);
+            yield break;
+        }
+
+        // Remove ingredients only upon completion so dying or quitting mid-cook can never softlock.
+        foreach (ItemData ing in _ingredients)
+            if (ing != null) inventory.Remove(ing);
         _done = true;
-        inventory.Add(_result);
+        GameFlags.Set(CookedFlag);
+        if (_result != null) inventory.Add(_result);
         Say(_ready);
     }
 

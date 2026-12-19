@@ -13,8 +13,8 @@ public static class GoreDecorBuilder
 {
     private const string TexDir = "Assets/_Project/Textures/Decals/";
     private const string MatDir = "Assets/_Project/Materials/";
-    private static readonly Color Blood = new Color(0.31f, 0.008f, 0.010f, 1f);
-    private static readonly Color BloodLight = new Color(0.46f, 0.02f, 0.014f, 1f);
+    private static readonly Color Blood = new Color(0.11f, 0.03f, 0.025f, 1f);
+    private static readonly Color BloodLight = new Color(0.18f, 0.05f, 0.04f, 1f);
 
     [MenuItem("Zemheri/Build/Gore and Mystery Decor")]
     public static void BuildStandalone()
@@ -33,49 +33,31 @@ public static class GoreDecorBuilder
             if (g != null && g.name == "Decals" && g.transform.parent == null) Object.DestroyImmediate(g);
         Transform root = new GameObject("Decals").transform;
 
-        Material pool = Decal("Decal_BloodPool", Paint(512, 512, PaintPool), 0.3f);
-        Material splat = Decal("Decal_BloodSplat", Paint(512, 512, PaintSplat), 0.3f);
-        Material drag = Decal("Decal_BloodDrag", Paint(256, 768, PaintDrag), 0.3f);
-        Material hand = Decal("Decal_Handprint", Paint(256, 256, PaintHand), 0.5f);
-        Material foot = Decal("Decal_Footprint", Paint(128, 256, PaintFoot), 0.5f);
-        Material claws = Decal("Decal_Claws", Paint(256, 384, PaintClaws), 0.1f);
-        Material ritual = Decal("Decal_Ritual", Paint(512, 512, PaintRitual), 0.2f);
+        Material foot = Decal("Decal_Footprint", Paint(128, 256, PaintFoot), 0.2f);
+        Material claws = Decal("Decal_Claws", Paint(256, 384, PaintClaws), 0.08f);
+        Material ritual = Decal("Decal_Ritual", Paint(512, 512, PaintRitual), 0.1f);
         Material kid = Decal("Decal_ChildDrawing", Paint(320, 224, PaintChild), 0.05f);
         Material page = Decal("Decal_TornPage", Paint(128, 176, PaintPage), 0.05f);
 
         Vector3 up = Vector3.up;
-        // Living room: something was dragged in from the front door (right where the player wakes up)
-        Place(root, "Drag_FrontDoor", drag, new Vector3(3.15f, 0.012f, 1.7f), up, 1.0f, 3.2f, 8f);
-        Place(root, "Claws_FrontDoor", claws, new Vector3(2.0f, 1.3f, 0.115f), new Vector3(0, 0, 1), 0.6f, 0.95f, 4f);
-        Place(root, "Claws_FrontDoor2", claws, new Vector3(4.0f, 1.25f, 0.115f), new Vector3(0, 0, 1), 0.5f, 0.85f, -6f);
-        // Kitchen
-        Place(root, "Pool_Kitchen", pool, new Vector3(7.7f, 0.012f, 3.4f), up, 1.7f, 1.7f, 35f);
-        Place(root, "Splat_KitchenWall", splat, new Vector3(11.885f, 1.3f, 2.2f), new Vector3(-1, 0, 0), 1.5f, 1.5f, 0f);
-        // Corridor: bloody hands along the walls, as if someone felt their way in the dark
-        Place(root, "Hand_Corridor1", hand, new Vector3(4.4f, 1.25f, 5.115f), new Vector3(0, 0, 1), 0.7f, 0.7f, 12f);
-        Place(root, "Hand_Corridor2", hand, new Vector3(5.0f, 0.95f, 5.115f), new Vector3(0, 0, 1), 0.6f, 0.6f, -25f);
-        Place(root, "Hand_Corridor3", hand, new Vector3(4.3f, 1.15f, 6.885f), new Vector3(0, 0, -1), 0.7f, 0.7f, 190f);
-        Place(root, "Splat_Corridor", splat, new Vector3(8.2f, 1.5f, 6.885f), new Vector3(0, 0, -1), 1.1f, 1.1f, 40f);
-        // Pantry
-        Place(root, "Pool_Pantry", pool, new Vector3(7.0f, 0.012f, 9.3f), up, 1.5f, 1.5f, 80f);
-        Place(root, "Splat_PantryWall", splat, new Vector3(5.115f, 1.3f, 9.0f), new Vector3(1, 0, 0), 1.4f, 1.4f, 10f);
-        // Grandfather's room: the ritual circle and a smeared wall
-        Place(root, "Ritual_Grandfather", ritual, new Vector3(10.3f, 0.013f, 8.1f), up, 2.2f, 2.2f, 15f);
-        Place(root, "Splat_GrandfatherWall", splat, new Vector3(11.885f, 1.4f, 9.6f), new Vector3(-1, 0, 0), 1.5f, 1.5f, 120f);
-        Place(root, "Pages_Grandfather1", page, new Vector3(9.6f, 0.014f, 7.8f), up, 0.26f, 0.36f, 25f);
-        Place(root, "Pages_Grandfather2", page, new Vector3(9.9f, 0.015f, 7.65f), up, 0.26f, 0.36f, -50f);
-        // Bedroom: a child's drawing of the tall one, blood by the door
-        Place(root, "Child_Bedroom", kid, new Vector3(0.115f, 1.3f, 9.0f), new Vector3(1, 0, 0), 0.95f, 0.66f, 2f);
-        Place(root, "Pool_Bedroom", pool, new Vector3(1.9f, 0.012f, 8.2f), up, 1.1f, 1.1f, 200f);
-        Place(root, "Pages_Bedroom", page, new Vector3(3.8f, 0.014f, 8.4f), up, 0.26f, 0.36f, 70f);
-        // Outside the front door: blood footprints leading in (the creature came to the door on bare feet)
+        // Grounded folk-horror storytelling: claw gouges beside the front door (no garish cartoon splatters)
+        Place(root, "Claws_FrontDoor", claws, new Vector3(2.15f, 1.3f, 0.115f), new Vector3(0, 0, 1), 0.52f, 0.82f, 4f);
+        Place(root, "Claws_FrontDoor2", claws, new Vector3(3.85f, 1.25f, 0.115f), new Vector3(0, 0, 1), 0.48f, 0.76f, -6f);
+        // Grandfather's room: faint dark ash/charcoal protective circle + scattered aged pages
+        Place(root, "Ritual_Grandfather", ritual, new Vector3(10.25f, 0.013f, 8.35f), up, 1.85f, 1.85f, 15f);
+        Place(root, "Pages_Grandfather1", page, new Vector3(9.75f, 0.014f, 7.85f), up, 0.24f, 0.34f, 25f);
+        Place(root, "Pages_Grandfather2", page, new Vector3(10.05f, 0.015f, 7.65f), up, 0.24f, 0.34f, -50f);
+        // Bedroom: a child's drawing pinned on the west wall + a scattered page
+        Place(root, "Child_Bedroom", kid, new Vector3(0.115f, 1.35f, 8.75f), new Vector3(1, 0, 0), 0.85f, 0.60f, 2f);
+        Place(root, "Pages_Bedroom", page, new Vector3(3.6f, 0.014f, 8.5f), up, 0.24f, 0.34f, 70f);
+        // Outside the front door: dark thawed snow footprints leading to the threshold
         for (int i = 0; i < 8; i++)
         {
             float side = (i % 2 == 0) ? -0.18f : 0.18f;
-            Place(root, "Foot_" + i, foot, new Vector3(3f + side, 0.03f, -0.9f - i * 0.75f), up, 0.28f, 0.55f, (i % 2 == 0 ? 6f : -8f));
+            Place(root, "Foot_" + i, foot, new Vector3(3f + side, 0.03f, -0.9f - i * 0.75f), up, 0.24f, 0.48f, (i % 2 == 0 ? 6f : -8f));
         }
         AssetDatabase.SaveAssets();
-        Debug.Log("[Zemheri] Gore and mystery decor built.");
+        Debug.Log("[Zemheri] Grounded horror & mystery decor built.");
     }
 
     // ---------- placement ----------
@@ -310,25 +292,23 @@ public static class GoreDecorBuilder
 
     private static void PaintRitual(Canvas c)
     {
-        Color col = new Color(0.4f, 0.025f, 0.02f, 1f);
-        // chalk/blood look: strokes get broken up by noise below
+        Color col = new Color(0.14f, 0.13f, 0.12f, 1f);
+        // dark ash / charcoal protective ring drawn on floorboards
         for (int a = 0; a < 720; a++)
         {
             float t = a * Mathf.PI / 360f;
-            c.Disc(256 + Mathf.Cos(t) * 220, 256 + Mathf.Sin(t) * 220, 5.5f, col, 0.25f);
-            if (a % 2 == 0) c.Disc(256 + Mathf.Cos(t) * 198, 256 + Mathf.Sin(t) * 198, 2.6f, col, 0.25f);
+            c.Disc(256 + Mathf.Cos(t) * 220, 256 + Mathf.Sin(t) * 220, 4.5f, col, 0.28f);
+            if (a % 2 == 0) c.Disc(256 + Mathf.Cos(t) * 198, 256 + Mathf.Sin(t) * 198, 2.2f, col, 0.25f);
         }
         Vector2[] v = new Vector2[5];
         for (int i = 0; i < 5; i++) { float t = (90f + i * 72f) * Mathf.Deg2Rad; v[i] = new Vector2(256 + Mathf.Cos(t) * 195, 256 + Mathf.Sin(t) * 195); }
-        for (int i = 0; i < 5; i++) { Vector2 a = v[i], b = v[(i + 2) % 5]; c.Line(a.x, a.y, b.x, b.y, 4f, col, 0.25f); }
+        for (int i = 0; i < 5; i++) { Vector2 a = v[i], b = v[(i + 2) % 5]; c.Line(a.x, a.y, b.x, b.y, 3.2f, col, 0.28f); }
         for (int i = 0; i < 24; i++)
         {
-            float t = i * 15f * Mathf.Deg2Rad, l = c.R(14, 34);
-            c.Line(256 + Mathf.Cos(t) * 232, 256 + Mathf.Sin(t) * 232, 256 + Mathf.Cos(t) * (232 + l), 256 + Mathf.Sin(t) * (232 + l), 3.5f, col, 0.2f);
+            float t = i * 15f * Mathf.Deg2Rad, l = c.R(12, 28);
+            c.Line(256 + Mathf.Cos(t) * 232, 256 + Mathf.Sin(t) * 232, 256 + Mathf.Cos(t) * (232 + l), 256 + Mathf.Sin(t) * (232 + l), 2.8f, col, 0.2f);
         }
-        c.Disc(256, 256, 22, col, 0.3f);
-        c.Disc(256, 256, 10, new Color(0.02f, 0.01f, 0.01f, 1f), 0.2f);
-        for (int i = 0; i < 12; i++) { float t = c.R(0, 6.28f), d = c.R(215, 245); c.Disc(256 + Mathf.Cos(t) * d, 256 + Mathf.Sin(t) * d, c.R(2f, 5f), col, 0.3f); }
+        c.Disc(256, 256, 16, col, 0.3f);
     }
 
     private static void PaintChild(Canvas c)

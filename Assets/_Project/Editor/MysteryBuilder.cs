@@ -1,22 +1,40 @@
 using TMPro;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
-/// Builds the mystery layer: case file UI (J), Village Cards, new documents, the chest and clock code locks,
-/// the tape recorder with three cassettes, and the photograph pieces. Data lives in the tables below,
-/// so a new clue or card is one line. Runs inside "Player, Props and HUD".
+/// Builds the unified Single-Chapter mystery layer:
+/// - Case file UI (J) with spoiler-free hints for all 33 clues & 24 Village Cards
+/// - All 5 deductive 4-digit CodeLocks:
+///     1. Mirror_Cache (1401) in Corridor -> Note_MirrorSecret (cellar code riddle)
+///     2. Pantry_Strongbox (0740) in Pantry -> Item_GrandfatherKey, Note_YusufNameTag, PhotoPiece1
+///     3. Chest_North (1985) in Grandfather's Room -> Item_BarnKey, Tape2, PhotoPiece2, Drawing, Receipt
+///     4. WallClock (0300) in Living Room -> Item_Crowbar, Note_Hour, PhotoPiece4
+///     5. Cellar_Lockbox (4085) in Cellar -> Note_LastWill (read_last_will)
+/// - All clue documents (Note_Calendar1985, Note_WallMarks, Envelope, Ledger, Doctor, MotherLetter,
+///   PantryJars, Well, Scratches, GraveMap), 3 cassettes + TapeRecorder, and 4 photo pieces.
+/// Runs inside "Player, Props and HUD" via BuildUnscaled(), or standalone via menu (handles HouseScaler).
 /// </summary>
 public static class MysteryBuilder
 {
+    private const string ItemDir = "Assets/_Project/ScriptableObjects/Items/";
     private static void P(Object o, string prop, object v) => HouseBlockoutBuilder.SetProp(o, prop, v);
 
-    // Surfaces that are known to be tables/shelves (existing notes lie on them). Items are placed relative to them.
-    private static Vector2 Kitchen => new Vector2(9.4f, 2.25f);
-    private static Vector2 Grandfather => new Vector2(2.4f, 10.4f);
-    private static Vector2 Pantry => new Vector2(8.2f, 10.2f);
-    private static Vector2 Shelf => new Vector2(11.2f, 8.8f);
-    private static Vector2 Cellar => new Vector2(8.1f, -3.8f);
+    // Exact 1.0x furniture surfaces in the rebuilt house layout
+    private static Vector2 Kitchen => new Vector2(8.9f, 2.15f);
+    private static Vector2 LivingTable => new Vector2(4.85f, 4.35f);
+    private static Vector2 LivingStool => new Vector2(1.50f, 3.65f);
+    private static Vector2 BedroomBed => new Vector2(1.15f, 9.40f);
+    private static Vector2 BedroomStand => new Vector2(2.25f, 10.45f);
+    private static Vector2 BedroomCab => new Vector2(3.55f, 10.40f);
+    private static Vector2 PantryShelf => new Vector2(8.08f, 9.25f);
+    private static Vector2 Grandfather => new Vector2(9.08f, 8.55f);
+    private static Vector2 GrandfatherBed => new Vector2(11.35f, 9.55f);
+    private static Vector2 BarnBench => new Vector2(9.55f, -4.45f);
+    private static Vector2 Cellar => new Vector2(7.9f, -3.7f);
+    private static Vector2 CellarTable => new Vector2(7.2f, -1.6f);
+    private static Vector2 Well => new Vector2(-3.5f, 1.5f);
 
     // group, flag, body key, optional spoiler-free hint key
     private static string[][] ClueTable()
@@ -52,47 +70,75 @@ public static class MysteryBuilder
             new[] { "q2", "note_Note_Scratches", "#case.c24", "" },
             new[] { "q2", "note_Note_GraveMap", "#case.c25", "" },
             new[] { "q2", "note_Note_Well", "#case.c28", "" },
+            new[] { "q2", "attic_combs_found", "#case.c35", "#case.hint.attic" },
+            new[] { "q2", "inspected_well_shaft", "#case.c36", "#case.hint.well" },
             new[] { "q3", "clue_name", "#case.c12", "#case.hint.clue_name" },
             new[] { "q3", "clue_from", "#case.c13", "#case.hint.clue_from" },
             new[] { "q3", "clue_to", "#case.c14", "#case.hint.clue_to" },
             new[] { "q3", "note_Note_LastWill", "#case.c33", "#case.hint.cellar_box" },
+            new[] { "q3", "seventh_seal_broken", "#case.c34", "#case.hint.seventh_seal" },
         };
     }
 
-    // id, surface, offset x, offset z, first night, kind (0 person, 1 belief, 2 item)
+    // id, surface, offset x, offset z, isCellar, kind (0 person, 1 belief, 2 item)
     private static object[][] CardTable()
     {
         return new[]
         {
-            new object[] { "husrev", Pantry, -0.55f, 0.0f, 1, 0 }, new object[] { "zemheri", Kitchen, -0.7f, 0.3f, 1, 1 },
-            new object[] { "stove", Kitchen, 0.7f, -0.3f, 1, 2 }, new object[] { "anne", Shelf, -0.5f, 0.2f, 1, 0 },
-            new object[] { "comb", Shelf, 0.0f, 0.35f, 3, 1 }, new object[] { "lamp", Grandfather, 0.6f, -0.2f, 3, 2 },
-            new object[] { "gulsum", Grandfather, -0.55f, 0.35f, 3, 0 }, new object[] { "karakoncolos", Pantry, 0.55f, 0.3f, 7, 1 },
-            new object[] { "key", Kitchen, 0.0f, 0.65f, 7, 2 }, new object[] { "kuymak", Shelf, 0.35f, -0.3f, 7, 1 },
-            new object[] { "threshold", Cellar, 0.9f, 0.3f, 11, 2 }, new object[] { "yusuf", Cellar, -0.9f, 0.0f, 11, 0 },
-            new object[] { "muhtar", Pantry, 0.1f, -0.4f, 1, 0 }, new object[] { "name", Kitchen, -0.3f, -0.5f, 1, 1 },
-            new object[] { "fire", Kitchen, 0.35f, 0.5f, 1, 1 }, new object[] { "storm", Shelf, -0.2f, -0.4f, 3, 1 },
-            new object[] { "imam", Grandfather, 0.1f, 0.55f, 3, 0 }, new object[] { "mimic", Pantry, -0.2f, 0.45f, 3, 1 },
-            new object[] { "tarakci", Grandfather, -0.2f, -0.5f, 7, 0 }, new object[] { "doctor", Shelf, 0.3f, 0.45f, 7, 0 },
-            new object[] { "chest", Pantry, 0.5f, -0.35f, 7, 2 }, new object[] { "clock", Kitchen, -0.1f, -0.7f, 7, 2 },
-            new object[] { "photo", Cellar, 0.5f, -0.7f, 11, 2 }, new object[] { "tape", Cellar, -0.5f, 0.6f, 11, 2 },
+            new object[] { "zemheri", LivingTable, -0.18f, -0.05f, false, 1 },
+            new object[] { "stove", LivingTable, 0.18f, 0.05f, false, 2 },
+            new object[] { "fire", LivingStool, 0.0f, 0.0f, false, 1 },
+            new object[] { "name", Kitchen, -0.52f, -0.22f, false, 1 },
+            new object[] { "key", Kitchen, 0.08f, -0.26f, false, 2 },
+            new object[] { "clock", Kitchen, 0.48f, -0.22f, false, 2 },
+            new object[] { "anne", BedroomBed, -0.18f, -0.55f, false, 0 },
+            new object[] { "gulsum", BedroomBed, 0.18f, -0.50f, false, 0 },
+            new object[] { "lamp", BedroomStand, 0.14f, -0.06f, false, 2 },
+            new object[] { "imam", BedroomBed, 0.22f, 0.25f, false, 0 },
+            new object[] { "husrev", PantryShelf, -0.04f, -1.17f, false, 0 },
+            new object[] { "muhtar", PantryShelf, -0.04f, -0.60f, false, 0 },
+            new object[] { "mimic", PantryShelf, -0.04f, 0.00f, false, 1 },
+            new object[] { "karakoncolos", PantryShelf, -0.04f, 0.58f, false, 1 },
+            new object[] { "chest", PantryShelf, -0.04f, 1.13f, false, 2 },
+            new object[] { "comb", GrandfatherBed, -0.18f, -0.55f, false, 1 },
+            new object[] { "kuymak", GrandfatherBed, 0.18f, -0.50f, false, 1 },
+            new object[] { "storm", GrandfatherBed, -0.18f, 0.35f, false, 1 },
+            new object[] { "doctor", GrandfatherBed, 0.18f, 0.35f, false, 0 },
+            new object[] { "tarakci", BarnBench, -0.32f, 0.0f, false, 0 },
+            new object[] { "threshold", BarnBench, 0.32f, 0.0f, false, 2 },
+            new object[] { "yusuf", CellarTable, -0.22f, -0.12f, true, 0 },
+            new object[] { "photo", CellarTable, -0.22f, 0.14f, true, 2 },
+            new object[] { "tape", Cellar, 0.0f, -0.24f, true, 2 },
         };
     }
 
     [MenuItem("Zemheri/Build/Mystery (Case File + Cards)")]
     public static void Build()
     {
+        HouseScaler.Unflatten();
+        BuildUnscaled();
+        PlayerAndPropsBuilder.EnforceHudSiblingOrder();
+        HouseScaler.Flatten(false);
+        EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        EditorSceneManager.SaveOpenScenes();
+    }
+
+    public static void BuildUnscaled()
+    {
         GameObject hud = GameObject.Find("HUD");
         GameObject player = GameObject.Find("Player");
         if (hud == null || player == null) { Debug.LogWarning("[Zemheri] Build 'Player, Props and HUD' first."); return; }
         PlayerInputReader input = player.GetComponent<PlayerInputReader>();
         HudMessages msgs = hud.GetComponent<HudMessages>();
+        // Destroy old cards & puzzle props FIRST so SurfaceY never raycasts onto stale papers/cards!
+        Object.DestroyImmediate(GameObject.Find("VillageCards"));
+        Object.DestroyImmediate(GameObject.Find("MysteryProps"));
         Physics.SyncTransforms();
         BuildJournal(hud.transform, input, msgs);
         BuildCards();
         BuildPuzzles(hud.transform, input, msgs);
         AssetDatabase.SaveAssets();
-        Debug.Log("[Zemheri] Mystery layer built.");
+        Debug.Log("[Zemheri] Mystery layer built (5 CodeLocks + all clue documents + 24 Village Cards).");
     }
 
     // ---------- Case file ----------
@@ -107,14 +153,13 @@ public static class MysteryBuilder
         root.transform.SetParent(hud, false);
         Phase4Builder.Stretch(root);
         GameObject panel = Phase4Builder.Panel(root.transform, "Panel", new Color(0.05f, 0.04f, 0.035f, 0.94f));
-        TextMeshProUGUI heading = Phase2Builder.MakeHudText(panel.transform, "Heading", 38f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 400f), new Vector2(1500f, 90f));
+        TextMeshProUGUI heading = Phase2Builder.MakeHudText(panel.transform, "Heading", 34f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 360f), new Vector2(1460f, 70f));
         heading.color = new Color(0.9f, 0.8f, 0.55f);
-        TextMeshProUGUI body = Phase2Builder.MakeHudText(panel.transform, "Body", 28f, TextAlignmentOptions.TopLeft, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(1500f, 800f));
+        TextMeshProUGUI body = Phase2Builder.MakeHudText(panel.transform, "Body", 25f, TextAlignmentOptions.TopLeft, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1460f, 720f));
         body.color = new Color(0.92f, 0.9f, 0.84f);
         body.textWrappingMode = TextWrappingModes.Normal;
         body.richText = true;
-        body.fontSizeMin = 18f; body.fontSizeMax = 28f; body.enableAutoSizing = true;
-        Phase4Builder.Label(panel.transform, "Footer", "case.footer", 26f, TextAlignmentOptions.Center, new Vector2(0f, -490f), new Vector2(1400f, 60f));
+        Phase4Builder.Label(panel.transform, "Footer", "case.footer", 22f, TextAlignmentOptions.Center, new Vector2(0f, -470f), new Vector2(1400f, 50f));
 
         CaseJournalUI ui = root.AddComponent<CaseJournalUI>();
         P(ui, "_input", input); P(ui, "_hud", msgs);
@@ -148,42 +193,61 @@ public static class MysteryBuilder
 
     // ---------- Placement helpers ----------
 
-    // Drops a point onto whatever is below it (table, shelf, floor). Cellar points start lower.
-    private static float SurfaceY(float x, float z)
+    private static float SurfaceY(float x, float z, bool isCellar)
     {
-        float startY = z < 0f ? -1.4f : 1.1f;
-        if (Physics.Raycast(new Vector3(x, startY, z), Vector3.down, out RaycastHit hit, 4f, ~0, QueryTriggerInteraction.Ignore)) return hit.point.y;
-        return z < 0f ? -2.68f : 0.01f;
+        float startY = isCellar ? -1.2f : 1.32f;
+        RaycastHit[] hits = Physics.RaycastAll(new Vector3(x, startY, z), Vector3.down, 3.6f, ~0, QueryTriggerInteraction.Ignore);
+        float bestY = isCellar ? -2.68f : 0.01f;
+        float bestDist = float.MaxValue;
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider c = hits[i].collider;
+            if (c == null) continue;
+            // Ignore small pickups/notes so documents & cards always sit flush on furniture surfaces!
+            if (c.GetComponentInParent<PickupItem>() != null || c.GetComponentInParent<NoteInteractable>() != null) continue;
+            if (hits[i].distance < bestDist) { bestDist = hits[i].distance; bestY = hits[i].point.y; }
+        }
+        return bestY;
     }
 
-    private static GameObject Paper(string name, Transform parent, Vector2 at, float ox, float oz, Vector3 size, Material mat, float yaw)
+    private static GameObject Paper(string name, Transform parent, Vector2 at, float ox, float oz, bool isCellar, Vector3 size, Material mat, float yaw)
     {
-        // Pull the offset back toward the known table until the item rests on it instead of the floor.
-        float floorY = at.y < 0f ? -2.7f : 0f;
-        float x = at.x + ox, z = at.y + oz, sy = SurfaceY(x, z);
-        if (sy < floorY + 0.3f && SurfaceY(at.x, at.y) > floorY + 0.3f)
+        float floorY = isCellar ? -2.7f : 0f;
+        float x = at.x + ox, z = at.y + oz, sy = SurfaceY(x, z, isCellar);
+        if (sy < floorY + 0.25f && SurfaceY(at.x, at.y, isCellar) > floorY + 0.25f)
         {
             foreach (float f in new[] { 0.6f, 0.35f, 0.15f, 0f })
             {
-                x = at.x + ox * f; z = at.y + oz * f; sy = SurfaceY(x, z);
-                if (sy > floorY + 0.3f) break;
+                x = at.x + ox * f; z = at.y + oz * f; sy = SurfaceY(x, z, isCellar);
+                if (sy > floorY + 0.25f) break;
             }
         }
-        float y = sy + size.y * 0.5f + 0.002f;
+        float y = sy + size.y * 0.5f + 0.004f;
         GameObject g = HouseBlockoutBuilder.Box(name, new Vector3(x, y, z), size, mat, parent);
         g.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         return g;
     }
 
-    private static void MakeReadable(GameObject g, NoteData note, string flag, NoteReaderUI reader, int fromNight)
+    private static GameObject PaperExact(string name, Transform parent, Vector3 pos, Vector3 size, Material mat, float yaw)
+    {
+        GameObject g = HouseBlockoutBuilder.Box(name, pos, size, mat, parent);
+        g.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        return g;
+    }
+
+    private static void MakeReadable(GameObject g, NoteData note, string flag, NoteReaderUI reader)
     {
         NoteInteractable ni = g.AddComponent<NoteInteractable>();
         P(ni, "_note", note); P(ni, "_reader", reader); P(ni, "_flagOnRead", flag);
-        if (fromNight > 0)
-        {
-            NightOnly n = g.AddComponent<NightOnly>();
-            P(n, "_fromNight", fromNight); P(n, "_toNight", 0);
-        }
+    }
+
+    private static GameObject MakePickup(string name, Transform parent, Vector3 pos, Vector3 size, Material mat, ItemData item, float yaw = 0f)
+    {
+        GameObject g = HouseBlockoutBuilder.Box(name, pos, size, mat, parent);
+        g.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        PickupItem pi = g.AddComponent<PickupItem>();
+        P(pi, "_item", item);
+        return g;
     }
 
     // ---------- Cards ----------
@@ -197,20 +261,21 @@ public static class MysteryBuilder
         NoteReaderUI reader = Object.FindAnyObjectByType<NoteReaderUI>();
         Material[] mats =
         {
-            HouseBlockoutBuilder.Mat("Card_Person", new Color(0.62f, 0.46f, 0.32f), 0.1f),
-            HouseBlockoutBuilder.Mat("Card_Belief", new Color(0.38f, 0.48f, 0.62f), 0.1f),
-            HouseBlockoutBuilder.Mat("Card_Item", new Color(0.5f, 0.6f, 0.42f), 0.1f),
+            HouseBlockoutBuilder.Mat("Card_Person", new Color(0.68f, 0.52f, 0.36f), 0.1f),
+            HouseBlockoutBuilder.Mat("Card_Belief", new Color(0.44f, 0.56f, 0.72f), 0.1f),
+            HouseBlockoutBuilder.Mat("Card_Item", new Color(0.54f, 0.66f, 0.46f), 0.1f),
         };
         for (int i = 0; i < cards.Length; i++)
         {
             string id = (string)cards[i][0];
             NoteData data = HouseBlockoutBuilder.MakeNote("Card_" + id, "#card." + id + ".title", "#card." + id + ".body");
-            GameObject g = Paper("Card_" + id, root.transform, (Vector2)cards[i][1], (float)cards[i][2], (float)cards[i][3], new Vector3(0.12f, 0.008f, 0.18f), mats[(int)cards[i][5]], (i * 53f) % 360f);
-            MakeReadable(g, data, "card_" + id, reader, (int)cards[i][4]);
+            GameObject g = Paper("Card_" + id, root.transform, (Vector2)cards[i][1], (float)cards[i][2], (float)cards[i][3], (bool)cards[i][4],
+                new Vector3(0.12f, 0.008f, 0.18f), mats[(int)cards[i][5]], (i * 53f) % 360f);
+            MakeReadable(g, data, "card_" + id, reader);
         }
     }
 
-    // ---------- Puzzles, documents, tapes ----------
+    // ---------- Puzzles, documents, keys, tapes ----------
 
     private static void BuildPuzzles(Transform hud, PlayerInputReader input, HudMessages msgs)
     {
@@ -218,34 +283,74 @@ public static class MysteryBuilder
         Physics.SyncTransforms();
         GameObject root = new GameObject("MysteryProps");
         NoteReaderUI reader = Object.FindAnyObjectByType<NoteReaderUI>();
-        Material paper = HouseBlockoutBuilder.Mat("Blockout_Paper", new Color(0.8f, 0.75f, 0.6f), 0.05f);
-        Material tapeM = HouseBlockoutBuilder.Mat("Mystery_Tape", new Color(0.08f, 0.08f, 0.09f), 0.4f);
-        Material wood = HouseBlockoutBuilder.Mat("Mystery_Wood", new Color(0.22f, 0.13f, 0.08f), 0.2f);
-        Material photoM = HouseBlockoutBuilder.Mat("Mystery_Photo", new Color(0.55f, 0.52f, 0.46f), 0.1f);
-        Vector3 pSize = new Vector3(0.22f, 0.012f, 0.16f);
 
-        // Free documents lying around (id, surface, offset, night)
+        Material paper = HouseBlockoutBuilder.LoadMat("Blockout_Paper") ?? HouseBlockoutBuilder.Mat("Blockout_Paper", new Color(0.86f, 0.81f, 0.66f), 0.05f);
+        Material keyM = HouseBlockoutBuilder.LoadMat("Blockout_Key") ?? HouseBlockoutBuilder.Mat("Blockout_Key", new Color(0.88f, 0.72f, 0.24f), 0.65f);
+        Material tapeM = HouseBlockoutBuilder.Mat("Mystery_Tape", new Color(0.10f, 0.10f, 0.12f), 0.4f);
+        Material wood = HouseBlockoutBuilder.Mat("Mystery_Wood", new Color(0.28f, 0.17f, 0.10f), 0.2f);
+        Material iron = HouseBlockoutBuilder.Mat("Mystery_Iron", new Color(0.18f, 0.19f, 0.22f), 0.55f);
+        iron.SetFloat("_Metallic", 0.72f);
+        Material mirrorGlass = BuildCrackedMirrorMaterial();
+        Material clockFace = HouseBlockoutBuilder.Mat("Mystery_ClockFace", new Color(0.86f, 0.82f, 0.72f), 0.15f);
+        Material photoM = HouseBlockoutBuilder.Mat("Mystery_Photo", new Color(0.62f, 0.58f, 0.50f), 0.1f);
+        Vector3 pSize = new Vector3(0.22f, 0.014f, 0.16f);
+
+        ItemData gfKey = AssetDatabase.LoadAssetAtPath<ItemData>(ItemDir + "Item_GrandfatherKey.asset");
+        ItemData barnKey = AssetDatabase.LoadAssetAtPath<ItemData>(ItemDir + "Item_BarnKey.asset");
+        ItemData crowbar = AssetDatabase.LoadAssetAtPath<ItemData>(ItemDir + "Item_Crowbar.asset");
+
         NoteData Doc(string id, string key) => HouseBlockoutBuilder.MakeNote("Note_" + id, "#note." + key + ".title", "#note." + key + ".body");
-        Doc1(root, reader, paper, pSize, Doc("Envelope", "envelope"), "Envelope", Grandfather, 0.35f, 0.0f, 1, 20f);
-        Doc1(root, reader, paper, pSize, Doc("Ledger", "ledger"), "Ledger", Pantry, 0.3f, 0.0f, 1, 75f);
-        Doc1(root, reader, paper, pSize, Doc("MotherLetter", "mother"), "MotherLetter", Grandfather, -0.3f, 0.3f, 3, 140f);
-        Doc1(root, reader, paper, pSize, Doc("PantryJars", "jars"), "PantryJars", Pantry, -0.45f, -0.3f, 3, 10f);
-        Doc1(root, reader, paper, pSize, Doc("Doctor", "doctor"), "Doctor", Pantry, -0.3f, 0.0f, 7, 200f);
-        Doc1(root, reader, paper, pSize, Doc("Well", "well"), "Well", new Vector2(-3.5f, 1.5f), 0f, 0f, 3, 0f);
-        Doc1(root, reader, paper, pSize, Doc("Scratches", "scratches"), "Scratches", Cellar, 0.5f, 0.2f, 11, 35f);
-        Doc1(root, reader, paper, pSize, Doc("GraveMap", "gravemap"), "GraveMap", Cellar, 0.0f, 0.5f, 11, 95f);
 
-        // Cassettes (flags tape_1..3) and the recorder
-        for (int i = 1; i <= 3; i++)
-        {
-            NoteData d = HouseBlockoutBuilder.MakeNote("Note_Tape" + i, "#note.tape.title", "#note.tape" + i + ".body");
-            Vector2 at = i == 1 ? Grandfather : (i == 2 ? Shelf : Cellar);
-            float ox = i == 1 ? 0.0f : (i == 2 ? 0.25f : -0.4f);
-            float oz = i == 1 ? -0.3f : (i == 2 ? 0.2f : 0.1f);
-            GameObject g = Paper("Tape" + i, root.transform, at, ox, oz, new Vector3(0.1f, 0.02f, 0.065f), tapeM, 30f * i);
-            MakeReadable(g, d, "tape_" + i, reader, i == 1 ? 3 : (i == 2 ? 7 : 11));
-        }
-        GameObject recorder = Paper("TapeRecorder", root.transform, Kitchen, -0.45f, 0.0f, new Vector3(0.3f, 0.12f, 0.2f), tapeM, 0f);
+        // --- Clue Documents (all continuously discoverable, zero spoiler dumps) ---
+        // 1. Kitchen Cabinet top: Torn 1985 Calendar Page (clues 14 + January -> 1401 for Mirror_Cache!)
+        GameObject cal1985 = PaperExact("Doc_Calendar1985", root.transform, new Vector3(11.55f, 0.915f, 2.65f), pSize, paper, -12f);
+        MakeReadable(cal1985, Doc("Calendar1985", "calendar1985"), string.Empty, reader);
+
+        // 2. Bedroom Nightstand: Gülsüm Nine's Note (clues 1985 year for Chest_North)
+        GameObject env = Paper("Doc_Envelope", root.transform, BedroomStand, -0.14f, 0.02f, false, pSize, paper, 18f);
+        MakeReadable(env, Doc("Envelope", "envelope"), string.Empty, reader);
+
+        // 3. Bedroom Cabinet top: Mother's Letter & Tape 1 (spaced cleanly clear of Pickup_Comb_Bedroom at X=3.55)
+        float bedCabY = SurfaceY(BedroomCab.x, BedroomCab.y, false);
+        GameObject mLetter = PaperExact("Doc_MotherLetter", root.transform, new Vector3(3.22f, bedCabY + 0.01f, 10.40f), pSize, paper, 14f);
+        MakeReadable(mLetter, Doc("MotherLetter", "mother"), string.Empty, reader);
+
+        // 4. Pantry Shelves: Doorframe Tally Strip (clues 7 combs + 40 winters -> 0740), Doctor's Report (14 Jan 1985), Wood Ledger (03:00), Pantry Jars
+        GameObject wallMarks = PaperExact("Doc_WallMarks", root.transform, new Vector3(8.08f, 0.845f, 8.35f), pSize, paper, 8f);
+        MakeReadable(wallMarks, Doc("WallMarks", "wall_marks"), string.Empty, reader);
+
+        GameObject doctor = PaperExact("Doc_Doctor", root.transform, new Vector3(8.08f, 0.845f, 9.55f), pSize, paper, -15f);
+        MakeReadable(doctor, Doc("Doctor", "doctor"), string.Empty, reader);
+
+        GameObject ledger = PaperExact("Doc_Ledger", root.transform, new Vector3(8.08f, 0.845f, 10.15f), pSize, paper, 10f);
+        MakeReadable(ledger, Doc("Ledger", "ledger"), string.Empty, reader);
+
+        GameObject jars = PaperExact("Doc_PantryJars", root.transform, new Vector3(8.04f, 1.205f, 10.10f), pSize, paper, -8f);
+        MakeReadable(jars, Doc("PantryJars", "jars"), string.Empty, reader);
+
+        // 5. Exterior Well: Well Note resting cleanly on the stone rim (center dark shaft is WellInteractable)
+        GameObject wellNote = Paper("Doc_Well", root.transform, Well, 0.42f, 0.36f, false, pSize, paper, 12f);
+        MakeReadable(wellNote, Doc("Well", "well"), string.Empty, reader);
+
+        // 6. Cellar Table: Marks on the Wall & Hand-drawn Map
+        GameObject scratches = PaperExact("Doc_Scratches", root.transform, new Vector3(7.35f, -1.89f, -1.46f), pSize, paper, 20f);
+        MakeReadable(scratches, Doc("Scratches", "scratches"), string.Empty, reader);
+
+        GameObject graveMap = PaperExact("Doc_GraveMap", root.transform, new Vector3(7.35f, -1.89f, -1.74f), pSize, paper, -14f);
+        MakeReadable(graveMap, Doc("GraveMap", "gravemap"), string.Empty, reader);
+
+        // --- Cassettes (Tape1 Bedroom Cabinet, Tape2 inside Chest_North 1985, Tape3 Cellar Crate_Yusuf) + Kitchen TapeRecorder ---
+        NoteData tape1Data = HouseBlockoutBuilder.MakeNote("Note_Tape1", "#note.tape.title", "#note.tape1.body");
+        NoteData tape2Data = HouseBlockoutBuilder.MakeNote("Note_Tape2", "#note.tape.title", "#note.tape2.body");
+        NoteData tape3Data = HouseBlockoutBuilder.MakeNote("Note_Tape3", "#note.tape.title", "#note.tape3.body");
+
+        GameObject t1 = PaperExact("Tape1", root.transform, new Vector3(3.84f, bedCabY + 0.014f, 10.40f), new Vector3(0.11f, 0.022f, 0.07f), tapeM, 25f);
+        MakeReadable(t1, tape1Data, "tape_1", reader);
+
+        GameObject t3 = PaperExact("Tape3", root.transform, new Vector3(7.60f, -2.28f, -3.92f), new Vector3(0.11f, 0.022f, 0.07f), tapeM, 42f);
+        MakeReadable(t3, tape3Data, "tape_3", reader);
+
+        GameObject recorder = PaperExact("TapeRecorder", root.transform, new Vector3(8.42f, 0.86f, 2.15f), new Vector3(0.3f, 0.12f, 0.2f), tapeM, 0f);
         AudioSource rs = recorder.AddComponent<AudioSource>();
         rs.playOnAwake = false; rs.spatialBlend = 1f; rs.minDistance = 1f; rs.maxDistance = 10f;
         CassettePlayer cp = recorder.AddComponent<CassettePlayer>();
@@ -262,69 +367,405 @@ public static class MysteryBuilder
         }
         cso.ApplyModifiedProperties();
         P(cp, "_source", rs); P(cp, "_hud", msgs);
-        NightOnly rn = recorder.AddComponent<NightOnly>();
-        P(rn, "_fromNight", 3); P(rn, "_toNight", 0);
+        P(cp, "_clickClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/tape_motor_click.wav"));
+        P(cp, "_hissLoopClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/tape_hiss_loop.wav"));
 
-        // Photograph pieces (p1 kitchen table, p2 in the chest, p3 cellar, p4 behind the clock)
+        // --- Tactile Torn Photograph Assembly Board on the Kitchen Table ---
+        GameObject photoBoard = PaperExact("PhotoBoard_Prop", root.transform, new Vector3(9.42f, 0.818f, 2.22f), new Vector3(0.32f, 0.018f, 0.24f), wood, -8f);
+        GameObject photoSurface = HouseBlockoutBuilder.Box("PhotoSurface", new Vector3(0f, 0.011f, 0f), new Vector3(0.27f, 0.004f, 0.19f), photoM, photoBoard.transform);
+        Object.DestroyImmediate(photoSurface.GetComponent<Collider>());
+        photoBoard.AddComponent<PhotoBoardUI>();
+
+        // --- Photograph pieces (PF1 inside Pantry_Strongbox, PF2 inside Chest_North, PF3 Cellar Crate, PF4 behind WallClock) ---
         NoteData[] pf = new NoteData[4];
         for (int i = 0; i < 4; i++) pf[i] = HouseBlockoutBuilder.MakeNote("Note_PF" + (i + 1), "#note.pf" + (i + 1) + ".title", "#note.pf" + (i + 1) + ".body");
-        GameObject p1 = Paper("PhotoPiece1", root.transform, Kitchen, 0.4f, 0.25f, new Vector3(0.1f, 0.006f, 0.08f), photoM, 60f);
-        MakeReadable(p1, pf[0], "photo_p1", reader, 7);
-        GameObject p3 = Paper("PhotoPiece3", root.transform, Cellar, 0.0f, -0.4f, new Vector3(0.1f, 0.006f, 0.08f), photoM, 120f);
-        MakeReadable(p3, pf[2], "photo_p3", reader, 11);
+        GameObject p3 = PaperExact("PhotoPiece3", root.transform, new Vector3(8.22f, -2.292f, -3.48f), new Vector3(0.11f, 0.008f, 0.09f), photoM, 115f);
+        MakeReadable(p3, pf[2], "photo_p3", reader);
 
-        // CodeLock UI (shared by chest and clock)
+        // --- CodeLock UI (shared by all 5 deductive locks) ---
         CodeLockUI lockUi = BuildLockUi(hud, input, msgs);
 
-        // The chest (north-east room): opens with 1985 and holds the drawing, the comb receipt and a photo piece
-        float cx = 10.8f, cz = 10.6f;
-        float cy = SurfaceY(cx, cz);
-        GameObject chest = HouseBlockoutBuilder.Box("Chest_North", new Vector3(cx, cy + 0.27f, cz), new Vector3(0.9f, 0.54f, 0.5f), wood, root.transform);
-        GameObject drawing = Paper("Drawing", root.transform, new Vector2(cx, cz), -0.2f, 0f, pSize, paper, 10f);
-        drawing.transform.position += Vector3.up * 0.6f;
-        MakeReadable(drawing, HouseBlockoutBuilder.MakeNote("Note_ChildDrawing", "#note.drawing.title", "#note.drawing.body"), string.Empty, reader, 0);
-        GameObject receipt = Paper("Receipt", root.transform, new Vector2(cx, cz), 0.15f, 0.05f, pSize, paper, 80f);
-        receipt.transform.position += Vector3.up * 0.6f;
-        MakeReadable(receipt, HouseBlockoutBuilder.MakeNote("Note_CombReceipt", "#note.receipt.title", "#note.receipt.body"), string.Empty, reader, 0);
-        GameObject p2 = Paper("PhotoPiece2", root.transform, new Vector2(cx, cz), 0.0f, -0.12f, new Vector3(0.1f, 0.006f, 0.08f), photoM, 15f);
-        p2.transform.position += Vector3.up * 0.6f;
-        MakeReadable(p2, pf[1], "photo_p2", reader, 0);
-        drawing.SetActive(false); receipt.SetActive(false); p2.SetActive(false);
+        // =========================================================================
+        // CODELOCK 1: Grand Cracked Antique Hallway Mirror (1401 -> Note_MirrorSecret)
+        // Real-time planar reflection (PlanarMirror) + alpha spiderweb cracks + candle on ledge so it's unmistakable!
+        // =========================================================================
+        Material brassFrame = HouseBlockoutBuilder.Mat("Mystery_MirrorBrass", new Color(0.54f, 0.42f, 0.20f), 0.55f);
+        brassFrame.SetFloat("_Metallic", 0.65f);
+        EditorUtility.SetDirty(brassFrame);
+
+        GameObject mirror = HouseBlockoutBuilder.Box("Mirror_Cache", new Vector3(4.65f, 1.50f, 6.86f), new Vector3(0.76f, 1.06f, 0.05f), wood, root.transform);
+        // Raised ornamental antique frame moldings
+        void MirrorTrim(string n, Vector3 lp, Vector3 ls, Material mat)
+        {
+            GameObject t = HouseBlockoutBuilder.Box(n, lp, ls, mat, mirror.transform);
+            Object.DestroyImmediate(t.GetComponent<Collider>());
+        }
+        MirrorTrim("FrameTop", new Vector3(0f, 0.51f, -0.032f), new Vector3(0.80f, 0.07f, 0.055f), wood);
+        MirrorTrim("FrameBot", new Vector3(0f, -0.51f, -0.032f), new Vector3(0.80f, 0.07f, 0.055f), wood);
+        MirrorTrim("FrameL", new Vector3(-0.365f, 0f, -0.032f), new Vector3(0.07f, 1.06f, 0.055f), wood);
+        MirrorTrim("FrameR", new Vector3(0.365f, 0f, -0.032f), new Vector3(0.07f, 1.06f, 0.055f), wood);
+        MirrorTrim("BrassTrimTop", new Vector3(0f, 0.465f, -0.044f), new Vector3(0.68f, 0.018f, 0.016f), brassFrame);
+        MirrorTrim("BrassTrimBot", new Vector3(0f, -0.465f, -0.044f), new Vector3(0.68f, 0.018f, 0.016f), brassFrame);
+
+        // Live planar mirror glass quad facing south (-Z into the corridor!)
+        GameObject mGlass = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        mGlass.name = "MirrorGlass";
+        mGlass.transform.SetParent(mirror.transform, false);
+        mGlass.transform.localPosition = new Vector3(0f, 0f, -0.032f);
+        mGlass.transform.localRotation = Quaternion.identity; // Quad faces -Z in Unity!
+        mGlass.transform.localScale = new Vector3(0.64f, 0.90f, 1f);
+        Object.DestroyImmediate(mGlass.GetComponent<Collider>());
+        mGlass.GetComponent<MeshRenderer>().sharedMaterial = mirrorGlass;
+        mGlass.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        // Transparent spiderweb crack + tarnished-edge glass overlay sitting 3mm in front of live reflection
+        Material crackOverlayMat = BuildCrackedOverlayMaterial();
+        GameObject mCracks = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        mCracks.name = "MirrorCrackOverlay";
+        mCracks.transform.SetParent(mirror.transform, false);
+        mCracks.transform.localPosition = new Vector3(0f, 0f, -0.036f);
+        mCracks.transform.localRotation = Quaternion.identity;
+        mCracks.transform.localScale = new Vector3(0.64f, 0.90f, 1f);
+        Object.DestroyImmediate(mCracks.GetComponent<Collider>());
+        mCracks.GetComponent<MeshRenderer>().sharedMaterial = crackOverlayMat;
+        mCracks.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        // Attach real-time planar mirror reflection component!
+        PlanarMirror pm = mirror.AddComponent<PlanarMirror>();
+        P(pm, "_glassRenderer", mGlass.GetComponent<Renderer>());
+
+        // Subtle ghostly apparition quad just inside the glass (flashed briefly by BehindYouDirector!)
+        Material ghostMat = BuildMirrorGhostMaterial();
+        GameObject mGhost = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        mGhost.name = "MirrorApparition";
+        mGhost.transform.SetParent(mirror.transform, false);
+        mGhost.transform.localPosition = new Vector3(0f, 0.02f, -0.042f);
+        mGhost.transform.localRotation = Quaternion.identity;
+        mGhost.transform.localScale = new Vector3(0.58f, 0.84f, 1f);
+        Object.DestroyImmediate(mGhost.GetComponent<Collider>());
+        MeshRenderer ghostMr = mGhost.GetComponent<MeshRenderer>();
+        ghostMr.sharedMaterial = ghostMat;
+        ghostMr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        mGhost.SetActive(false);
+
+        HouseBlockoutBuilder.Box("Mirror_Ledge", new Vector3(4.65f, 0.88f, 6.72f), new Vector3(0.84f, 0.05f, 0.30f), wood, root.transform);
+        // Dedicated flickering candle on the mirror ledge so the cracked glass glints unmistakably down the dark corridor
+        Material waxM = HouseBlockoutBuilder.LoadMat("Rug_Cream") ?? paper;
+        Material flameM = HouseBlockoutBuilder.LoadMat("Lamp_Glow") ?? brassFrame;
+        PlayerAndPropsBuilder.BuildCandle(root.transform, "Candle_Mirror", new Vector3(4.92f, 0.905f, 6.70f), 0.72f, 3.0f, waxM, flameM);
+
+        GameObject mirrorSecret = PaperExact("Note_MirrorSecret_Obj", root.transform, new Vector3(4.52f, 0.915f, 6.72f), pSize, paper, 6f);
+        MakeReadable(mirrorSecret, Doc("MirrorSecret", "mirror_secret"), "read_mirror_secret", reader);
+        mirrorSecret.SetActive(false);
+
+        CodeLock mirrorLock = mirror.AddComponent<CodeLock>();
+        P(mirrorLock, "_code", "1401"); P(mirrorLock, "_titleKey", "#lock.mirror"); P(mirrorLock, "_hintKey", "#lock.hint.mirror");
+        P(mirrorLock, "_solvedFlag", "mirror_cache_open"); P(mirrorLock, "_ui", lockUi);
+        SetObjects(mirrorLock, "_reveal", mirrorSecret);
+
+        // =========================================================================
+        // CODELOCK 2: Iron Pantry Strongbox (0740 -> Item_GrandfatherKey + Note_YusufNameTag + PhotoPiece1)
+        // =========================================================================
+        GameObject strongbox = HouseBlockoutBuilder.Box("Pantry_Strongbox", new Vector3(6.75f, 0.22f, 9.75f), new Vector3(0.64f, 0.44f, 0.44f), iron, root.transform);
+        GameObject sbBand = HouseBlockoutBuilder.Box("StrongboxBand", new Vector3(0f, 0f, -0.225f), new Vector3(0.66f, 0.08f, 0.02f), keyM, strongbox.transform);
+        Object.DestroyImmediate(sbBand.GetComponent<Collider>());
+
+        GameObject gfKeyPick = MakePickup("Pickup_GrandfatherKey", root.transform, new Vector3(6.75f, 0.46f, 9.72f), new Vector3(0.16f, 0.028f, 0.06f), keyM, gfKey, 20f);
+        GameObject yusufTag = PaperExact("Note_YusufNameTag_Obj", root.transform, new Vector3(6.55f, 0.452f, 9.78f), new Vector3(0.16f, 0.015f, 0.14f), paper, -14f);
+        MakeReadable(yusufTag, Doc("YusufNameTag", "yusuf_tag"), "read_yusuf_tag", reader);
+        GameObject p1 = PaperExact("PhotoPiece1", root.transform, new Vector3(6.95f, 0.450f, 9.78f), new Vector3(0.11f, 0.008f, 0.09f), photoM, 35f);
+        MakeReadable(p1, pf[0], "photo_p1", reader);
+        gfKeyPick.SetActive(false); yusufTag.SetActive(false); p1.SetActive(false);
+
+        CodeLock pantryLock = strongbox.AddComponent<CodeLock>();
+        P(pantryLock, "_code", "0740"); P(pantryLock, "_titleKey", "#lock.pantry_box"); P(pantryLock, "_hintKey", "#lock.hint.pantry_box");
+        P(pantryLock, "_solvedFlag", "pantry_box_open"); P(pantryLock, "_ui", lockUi);
+        SetObjects(pantryLock, "_reveal", gfKeyPick, yusufTag, p1);
+
+        // =========================================================================
+        // CODELOCK 3: Coded Chest in Grandfather's Room (1985 -> Item_BarnKey + Tape2 + PhotoPiece2 + Drawing + Receipt)
+        // =========================================================================
+        Vector3 chestPos = new Vector3(9.60f, 0.27f, 10.50f);
+        GameObject chest = HouseBlockoutBuilder.Box("Chest_North", chestPos, new Vector3(0.90f, 0.54f, 0.50f), wood, root.transform);
+        GameObject cStrap = HouseBlockoutBuilder.Box("ChestLockPlate", new Vector3(0f, 0.08f, -0.255f), new Vector3(0.18f, 0.14f, 0.02f), iron, chest.transform);
+        Object.DestroyImmediate(cStrap.GetComponent<Collider>());
+
+        float chestTop = 0.545f;
+        GameObject barnKeyPick = MakePickup("Pickup_BarnKey", root.transform, new Vector3(9.60f, chestTop + 0.014f, 10.42f), new Vector3(0.16f, 0.028f, 0.06f), keyM, barnKey, -10f);
+        GameObject t2 = PaperExact("Tape2", root.transform, new Vector3(9.30f, chestTop + 0.011f, 10.54f), new Vector3(0.11f, 0.022f, 0.07f), tapeM, 30f);
+        MakeReadable(t2, tape2Data, "tape_2", reader);
+        GameObject p2 = PaperExact("PhotoPiece2", root.transform, new Vector3(9.88f, chestTop + 0.005f, 10.54f), new Vector3(0.11f, 0.008f, 0.09f), photoM, 18f);
+        MakeReadable(p2, pf[1], "photo_p2", reader);
+        GameObject drawing = PaperExact("Drawing", root.transform, new Vector3(9.34f, chestTop + 0.008f, 10.38f), pSize, paper, 10f);
+        MakeReadable(drawing, Doc("ChildDrawing", "drawing"), string.Empty, reader);
+        GameObject receipt = PaperExact("Receipt", root.transform, new Vector3(9.84f, chestTop + 0.008f, 10.38f), pSize, paper, -18f);
+        MakeReadable(receipt, Doc("CombReceipt", "receipt"), string.Empty, reader);
+        barnKeyPick.SetActive(false); t2.SetActive(false); p2.SetActive(false); drawing.SetActive(false); receipt.SetActive(false);
+
         CodeLock chestLock = chest.AddComponent<CodeLock>();
-        P(chestLock, "_code", "1985"); P(chestLock, "_titleKey", "#lock.chest"); P(chestLock, "_solvedFlag", "chest_open"); P(chestLock, "_ui", lockUi);
-        SetObjects(chestLock, "_reveal", drawing, receipt, p2);
+        P(chestLock, "_code", "1985"); P(chestLock, "_titleKey", "#lock.chest"); P(chestLock, "_hintKey", "#lock.hint.chest");
+        P(chestLock, "_solvedFlag", "chest_open"); P(chestLock, "_ui", lockUi);
+        SetObjects(chestLock, "_reveal", barnKeyPick, t2, p2, drawing, receipt);
 
-        // The wall clock (living room, south wall): stopped at the hour it comes, 0300
-        GameObject clock = HouseBlockoutBuilder.Box("WallClock", new Vector3(7.5f, 1.7f, 0.2f), new Vector3(0.4f, 0.4f, 0.1f), wood, root.transform);
-        GameObject hour = Paper("HourNote", root.transform, new Vector2(7.5f, 0.55f), 0f, 0f, pSize, paper, 0f);
-        MakeReadable(hour, HouseBlockoutBuilder.MakeNote("Note_Hour", "#note.hour.title", "#note.hour.body"), string.Empty, reader, 0);
-        GameObject p4 = Paper("PhotoPiece4", root.transform, new Vector2(7.5f, 0.55f), 0.3f, 0f, new Vector3(0.1f, 0.006f, 0.08f), photoM, 170f);
-        MakeReadable(p4, pf[3], "photo_p4", reader, 0);
-        hour.SetActive(false); p4.SetActive(false);
-        CodeLock clockLock = clock.AddComponent<CodeLock>();
-        P(clockLock, "_code", "0300"); P(clockLock, "_titleKey", "#lock.clock"); P(clockLock, "_solvedFlag", "clock_solved"); P(clockLock, "_ui", lockUi);
-        SetObjects(clockLock, "_reveal", hour, p4);
+        // =========================================================================
+        // PUZZLE 4: Interactive Antique Living Room Wall Clock (03:00 dial -> Item_Crowbar + HourNote + PhotoPiece4)
+        // =========================================================================
+        GameObject clock = HouseBlockoutBuilder.Box("WallClock", new Vector3(5.84f, 1.62f, 1.25f), new Vector3(0.10f, 0.46f, 0.46f), wood, root.transform);
+        GameObject cFace = HouseBlockoutBuilder.Box("ClockFace", new Vector3(-0.055f, 0f, 0f), new Vector3(0.01f, 0.34f, 0.34f), clockFace, clock.transform);
+        Object.DestroyImmediate(cFace.GetComponent<Collider>());
+        // Visible 3D hour & minute hands on the physical wall clock face
+        GameObject cHandH = HouseBlockoutBuilder.Box("ClockHandHour", new Vector3(-0.064f, 0.03f, 0.01f), new Vector3(0.008f, 0.10f, 0.016f), iron, clock.transform);
+        cHandH.transform.localEulerAngles = new Vector3(-35f, 0f, 0f);
+        Object.DestroyImmediate(cHandH.GetComponent<Collider>());
+        GameObject cHandM = HouseBlockoutBuilder.Box("ClockHandMin", new Vector3(-0.066f, 0.01f, -0.04f), new Vector3(0.008f, 0.014f, 0.13f), iron, clock.transform);
+        cHandM.transform.localEulerAngles = new Vector3(22f, 0f, 0f);
+        Object.DestroyImmediate(cHandM.GetComponent<Collider>());
+        HouseBlockoutBuilder.Box("ClockShelf", new Vector3(5.68f, 0.95f, 1.25f), new Vector3(0.36f, 0.05f, 0.62f), wood, root.transform);
 
-        // Collect-them-all rule: four photo pieces make the whole photograph
+        float shelfTop = 0.985f;
+        GameObject crowbarPick = MakePickup("Pickup_Crowbar", root.transform, new Vector3(5.68f, shelfTop + 0.018f, 1.25f), new Vector3(0.06f, 0.035f, 0.46f), iron, crowbar, 6f);
+        GameObject hour = PaperExact("HourNote", root.transform, new Vector3(5.66f, shelfTop + 0.008f, 1.06f), pSize, paper, 12f);
+        MakeReadable(hour, Doc("Hour", "hour"), string.Empty, reader);
+        GameObject p4 = PaperExact("PhotoPiece4", root.transform, new Vector3(5.66f, shelfTop + 0.006f, 1.44f), new Vector3(0.11f, 0.008f, 0.09f), photoM, 165f);
+        MakeReadable(p4, pf[3], "photo_p4", reader);
+        crowbarPick.SetActive(false); hour.SetActive(false); p4.SetActive(false);
+
+        ClockDialUI clockDial = clock.AddComponent<ClockDialUI>();
+        P(clockDial, "_solvedFlag", "clock_solved");
+        P(clockDial, "_tickLoopClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/clock_tick.wav"));
+        P(clockDial, "_gongClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/clock_gong.wav"));
+        SetObjects(clockDial, "_reveal", crowbarPick, hour, p4);
+
+        // =========================================================================
+        // CODELOCK 5: Cellar Iron Lockbox (4085 -> Note_LastWill + Grand Mystery Relic: Item_SeventhComb!)
+        // =========================================================================
+        GameObject cellarBox = HouseBlockoutBuilder.Box("Cellar_Lockbox", new Vector3(9.25f, -2.48f, -3.70f), new Vector3(0.65f, 0.44f, 0.44f), iron, root.transform);
+        GameObject cbBand = HouseBlockoutBuilder.Box("CellarBoxBand", new Vector3(0f, 0.02f, 0.225f), new Vector3(0.67f, 0.08f, 0.02f), keyM, cellarBox.transform);
+        Object.DestroyImmediate(cbBand.GetComponent<Collider>());
+
+        GameObject lastWill = PaperExact("Note_LastWill_Obj", root.transform, new Vector3(9.12f, -2.25f, -3.70f), pSize, paper, -8f);
+        MakeReadable(lastWill, Doc("LastWill", "last_will"), "read_last_will", reader);
+        lastWill.SetActive(false);
+
+        ItemData seventhComb = AssetDatabase.LoadAssetAtPath<ItemData>(ItemDir + "Item_SeventhComb.asset");
+        Material redWoolMat = HouseBlockoutBuilder.Mat("Mystery_RedWool", new Color(0.46f, 0.06f, 0.05f), 0.15f);
+        GameObject seventhPick = MakePickup("Pickup_SeventhComb", root.transform, new Vector3(9.42f, -2.23f, -3.70f), new Vector3(0.28f, 0.04f, 0.10f), iron, seventhComb, 14f);
+        GameObject woolWrap = HouseBlockoutBuilder.Box("RedWoolSeal", new Vector3(0f, 0.01f, 0f), new Vector3(0.10f, 0.055f, 0.12f), redWoolMat, seventhPick.transform);
+        Object.DestroyImmediate(woolWrap.GetComponent<Collider>());
+        seventhPick.SetActive(false);
+
+        CodeLock cellarLock = cellarBox.AddComponent<CodeLock>();
+        P(cellarLock, "_code", "4085"); P(cellarLock, "_titleKey", "#lock.cellar_box"); P(cellarLock, "_hintKey", "#lock.hint.cellar_box");
+        P(cellarLock, "_solvedFlag", "cellar_box_open"); P(cellarLock, "_ui", lockUi);
+        SetObjects(cellarLock, "_reveal", lastWill, seventhPick);
+
+        // --- FlagCombiner (tracks mystery_mastered, sealed_truth_found, all_cards_collected; PhotoBoardUI sets photo_complete!) ---
         GameObject horror = GameObject.Find("Horror");
         FlagCombiner old = horror.GetComponent<FlagCombiner>();
         if (old != null) Object.DestroyImmediate(old);
-        FlagCombiner fc = horror.AddComponent<FlagCombiner>();
-        SerializedObject fso = new SerializedObject(fc);
-        SerializedProperty rules = fso.FindProperty("_rules");
-        rules.arraySize = 1;
-        SerializedProperty r0 = rules.GetArrayElementAtIndex(0);
-        r0.FindPropertyRelative("Result").stringValue = "photo_complete";
-        SerializedProperty req = r0.FindPropertyRelative("Required");
-        req.arraySize = 4;
-        for (int i = 0; i < 4; i++) req.GetArrayElementAtIndex(i).stringValue = "photo_p" + (i + 1);
-        fso.ApplyModifiedProperties();
+        horror.AddComponent<FlagCombiner>();
     }
 
-    private static void Doc1(GameObject root, NoteReaderUI reader, Material paper, Vector3 size, NoteData data, string name, Vector2 at, float ox, float oz, int night, float yaw)
+    private static Material BuildCrackedMirrorMaterial()
     {
-        GameObject g = Paper("Doc_" + name, root.transform, at, ox, oz, size, paper, yaw);
-        MakeReadable(g, data, string.Empty, reader, night);
+        const string texPath = "Assets/_Project/Textures/Mirror_Cracked.png";
+        if (!System.IO.File.Exists(texPath))
+        {
+            const int w = 256, h = 384;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGB24, true, false);
+            Color[] px = new Color[w * h];
+            Vector2 impact = new Vector2(w * 0.62f, h * 0.58f);
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float u = x / (float)w, v = y / (float)h;
+                    float edgeDist = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
+                    float tarnish = Mathf.PerlinNoise(u * 9f + 4.2f, v * 12f + 1.8f);
+                    float edgeRot = 1f - Mathf.SmoothStep(0.0f, 0.16f, edgeDist);
+                    Color silver = new Color(0.26f, 0.30f, 0.34f);
+                    Color oxidized = new Color(0.07f, 0.075f, 0.085f);
+                    Color c = Color.Lerp(silver, oxidized, Mathf.Clamp01(edgeRot * 0.82f + tarnish * 0.32f));
+                    px[y * w + x] = c;
+                }
+            }
+            // Branching spiderweb glass cracks radiating from impact point
+            void DrawCrack(Vector2 a, Vector2 b, float thickness)
+            {
+                float len = Vector2.Distance(a, b);
+                int steps = Mathf.CeilToInt(len * 2f);
+                for (int s = 0; s <= steps; s++)
+                {
+                    float t = s / (float)Mathf.Max(1, steps);
+                    Vector2 p = Vector2.Lerp(a, b, t);
+                    p.x += Mathf.Sin(t * 14f + a.y) * 1.6f;
+                    p.y += Mathf.Cos(t * 11f + b.x) * 1.4f;
+                    int cx = Mathf.RoundToInt(p.x), cy = Mathf.RoundToInt(p.y);
+                    for (int dy = -2; dy <= 2; dy++)
+                        for (int dx = -2; dx <= 2; dx++)
+                        {
+                            int ix = cx + dx, iy = cy + dy;
+                            if (ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
+                            float d = Mathf.Sqrt(dx * dx + dy * dy);
+                            if (d <= thickness) px[iy * w + ix] = new Color(0.02f, 0.025f, 0.03f);
+                            else if (d <= thickness + 1.0f) px[iy * w + ix] = Color.Lerp(px[iy * w + ix], new Color(0.65f, 0.72f, 0.80f), 0.35f);
+                        }
+                }
+            }
+            DrawCrack(impact, new Vector2(12, h - 18), 1.3f);
+            DrawCrack(impact, new Vector2(w - 14, h - 42), 1.1f);
+            DrawCrack(impact, new Vector2(36, 18), 1.2f);
+            DrawCrack(impact, new Vector2(w - 22, 48), 1.0f);
+            DrawCrack(impact, new Vector2(18, h * 0.45f), 0.9f);
+            DrawCrack(Vector2.Lerp(impact, new Vector2(36, 18), 0.45f), new Vector2(115, 22), 0.8f);
+            DrawCrack(Vector2.Lerp(impact, new Vector2(12, h - 18), 0.50f), new Vector2(140, h - 24), 0.8f);
+
+            tex.SetPixels(px); tex.Apply();
+            System.IO.File.WriteAllBytes(texPath, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
+        }
+        Texture2D crackTex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+        Material m = HouseBlockoutBuilder.Mat("Mystery_Mirror", new Color(0.75f, 0.80f, 0.86f), 0.92f);
+        if (crackTex != null) m.SetTexture("_BaseMap", crackTex);
+        m.SetFloat("_Metallic", 0.55f);
+        m.SetFloat("_Smoothness", 0.92f);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    private static Material BuildCrackedOverlayMaterial()
+    {
+        const string texPath = "Assets/_Project/Textures/Mirror_CrackOverlay.png";
+        const int w = 256, h = 384;
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, true, false);
+        Color[] px = new Color[w * h];
+        Vector2 impact = new Vector2(w * 0.62f, h * 0.58f);
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                float u = x / (float)w, v = y / (float)h;
+                float edgeDist = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
+                float tarnish = Mathf.PerlinNoise(u * 9f + 4.2f, v * 12f + 1.8f);
+                float edgeRot = 1f - Mathf.SmoothStep(0.0f, 0.14f, edgeDist);
+                float a = Mathf.Clamp01(edgeRot * 0.62f + tarnish * edgeRot * 0.25f);
+                px[y * w + x] = new Color(0.05f, 0.055f, 0.065f, a);
+            }
+        }
+        void DrawCrack(Vector2 a, Vector2 b, float thickness)
+        {
+            float len = Vector2.Distance(a, b);
+            int steps = Mathf.CeilToInt(len * 2f);
+            for (int s = 0; s <= steps; s++)
+            {
+                float t = s / (float)Mathf.Max(1, steps);
+                Vector2 p = Vector2.Lerp(a, b, t);
+                p.x += Mathf.Sin(t * 14f + a.y) * 1.6f;
+                p.y += Mathf.Cos(t * 11f + b.x) * 1.4f;
+                int cx = Mathf.RoundToInt(p.x), cy = Mathf.RoundToInt(p.y);
+                for (int dy = -2; dy <= 2; dy++)
+                    for (int dx = -2; dx <= 2; dx++)
+                    {
+                        int ix = cx + dx, iy = cy + dy;
+                        if (ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
+                        float d = Mathf.Sqrt(dx * dx + dy * dy);
+                        if (d <= thickness) px[iy * w + ix] = new Color(0.02f, 0.025f, 0.03f, 0.92f);
+                        else if (d <= thickness + 1.2f) px[iy * w + ix] = new Color(0.84f, 0.90f, 0.96f, 0.62f);
+                    }
+            }
+        }
+        DrawCrack(impact, new Vector2(10, h - 16), 1.4f);
+        DrawCrack(impact, new Vector2(w - 12, h - 40), 1.2f);
+        DrawCrack(impact, new Vector2(34, 16), 1.3f);
+        DrawCrack(impact, new Vector2(w - 20, 44), 1.1f);
+        DrawCrack(impact, new Vector2(16, h * 0.44f), 1.0f);
+        DrawCrack(Vector2.Lerp(impact, new Vector2(34, 16), 0.45f), new Vector2(115, 22), 0.9f);
+        DrawCrack(Vector2.Lerp(impact, new Vector2(10, h - 16), 0.50f), new Vector2(142, h - 22), 0.9f);
+
+        tex.SetPixels(px); tex.Apply();
+        System.IO.File.WriteAllBytes(texPath, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
+        TextureImporter ti = AssetImporter.GetAtPath(texPath) as TextureImporter;
+        if (ti != null) { ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport(); }
+
+        Texture2D ovTex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+        const string matPath = "Assets/_Project/Materials/Mirror_CrackOverlay.mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+        if (m == null)
+        {
+            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            AssetDatabase.CreateAsset(m, matPath);
+        }
+        if (ovTex != null) m.SetTexture("_BaseMap", ovTex);
+        m.SetColor("_BaseColor", Color.white);
+        m.SetFloat("_Surface", 1f);
+        m.SetFloat("_Blend", 0f);
+        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_ZWrite", 0f);
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        m.SetOverrideTag("RenderType", "Transparent");
+        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 1;
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    private static Material BuildMirrorGhostMaterial()
+    {
+        const string texPath = "Assets/_Project/Textures/Mirror_Ghost.png";
+        if (!System.IO.File.Exists(texPath))
+        {
+            const int w = 128, h = 192;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color[] px = new Color[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float u = (x / (float)w) * 2f - 1f;
+                    float v = (y / (float)h) * 2f - 1f;
+                    // Looming dark hunched silhouette behind the player's shoulder + two pale icy eye pinpricks!
+                    float head = Mathf.Sqrt(Mathf.Pow((u - 0.14f) / 0.34f, 2f) + Mathf.Pow((v - 0.38f) / 0.34f, 2f));
+                    float torso = Mathf.Sqrt(Mathf.Pow((u - 0.16f) / 0.62f, 2f) + Mathf.Pow((v + 0.42f) / 0.78f, 2f));
+                    float sil = Mathf.Clamp01(1f - Mathf.Min(head, torso));
+                    sil = Mathf.SmoothStep(0f, 0.55f, sil);
+                    float eyeL = Mathf.Exp(-((u - 0.04f) * (u - 0.04f) + (v - 0.42f) * (v - 0.42f)) * 420f);
+                    float eyeR = Mathf.Exp(-((u - 0.24f) * (u - 0.24f) + (v - 0.42f) * (v - 0.42f)) * 420f);
+                    float eyes = Mathf.Clamp01(eyeL + eyeR);
+                    Color c = Color.Lerp(new Color(0.02f, 0.025f, 0.035f), new Color(0.85f, 0.92f, 1f), eyes);
+                    float a = Mathf.Clamp01(sil * 0.78f + eyes * 0.95f);
+                    px[y * w + x] = new Color(c.r, c.g, c.b, a);
+                }
+            }
+            tex.SetPixels(px); tex.Apply();
+            System.IO.File.WriteAllBytes(texPath, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
+            TextureImporter ti = AssetImporter.GetAtPath(texPath) as TextureImporter;
+            if (ti != null) { ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport(); }
+        }
+        Texture2D gTex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+        const string matPath = "Assets/_Project/Materials/Mirror_Ghost.mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+        if (m == null)
+        {
+            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            AssetDatabase.CreateAsset(m, matPath);
+        }
+        if (gTex != null) m.SetTexture("_BaseMap", gTex);
+        m.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.88f));
+        m.SetFloat("_Surface", 1f);
+        m.SetFloat("_Blend", 0f);
+        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_ZWrite", 0f);
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        m.SetOverrideTag("RenderType", "Transparent");
+        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        EditorUtility.SetDirty(m);
+        return m;
     }
 
     private static void SetObjects(Object target, string prop, params GameObject[] objs)
@@ -343,13 +784,13 @@ public static class MysteryBuilder
         GameObject root = new GameObject("CodeLockUI", typeof(RectTransform));
         root.transform.SetParent(hud, false);
         Phase4Builder.Stretch(root);
-        GameObject panel = Phase4Builder.Panel(root.transform, "Panel", new Color(0.03f, 0.03f, 0.03f, 0.9f));
-        TextMeshProUGUI title = Phase2Builder.MakeHudText(panel.transform, "Title", 40f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 200f), new Vector2(1500f, 90f));
+        GameObject panel = Phase4Builder.Panel(root.transform, "Panel", new Color(0.03f, 0.03f, 0.03f, 0.90f));
+        TextMeshProUGUI title = Phase2Builder.MakeHudText(panel.transform, "Title", 38f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 200f), new Vector2(1500f, 80f));
         title.color = new Color(0.9f, 0.8f, 0.55f);
-        TextMeshProUGUI digits = Phase2Builder.MakeHudText(panel.transform, "Digits", 130f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(1200f, 220f));
+        TextMeshProUGUI digits = Phase2Builder.MakeHudText(panel.transform, "Digits", 120f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(1200f, 200f));
         digits.color = new Color(0.92f, 0.9f, 0.84f);
         digits.richText = true;
-        Phase4Builder.Label(panel.transform, "Footer", "lock.footer", 26f, TextAlignmentOptions.Center, new Vector2(0f, -260f), new Vector2(1800f, 60f));
+        Phase4Builder.Label(panel.transform, "Footer", "lock.footer", 22f, TextAlignmentOptions.Center, new Vector2(0f, -260f), new Vector2(1600f, 54f));
         CodeLockUI ui = root.AddComponent<CodeLockUI>();
         P(ui, "_input", input); P(ui, "_hud", msgs); P(ui, "_panel", panel); P(ui, "_title", title); P(ui, "_digits", digits);
         panel.SetActive(false);

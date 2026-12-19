@@ -6,9 +6,8 @@ using UnityEngine;
 
 /// <summary>
 /// Steam Cloud compatible JSON save store (<c>Application.persistentDataPath/save.json</c>).
-/// Separates run progress (night index + active story flags) from persistent profile data
-/// (unlocked endings + collected Village Cards) so starting a new game preserves player achievements
-/// and collection history. Uses atomic write-then-replace and migrates legacy PlayerPrefs saves.
+/// Persists unified single-chapter progress (current act, story flags, carried inventory items)
+/// separately from persistent profile data (unlocked endings + collected Village Cards).
 /// </summary>
 [NoAutoStaticsCleanup]
 public static class SaveSystem
@@ -19,15 +18,17 @@ public static class SaveSystem
 
     private const string LegacyFlagsKey = "zemheri_flags";
     private const string LegacyNightFlagsKey = "zemheri_flags_night";
-    private static readonly int[] DefaultNightNumbers = { 1, 3, 7, 11, 12 };
+    private static readonly int[] DefaultNightNumbers = { 1, 2, 3, 4, 5 };
 
     [Serializable]
     private class SaveData
     {
-        public int SchemaVersion = 1;
+        public int SchemaVersion = 2;
         public int NightIndex;
         public List<string> Flags = new List<string>();
         public List<string> NightStartFlags = new List<string>();
+        public List<string> InventoryItemIds = new List<string>();
+        public List<string> NightStartInventoryItemIds = new List<string>();
         public List<string> UnlockedEndings = new List<string>();
         public List<string> CollectedCards = new List<string>();
         public int[] NightNumbers;
@@ -69,6 +70,11 @@ public static class SaveSystem
         get { EnsureLoaded(); return _data.CollectedCards; }
     }
 
+    public static IReadOnlyList<string> SavedInventoryIds
+    {
+        get { EnsureLoaded(); return _data.InventoryItemIds; }
+    }
+
     public static void SetNightIndex(int index)
     {
         EnsureLoaded();
@@ -76,7 +82,14 @@ public static class SaveSystem
         WriteAtomic();
     }
 
-    /// <summary>Caches the story night numbers from NightManager's NightData list.</summary>
+    public static void SaveInventoryIds(List<string> itemIds)
+    {
+        EnsureLoaded();
+        _data.InventoryItemIds.Clear();
+        if (itemIds != null) _data.InventoryItemIds.AddRange(itemIds);
+        WriteAtomic();
+    }
+
     public static void RegisterNightNumbers(IReadOnlyList<NightData> nights)
     {
         EnsureLoaded();
@@ -95,10 +108,12 @@ public static class SaveSystem
         }
     }
 
-    /// <summary>Story night number (derived from NightData list) for the saved index.</summary>
+    /// <summary>Story act/chapter number (1..5) for Continue label.</summary>
     public static int NightNumber()
     {
         EnsureLoaded();
+        if (NightManager.SingleChapterMode)
+            return Mathf.Clamp(_data.NightIndex + 1, 1, 5);
         int[] numbers = (_data.NightNumbers != null && _data.NightNumbers.Length > 0)
             ? _data.NightNumbers
             : DefaultNightNumbers;
@@ -112,11 +127,12 @@ public static class SaveSystem
         _data.NightIndex = 0;
         _data.Flags.Clear();
         _data.NightStartFlags.Clear();
+        _data.InventoryItemIds.Clear();
+        _data.NightStartInventoryItemIds.Clear();
         _flagSet.Clear();
         WriteAtomic();
     }
 
-    /// <summary>Records an ending id in persistent profile data.</summary>
     public static void RecordEnding(string endingId)
     {
         if (string.IsNullOrEmpty(endingId)) return;
@@ -135,7 +151,6 @@ public static class SaveSystem
         return _endingSet.Contains(endingId);
     }
 
-    /// <summary>Records a collected Village Card id in persistent profile data.</summary>
     public static void RecordCard(string cardFlag)
     {
         if (string.IsNullOrEmpty(cardFlag)) return;
@@ -146,8 +161,6 @@ public static class SaveSystem
             WriteAtomic();
         }
     }
-
-    // ---------- Internal flag storage used by GameFlags ----------
 
     internal static bool AnyFlags()
     {
@@ -178,14 +191,21 @@ public static class SaveSystem
         EnsureLoaded();
         _data.NightStartFlags.Clear();
         _data.NightStartFlags.AddRange(_data.Flags);
+        _data.NightStartInventoryItemIds.Clear();
+        _data.NightStartInventoryItemIds.AddRange(_data.InventoryItemIds);
         WriteAtomic();
     }
 
     internal static void RestoreNightStartFlags()
     {
         EnsureLoaded();
+        bool sawIntro = _flagSet != null && _flagSet.Contains(IntroCinematicPlayer.SeenFlag);
         _data.Flags.Clear();
         _data.Flags.AddRange(_data.NightStartFlags);
+        if (sawIntro && !_data.Flags.Contains(IntroCinematicPlayer.SeenFlag))
+            _data.Flags.Add(IntroCinematicPlayer.SeenFlag);
+        _data.InventoryItemIds.Clear();
+        _data.InventoryItemIds.AddRange(_data.NightStartInventoryItemIds);
         RebuildSets();
         WriteAtomic();
     }
@@ -195,11 +215,11 @@ public static class SaveSystem
         EnsureLoaded();
         _data.Flags.Clear();
         _data.NightStartFlags.Clear();
+        _data.InventoryItemIds.Clear();
+        _data.NightStartInventoryItemIds.Clear();
         _flagSet.Clear();
         WriteAtomic();
     }
-
-    // ---------- Persistence ----------
 
     private static void EnsureLoaded()
     {
@@ -227,11 +247,7 @@ public static class SaveSystem
             }
         }
 
-        if (!loadedFromDisk)
-        {
-            MigrateFromLegacyPlayerPrefs();
-        }
-
+        if (!loadedFromDisk) MigrateFromLegacyPlayerPrefs();
         RebuildSets();
     }
 
@@ -239,6 +255,8 @@ public static class SaveSystem
     {
         if (d.Flags == null) d.Flags = new List<string>();
         if (d.NightStartFlags == null) d.NightStartFlags = new List<string>();
+        if (d.InventoryItemIds == null) d.InventoryItemIds = new List<string>();
+        if (d.NightStartInventoryItemIds == null) d.NightStartInventoryItemIds = new List<string>();
         if (d.UnlockedEndings == null) d.UnlockedEndings = new List<string>();
         if (d.CollectedCards == null) d.CollectedCards = new List<string>();
     }

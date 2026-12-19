@@ -53,14 +53,41 @@ public class Drawer : MonoBehaviour, IInteractable
         _thump = _slamClip != null ? _slamClip : ProceduralAudio.Thump();
     }
 
-    public string GetPrompt() => _locked ? _lockedPrompt : (_open ? _closePrompt : _openPrompt);
+    private string UnlockFlag => "unlocked_drawer_" + gameObject.name;
+
+    private void Start()
+    {
+        if (_locked && GameFlags.Has(UnlockFlag)) _locked = false;
+    }
+
+    public string GetPrompt()
+    {
+        if (!_locked) return _open ? _closePrompt : _openPrompt;
+        if (_requiredKey != null)
+        {
+            Inventory inv = FindAnyObjectByType<Inventory>();
+            if (inv != null && inv.Has(_requiredKey)) return "#ui.unlock";
+        }
+        return _lockedPrompt;
+    }
 
     public void Interact(PlayerInteractor interactor)
     {
         if (_locked)
         {
-            if (_requiredKey != null && interactor.Inventory != null && interactor.Inventory.Has(_requiredKey)) _locked = false;
-            else return;
+            if (_requiredKey != null && interactor != null && interactor.Inventory != null && interactor.Inventory.Has(_requiredKey))
+            {
+                _locked = false;
+                GameFlags.Set(UnlockFlag);
+            }
+            else
+            {
+                _audio.pitch = 0.85f;
+                _audio.PlayOneShot(_thump, 0.45f);
+                HudMessages hud = FindAnyObjectByType<HudMessages>();
+                if (hud != null) hud.ShowSubtitle(_lockedPrompt, 2.2f, true);
+                return;
+            }
         }
         _open = !_open;
         _audio.pitch = _open ? Random.Range(0.9f, 1.05f) : Random.Range(1.0f, 1.15f);

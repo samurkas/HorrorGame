@@ -13,7 +13,9 @@ public static class Loc
     public static string T(string textOrKey)
     {
         if (string.IsNullOrEmpty(textOrKey) || textOrKey[0] != '#') return textOrKey;
-        var op = LocalizationSettings.StringDatabase.GetLocalizedStringAsync(Table, textOrKey.Substring(1));
+        var db = LocalizationSettings.StringDatabase;
+        if (db == null) return textOrKey;
+        var op = db.GetLocalizedStringAsync(Table, textOrKey.Substring(1));
         string result = op.IsDone ? op.Result : op.WaitForCompletion();
         return string.IsNullOrEmpty(result) ? textOrKey : result;
     }

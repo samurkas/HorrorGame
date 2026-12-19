@@ -118,11 +118,16 @@ public static partial class Phase3Builder
         ConfigureNight("Night_11", 360f, 2, "#obj.11", new[] { "clue_name", "clue_from", "clue_to" }, n11);
 
         // Night 12: the door opens, the questions
+        ScareEventData n12Flicker = Phase2Builder.MakeScare("N12_FLICKER", ScareTrigger.Manual, 0f, "", StoveCondition.Any, true, false,
+            A(ScareActionType.FlickerFlashlight, 0f, "", ProceduralSound.None, 1f, 5f, 1f),
+            A(ScareActionType.FlickerLights, 0.2f, "Kitchen", ProceduralSound.None, 1f, 4f));
+        ScareEventData n12Summon = Phase2Builder.MakeScare("N12_SUMMON", ScareTrigger.Manual, 0f, "", StoveCondition.Any, true, false,
+            A(ScareActionType.Apparition, 0f, "Figure_Door", ProceduralSound.None, 1f, 900f),
+            A(ScareActionType.Tremble, 0f, "", ProceduralSound.None, 1f, 900f, 0.75f));
         ScareEventData[] n12 =
         {
-            M("N12_FLICKER", 30f, StoveCondition.Any, false,
-                A(ScareActionType.FlickerFlashlight, 0f, "", ProceduralSound.None, 1f, 5f, 1f),
-                A(ScareActionType.FlickerLights, 0.2f, "Kitchen", ProceduralSound.None, 1f, 4f)),
+            n12Flicker,
+            n12Summon,
             M("N12_DOOR", 70f, StoveCondition.Any, false,
                 A(ScareActionType.Knock, 0f, "Door_Front", ProceduralSound.None, 1f, 0f, 3f),
                 A(ScareActionType.Subtitle, 2.5f, "", ProceduralSound.None, 1f, 4f, 0.5f, "#sys.n12_door"),
@@ -133,6 +138,24 @@ public static partial class Phase3Builder
                 A(ScareActionType.StartInterrogation, 6f, "", ProceduralSound.None, 1f))
         };
         ConfigureNight("Night_12", 3600f, 0, "#obj.12", new string[0], n12);
+
+        // Make key story-beat scares Manual so NightManager (Single-Chapter Director) fires them cleanly on story milestones
+        ScareEventData n07Power = Phase2Builder.MakeScare("N07_POWER", ScareTrigger.Manual, 0f, "", StoveCondition.Any, true, false,
+            A(ScareActionType.LightsOut, 0f, "Kitchen", ProceduralSound.None, 1f, 0f),
+            A(ScareActionType.Subtitle, 0.4f, "", ProceduralSound.None, 1f, 5f, 0.5f, "#sys.n07_power"));
+        ScareEventData n07Window = Phase2Builder.MakeScare("N07_WINDOW", ScareTrigger.Manual, 0f, "", StoveCondition.Any, true, true,
+            A(ScareActionType.Apparition, 0f, "Figure_Window", ProceduralSound.None, 1f, 1.3f),
+            A(ScareActionType.PlaySound, 0f, "Door_Front", ProceduralSound.Thump, 0.9f),
+            A(ScareActionType.Tremble, 0.2f, "", ProceduralSound.None, 1f, 10f, 0.7f));
+        ScareEventData n07Behind = Phase2Builder.MakeScare("N07_BEHIND", ScareTrigger.Manual, 0f, "", StoveCondition.Any, true, true,
+            A(ScareActionType.AppearBehind, 0f, "Figure_Behind", ProceduralSound.Creak, 1f, 6f, 1.8f));
+        ScareEventData n11Trapdoor = Phase2Builder.MakeScare("N11_TRAPDOOR", ScareTrigger.Manual, 0f, "", StoveCondition.Any, true, false,
+            A(ScareActionType.PlaySound, 0f, "Cellar", ProceduralSound.Knock, 0.9f),
+            A(ScareActionType.Subtitle, 0.4f, "", ProceduralSound.None, 1f, 5f, 0.5f, "#sys.n11_trapdoor"));
+        ScareEventData pantryScratch = AssetDatabase.LoadAssetAtPath<ScareEventData>(SoDir + "Scares/Scare_N01_PANTRY_SCRATCH.asset");
+        ScareEventData lateKnock = AssetDatabase.LoadAssetAtPath<ScareEventData>(SoDir + "Scares/Scare_N01_LATE_KNOCK.asset");
+        ConfigureNight("Night_01", 3600f, 4, "#lead.read_journal", new string[0],
+            new[] { pantryScratch, lateKnock, n07Power, n07Window, n07Behind, n11Trapdoor, n12Flicker, n12Summon });
     }
 
     private static void ConfigureNight(string file, float duration, int jumpBudget, string hint, string[] flags, ScareEventData[] events)

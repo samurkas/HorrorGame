@@ -24,24 +24,29 @@ public static partial class HouseBlockoutBuilder
         EnsureFolder("Assets/_Project/ScriptableObjects/Notes");
         EnsureFolder("Assets/_Project/ScriptableObjects/Items");
 
-        Material wallM = MatTex("Blockout_Wall", "worn_plaster_wall", 2f, new Color(0.8f, 0.78f, 0.74f), 0.1f);
-        Material floorM = MatTex("Blockout_Floor", "old_wooden_floor_02", 2f, new Color(0.7f, 0.68f, 0.65f), 0.2f);
-        Material ceilM = MatTex("Blockout_Ceiling", "weathered_planks", 2f, new Color(0.55f, 0.52f, 0.5f), 0.1f);
-        Material doorM = MatTex("Blockout_Door", "dark_wood", 1f, new Color(0.85f, 0.8f, 0.75f), 0.15f);
-        MatTex("Blockout_Furniture", "wood_table_worn", 1f, new Color(0.8f, 0.76f, 0.7f), 0.15f);
-        Mat("Blockout_Stove", new Color(0.1f, 0.1f, 0.11f), 0.3f);
-        Mat("Blockout_Paper", new Color(0.8f, 0.75f, 0.6f), 0.05f);
-        Mat("Blockout_Key", new Color(0.8f, 0.65f, 0.2f), 0.6f);
-        Mat("Blockout_Comb", new Color(0.45f, 0.45f, 0.5f), 0.5f);
+        Material wallM = MatTex("Blockout_Wall", "worn_plaster_wall", 2f, new Color(0.90f, 0.87f, 0.82f), 0.1f);
+        Material floorM = MatTex("Blockout_Floor", "old_wooden_floor_02", 2f, new Color(0.80f, 0.76f, 0.72f), 0.18f);
+        Material ceilM = MatTex("Blockout_Ceiling", "weathered_planks", 2f, new Color(0.68f, 0.64f, 0.60f), 0.1f);
+        Material doorM = MatTex("Blockout_Door", "dark_wood", 1f, new Color(0.88f, 0.82f, 0.76f), 0.15f);
+        MatTex("Blockout_Furniture", "wood_table_worn", 1f, new Color(0.85f, 0.80f, 0.74f), 0.15f);
+        Mat("Blockout_Stove", new Color(0.12f, 0.12f, 0.13f), 0.3f);
+        Mat("Blockout_Paper", new Color(0.86f, 0.81f, 0.66f), 0.05f);
+        Mat("Blockout_Key", new Color(0.88f, 0.72f, 0.24f), 0.65f);
+        Mat("Blockout_Comb", new Color(0.50f, 0.50f, 0.56f), 0.5f);
 
         MakeNote("Note_Journal_01", "#note.journal01.title", "#note.journal01.body");
         MakeNote("Note_TornPage_01", "#note.torn01.title", "#note.torn01.body");
-        ItemData keyItem = MakeItem("Item_PantryKey", "#item.pantry_key", "#item.pantry_key.desc");
+        ItemData pantryKey = MakeItem("Item_PantryKey", "#item.pantry_key", "#item.pantry_key.desc");
+        ItemData grandfatherKey = MakeItem("Item_GrandfatherKey", "#item.grandfather_key", "#item.grandfather_key.desc");
+        ItemData barnKey = MakeItem("Item_BarnKey", "#item.barn_key", "#item.barn_key.desc");
+        MakeItem("Item_Crowbar", "#item.crowbar", "#item.crowbar.desc");
         MakeItem("Item_WoolComb", "#item.comb", "#item.comb.desc");
+        MakeItem("Item_SeventhComb", "#item.seventh_comb", "#item.seventh_comb.desc");
         AssetDatabase.SaveAssets();
 
         DestroyIfExists("Blockout");
         DestroyIfExists("Doors");
+        DestroyIfExists("ArchitecturalTrim");
         GameObject blockout = new GameObject("Blockout");
         GameObject doorsRoot = new GameObject("Doors");
 
@@ -60,12 +65,23 @@ public static partial class HouseBlockoutBuilder
         Box("Floor", new Vector3(6f, -0.1f, 5.5f), new Vector3(12.4f, 0.2f, 11.4f), floorM, blockout.transform).isStatic = true;
         Box("Ceiling", new Vector3(6f, 2.7f, 5.5f), new Vector3(12.4f, 0.2f, 11.4f), ceilM, blockout.transform).isStatic = true;
 
-        MakeDoor(doorsRoot, doorM, "Door_Front", 0f, 3f, true, null, "#ui.locked");
-        MakeDoor(doorsRoot, doorM, "Door_Bedroom", 7f, 2.5f, false, null, "#ui.locked");
-        MakeDoor(doorsRoot, doorM, "Door_Pantry", 7f, 6.75f, true, keyItem, "#ui.locked_key");
-        MakeDoor(doorsRoot, doorM, "Door_Grandfather", 7f, 10.25f, false, null, "#ui.locked");
-        MakeDoor(doorsRoot, doorM, "Door_Barn", 0f, 11f, false, null, "#ui.locked");
+        MakeDoor(doorsRoot, doorM, "Door_Front", 0f, 3f, true, null, "#ui.locked", 100f);
+        MakeDoor(doorsRoot, doorM, "Door_Bedroom", 7f, 2.5f, false, null, "#ui.locked", -100f);
+        MakeDoor(doorsRoot, doorM, "Door_Pantry", 7f, 6.75f, true, pantryKey, "#ui.locked_key", -100f);
+        MakeDoor(doorsRoot, doorM, "Door_Grandfather", 7f, 10.25f, true, grandfatherKey, "#ui.locked_key", -100f);
+        MakeDoor(doorsRoot, doorM, "Door_Barn", 0f, 11f, true, barnKey, "#ui.locked_key", 100f);
         MakeDoorZ(doorsRoot, doorM, "Door_Yard", 0f, 6f);
+
+        // Clean 1.0x doorway jamb trim inside Blockout (scales cleanly with HouseRoot, never double-scaled)
+        AddDoorFrameX(blockout.transform, doorM, "Frame_Door_Front", 3f, 0f);
+        AddDoorFrameX(blockout.transform, doorM, "Frame_Door_Barn", 11f, 0f);
+        AddDoorFrameX(blockout.transform, doorM, "Frame_Door_Bedroom", 2.5f, 7f);
+        AddDoorFrameX(blockout.transform, doorM, "Frame_Door_Pantry", 6.75f, 7f);
+        AddDoorFrameX(blockout.transform, doorM, "Frame_Door_Grandfather", 10.25f, 7f);
+        AddDoorFrameX(blockout.transform, doorM, "Frame_Arch_Living", 3f, 5f);
+        AddDoorFrameX(blockout.transform, doorM, "Frame_Arch_Kitchen", 9f, 5f);
+        AddDoorFrameZ(blockout.transform, doorM, "Frame_Door_Yard", 0f, 6f);
+        AddDoorFrameZ(blockout.transform, doorM, "Frame_Arch_LK", 6f, 2.5f);
 
         HouseScaler.Flatten(false);
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
@@ -100,16 +116,37 @@ public static partial class HouseBlockoutBuilder
     }
 
     // Door in a wall running along X: hinge sits half a door width before the gap centre.
-    public static void MakeDoor(GameObject root, Material mat, string name, float z, float gapX, bool locked, ItemData key, string lockedPrompt)
+    public static void MakeDoor(GameObject root, Material mat, string name, float z, float gapX, bool locked, ItemData key, string lockedPrompt, float openAngle = 100f)
     {
         GameObject pivot = new GameObject(name);
         pivot.transform.SetParent(root.transform, false);
         pivot.transform.position = new Vector3(gapX - 0.5f, 0f, z);
-        Box("Mesh", new Vector3(0.47f, DoorHeight * 0.5f, 0f), new Vector3(0.94f, DoorHeight, 0.06f), mat, pivot.transform);
+        Box("Mesh", new Vector3(0.4925f, DoorHeight * 0.5f, 0f), new Vector3(0.985f, DoorHeight, 0.07f), mat, pivot.transform);
         Door d = pivot.AddComponent<Door>();
+        SetProp(d, "_openAngle", openAngle);
         SetProp(d, "_locked", locked);
         SetProp(d, "_requiredKey", key);
         SetProp(d, "_lockedPrompt", lockedPrompt);
+    }
+
+    private static void AddDoorFrameX(Transform parent, Material mat, string name, float gapX, float z)
+    {
+        GameObject f = new GameObject(name);
+        f.transform.SetParent(parent, false);
+        GameObject l = Box("JambL", new Vector3(gapX - 0.495f, DoorHeight * 0.5f, z), new Vector3(0.06f, DoorHeight, 0.24f), mat, f.transform);
+        GameObject r = Box("JambR", new Vector3(gapX + 0.495f, DoorHeight * 0.5f, z), new Vector3(0.06f, DoorHeight, 0.24f), mat, f.transform);
+        GameObject t = Box("Header", new Vector3(gapX, DoorHeight + 0.03f, z), new Vector3(1.10f, 0.06f, 0.24f), mat, f.transform);
+        foreach (GameObject part in new[] { l, r, t }) { Object.DestroyImmediate(part.GetComponent<Collider>()); part.isStatic = true; }
+    }
+
+    private static void AddDoorFrameZ(Transform parent, Material mat, string name, float x, float gapZ)
+    {
+        GameObject f = new GameObject(name);
+        f.transform.SetParent(parent, false);
+        GameObject l = Box("JambL", new Vector3(x, DoorHeight * 0.5f, gapZ - 0.495f), new Vector3(0.24f, DoorHeight, 0.06f), mat, f.transform);
+        GameObject r = Box("JambR", new Vector3(x, DoorHeight * 0.5f, gapZ + 0.495f), new Vector3(0.24f, DoorHeight, 0.06f), mat, f.transform);
+        GameObject t = Box("Header", new Vector3(x, DoorHeight + 0.03f, gapZ), new Vector3(0.24f, 0.06f, 1.10f), mat, f.transform);
+        foreach (GameObject part in new[] { l, r, t }) { Object.DestroyImmediate(part.GetComponent<Collider>()); part.isStatic = true; }
     }
 
     // Door in a wall running along Z (hinge sits half a door width before the gap centre, door swings about world Y).
@@ -119,7 +156,7 @@ public static partial class HouseBlockoutBuilder
         pivot.transform.SetParent(root.transform, false);
         pivot.transform.position = new Vector3(x, 0f, gapZ - 0.5f);
         pivot.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
-        Box("Mesh", new Vector3(0.47f, DoorHeight * 0.5f, 0f), new Vector3(0.94f, DoorHeight, 0.06f), mat, pivot.transform);
+        Box("Mesh", new Vector3(0.4925f, DoorHeight * 0.5f, 0f), new Vector3(0.985f, DoorHeight, 0.07f), mat, pivot.transform);
         Door d = pivot.AddComponent<Door>();
         SetProp(d, "_locked", false);
         SetProp(d, "_lockedPrompt", "#ui.locked");

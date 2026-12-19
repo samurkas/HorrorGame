@@ -15,13 +15,14 @@ public static class AudioFixBuilder
     {
         if (Application.isPlaying) { Debug.LogWarning("[Zemheri] Leave play mode first."); return; }
 
-        AudioClip open = Load("door_open.mp3"), close = Load("door_close.mp3"), locked = Load("door_locked.mp3");
+        AudioClip open = Load("door_open.mp3"), close = Load("door_close.mp3"), locked = Load("door_locked.mp3"), rattle = Load("door_handle_rattle.wav");
         int doors = 0;
         foreach (Door d in Object.FindObjectsByType<Door>(FindObjectsInactive.Include))
         {
             HouseBlockoutBuilder.SetProp(d, "_openClip", open);
             HouseBlockoutBuilder.SetProp(d, "_closeClip", close);
             HouseBlockoutBuilder.SetProp(d, "_lockedClip", locked);
+            HouseBlockoutBuilder.SetProp(d, "_rattleClip", rattle);
             doors++;
         }
 
@@ -32,11 +33,79 @@ public static class AudioFixBuilder
         if (ambient != null) HouseBlockoutBuilder.SetProp(ambient, "_windClip", Load("wind_loop.mp3"));
 
         FootstepSystem steps = UnityEngine.Object.FindAnyObjectByType<FootstepSystem>();
+        AudioClip[] woodSteps = LoadSet("step_wood_", 5, ".mp3");
+        AudioClip[] snowSteps = LoadSet("step_snow_", 3, ".mp3");
+        AudioClip[] stoneSteps = LoadSet("step_stone_", 3, ".wav");
+        AudioClip floorCreak = Load("floor_creak.mp3");
+        AudioClip houseCreak = Load("house_creak.mp3");
+        AudioClip passWhoosh = Load("monster_pass_whoosh.wav");
+        AudioClip closeBreath = Load("monster_breath_close.wav");
+        AudioClip darkSting = Load("monster_sting_dark.wav");
+        AudioClip realBreath = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/tr/N11_UNKNOWN_01.mp3");
+        AudioClip realScrape = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/tr/N11_UNKNOWN_02.mp3");
+        AudioClip[] bloodCoughs = LoadSet("blood_cough_", 2, ".wav");
+        AudioClip bloodSplat = Load("blood_splat_floor.wav");
+
         if (steps != null)
         {
-            HouseBlockoutBuilder.SetArray(steps, "_wood", LoadSet("step_wood_", 5));
-            HouseBlockoutBuilder.SetArray(steps, "_dirt", LoadSet("step_snow_", 3));
-            HouseBlockoutBuilder.SetProp(steps, "_floorCreak", Load("floor_creak.mp3"));
+            HouseBlockoutBuilder.SetArray(steps, "_wood", woodSteps);
+            HouseBlockoutBuilder.SetArray(steps, "_snow", snowSteps);
+            HouseBlockoutBuilder.SetArray(steps, "_stone", stoneSteps.Length > 0 ? stoneSteps : woodSteps);
+            // Leave _dirt empty so FootstepSystem uses procedural dirt footsteps in the Barn instead of loud snow crunch!
+            HouseBlockoutBuilder.SetArray(steps, "_dirt", new AudioClip[0]);
+            HouseBlockoutBuilder.SetProp(steps, "_floorCreak", floorCreak);
+        }
+
+        OutdoorStalker stalker = Object.FindAnyObjectByType<OutdoorStalker>();
+        if (stalker != null)
+        {
+            HouseBlockoutBuilder.SetArray(stalker, "_snowStepClips", snowSteps);
+            HouseBlockoutBuilder.SetProp(stalker, "_breathClipAsset", closeBreath != null ? closeBreath : realBreath);
+            HouseBlockoutBuilder.SetProp(stalker, "_stingClipAsset", darkSting);
+            HouseBlockoutBuilder.SetProp(stalker, "_scratchClipAsset", realScrape);
+        }
+
+        ScareDirector director = Object.FindAnyObjectByType<ScareDirector>();
+        AudioClip knockWood = Load("door_knock_wood.wav");
+        AudioClip knockAngry = Load("door_knock_angry.wav");
+        AudioClip candlePuff = Load("candle_puff.wav");
+        AudioClip atticDrag = Load("attic_comb_drag.wav");
+        if (director != null)
+        {
+            HouseBlockoutBuilder.SetArray(director, "_woodStepClips", woodSteps);
+            HouseBlockoutBuilder.SetArray(director, "_snowStepClips", snowSteps);
+            HouseBlockoutBuilder.SetProp(director, "_propScrapeClip", houseCreak != null ? houseCreak : floorCreak);
+            HouseBlockoutBuilder.SetProp(director, "_breathClip", closeBreath != null ? closeBreath : realBreath);
+            HouseBlockoutBuilder.SetProp(director, "_stingClip", darkSting);
+            HouseBlockoutBuilder.SetProp(director, "_candlePuffClip", candlePuff);
+            HouseBlockoutBuilder.SetProp(director, "_knockClip", knockWood);
+            HouseBlockoutBuilder.SetProp(director, "_atticDragClip", atticDrag);
+        }
+
+        DoorVoiceSystem doorVoice = Object.FindAnyObjectByType<DoorVoiceSystem>();
+        if (doorVoice != null)
+        {
+            HouseBlockoutBuilder.SetProp(doorVoice, "_knockClip", knockWood);
+            HouseBlockoutBuilder.SetProp(doorVoice, "_angryKnockClip", knockAngry);
+            HouseBlockoutBuilder.SetProp(doorVoice, "_scratchClip", realScrape != null ? realScrape : houseCreak);
+        }
+
+        BehindYouDirector behind = Object.FindAnyObjectByType<BehindYouDirector>();
+        if (behind != null)
+        {
+            HouseBlockoutBuilder.SetProp(behind, "_passWhooshClip", passWhoosh);
+            HouseBlockoutBuilder.SetProp(behind, "_closeBreathClip", closeBreath != null ? closeBreath : realBreath);
+            HouseBlockoutBuilder.SetProp(behind, "_altBreathClip", realBreath);
+            HouseBlockoutBuilder.SetProp(behind, "_stingClip", darkSting);
+            HouseBlockoutBuilder.SetProp(behind, "_creakClip", floorCreak);
+            HouseBlockoutBuilder.SetProp(behind, "_scrapeClip", realScrape != null ? realScrape : houseCreak);
+        }
+
+        BloodCoughEffect coughFx = Object.FindAnyObjectByType<BloodCoughEffect>();
+        if (coughFx != null)
+        {
+            HouseBlockoutBuilder.SetArray(coughFx, "_coughClips", bloodCoughs);
+            HouseBlockoutBuilder.SetProp(coughFx, "_splatClip", bloodSplat);
         }
 
         TutorialHints hints = Object.FindAnyObjectByType<TutorialHints>();
@@ -60,10 +129,10 @@ public static class AudioFixBuilder
         };
     }
 
-    private static AudioClip[] LoadSet(string prefix, int count)
+    private static AudioClip[] LoadSet(string prefix, int count, string ext = ".mp3")
     {
         var list = new System.Collections.Generic.List<AudioClip>();
-        for (int i = 1; i <= count; i++) { AudioClip c = Load(prefix + i + ".mp3"); if (c != null) list.Add(c); }
+        for (int i = 1; i <= count; i++) { AudioClip c = Load(prefix + i + ext); if (c != null) list.Add(c); }
         return list.ToArray();
     }
 

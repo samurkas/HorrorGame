@@ -32,8 +32,10 @@ public static class Phase5Builder
         P(hints, "_cold", player.GetComponent<ColdSystem>());
         BuildExterior();
         BuildHealthBar();
-        MysteryBuilder.Build();
+        MysteryBuilder.BuildUnscaled();
+        AtticBuilder.BuildUnscaled();
         Phase6Builder.Build();
+        IntroPrologueBuilder.BuildUnscaled();
         Debug.Log("[Zemheri] Phase 5 polish built.");
     }
 
@@ -43,8 +45,8 @@ public static class Phase5Builder
     {
         Object.DestroyImmediate(GameObject.Find("Exterior"));
         GameObject root = new GameObject("Exterior");
-        Material snow = HouseBlockoutBuilder.MatTex("Exterior_Snow", "snow_02", 30f, new Color(0.55f, 0.6f, 0.72f), 0.25f);
-        Material spruce = HouseBlockoutBuilder.Mat("Exterior_Spruce", new Color(0.025f, 0.04f, 0.04f), 0.05f);
+        Material snow = HouseBlockoutBuilder.MatTex("Exterior_Snow", "snow_02", 30f, new Color(0.28f, 0.32f, 0.42f), 0.10f);
+        Material spruce = HouseBlockoutBuilder.Mat("Exterior_Spruce", new Color(0.015f, 0.022f, 0.024f), 0.04f);
         spruce.enableInstancing = true;
         EditorUtility.SetDirty(spruce);
 
@@ -115,8 +117,8 @@ public static class Phase5Builder
         RectTransform rt = root.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
         rt.pivot = new Vector2(0f, 0f);
-        rt.anchoredPosition = new Vector2(60f, 60f);
-        rt.sizeDelta = new Vector2(360f, 26f);
+        rt.anchoredPosition = new Vector2(36f, 74f);
+        rt.sizeDelta = new Vector2(340f, 24f);
         GameObject back = Phase4Builder.Panel(root.transform, "Back", new Color(0f, 0f, 0f, 0.55f));
         back.GetComponent<Image>().raycastTarget = false;
         GameObject fillGo = Phase4Builder.Panel(root.transform, "Fill", new Color(0.75f, 0.2f, 0.18f, 1f));
@@ -138,37 +140,45 @@ public static class Phase5Builder
     // Walkable yard: sheltered-space triggers (for the cold), invisible fence, woodpile, well, porch light.
     private static void BuildYard(Transform root)
     {
-        Shelter(root, "Indoor_House", new Vector3(6f, 0.9f, 5.5f), new Vector3(11.9f, 3.6f, 10.9f));
-        Shelter(root, "Indoor_Annex", new Vector3(9f, -0.6f, -2.5f), new Vector3(5.9f, 4.8f, 4.9f));
+        // Slightly overlap Z=0 threshold so standing inside Door_Barn never briefly triggers IsOutdoors!
+        Shelter(root, "Indoor_House", new Vector3(6f, 0.9f, 5.45f), new Vector3(11.9f, 3.6f, 11.1f));
+        Shelter(root, "Indoor_Annex", new Vector3(9f, -0.6f, -2.45f), new Vector3(5.9f, 4.8f, 5.1f));
 
-        // Invisible fence so the yard is a bounded space (x -6..18, z -9..16).
-        Fence(root, "Fence_W", new Vector3(-6f, 1.5f, 3.5f), new Vector3(0.4f, 3f, 26f));
+        // Invisible fence expanded west past Exterior_Graveyard (-7.8, 0, 4.2) so players can walk to the graves!
+        Fence(root, "Fence_W", new Vector3(-11.5f, 1.5f, 3.5f), new Vector3(0.4f, 3f, 26f));
         Fence(root, "Fence_E", new Vector3(18f, 1.5f, 3.5f), new Vector3(0.4f, 3f, 26f));
-        Fence(root, "Fence_S", new Vector3(6f, 1.5f, -9f), new Vector3(24.4f, 3f, 0.4f));
-        Fence(root, "Fence_N", new Vector3(6f, 1.5f, 16f), new Vector3(24.4f, 3f, 0.4f));
+        Fence(root, "Fence_S", new Vector3(3.25f, 1.5f, -9f), new Vector3(29.9f, 3f, 0.4f));
+        Fence(root, "Fence_N", new Vector3(3.25f, 1.5f, 16f), new Vector3(29.9f, 3f, 0.4f));
 
         Material wood = HouseBlockoutBuilder.MatTex("Yard_Wood", "weathered_planks", 1f, new Color(0.4f, 0.36f, 0.32f), 0.1f);
         Material stone = HouseBlockoutBuilder.Mat("Yard_Stone", new Color(0.18f, 0.19f, 0.2f), 0.1f);
         for (int i = 0; i < 3; i++)
             for (int j = 0; j < 4; j++)
                 HouseBlockoutBuilder.Box("Log_" + i + "_" + j, new Vector3(-1.2f, 0.15f + i * 0.28f, 8.2f + j * 0.34f), new Vector3(0.5f, 0.26f, 0.32f), wood, root);
-        HouseBlockoutBuilder.Box("Well_Base", new Vector3(-3.5f, 0.4f, 1.5f), new Vector3(1.2f, 0.8f, 1.2f), stone, root);
+        GameObject wellBase = HouseBlockoutBuilder.Box("Well_Base", new Vector3(-3.5f, 0.4f, 1.5f), new Vector3(1.2f, 0.8f, 1.2f), stone, root);
+        Material wellAbyss = HouseBlockoutBuilder.Mat("Well_Abyss", new Color(0.01f, 0.015f, 0.022f), 0.7f);
+        GameObject wellTop = HouseBlockoutBuilder.Box("Well_ShaftDark", new Vector3(0f, 0.505f, 0f), new Vector3(0.70f, 0.02f, 0.70f), wellAbyss, wellBase.transform);
+        Object.DestroyImmediate(wellTop.GetComponent<Collider>());
+        WellInteractable wellInt = wellBase.AddComponent<WellInteractable>();
+        P(wellInt, "_echoClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/well_echo_eerie.wav"));
+        P(wellInt, "_stingClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/monster_sting_dark.wav"));
         HouseBlockoutBuilder.Box("Well_PostL", new Vector3(-4.05f, 1.4f, 1.5f), new Vector3(0.1f, 1.2f, 0.1f), wood, root);
         HouseBlockoutBuilder.Box("Well_PostR", new Vector3(-2.95f, 1.4f, 1.5f), new Vector3(0.1f, 1.2f, 0.1f), wood, root);
         HouseBlockoutBuilder.Box("Well_Roof", new Vector3(-3.5f, 2.05f, 1.5f), new Vector3(1.4f, 0.1f, 1.3f), wood, root);
 
-        // Firewood for the stove: the only way to keep the fire going is to brave the yard.
+        // Firewood for the stove: neatly spaced atop the yard woodpile with zero collider overlap.
         ItemData woodItem = AssetDatabase.LoadAssetAtPath<ItemData>(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("Item_Wood t:ItemData")[0]));
         Material logM = HouseBlockoutBuilder.Mat("Wood_Log", new Color(0.3f, 0.2f, 0.12f), 0.1f);
         for (int i = 0; i < 5; i++)
         {
-            GameObject log = HouseBlockoutBuilder.Box("Pickup_YardWood_" + i, new Vector3(-1.2f, 0.88f, 8.2f + i * 0.22f), new Vector3(0.45f, 0.12f, 0.12f), logM, root);
-            log.transform.localEulerAngles = new Vector3(0f, 90f + 15f * i, 0f);
+            GameObject log = HouseBlockoutBuilder.Box("Pickup_YardWood_" + i, new Vector3(-1.2f, 0.91f, 8.05f + i * 0.28f), new Vector3(0.44f, 0.11f, 0.11f), logM, root);
+            log.transform.localEulerAngles = new Vector3(0f, (i - 2) * 5f, 0f);
             HouseBlockoutBuilder.SetProp(log.AddComponent<PickupItem>(), "_item", woodItem);
         }
 
-        // Presence traces: something walks up to the yard door in the snow, more of it each night.
-        Material print = HouseBlockoutBuilder.Mat("Trace_Print", new Color(0.02f, 0.03f, 0.05f), 0.05f);
+        // Presence traces: use alpha-clipped organic footprint decal instead of flat black domino rectangles
+        Material print = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Decal_Footprint.mat")
+            ?? HouseBlockoutBuilder.Mat("Trace_Print", new Color(0.03f, 0.04f, 0.06f), 0.05f);
         Trail(root, print, new Vector3(-1.6f, 0f, 6.3f), new Vector3(-3.6f, 0f, 8.9f), 3);      // last steps to the door
         Trail(root, print, new Vector3(-3.6f, 0f, 8.9f), new Vector3(-5.6f, 0f, 14f), 7);      // the full trail out of the forest
         Trail(root, print, new Vector3(-1.4f, 0f, 5.6f), new Vector3(-3.0f, 0f, 2.6f), 11);    // and on to the well
@@ -177,7 +187,7 @@ public static class Phase5Builder
         lamp.transform.SetParent(root, false);
         lamp.transform.position = new Vector3(-0.7f, 2.2f, 6f);
         Light l = lamp.AddComponent<Light>();
-        l.type = LightType.Point; l.range = 7f; l.intensity = 1.4f; l.color = new Color(1f, 0.62f, 0.3f); l.shadows = LightShadows.None;
+        l.type = LightType.Point; l.range = 4.8f; l.intensity = 0.72f; l.color = new Color(1f, 0.52f, 0.18f); l.shadows = LightShadows.None;
     }
 
     // A line of footprints (alternating left/right) from a to b, present from the given night on.

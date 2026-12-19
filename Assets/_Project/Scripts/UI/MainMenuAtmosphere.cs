@@ -7,10 +7,15 @@ using UnityEngine;
 /// </summary>
 public class MainMenuAtmosphere : MonoBehaviour
 {
+    [SerializeField] private AudioClip _windClipOverride;
+
     private Light _hearthLight;
     private Transform _camTransform;
+    private Transform _windowSilhouette;
     private Vector3 _camBasePos;
     private float _seed;
+    private float _nextPassAt = 6f;
+    private float _passProgress = -1f;
 
     public static void EnsureInScene()
     {
@@ -53,15 +58,31 @@ public class MainMenuAtmosphere : MonoBehaviour
         if (_camTransform != null) house.transform.LookAt(_camTransform.position);
 
         Shader lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+        Shader unlit = Shader.Find("Universal Render Pipeline/Unlit") ?? lit;
+        if (lit == null || unlit == null) return;
         Material darkWall = new Material(lit) { color = new Color(0.04f, 0.045f, 0.055f) };
-        Material warmPane = new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? lit);
+        Material warmPane = new Material(unlit);
         warmPane.color = new Color(0.95f, 0.56f, 0.20f, 1f);
 
-        // Simple cabin wall + warm glowing window pane + wooden cross muntins
-        CreateBox("Wall", house.transform, new Vector3(0f, 0f, 0.25f), new Vector3(4.2f, 3.2f, 0.2f), darkWall);
+        // Simple cabin wall + warm glowing window pane + wooden cross muntins + lurking dark silhouette behind the glass
+        CreateBox("Wall", house.transform, new Vector3(0f, 0f, 0.25f), new Vector3(4.8f, 3.6f, 0.2f), darkWall);
+        CreateBox("RoofEave", house.transform, new Vector3(0f, 1.85f, -0.05f), new Vector3(5.2f, 0.25f, 0.9f), darkWall);
         CreateBox("WindowGlow", house.transform, new Vector3(0f, 0.15f, 0.12f), new Vector3(1.1f, 1.35f, 0.04f), warmPane);
-        CreateBox("MullionV", house.transform, new Vector3(0f, 0.15f, 0.08f), new Vector3(0.07f, 1.38f, 0.06f), darkWall);
-        CreateBox("MullionH", house.transform, new Vector3(0f, 0.15f, 0.08f), new Vector3(1.14f, 0.07f, 0.06f), darkWall);
+        CreateBox("MullionV", house.transform, new Vector3(0f, 0.15f, 0.06f), new Vector3(0.07f, 1.38f, 0.06f), darkWall);
+        CreateBox("MullionH", house.transform, new Vector3(0f, 0.15f, 0.06f), new Vector3(1.14f, 0.07f, 0.06f), darkWall);
+
+        // Tall eerie Karakoncolos shadow with two pale eyes occasionally gliding past the glowing cabin window
+        GameObject sil = new GameObject("WindowSilhouette");
+        sil.transform.SetParent(house.transform, false);
+        sil.transform.localPosition = new Vector3(-1.4f, 0.05f, 0.09f);
+        Material shadowMat = new Material(unlit) { color = new Color(0.015f, 0.015f, 0.02f, 1f) };
+        Material eyeMat = new Material(unlit) { color = new Color(0.82f, 0.90f, 1.0f, 1f) };
+        CreateBox("Body", sil.transform, new Vector3(0f, -0.15f, 0f), new Vector3(0.46f, 0.95f, 0.02f), shadowMat);
+        CreateBox("Head", sil.transform, new Vector3(0f, 0.45f, 0f), new Vector3(0.24f, 0.28f, 0.02f), shadowMat);
+        CreateBox("EyeL", sil.transform, new Vector3(-0.045f, 0.47f, -0.015f), new Vector3(0.022f, 0.014f, 0.01f), eyeMat);
+        CreateBox("EyeR", sil.transform, new Vector3(0.045f, 0.47f, -0.015f), new Vector3(0.022f, 0.014f, 0.01f), eyeMat);
+        sil.SetActive(false);
+        _windowSilhouette = sil.transform;
 
         GameObject lightGo = new GameObject("HearthWindowLight");
         lightGo.transform.SetParent(house.transform, false);
@@ -117,10 +138,10 @@ public class MainMenuAtmosphere : MonoBehaviour
     private void BuildWindAudio()
     {
         AudioSource src = gameObject.AddComponent<AudioSource>();
-        src.clip = ProceduralAudio.Wind();
+        src.clip = _windClipOverride != null ? _windClipOverride : ProceduralAudio.Wind();
         src.loop = true;
         src.spatialBlend = 0f;
-        src.volume = 0.28f * AudioRouting.GetBusVolume(AudioRouting.Bus.Ambience);
+        src.volume = 0.34f;
         AudioRouting.Route(src, AudioRouting.Bus.Ambience);
         src.Play();
     }
@@ -145,9 +166,35 @@ public class MainMenuAtmosphere : MonoBehaviour
             float n = Mathf.PerlinNoise(_seed, t * 5.2f);
             _hearthLight.intensity = Mathf.Lerp(1.8f, 3.0f, n);
         }
-        if (_camTransform != null && !GameSettings.ReducedMotion)
+        if (_camTransform != null)
         {
-            _camTransform.position = _camBasePos + new Vector3(Mathf.Sin(t * 0.22f) * 0.08f, Mathf.Sin(t * 0.31f) * 0.04f, 0f);
+            _camTransform.position = GameSettings.ReducedMotion
+                ? _camBasePos
+                : _camBasePos + new Vector3(Mathf.Sin(t * 0.22f) * 0.08f, Mathf.Sin(t * 0.31f) * 0.04f, 0f);
+        }
+        if (_windowSilhouette != null)
+        {
+            if (_passProgress < 0f && t >= _nextPassAt)
+            {
+                _passProgress = 0f;
+                _windowSilhouette.gameObject.SetActive(true);
+            }
+            if (_passProgress >= 0f)
+            {
+                _passProgress += Time.unscaledDeltaTime / 4.2f;
+                if (_passProgress >= 1f)
+                {
+                    _passProgress = -1f;
+                    _windowSilhouette.gameObject.SetActive(false);
+                    _nextPassAt = t + Random.Range(11f, 18f);
+                }
+                else
+                {
+                    float x = Mathf.Lerp(-0.78f, 0.78f, _passProgress);
+                    float bob = Mathf.Sin(_passProgress * Mathf.PI * 3f) * 0.025f;
+                    _windowSilhouette.localPosition = new Vector3(x, 0.04f + bob, 0.09f);
+                }
+            }
         }
     }
 }

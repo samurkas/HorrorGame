@@ -16,6 +16,7 @@ public class BreathVapor : MonoBehaviour
 
     private void Update()
     {
+        if (HideSpot.IsHoldingBreath) return;
         float cold = _cold.Coldness;
         if (_cold.Warmth > _warmCutoff) return;
 

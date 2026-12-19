@@ -18,23 +18,27 @@ MonoBehaviour:
   - Id: N07_FAKE_01
     Text: '#phone.N07_FAKE_01'
     Clip: {fileID: 8300000, guid: d204b32770fc95c45bb7a8b2bc1a5171, type: 3}
+    LocalizedClip:
+      _overrides: []
     FallbackSeconds: 3.6
     PauseAfter: 1.1
     FromPlayer: 0
   - Id: N07_FAKE_02
     Text: '#phone.N07_FAKE_02'
     Clip: {fileID: 8300000, guid: 55ac78c60c4df3b44bc4f04ce3c09c40, type: 3}
+    LocalizedClip:
+      _overrides: []
     FallbackSeconds: 2.8
     PauseAfter: 1.1
     FromPlayer: 0
   - Id: N07_FAKE_03
     Text: '#phone.N07_FAKE_03'
     Clip: {fileID: 8300000, guid: 2e06ca79be027cd4d8d364a45b005182, type: 3}
+    LocalizedClip:
+      _overrides: []
     FallbackSeconds: 3.6
     PauseAfter: 1.1
     FromPlayer: 0
-  _minSignal: 0
-  _dropSeconds: 6
   _ringSeconds: 25
   _doneFlag: call_fake_7
   _isFake: 1

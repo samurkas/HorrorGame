@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Scare_N01_BABY
   m_EditorClassIdentifier: Assembly-CSharp::ScareEventData
   _id: N01_BABY
-  _trigger: 0
-  _triggerTime: 100
+  _trigger: 2
+  _triggerTime: 0
   _zoneId: 
   _stoveCondition: 0
   _once: 1

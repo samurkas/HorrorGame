@@ -30,3 +30,9 @@ MonoBehaviour:
     Intensity: 0.5
     Text: 
     Voice: {fileID: 0}
+    Call: {fileID: 0}
+  _poolWeight: 0
+  _minTension: 0
+  _maxTension: 1
+  _cooldown: 90
+  _fright: 0.2

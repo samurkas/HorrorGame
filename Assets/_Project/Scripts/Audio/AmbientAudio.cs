@@ -1,34 +1,74 @@
 using UnityEngine;
 
 /// <summary>
-/// Layered house ambience: a looping storm wind whose volume follows <see cref="Storm"/> (0..1).
-/// Uses synthesized placeholder audio until real recordings are assigned.
+/// Layered horror house ambience:
+/// 1) Winter storm wind (muffled via low-pass indoors, roaring open blizzard outdoors).
+/// 2) Deep oppressive sub-bass dread drone that swells with tension, darkness, and cellar depth.
+/// 3) Supports sudden uncanny silence dips right before behind-the-player scares.
 /// </summary>
 [RequireComponent(typeof(AudioSource))]
 public class AmbientAudio : MonoBehaviour
 {
     [SerializeField] private AudioClip _windClip;            // optional override
-    [SerializeField] private float _minVolume = 0.12f;
-    [SerializeField] private float _maxVolume = 0.75f;
-    [SerializeField] private float _smoothing = 0.6f;
+    [SerializeField] private float _minVolume = 0.14f;
+    [SerializeField] private float _maxVolume = 0.72f;
+    [SerializeField] private float _smoothing = 0.8f;
 
     private AudioSource _source;
+    private AudioSource _droneSource;
+    private AudioLowPassFilter _windFilter;
+    private ColdSystem _cold;
+    private TensionDirector _tension;
+    private Stove _stove;
+    private IntroCinematicPlayer _intro;
     private float _volume;
+    private float _droneVolume;
+    private float _duckUntil;
 
     /// <summary>Storm strength 0..1, set by the night manager.</summary>
-    public float Storm { get; set; } = 0.3f;
+    public float Storm { get; set; } = 0.35f;
+
+    /// <summary>Briefly drops ambience into unnatural dead silence right before a close scare.</summary>
+    public void DuckForScare(float seconds)
+    {
+        _duckUntil = Mathf.Max(_duckUntil, Time.time + Mathf.Max(0.2f, seconds));
+    }
 
     private void Awake()
     {
         _source = GetComponent<AudioSource>();
-        AudioRouting.Route(_source, AudioRouting.Bus.Ambience);
         _source.clip = _windClip != null ? _windClip : ProceduralAudio.Wind();
         _source.loop = true;
         _source.spatialBlend = 0f;
         _source.playOnAwake = false;
         _volume = Mathf.Lerp(_minVolume, _maxVolume, Storm);
         _source.volume = _volume;
+        AudioRouting.Route(_source, AudioRouting.Bus.Ambience);
+
+        _windFilter = GetComponent<AudioLowPassFilter>();
+        if (_windFilter == null) _windFilter = gameObject.AddComponent<AudioLowPassFilter>();
+        _windFilter.cutoffFrequency = 1150f;
         _source.Play();
+
+        // Oppressive low sub-bass dread drone layer
+        GameObject droneGo = new GameObject("DreadDrone");
+        droneGo.transform.SetParent(transform, false);
+        _droneSource = droneGo.AddComponent<AudioSource>();
+        _droneSource.clip = ProceduralAudio.DreadDrone();
+        _droneSource.loop = true;
+        _droneSource.spatialBlend = 0f;
+        _droneSource.playOnAwake = false;
+        _droneSource.volume = 0.08f;
+        AudioRouting.Route(_droneSource, AudioRouting.Bus.Ambience);
+        _droneSource.Play();
+    }
+
+    private void Start()
+    {
+        _cold = FindAnyObjectByType<ColdSystem>();
+        _tension = FindAnyObjectByType<TensionDirector>();
+        _stove = FindAnyObjectByType<Stove>();
+        _intro = FindAnyObjectByType<IntroCinematicPlayer>();
     }
 
     private void OnEnable()
@@ -53,8 +93,31 @@ public class AmbientAudio : MonoBehaviour
 
     private void Update()
     {
-        float target = Mathf.Lerp(_minVolume, _maxVolume, Mathf.Clamp01(Storm));
-        _volume = Mathf.MoveTowards(_volume, target, _smoothing * Time.deltaTime);
-        _source.volume = _volume * AudioRouting.GetBusVolume(AudioRouting.Bus.Ambience);
+        bool introPlaying = _intro != null && _intro.IsPlaying;
+        bool outdoors = _cold != null && _cold.IsOutdoors;
+        bool ducking = Time.time < _duckUntil;
+        float bus = AudioRouting.GetBusVolume(AudioRouting.Bus.Ambience);
+
+        // Mute house wind during New Game Intro cinematic (IntroCinematicPlayer plays its own wind track).
+        float windTarget = introPlaying ? 0f : Mathf.Lerp(_minVolume, _maxVolume, Mathf.Clamp01(Storm)) * (outdoors ? 1.35f : 0.78f);
+        if (ducking) windTarget *= 0.12f;
+        _volume = Mathf.MoveTowards(_volume, windTarget, (introPlaying || ducking ? 3.0f : _smoothing) * Time.deltaTime);
+        _source.volume = Mathf.Clamp01(_volume) * bus;
+
+        if (_windFilter != null)
+        {
+            float targetCutoff = outdoors ? 18000f : 1150f;
+            _windFilter.cutoffFrequency = Mathf.Lerp(_windFilter.cutoffFrequency, targetCutoff, 1f - Mathf.Exp(-3.5f * Time.deltaTime));
+        }
+
+        if (_droneSource != null)
+        {
+            float tension = _tension != null ? _tension.Tension : 0.2f;
+            bool darkBonus = (_stove != null && !_stove.IsLit) || (_cold != null && _cold.transform.position.y < -1.1f);
+            float droneTarget = introPlaying ? 0f : Mathf.Lerp(0.08f, 0.42f, tension) + (darkBonus ? 0.14f : 0f);
+            if (ducking) droneTarget *= 0.18f;
+            _droneVolume = Mathf.MoveTowards(_droneVolume, droneTarget, 0.5f * Time.deltaTime);
+            _droneSource.volume = Mathf.Clamp01(_droneVolume) * bus;
+        }
     }
 }

@@ -18,23 +18,27 @@ MonoBehaviour:
   - Id: N03_MUHTAR_01
     Text: '#phone.N03_MUHTAR_01'
     Clip: {fileID: 8300000, guid: b410fb7a7e2fb4d4f869c6cf6cdb1c3a, type: 3}
+    LocalizedClip:
+      _overrides: []
     FallbackSeconds: 5
     PauseAfter: 1.1
     FromPlayer: 0
   - Id: N03_MUHTAR_02
     Text: '#phone.N03_MUHTAR_02'
     Clip: {fileID: 8300000, guid: 39e438fbbc23b8243b60571c4639eaf5, type: 3}
+    LocalizedClip:
+      _overrides: []
     FallbackSeconds: 6
     PauseAfter: 1.1
     FromPlayer: 0
   - Id: N03_MUHTAR_03
     Text: '#phone.N03_MUHTAR_03'
     Clip: {fileID: 8300000, guid: c19c16cf62667a04d8f726537732db87, type: 3}
+    LocalizedClip:
+      _overrides: []
     FallbackSeconds: 4.4
     PauseAfter: 1.1
     FromPlayer: 0
-  _minSignal: 0.35
-  _dropSeconds: 6
   _ringSeconds: 25
   _doneFlag: call_muhtar_3
   _isFake: 0

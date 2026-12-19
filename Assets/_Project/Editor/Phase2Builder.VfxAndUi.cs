@@ -73,6 +73,56 @@ public static partial class Phase2Builder
         return m;
     }
 
+    public static Material MakeAdditiveFireMaterial()
+    {
+        string texPath = "Assets/_Project/Textures/FireFlame.png";
+        if (AssetDatabase.LoadAssetAtPath<Texture2D>(texPath) == null)
+        {
+            Texture2D t = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+            for (int y = 0; y < 64; y++)
+            {
+                for (int x = 0; x < 64; x++)
+                {
+                    float u = (x + 0.5f) / 32f - 1f;
+                    float v = (y + 0.5f) / 32f - 1f;
+                    // Teardrop/tongue flame silhouette (wider at bottom, tapered upward)
+                    float width = Mathf.Lerp(0.92f, 0.22f, Mathf.Clamp01((v + 1f) * 0.5f));
+                    float dx = u / Mathf.Max(0.15f, width);
+                    float dy = (v + 0.18f) * 0.92f;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01(1f - r);
+                    float core = a * a * (0.7f + 0.3f * Mathf.PerlinNoise(x * 0.18f + 3f, y * 0.18f + 5f));
+                    t.SetPixel(x, y, new Color(1f, 0.92f, 0.78f, Mathf.Clamp01(core)));
+                }
+            }
+            t.Apply();
+            System.IO.File.WriteAllBytes(texPath, t.EncodeToPNG());
+            Object.DestroyImmediate(t);
+            AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
+        }
+        Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+
+        string matPath = "Assets/_Project/Materials/Particle_FireAdditive.mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+        if (m == null)
+        {
+            m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            AssetDatabase.CreateAsset(m, matPath);
+        }
+        m.SetTexture("_BaseMap", tex);
+        m.SetColor("_BaseColor", new Color(1.45f, 1.15f, 0.85f, 1f));
+        m.SetFloat("_Surface", 1f);
+        m.SetFloat("_Blend", 2f); // Additive
+        m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        m.SetFloat("_DstBlend", (float)BlendMode.One);
+        m.SetFloat("_ZWrite", 0f);
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        m.SetOverrideTag("RenderType", "Transparent");
+        m.renderQueue = (int)RenderQueue.Transparent + 2;
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
     public static void ConfigureBreath(ParticleSystem ps, Material mat)
     {
         ParticleSystem.MainModule main = ps.main;

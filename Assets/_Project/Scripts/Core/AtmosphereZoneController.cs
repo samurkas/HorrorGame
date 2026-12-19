@@ -1,22 +1,26 @@
 using UnityEngine;
 
 /// <summary>
-/// Dynamically transitions fog density between cozy indoor visibility and dense outdoor blizzard fog
-/// using <see cref="ColdSystem.IsOutdoors"/>, and intensifies frosted window glass across later nights.
+/// Dynamically transitions fog density and nocturnal horizon mood between claustrophobic indoor haze
+/// and dense freezing outdoor blizzard darkness using <see cref="ColdSystem.IsOutdoors"/>,
+/// intensifies frosted window glass across acts, and deepens dread when TensionDirector spikes.
 /// </summary>
 public class AtmosphereZoneController : MonoBehaviour
 {
     [SerializeField] private ColdSystem _cold;
-    [SerializeField] private float _indoorFogDensity = 0.017f;
-    [SerializeField] private float _outdoorFogDensity = 0.048f;
-    [SerializeField] private float _fogLerpSpeed = 1.6f;
+    [SerializeField] private float _indoorFogDensity = 0.020f;
+    [SerializeField] private float _outdoorFogDensity = 0.046f;
+    [SerializeField] private float _fogLerpSpeed = 0.9f;
+    [SerializeField] private Color _indoorFogColor = new Color(0.014f, 0.016f, 0.024f);
+    [SerializeField] private Color _outdoorFogColor = new Color(0.012f, 0.018f, 0.032f);
 
-    [Header("Window Frost (per night)")]
+    [Header("Window Frost (per act)")]
     [SerializeField] private Material _windowGlassMaterial;
-    [SerializeField, Range(0f, 1f)] private float _night1FrostAlpha = 0.36f;
-    [SerializeField, Range(0f, 1f)] private float _night12FrostAlpha = 0.62f;
+    [SerializeField, Range(0f, 1f)] private float _night1FrostAlpha = 0.42f;
+    [SerializeField, Range(0f, 1f)] private float _night12FrostAlpha = 0.68f;
 
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private TensionDirector _tension;
     private float _baseFrostAlpha = 0.45f;
     private bool _capturedBaseAlpha;
 
@@ -30,15 +34,22 @@ public class AtmosphereZoneController : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        _tension = FindAnyObjectByType<TensionDirector>();
+    }
+
     private void OnEnable()
     {
         NightEvents.NightLoaded += OnNightLoaded;
+        NightEvents.ActChanged += OnActChanged;
         if (NightEvents.CurrentNight != null) OnNightLoaded(NightEvents.CurrentNight);
     }
 
     private void OnDisable()
     {
         NightEvents.NightLoaded -= OnNightLoaded;
+        NightEvents.ActChanged -= OnActChanged;
         if (_capturedBaseAlpha && _windowGlassMaterial != null && _windowGlassMaterial.HasProperty(BaseColorId))
         {
             Color c = _windowGlassMaterial.GetColor(BaseColorId);
@@ -47,10 +58,12 @@ public class AtmosphereZoneController : MonoBehaviour
         }
     }
 
-    private void OnNightLoaded(NightData night)
+    private void OnNightLoaded(NightData night) => OnActChanged(NightEvents.CurrentAct);
+
+    private void OnActChanged(int act)
     {
-        if (night == null || _windowGlassMaterial == null || !_windowGlassMaterial.HasProperty(BaseColorId)) return;
-        float t = Mathf.InverseLerp(1f, 12f, night.NightNumber);
+        if (_windowGlassMaterial == null || !_windowGlassMaterial.HasProperty(BaseColorId)) return;
+        float t = Mathf.InverseLerp(1f, 5f, act);
         Color c = _windowGlassMaterial.GetColor(BaseColorId);
         c.a = Mathf.Lerp(_night1FrostAlpha, _night12FrostAlpha, t);
         _windowGlassMaterial.SetColor(BaseColorId, c);
@@ -59,8 +72,14 @@ public class AtmosphereZoneController : MonoBehaviour
     private void Update()
     {
         if (!RenderSettings.fog) return;
+        // Yield atmospheric fog control during the 1985 blizzard flashback and the golden sunrise dawn finale.
+        if (Flashback1985Director.IsRunning || InterrogationSystem.IsDawnPlaying) return;
         bool outdoors = _cold != null && _cold.IsOutdoors;
-        float target = outdoors ? _outdoorFogDensity : _indoorFogDensity;
-        RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, target, 1f - Mathf.Exp(-_fogLerpSpeed * Time.deltaTime));
+        float tensionBoost = _tension != null ? Mathf.InverseLerp(0.55f, 1f, _tension.Tension) * 0.006f : 0f;
+        float targetDensity = (outdoors ? _outdoorFogDensity : _indoorFogDensity) + tensionBoost;
+        Color targetColor = outdoors ? _outdoorFogColor : _indoorFogColor;
+        float k = 1f - Mathf.Exp(-_fogLerpSpeed * Time.deltaTime);
+        RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, targetDensity, k);
+        RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, targetColor, k);
     }
 }

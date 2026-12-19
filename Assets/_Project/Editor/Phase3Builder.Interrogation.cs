@@ -70,27 +70,58 @@ public static partial class Phase3Builder
         so.ApplyModifiedProperties();
         EditorUtility.SetDirty(data);
 
-        // UI panel
+        // UI panel with clean non-overlapping framed layout and VerticalLayoutGroup for options
         GameObject hudGo = GameObject.Find("HUD");
         GameObject panel = new GameObject("Interrogation");
         panel.transform.SetParent(hudGo.transform, false);
         RectTransform prt = panel.AddComponent<RectTransform>();
         prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one; prt.offsetMin = Vector2.zero; prt.offsetMax = Vector2.zero;
-        UnityEngine.UI.Image dim = Phase2Builder.MakeFullImage(panel.transform, "Dim", new Color(0f, 0f, 0f, 0.82f));
-        dim.raycastTarget = false;
-        TextMeshProUGUI speaker = Phase2Builder.MakeHudText(panel.transform, "Speaker", 32f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 260f), new Vector2(1200f, 60f));
-        speaker.color = new Color(0.7f, 0.8f, 1f, 0.8f);
-        TextMeshProUGUI question = Phase2Builder.MakeHudText(panel.transform, "Question", 56f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 160f), new Vector2(1500f, 130f));
+        // Transparent upper viewport so player watches Karakoncolos live in the snow through the open Front Door!
+        UnityEngine.UI.Image dim = Phase2Builder.MakeFullImage(panel.transform, "Dim", new Color(0.01f, 0.01f, 0.02f, 0.24f));
+        dim.raycastTarget = true;
+
+        TextMeshProUGUI speaker = Phase2Builder.MakeHudText(panel.transform, "Speaker", 28f, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -64f), new Vector2(1200f, 46f));
+        speaker.color = new Color(0.75f, 0.84f, 1f, 0.94f);
+
+        TextMeshProUGUI question = Phase2Builder.MakeHudText(panel.transform, "Question", 40f, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -124f), new Vector2(1440f, 100f));
+        question.enableAutoSizing = true; question.fontSizeMin = 24f; question.fontSizeMax = 40f;
+
+        GameObject optGroup = new GameObject("OptionsGroup", typeof(RectTransform), typeof(UnityEngine.UI.VerticalLayoutGroup));
+        optGroup.transform.SetParent(panel.transform, false);
+        RectTransform ogrt = optGroup.GetComponent<RectTransform>();
+        ogrt.anchorMin = new Vector2(0.5f, 0f); ogrt.anchorMax = new Vector2(0.5f, 0f);
+        ogrt.pivot = new Vector2(0.5f, 0f);
+        ogrt.anchoredPosition = new Vector2(0f, 160f);
+        ogrt.sizeDelta = new Vector2(1080f, 290f);
+        UnityEngine.UI.VerticalLayoutGroup vlg = optGroup.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+        vlg.spacing = 14f;
+        vlg.childAlignment = TextAnchor.MiddleCenter;
+        vlg.childControlWidth = true;
+        vlg.childControlHeight = true;
+        vlg.childForceExpandWidth = true;
+        vlg.childForceExpandHeight = false;
+
         TextMeshProUGUI[] opts4 = new TextMeshProUGUI[4];
         for (int i = 0; i < 4; i++)
         {
-            opts4[i] = Phase2Builder.MakeHudText(panel.transform, "Option" + i, 36f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 35f - 70f * i), new Vector2(1420f, 64f));
+            GameObject row = new GameObject("OptionRow_" + i, typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button), typeof(UnityEngine.UI.LayoutElement));
+            row.transform.SetParent(optGroup.transform, false);
+            row.GetComponent<UnityEngine.UI.Image>().color = new Color(0.09f, 0.08f, 0.08f, 0.72f);
+            UnityEngine.UI.LayoutElement le = row.GetComponent<UnityEngine.UI.LayoutElement>();
+            le.preferredHeight = 64f; le.minHeight = 54f;
+
+            opts4[i] = Phase2Builder.MakeHudText(row.transform, "Option" + i, 28f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            RectTransform ort = opts4[i].rectTransform;
+            ort.anchorMin = Vector2.zero; ort.anchorMax = Vector2.one;
+            ort.offsetMin = new Vector2(22f, 4f); ort.offsetMax = new Vector2(-22f, -4f);
             opts4[i].enableAutoSizing = true;
-            opts4[i].fontSizeMin = 24f;
-            opts4[i].fontSizeMax = 36f;
+            opts4[i].fontSizeMin = 18f;
+            opts4[i].fontSizeMax = 28f;
+            opts4[i].raycastTarget = false;
         }
-        TextMeshProUGUI hint = Phase2Builder.MakeHudText(panel.transform, "Hint", 26f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, -310f), new Vector2(1420f, 110f));
-        hint.color = new Color(1f, 1f, 1f, 0.65f);
+        TextMeshProUGUI hint = Phase2Builder.MakeHudText(panel.transform, "Hint", 22f, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 95f), new Vector2(1380f, 110f));
+        hint.color = new Color(1f, 1f, 1f, 0.72f);
+        hint.enableAutoSizing = true; hint.fontSizeMin = 16f; hint.fontSizeMax = 22f;
         panel.SetActive(false);
 
         InterrogationSystem sys = horror.AddComponent<InterrogationSystem>();
@@ -99,6 +130,8 @@ public static partial class Phase3Builder
         P(sys, "_director", director);
         P(sys, "_ending", horror.GetComponent<EndingController>());
         P(sys, "_panel", panel); P(sys, "_speaker", speaker); P(sys, "_question", question); P(sys, "_hint", hint);
+        P(sys, "_lungeStingClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/monster_sting_dark.wav"));
+        P(sys, "_dawnCalmClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/dawn_wind_calm.wav"));
         SerializedObject sysSo = new SerializedObject(sys);
         SerializedProperty labels = sysSo.FindProperty("_optionLabels");
         labels.arraySize = 4;

@@ -42,6 +42,7 @@ public class FlagCombiner : MonoBehaviour
         for (int i = 0; i < _rules.Count; i++)
         {
             FlagRule r = _rules[i];
+            if (r == null || string.IsNullOrEmpty(r.Result) || r.Required == null || r.Required.Length == 0) continue;
             if (GameFlags.Has(r.Result)) continue;
             bool all = true;
             for (int k = 0; k < r.Required.Length && all; k++) all = GameFlags.Has(r.Required[k]);
@@ -63,6 +64,7 @@ public class FlagCombiner : MonoBehaviour
 
     public static bool HasAll(string[] flags)
     {
+        if (flags == null || flags.Length == 0) return false;
         for (int i = 0; i < flags.Length; i++)
             if (!GameFlags.Has(flags[i])) return false;
         return true;

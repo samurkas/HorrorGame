@@ -30,3 +30,9 @@ MonoBehaviour:
     Intensity: 0
     Text: 
     Voice: {fileID: 11400000, guid: cedd4d59ac4bb87488afa1d41a167fb8, type: 2}
+    Call: {fileID: 0}
+  _poolWeight: 0
+  _minTension: 0
+  _maxTension: 1
+  _cooldown: 90
+  _fright: 0.2

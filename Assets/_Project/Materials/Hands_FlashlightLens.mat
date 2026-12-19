@@ -109,7 +109,7 @@ Material:
     - _ReceiveShadows: 1
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
-    - _Smoothness: 0.9
+    - _Smoothness: 0.92
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
@@ -119,9 +119,9 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.9, g: 0.88, b: 0.75, a: 1}
-    - _Color: {r: 0.9, g: 0.88, b: 0.75, a: 1}
-    - _EmissionColor: {r: 2.2, g: 2.002, b: 1.628, a: 2.2}
+    - _BaseColor: {r: 0.95, g: 0.9, b: 0.76, a: 1}
+    - _Color: {r: 0.95, g: 0.9, b: 0.76, a: 1}
+    - _EmissionColor: {r: 1.36, g: 1.216, b: 0.88000005, a: 1.6}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

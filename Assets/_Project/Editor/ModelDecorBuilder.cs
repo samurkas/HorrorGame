@@ -22,45 +22,47 @@ public static class ModelDecorBuilder
         foreach (string n in new[] { "Stool_A", "Stool_B", "Barrel", "Crate", "GF_Chair", "Bedside", "OilLamp_Base_B", "OilLamp_Glass_B", "GasLamp_Base", "GasLamp_Glass" })
             Remove(decor, n);
 
-        // --- Living room (x 0..6, z 0..6)
-        Place(d, "painted_wooden_table", new Vector3(5.0f, 0f, 0.75f), 0f, scale: 0.65f);
-        Place(d, "painted_wooden_chair_01", new Vector3(4.2f, 0f, 1.5f), 200f);
-        Place(d, "WoodenTable_02", new Vector3(1.0f, 0f, 4.3f), 0f, scale: 1.4f);
-        Place(d, "wooden_stool_01", new Vector3(1.4f, 0f, 3.6f), 20f);
-        Place(d, "wooden_bucket_01", new Vector3(0.5f, 0f, 0.35f), 0f);
-        Place(d, "mantel_clock_01", new Vector3(5.6f, 0.62f, 0.75f), 0f, onSurface: true);
+        // --- Living room (x 0..6, z 0..5)
+        Place(d, "painted_wooden_table", new Vector3(4.95f, 0f, 0.85f), 0f, scale: 0.65f);
+        GameObject chairLiving = Place(d, "painted_wooden_chair_01", new Vector3(4.25f, 0f, 1.55f), 205f);
+        if (chairLiving != null) chairLiving.name = "Shift_Chair_Living";
+        Place(d, "WoodenTable_02", new Vector3(4.85f, 0f, 4.35f), 0f, scale: 1.0f);
+        Place(d, "wooden_stool_01", new Vector3(1.5f, 0f, 3.65f), 20f);
+        Place(d, "wooden_bucket_01", new Vector3(0.55f, 0f, 0.45f), 0f);
+        Place(d, "mantel_clock_01", new Vector3(5.35f, 0.62f, 0.85f), 0f, onSurface: true);
 
-        // --- Kitchen (x 6..12, z 0..6)
-        Place(d, "wooden_stool_01", new Vector3(8.5f, 0f, 2.9f), 0f);
-        Place(d, "wooden_stool_01", new Vector3(9.5f, 0f, 1.1f), 40f);
-        Place(d, "brass_pot_01", new Vector3(7.6f, 1.52f, 0.25f), 0f, onSurface: true);
-        Place(d, "jug_01", new Vector3(7.1f, 1.52f, 0.25f), 0f, onSurface: true);
-        Place(d, "wooden_bowl_01", new Vector3(8.05f, 1.52f, 0.25f), 0f, onSurface: true);
-        Place(d, "wicker_basket_01", new Vector3(11.6f, 0f, 2.2f), 0f);
-        Place(d, "wooden_broom", new Vector3(6.15f, 0f, 3.2f), 90f, lean: 8f);
+        // --- Kitchen (x 6..12, z 0..5)
+        GameObject stoolKitchen = Place(d, "wooden_stool_01", new Vector3(8.4f, 0f, 3.05f), 0f);
+        if (stoolKitchen != null) stoolKitchen.name = "Shift_Stool_Kitchen";
+        Place(d, "wooden_stool_01", new Vector3(9.4f, 0f, 1.2f), 40f);
+        Place(d, "brass_pot_01", new Vector3(7.6f, 1.57f, 0.25f), 0f, onSurface: true);
+        Place(d, "jug_01", new Vector3(7.1f, 1.57f, 0.25f), 0f, onSurface: true);
+        Place(d, "wooden_bowl_01", new Vector3(8.05f, 1.57f, 0.25f), 0f, onSurface: true);
+        Place(d, "wicker_basket_01", new Vector3(6.55f, 0f, 4.45f), 0f);
+        Place(d, "wooden_broom", new Vector3(6.22f, 0f, 3.65f), 90f, lean: 8f);
 
-        // --- Bedroom (x 0..5, z 7..11)
-        Place(d, "old_bed_frame", new Vector3(1.2f, 0f, 9.9f), 0f);
-        Place(d, "painted_wooden_nightstand", new Vector3(2.25f, 0f, 10.55f), 0f);
-        Place(d, "vintage_oil_lamp", new Vector3(2.25f, 0.5f, 10.55f), 0f, onSurface: true);
-        Place(d, "painted_wooden_cabinet", new Vector3(4.3f, 0f, 10.7f), 180f);
+        // --- Bedroom (x 0..5, z 7..11) — pulled clear of Wall_North and Wardrobe
+        Place(d, "old_bed_frame", new Vector3(1.15f, 0f, 9.65f), 0f);
+        Place(d, "painted_wooden_nightstand", new Vector3(2.25f, 0f, 10.45f), 0f);
+        Place(d, "vintage_oil_lamp", new Vector3(2.40f, 0.56f, 10.45f), 0f, onSurface: true);
+        Place(d, "painted_wooden_cabinet", new Vector3(3.55f, 0f, 10.40f), 180f);
 
-        // --- Pantry (x 5..7.5, z 7..11)
-        Place(d, "Barrel_02", new Vector3(6.4f, 0f, 7.7f), 0f);
-        Place(d, "painted_wooden_shelves", new Vector3(7.2f, 0f, 10.6f), 0f);
-        Place(d, "wooden_crate_01", new Vector3(5.85f, 0f, 9.4f), 15f);
-        Place(d, "wooden_crate_02", new Vector3(6.6f, 0f, 9.3f), -10f);
+        // --- Pantry (x 5..8.5, z 7..11) — doorway X=6.25..7.25, Z=7..8 kept 100% clear!
+        Place(d, "Barrel_02", new Vector3(5.55f, 0f, 10.35f), 0f);
+        Place(d, "painted_wooden_shelves", new Vector3(7.05f, 0f, 10.55f), 180f);
+        Place(d, "wooden_crate_01", new Vector3(5.55f, 0f, 8.85f), 10f);
+        Place(d, "wooden_crate_02", new Vector3(5.55f, 0f, 9.55f), -8f);
 
-        // --- Grandfather's room (x 8..12, z 7..11)
-        Place(d, "painted_wooden_chair_01", new Vector3(9.3f, 0f, 8.75f), 180f);
-        Place(d, "Lantern_01", new Vector3(9.3f, 0.8f, 8.0f), 0f, onSurface: true);
-        Place(d, "treasure_chest", new Vector3(11.4f, 0f, 7.6f), 0f);
+        // --- Grandfather's room (x 8.5..12, z 7..11) — clear of Door_Grandfather swing; Chest_North is the coded chest
+        GameObject chairGf = Place(d, "painted_wooden_chair_01", new Vector3(9.15f, 0f, 9.35f), 180f);
+        if (chairGf != null) chairGf.name = "Shift_Chair_GF";
+        Place(d, "Lantern_01", new Vector3(8.85f, 0.8f, 8.45f), 0f, onSurface: true);
 
-        // --- Barn (x 6..12, z -5..0)
-        Place(d, "Barrel_02", new Vector3(6.6f, 0f, -0.6f), 0f);
-        Place(d, "wooden_crate_02", new Vector3(7.4f, 0f, -0.55f), 25f);
+        // --- Barn (x 6..12, z -5..0) — clear of Door_Barn & Hay/Stall
+        Place(d, "Barrel_02", new Vector3(6.55f, 0f, -0.65f), 0f);
+        Place(d, "wooden_crate_02", new Vector3(6.75f, 0f, -4.25f), 15f);
         Place(d, "wooden_axe", new Vector3(8.6f, 0.85f, -0.1f), 90f, lean: 80f);
-        Place(d, "wooden_ladder", new Vector3(6.15f, 0f, -3.0f), 90f, lean: 12f);
+        Place(d, "wooden_ladder", new Vector3(6.15f, 0f, -1.35f), 90f, lean: 10f);
     }
 
     static void Remove(Transform root, string name)
@@ -97,7 +99,8 @@ public static class ModelDecorBuilder
         b = WorldBounds(go);
 
         // Fitted collider: a world-aligned box on a separate sibling (the FBX root carries scale 100 and a 270 deg rotation).
-        if (!onSurface && lean == 0f && b.size.y > 0.25f)
+        // Skip old_bed_frame so its tall headboard bounds do not enclose notes placed on Bed_Bedroom's mattress collider.
+        if (id != "old_bed_frame" && !onSurface && lean == 0f && b.size.y > 0.25f)
         {
             Quaternion yawRot = Quaternion.Euler(0f, yaw, 0f);
             Quaternion keep = go.transform.rotation;

@@ -144,6 +144,9 @@ public class PlayerInteractor : MonoBehaviour
 
     private void OnInteractPressed()
     {
-        if (_current != null && _input.GameplayEnabled) { _current.Interact(this); if (_hands != null) _hands.ShowFor(1.6f); }
+        if (_current == null || (_current as UnityEngine.Object) == null || !_input.GameplayEnabled) return;
+        IInteractable target = _current;
+        target.Interact(this);
+        if (_hands != null && !(target is HideSpot)) _hands.ShowFor(1.6f);
     }
 }

@@ -16,7 +16,7 @@ public static class MonsterBuilder
     public static void ReplaceFigures()
     {
         if (!Available) { Debug.LogWarning("[Zemheri] Monster FBX missing."); return; }
-        foreach (string n in new[] { "Figure_Window", "Figure_Door", "Figure_Behind", "Figure_Stalker" })
+        foreach (string n in new[] { "Figure_Window", "Figure_Door", "Figure_Behind", "Figure_Peeker", "Figure_Stalker" })
         {
             GameObject f = GameObject.Find(n);
             if (f == null) { f = FindInactive(n); }
@@ -54,11 +54,11 @@ public static class MonsterBuilder
             AssetDatabase.CreateAsset(mat, matPath);
         }
         mat.SetTexture("_BaseMap", albedo);
-        mat.SetColor("_BaseColor", Color.white);
+        mat.SetColor("_BaseColor", new Color(0.46f, 0.42f, 0.40f));   // dark sunken skin that blends horrifyingly into pitch shadows
         mat.SetTexture("_BumpMap", normal);
         mat.EnableKeyword("_NORMALMAP");
         mat.SetFloat("_Metallic", 0f);
-        mat.SetFloat("_Smoothness", 0.35f);
+        mat.SetFloat("_Smoothness", 0.28f);
         mat.SetFloat("_Cull", 0f);   // two-sided: the mesh has open edges
         EditorUtility.SetDirty(mat);
         if (metal != null) { /* smoothness comes from the albedo alpha in the source; kept as a constant for the dark look */ }
@@ -83,13 +83,126 @@ public static class MonsterBuilder
         foreach (Renderer r in m.GetComponentsInChildren<Renderer>())
         {
             r.sharedMaterial = mat;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;   // casts massive terrifying shadows in flashlight beams!
         }
+        AttachEerieEyes(m.transform);
+        AttachIronWoolComb(m.transform);
         Animator a = m.GetComponent<Animator>();
         if (a == null) a = m.AddComponent<Animator>();
         a.runtimeAnimatorController = running ? run : idle;
-        a.cullingMode = AnimatorCullingMode.CullCompletely;
+        // AlwaysAnimate prevents frozen frames when the player whips around to face the monster behind them!
+        a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         return m;
+    }
+
+    /// <summary>Equips Karakoncolos with its folkloric dark iron wool comb in its right hand.</summary>
+    private static void AttachIronWoolComb(Transform monsterRoot)
+    {
+        Material ironMat = AssetDatabase.LoadAssetAtPath<Material>(OutDir + "Monster_IronComb.mat");
+        if (ironMat == null)
+        {
+            ironMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            AssetDatabase.CreateAsset(ironMat, OutDir + "Monster_IronComb.mat");
+        }
+        ironMat.SetColor("_BaseColor", new Color(0.16f, 0.17f, 0.20f));
+        ironMat.SetFloat("_Metallic", 0.85f);
+        ironMat.SetFloat("_Smoothness", 0.52f);
+        EditorUtility.SetDirty(ironMat);
+
+        Transform handBone = null;
+        foreach (Transform t in monsterRoot.GetComponentsInChildren<Transform>(true))
+        {
+            string ln = t.name.ToLowerInvariant();
+            if ((ln.Contains("hand") || ln.Contains("wrist") || ln.Contains("palm")) && (ln.Contains("r") || ln.Contains("right")))
+            {
+                handBone = t;
+                break;
+            }
+        }
+
+        GameObject comb = new GameObject("Monster_IronComb");
+        if (handBone != null)
+        {
+            comb.transform.SetParent(handBone, false);
+            comb.transform.localPosition = new Vector3(0.02f, 0.04f, 0.04f);
+            comb.transform.localEulerAngles = new Vector3(15f, 80f, 10f);
+            comb.transform.localScale = Vector3.one * 0.85f;
+        }
+        else
+        {
+            comb.transform.SetParent(monsterRoot, false);
+            comb.transform.localPosition = new Vector3(0.42f, 0.88f, 0.28f);
+            comb.transform.localEulerAngles = new Vector3(18f, 12f, -15f);
+        }
+
+        GameObject spine = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        spine.name = "Spine";
+        Object.DestroyImmediate(spine.GetComponent<Collider>());
+        spine.transform.SetParent(comb.transform, false);
+        spine.transform.localScale = new Vector3(0.035f, 0.032f, 0.24f);
+        spine.GetComponent<MeshRenderer>().sharedMaterial = ironMat;
+
+        for (int i = 0; i < 6; i++)
+        {
+            float z = Mathf.Lerp(-0.10f, 0.10f, i / 5f);
+            GameObject tooth = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            tooth.name = "Tooth_" + i;
+            Object.DestroyImmediate(tooth.GetComponent<Collider>());
+            tooth.transform.SetParent(comb.transform, false);
+            tooth.transform.localPosition = new Vector3(0f, -0.065f, z);
+            tooth.transform.localScale = new Vector3(0.010f, 0.11f, 0.010f);
+            tooth.GetComponent<MeshRenderer>().sharedMaterial = ironMat;
+        }
+    }
+
+    /// <summary>Adds two faint, deeply unsettling pale sunken eyes so the entity is terrifying even in near-total darkness.</summary>
+    private static void AttachEerieEyes(Transform monsterRoot)
+    {
+        const string eyeMatPath = "Assets/_Project/Materials/Monster_Eyes.mat";
+        Material eyeMat = AssetDatabase.LoadAssetAtPath<Material>(eyeMatPath);
+        if (eyeMat == null)
+        {
+            eyeMat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            AssetDatabase.CreateAsset(eyeMat, eyeMatPath);
+        }
+        eyeMat.SetColor("_BaseColor", new Color(0.76f, 0.86f, 0.95f) * 1.18f);
+        EditorUtility.SetDirty(eyeMat);
+
+        // Parent directly onto the animated skull bone (parent of "Jaw" in OpenGameArt HorrorMonster rig)
+        // so the sunken pale eyes track head sway and running animation perfectly inside the sockets!
+        Transform headParent = monsterRoot;
+        Vector3 baseOffset = new Vector3(0f, 1.86f, 0.14f);
+        float eyeSep = 0.040f;
+        float eyeSize = 0.015f;
+        foreach (Transform t in monsterRoot.GetComponentsInChildren<Transform>(true))
+        {
+            if (t.name == "Jaw" && t.parent != null)
+            {
+                headParent = t.parent;
+                baseOffset = new Vector3(0f, 0.082f, 0.092f);
+                eyeSep = 0.030f;
+                eyeSize = 0.013f;
+                break;
+            }
+            if (t.name.IndexOf("Head", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                headParent = t;
+                baseOffset = new Vector3(0f, 0.06f, 0.11f);
+            }
+        }
+
+        foreach (float side in new[] { -eyeSep, eyeSep })
+        {
+            GameObject eye = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            eye.name = side < 0f ? "Eye_L" : "Eye_R";
+            Object.DestroyImmediate(eye.GetComponent<Collider>());
+            eye.transform.SetParent(headParent, false);
+            eye.transform.localPosition = baseOffset + new Vector3(side, 0f, 0f);
+            eye.transform.localScale = Vector3.one * eyeSize;
+            MeshRenderer mr = eye.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = eyeMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
     }
 
     private static Texture2D Tex(string file, bool normal)

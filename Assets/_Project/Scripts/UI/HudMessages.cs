@@ -16,9 +16,28 @@ public class HudMessages : MonoBehaviour
     [SerializeField] private TMP_Text _cardBody;
 
     private Coroutine _subtitleRoutine;
+    private PlayerInputReader _input;
+    private IntroCinematicPlayer _intro;
+    private string _activeSubtitleText = string.Empty;
 
     private void Awake()
     {
+        _input = FindAnyObjectByType<PlayerInputReader>();
+        _intro = FindAnyObjectByType<IntroCinematicPlayer>();
+        if (_subtitle != null)
+        {
+            _subtitle.enableAutoSizing = true;
+            _subtitle.fontSizeMin = 18f;
+            _subtitle.fontSizeMax = 27f;
+            _subtitle.textWrappingMode = TextWrappingModes.Normal;
+        }
+        if (_cardBody != null)
+        {
+            _cardBody.enableAutoSizing = true;
+            _cardBody.fontSizeMin = 20f;
+            _cardBody.fontSizeMax = 28f;
+            _cardBody.textWrappingMode = TextWrappingModes.Normal;
+        }
         SetSubtitleText(string.Empty);
         _cardTitle.text = string.Empty;
         _cardBody.text = string.Empty;
@@ -28,13 +47,25 @@ public class HudMessages : MonoBehaviour
     private readonly System.Collections.Generic.Queue<(string text, float seconds)> _queue = new System.Collections.Generic.Queue<(string, float)>();
     private bool _urgentShowing;
 
+    public bool IsUrgentShowing => _urgentShowing;
+
+    /// <summary>Immediately clears any active or queued subtitle (e.g. when hanging up the landline).</summary>
+    public void ClearSubtitle()
+    {
+        if (_subtitleRoutine != null) { StopCoroutine(_subtitleRoutine); _subtitleRoutine = null; }
+        _queue.Clear();
+        _urgentShowing = false;
+        SetSubtitleText(string.Empty);
+    }
+
     /// <summary>
     /// Shows a non-voiced system message or gameplay hint (always displayed regardless of subtitle setting).
     /// Normal ones wait their turn (at most 3 queued, oldest dropped); urgent ones replace immediately.
     /// </summary>
     public void ShowSystemMessage(string text, float seconds, bool urgent = false)
     {
-        if (urgent || _subtitleRoutine == null || !isActiveAndEnabled)
+        if (!isActiveAndEnabled) return;
+        if (urgent || _subtitleRoutine == null)
         {
             if (_subtitleRoutine != null) StopCoroutine(_subtitleRoutine);
             _queue.Clear();
@@ -71,10 +102,30 @@ public class HudMessages : MonoBehaviour
         _subtitleRoutine = StartCoroutine(SuppressHintsRoutine(seconds));
     }
 
+    private bool ShouldSuppressSubtitle()
+    {
+        if (Time.timeScale <= 0f) return true;
+        if (_input == null || _input.GameplayEnabled) return false;
+        if (_intro != null && _intro.IsPlaying) return false;
+        if (_input.HasLock("ending") || _input.HasLock("pause_menu") || _input.HasLock("interrogation")) return true;
+        // Allow urgent feedback (wrong code, missing photo piece, journal update) to remain visible over puzzle modals!
+        return !_urgentShowing;
+    }
+
+    private void LateUpdate()
+    {
+        bool visible = !ShouldSuppressSubtitle() && !string.IsNullOrEmpty(_activeSubtitleText);
+        if (_subtitle != null && _subtitle.gameObject.activeSelf != visible) _subtitle.gameObject.SetActive(visible);
+        if (_subtitleBackground != null && _subtitleBackground.activeSelf != visible) _subtitleBackground.SetActive(visible);
+    }
+
     private void SetSubtitleText(string value)
     {
-        if (_subtitle != null) _subtitle.text = value;
-        if (_subtitleBackground != null) _subtitleBackground.SetActive(!string.IsNullOrEmpty(value));
+        _activeSubtitleText = value ?? string.Empty;
+        if (_subtitle != null) _subtitle.text = _activeSubtitleText;
+        bool visible = !ShouldSuppressSubtitle() && !string.IsNullOrEmpty(_activeSubtitleText);
+        if (_subtitle != null) _subtitle.gameObject.SetActive(visible);
+        if (_subtitleBackground != null) _subtitleBackground.SetActive(visible);
     }
 
     private IEnumerator SuppressHintsRoutine(float seconds)

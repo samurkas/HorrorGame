@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Hinged door. Put this on the hinge pivot (door mesh + collider as children offset from the pivot).
-/// Can require a key item; all prompt texts are serialized so they can be swapped for localized ones.
+/// Supports key unlocking with persistent <see cref="GameFlags"/> state and localized HUD feedback.
 /// </summary>
 public class Door : MonoBehaviour, IInteractable
 {
@@ -24,16 +24,20 @@ public class Door : MonoBehaviour, IInteractable
     [SerializeField] private AudioClip _openClip;
     [SerializeField] private AudioClip _closeClip;
     [SerializeField] private AudioClip _lockedClip;
+    [SerializeField] private AudioClip _rattleClip;
 
     private Quaternion _closedRot;
     private bool _open;
-    private float _angle;           // current swing angle in degrees (0 = closed)
+    private float _angle;
     private float _angleVelocity;
+    private float _rattleUntil;
+    private HudMessages _hud;
+    private Inventory _inventory;
 
     public bool IsOpen => _open;
     public bool IsLocked => _locked;
+    public string UnlockFlag => "unlocked_" + gameObject.name;
 
-    /// <summary>Raised on every Interact attempt, before lock handling (used by the door-voice system).</summary>
     public event Action<Door> InteractAttempted;
 
     private void Awake()
@@ -41,7 +45,6 @@ public class Door : MonoBehaviour, IInteractable
         _closedRot = transform.localRotation;
         if (_audio == null)
         {
-            // Own 3D source so a door never depends on scene wiring to be audible.
             _audio = gameObject.AddComponent<AudioSource>();
             _audio.playOnAwake = false;
             _audio.spatialBlend = 1f;
@@ -52,20 +55,43 @@ public class Door : MonoBehaviour, IInteractable
         }
     }
 
-    public string GetPrompt() => _locked ? _lockedPrompt : (_open ? _closePrompt : _openPrompt);
+    private void Start()
+    {
+        _hud = FindAnyObjectByType<HudMessages>();
+        _inventory = FindAnyObjectByType<Inventory>();
+        if (_locked && GameFlags.Has(UnlockFlag))
+            _locked = false;
+    }
+
+    public string GetPrompt()
+    {
+        if (_locked)
+        {
+            if (_requiredKey != null && _inventory != null && _inventory.Has(_requiredKey))
+                return Loc.T("#ui.unlock_with") + " (" + Loc.T(_requiredKey.DisplayName) + ")";
+            return _lockedPrompt;
+        }
+        return _open ? _closePrompt : _openPrompt;
+    }
 
     public void Interact(PlayerInteractor interactor)
     {
         InteractAttempted?.Invoke(this);
         if (_locked)
         {
-            if (_requiredKey != null && interactor.Inventory != null && interactor.Inventory.Has(_requiredKey))
+            Inventory inv = interactor != null ? interactor.Inventory : _inventory;
+            if (_requiredKey != null && inv != null && inv.Has(_requiredKey))
             {
                 _locked = false;
+                GameFlags.Set(UnlockFlag);
+                if (_hud != null)
+                    _hud.ShowSystemMessage(Loc.T("#ui.door_unlocked") + " (" + Loc.T(_requiredKey.DisplayName) + ")", 3.5f, true);
             }
             else
             {
-                Play(_lockedClip);
+                Play(_lockedClip != null ? _lockedClip : ProceduralAudio.Knock(1, 0.2f));
+                if (_hud != null && _requiredKey != null)
+                    _hud.ShowSystemMessage(Loc.T("#ui.need_key_prefix") + " " + Loc.T(_requiredKey.DisplayName), 3.2f, true);
                 return;
             }
         }
@@ -81,14 +107,36 @@ public class Door : MonoBehaviour, IInteractable
         Play(_open ? _openClip : _closeClip);
     }
 
-    public void Unlock() => _locked = false;
+    public void Unlock()
+    {
+        _locked = false;
+        GameFlags.Set(UnlockFlag);
+    }
+
     public void Lock() => _locked = true;
+
+    /// <summary>Violently shudders a closed/locked door as if someone is trying the latch from outside.</summary>
+    public void Rattle(float duration = 1.25f)
+    {
+        if (_open) return;
+        _rattleUntil = Mathf.Max(_rattleUntil, Time.time + Mathf.Max(0.2f, duration));
+        Play(_rattleClip != null ? _rattleClip : _lockedClip);
+    }
 
     private void Update()
     {
-        // Eased swing: slow start (heavy old door), fast middle, soft settle (SmoothDamp instead of a constant turn rate).
+        if (!_open && Time.time < _rattleUntil)
+        {
+            float shake = Mathf.Sin(Time.time * 52f) * 2.2f + Mathf.Cos(Time.time * 37f) * 1.1f;
+            transform.localRotation = _closedRot * Quaternion.Euler(0f, shake, 0f);
+            return;
+        }
         float target = _open ? _openAngle : 0f;
-        if (Mathf.Approximately(_angle, target) && Mathf.Abs(_angleVelocity) < 0.01f) return;
+        if (Mathf.Approximately(_angle, target) && Mathf.Abs(_angleVelocity) < 0.01f)
+        {
+            transform.localRotation = _closedRot * Quaternion.Euler(0f, _angle, 0f);
+            return;
+        }
         _angle = Mathf.SmoothDamp(_angle, target, ref _angleVelocity, _open ? 0.38f : 0.3f, _speed * 2f);
         if (Mathf.Abs(_angle - target) < 0.05f && Mathf.Abs(_angleVelocity) < 0.5f) { _angle = target; _angleVelocity = 0f; }
         transform.localRotation = _closedRot * Quaternion.Euler(0f, _angle, 0f);

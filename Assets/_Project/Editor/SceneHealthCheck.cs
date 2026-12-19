@@ -20,6 +20,10 @@ public static class SceneHealthCheck
     [MenuItem("Zemheri/Tools/Scene Health Check")]
     public static void Run()
     {
+        var active = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        if (string.IsNullOrEmpty(active.path) || !active.path.EndsWith("House_Blockout.unity", StringComparison.OrdinalIgnoreCase))
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/House_Blockout.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+
         List<string> problems = new List<string>();
 
         CheckSingletonsAndSceneObjects(problems);
@@ -38,9 +42,10 @@ public static class SceneHealthCheck
     {
         Type[] singletons =
         {
-            typeof(PhoneSystem), typeof(TensionDirector), typeof(OutdoorStalker), typeof(NightManager), typeof(ScareDirector),
+            typeof(PhoneSystem), typeof(TensionDirector), typeof(OutdoorStalker), typeof(BehindYouDirector), typeof(NightManager), typeof(ScareDirector),
             typeof(DoorVoiceSystem), typeof(ColdSystem), typeof(Stove), typeof(HudMessages), typeof(PlayerInputReader),
             typeof(AmbientAudio), typeof(EndingController), typeof(InterrogationSystem), typeof(PauseMenu),
+            typeof(HouseMutationDirector), typeof(SanityHallucinationDirector), typeof(Flashback1985Director),
         };
         foreach (Type t in singletons)
         {
@@ -48,7 +53,7 @@ public static class SceneHealthCheck
             if (n != 1) problems.Add(t.Name + " count = " + n + " (expected 1)");
         }
 
-        foreach (string figure in new[] { "Figure_Window", "Figure_Door", "Figure_Behind", "Figure_Stalker" })
+        foreach (string figure in new[] { "Figure_Window", "Figure_Door", "Figure_Behind", "Figure_Peeker", "Figure_Stalker" })
         {
             int n = 0;
             foreach (Transform tr in Resources.FindObjectsOfTypeAll<Transform>())
@@ -177,8 +182,17 @@ public static class SceneHealthCheck
         {
             "answered_door_any", "answered_door_n1", "answered_door_n3", "answered_door_n7", "answered_door_n11",
             "silent_door_n1", "silent_door_n3", "silent_door_n7", "silent_door_n11",
-            "answered_fake_call", "mystery_mastered", "sealed_truth_found", "all_cards_collected", "intro_seen"
+            "answered_fake_call", "mystery_mastered", "sealed_truth_found", "all_cards_collected", "intro_seen", "finale_ready"
         };
+
+        foreach (Door d in UnityEngine.Object.FindObjectsByType<Door>(FindObjectsInactive.Include))
+            flags.Add(d.UnlockFlag);
+
+        foreach (BarricadeInteractable bar in UnityEngine.Object.FindObjectsByType<BarricadeInteractable>(FindObjectsInactive.Include))
+        {
+            string f = new SerializedObject(bar).FindProperty("_clearedFlag").stringValue;
+            if (!string.IsNullOrEmpty(f)) flags.Add(f);
+        }
 
         foreach (NoteInteractable ni in UnityEngine.Object.FindObjectsByType<NoteInteractable>(FindObjectsInactive.Include))
         {
@@ -200,6 +214,31 @@ public static class SceneHealthCheck
             string f = new SerializedObject(cl).FindProperty("_solvedFlag").stringValue;
             if (!string.IsNullOrEmpty(f)) flags.Add(f);
         }
+
+        foreach (ClockDialUI cd in UnityEngine.Object.FindObjectsByType<ClockDialUI>(FindObjectsInactive.Include))
+        {
+            string f = new SerializedObject(cd).FindProperty("_solvedFlag").stringValue;
+            if (!string.IsNullOrEmpty(f)) flags.Add(f);
+        }
+
+        if (UnityEngine.Object.FindAnyObjectByType<WellInteractable>(FindObjectsInactive.Include) != null)
+            flags.Add("inspected_well_shaft");
+
+        if (UnityEngine.Object.FindAnyObjectByType<PhotoBoardUI>(FindObjectsInactive.Include) != null)
+        {
+            flags.Add("photo_complete");
+            flags.Add("clue_from");
+        }
+
+        if (UnityEngine.Object.FindAnyObjectByType<LadderInteractable>(FindObjectsInactive.Include) != null)
+            flags.Add("entered_attic");
+
+        if (UnityEngine.Object.FindAnyObjectByType<Flashback1985Director>(FindObjectsInactive.Include) != null)
+            flags.Add("flashback_1985_seen");
+
+        Stove stove = UnityEngine.Object.FindAnyObjectByType<Stove>(FindObjectsInactive.Include);
+        if (stove != null && new SerializedObject(stove).FindProperty("_seventhCombItem")?.objectReferenceValue != null)
+            flags.Add("seventh_seal_broken");
 
         foreach (CassettePlayer cp in UnityEngine.Object.FindObjectsByType<CassettePlayer>(FindObjectsInactive.Include))
         {
@@ -372,6 +411,12 @@ public static class SceneHealthCheck
                 SerializedProperty hintProp = e.FindPropertyRelative("HintKey");
                 if (hintProp != null) Verify(hintProp.stringValue, "CaseJournalUI[" + i + "].HintKey");
             }
+        }
+
+        foreach (CodeLock cl in UnityEngine.Object.FindObjectsByType<CodeLock>(FindObjectsInactive.Include))
+        {
+            Verify(cl.TitleKey, cl.name + ".TitleKey");
+            Verify(cl.HintKey, cl.name + ".HintKey");
         }
 
         foreach (LocText lt in UnityEngine.Object.FindObjectsByType<LocText>(FindObjectsInactive.Include))

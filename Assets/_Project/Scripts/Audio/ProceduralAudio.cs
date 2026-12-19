@@ -12,7 +12,10 @@ public enum ProceduralSound
     Thump,
     Scratch,
     Creak,
-    BabyCry
+    BabyCry,
+    CloseBreath,
+    Whisper,
+    HorrorSting
 }
 
 /// <summary>
@@ -27,7 +30,12 @@ public static class ProceduralAudio
     private static readonly Dictionary<string, AudioClip> Cache = new Dictionary<string, AudioClip>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetDomain() => Cache.Clear();
+    private static void ResetDomain()
+    {
+        foreach (AudioClip c in Cache.Values)
+            if (c != null) Object.Destroy(c);
+        Cache.Clear();
+    }
 
     private static AudioClip GetCached(string key, System.Func<AudioClip> factory)
     {
@@ -46,6 +54,9 @@ public static class ProceduralAudio
             case ProceduralSound.Scratch: return Scratch();
             case ProceduralSound.Creak: return Creak();
             case ProceduralSound.BabyCry: return BabyCry();
+            case ProceduralSound.CloseBreath: return CloseBreath();
+            case ProceduralSound.Whisper: return Whisper();
+            case ProceduralSound.HorrorSting: return HorrorSting();
             default: return null;
         }
     }
@@ -142,19 +153,25 @@ public static class ProceduralAudio
         System.Random rng = new System.Random(seed * 31 + (int)surface);
         if (surface == FootstepSurface.Snow)
         {
-            float lp = 0f, prev = 0f;
+            // Non-periodic dry snow compression crunch (heel press + toe squeak, zero robotic AM sine!)
+            float lp1 = 0f, lp2 = 0f, prev = 0f;
+            float turb = 0.5f;
             for (int i = 0; i < d.Length; i++)
             {
                 float t = (float)i / Rate;
+                float u = Mathf.Clamp01(t / dur);
                 float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
-                // Band-passed granular crunch characteristic of boot on dry winter snow.
-                lp += (noise - lp) * 0.38f;
-                float hp = lp - prev;
-                prev = lp;
-                float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / dur));
-                float grain = 0.6f + 0.4f * Mathf.Abs(Mathf.Sin(2f * Mathf.PI * 28f * t + seed));
-                float sub = Mathf.Sin(2f * Mathf.PI * 48f * t) * Mathf.Exp(-t * 24f) * 0.25f;
-                d[i] = (hp * 1.4f * grain * env + sub) * 0.85f;
+                // Smooth random grain modulation instead of periodic 28Hz sine
+                turb += ((float)rng.NextDouble() - turb) * 0.015f;
+                lp1 += (noise - lp1) * 0.22f;
+                lp2 += (lp1 - lp2) * 0.06f;
+                float bp = lp1 - lp2;
+                float hi = (lp1 - prev) * 0.45f;
+                prev = lp1;
+                float heel = Mathf.Exp(-Mathf.Pow((u - 0.22f) / 0.16f, 2f));
+                float toe = Mathf.Exp(-Mathf.Pow((u - 0.62f) / 0.22f, 2f)) * 0.72f;
+                float env = (heel + toe) * (1f - u * 0.35f);
+                d[i] = ((bp * 1.1f + hi * 0.35f) * (0.55f + turb * 0.9f) * env) * 0.85f;
             }
             return Make("proc_step_Snow" + seed, d);
         }
@@ -174,6 +191,26 @@ public static class ProceduralAudio
             d[i] = (thud * 0.7f + tex) * 0.8f;
         }
         return Make("proc_step_" + surface + seed, d);
+    });
+
+    /// <summary>Short crisp paper rustle when picking up or opening a note.</summary>
+    public static AudioClip PaperTurn() => GetCached("paper_turn", () =>
+    {
+        float seconds = 0.16f;
+        float[] d = new float[(int)(seconds * Rate)];
+        System.Random rng = new System.Random(37);
+        float lp = 0f, prev = 0f;
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = (float)i / Rate;
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            lp += 0.28f * (noise - lp);
+            float bp = lp - prev;
+            prev = lp;
+            float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / seconds)) * Mathf.Exp(-t * 9f);
+            d[i] = bp * env * 1.4f;
+        }
+        return Make("proc_paper_turn", d);
     });
 
     /// <summary>Slow scratching (nails or a comb dragged over wood).</summary>
@@ -294,6 +331,118 @@ public static class ProceduralAudio
             d[i] = (lub + dub) * 0.9f;
         }
         return Make("proc_heartbeat", d);
+    });
+
+    /// <summary>Crisp mechanical brass toggle click for the retro flashlight.</summary>
+    public static AudioClip SwitchClick() => GetCached("switch_click", () =>
+    {
+        int n = (int)(0.075f * Rate);
+        float[] d = new float[n];
+        System.Random rng = new System.Random(101);
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Rate;
+            float snap1 = ((float)(rng.NextDouble() * 2.0 - 1.0) * 0.65f + Mathf.Sin(2f * Mathf.PI * 2200f * t) * 0.35f) * Mathf.Exp(-t * 190f);
+            float t2 = t - 0.018f;
+            float snap2 = t2 > 0f ? ((float)(rng.NextDouble() * 2.0 - 1.0) * 0.5f + Mathf.Sin(2f * Mathf.PI * 1650f * t2) * 0.5f) * Mathf.Exp(-t2 * 150f) : 0f;
+            d[i] = (snap1 + snap2 * 0.85f) * 0.75f;
+        }
+        return Make("proc_switch_click", d);
+    });
+
+    /// <summary>Slow, organic freezing breath right behind the player's neck (2.2 s, zero sine buzz).</summary>
+    public static AudioClip CloseBreath() => GetCached("close_breath", () =>
+    {
+        float seconds = 2.2f;
+        int n = (int)(seconds * Rate);
+        float[] d = new float[n];
+        System.Random rng = new System.Random(41);
+        float lp1 = 0f, lp2 = 0f, lp3 = 0f, turb = 0.5f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Rate;
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            turb += ((float)rng.NextDouble() - turb) * 0.004f;
+            float inh = t < 0.72f ? Mathf.Pow(Mathf.Sin(Mathf.PI * t / 0.72f), 1.3f) * 0.42f : 0f;
+            float exh = (t >= 0.84f && t <= 2.12f) ? Mathf.Sin(Mathf.PI * (t - 0.84f) / 1.28f) * Mathf.Exp(-(t - 0.84f) * 0.55f) : 0f;
+            float env = inh + exh;
+            float cHi = t < 0.8f ? 0.16f : 0.10f;
+            float cLo = t < 0.8f ? 0.035f : 0.022f;
+            lp1 += cHi * (noise - lp1);
+            lp2 += cHi * (lp1 - lp2);
+            lp3 += cLo * (lp2 - lp3);
+            float bp = lp2 - lp3;
+            d[i] = bp * (0.65f + turb * 0.75f) * env * 4.5f;
+        }
+        return Make("proc_close_breath", d);
+    });
+
+    /// <summary>Eerie breathy wind-whisper murmuring in the dark (2.5 s, zero ring-mod artifacts).</summary>
+    public static AudioClip Whisper() => GetCached("whisper", () =>
+    {
+        float seconds = 2.5f;
+        int n = (int)(seconds * Rate);
+        float[] d = new float[n];
+        System.Random rng = new System.Random(63);
+        float lp1 = 0f, lp2 = 0f, turb = 0.5f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Rate;
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            turb += ((float)rng.NextDouble() - turb) * 0.005f;
+            float s1 = (t > 0.15f && t < 1.05f) ? Mathf.Sin(Mathf.PI * (t - 0.15f) / 0.90f) : 0f;
+            float s2 = (t > 1.25f && t < 2.30f) ? Mathf.Sin(Mathf.PI * (t - 1.25f) / 1.05f) * 0.85f : 0f;
+            float env = s1 + s2;
+            lp1 += 0.20f * (noise - lp1);
+            lp2 += 0.055f * (lp1 - lp2);
+            d[i] = (lp1 - lp2) * (0.65f + turb * 0.75f) * env * 2.8f;
+        }
+        return Make("proc_whisper", d);
+    });
+
+    /// <summary>Deep folk-horror sub-impact + breathy dark timber groan (1.9 s, no cheesy synth chord).</summary>
+    public static AudioClip HorrorSting() => GetCached("horror_sting", () =>
+    {
+        float seconds = 1.9f;
+        int n = (int)(seconds * Rate);
+        float[] d = new float[n];
+        System.Random rng = new System.Random(89);
+        float lp1 = 0f, lp2 = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Rate;
+            float sub = Mathf.Sin(2f * Mathf.PI * (44f - 14f * Mathf.Min(t, 1f)) * t) * Mathf.Exp(-t * 2.6f);
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            lp1 += 0.035f * (noise - lp1);
+            lp2 += 0.14f * (noise - lp2);
+            float body = lp1 * Mathf.Exp(-t * 3.8f) * 3.6f;
+            float rush = (lp2 - lp1) * Mathf.Exp(-t * 2.2f) * 1.4f;
+            d[i] = (sub * 0.85f + body + rush) * 0.85f;
+        }
+        return Make("proc_horror_sting", d);
+    });
+
+    /// <summary>Seamless dark sub-bass infrasound & haunted house dread drone loop (14 s).</summary>
+    public static AudioClip DreadDrone(float seconds = 14f) => GetCached("dread_drone_" + Mathf.RoundToInt(seconds), () =>
+    {
+        int n = (int)(seconds * Rate);
+        float[] d = new float[n];
+        System.Random rng = new System.Random(137);
+        float lp = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Rate;
+            // Integer cycles per loop duration so loop seam is completely phase-aligned
+            float base1 = Mathf.Sin(2f * Mathf.PI * (Mathf.Round(38f * seconds) / seconds) * t);
+            float base2 = Mathf.Sin(2f * Mathf.PI * (Mathf.Round(41f * seconds) / seconds) * t + 0.7f);
+            float fifth = Mathf.Sin(2f * Mathf.PI * (Mathf.Round(55f * seconds) / seconds) * t + 1.4f);
+            float swell = 0.65f + 0.35f * Mathf.Sin(2f * Mathf.PI * 2f * t / seconds);
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            lp += 0.0045f * (noise - lp);
+            d[i] = ((base1 * 0.52f + base2 * 0.36f + fifth * 0.16f) * swell + lp * 2.4f) * 0.65f;
+        }
+        CrossfadeLoop(d, (int)(0.8f * Rate));
+        return Make("proc_dread_drone", d);
     });
 
     private static void CrossfadeLoop(float[] d, int fade)

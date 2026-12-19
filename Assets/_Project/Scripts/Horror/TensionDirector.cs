@@ -26,13 +26,13 @@ public class TensionDirector : MonoBehaviour
 
     [Header("Pacing")]
     [Tooltip("Typical calm seconds before an ambient event at medium tension and pace 1.")]
-    [SerializeField] private float _baseInterval = 40f;
-    [SerializeField] private float _peakSeconds = 6f;
-    [SerializeField] private float _relaxSeconds = 25f;
-    [SerializeField] private float _frightDecayPerSecond = 0.035f;
+    [SerializeField] private float _baseInterval = 18f;
+    [SerializeField] private float _peakSeconds = 4.5f;
+    [SerializeField] private float _relaxSeconds = 9.5f;
+    [SerializeField] private float _frightDecayPerSecond = 0.032f;
 
     [Header("Heartbeat")]
-    [SerializeField] private float _heartbeatStart = 0.4f;
+    [SerializeField] private float _heartbeatStart = 0.35f;
     [Tooltip("Optional real heartbeat SFX; falls back to cached procedural heartbeat.")]
     [SerializeField] private AudioClip _heartbeatClip;
 
@@ -52,7 +52,9 @@ public class TensionDirector : MonoBehaviour
     private float _nextAt;
     private float _heartTimer;
     private ChromaticAberration _chromatic;
-    private float _baseChromatic = 0.02f;
+    private float _baseChromatic = 0.03f;
+    private BehindYouDirector _behindDirector;
+    private HouseMutationDirector _houseMutation;
 
     /// <summary>0 (relaxed) .. 1 (terrified).</summary>
     public float Tension => _tension;
@@ -69,6 +71,12 @@ public class TensionDirector : MonoBehaviour
         AudioRouting.Route(_heart, AudioRouting.Bus.Sfx);
         _heartClip = _heartbeatClip != null ? _heartbeatClip : ProceduralAudio.Heartbeat();
         CachePostFx();
+    }
+
+    private void Start()
+    {
+        _behindDirector = FindAnyObjectByType<BehindYouDirector>();
+        _houseMutation = FindAnyObjectByType<HouseMutationDirector>();
     }
 
     private void CachePostFx()
@@ -110,9 +118,19 @@ public class TensionDirector : MonoBehaviour
         if (night == null) return;
         if (_pool == null) { _pool = night.AmbientPool; ScheduleNext(); }
 
+        if (InterrogationSystem.IsDawnPlaying)
+        {
+            _fright = Mathf.MoveTowards(_fright, 0f, _frightDecayPerSecond * 4f * Time.deltaTime);
+            _tension = Mathf.MoveTowards(_tension, 0f, 0.5f * Time.deltaTime);
+            if (_chromatic != null) _chromatic.intensity.value = Mathf.Lerp(_chromatic.intensity.value, _baseChromatic, 2f * Time.deltaTime);
+            if (_hands != null) _hands.TensionTremble = 0f;
+            return;
+        }
+        if (!NightEvents.IsRunning) return;
+
         UpdateTension();
         UpdateHeartbeat();
-        if (!_input.GameplayEnabled) return;   // title cards, notes and the ending pause the pacing
+        if (_input != null && !_input.GameplayEnabled) return;   // title cards, notes and the ending pause the pacing
 
         _fright = Mathf.MoveTowards(_fright, 0f, _frightDecayPerSecond * Time.deltaTime);
         _phaseTimer += Time.deltaTime;
@@ -136,6 +154,9 @@ public class TensionDirector : MonoBehaviour
     {
         if (_doorVoice != null && _doorVoice.EncounterActive) return false;
         if (_phone != null && _phone.Busy) return false;
+        if (_behindDirector != null && _behindDirector.EncounterActive) return false;
+        if (_houseMutation != null && _houseMutation.IsHunting) return false;
+        if (Flashback1985Director.IsRunning || HideSpot.IsPlayerHidden) return false;
         return true;
     }
 
@@ -150,19 +171,28 @@ public class TensionDirector : MonoBehaviour
 
     private float ConsequenceTensionFloor()
     {
-        float floor = 0f;
-        if (GameFlags.Has("answered_door_any")) floor += 0.07f;
-        if (GameFlags.Has("answered_fake_call")) floor += 0.08f;
-        if (GameFlags.Has("missed_Call_N01_Mother") || GameFlags.Has("missed_Call_N03_Muhtar")) floor += 0.05f;
+        float actFloor = NightEvents.CurrentAct switch
+        {
+            1 => 0.16f,
+            2 => 0.28f,
+            3 => 0.44f,
+            4 => 0.62f,
+            _ => 0.80f
+        };
+        float floor = actFloor;
+        if (GameFlags.Has("answered_door_any")) floor += 0.10f;
+        if (GameFlags.Has("answered_fake_call")) floor += 0.10f;
+        if (GameFlags.Has("missed_N01_MOTHER") || GameFlags.Has("missed_N03_MUHTAR")) floor += 0.05f;
         return floor;
     }
 
     private void ScheduleNext()
     {
         NightData night = NightEvents.CurrentNight;
-        float basePace = night != null ? night.TensionPace : 1f;
-        float pace = Mathf.Max(0.05f, basePace > 0f ? basePace + ConsequencePaceBonus() : 0f);
-        _nextAt = _baseInterval / pace * Mathf.Lerp(0.6f, 1.2f, _tension) * Random.Range(0.75f, 1.25f);
+        float actPace = 0.85f + (NightEvents.CurrentAct - 1) * 0.22f;
+        float basePace = night != null && night.TensionPace > 0f ? Mathf.Max(night.TensionPace, actPace) : actPace;
+        float pace = Mathf.Max(0.2f, basePace + ConsequencePaceBonus());
+        _nextAt = _baseInterval / pace * Mathf.Lerp(0.65f, 1.15f, _tension) * Random.Range(0.75f, 1.2f);
         _calm = 0f;
     }
 
@@ -213,8 +243,8 @@ public class TensionDirector : MonoBehaviour
         if (_hands != null) _hands.TensionTremble = Mathf.Max(0f, _tension - 0.55f) * 0.35f;
         if (_chromatic != null)
         {
-            float spike = Mathf.Clamp01(Mathf.Max(_fright * 0.85f, Mathf.InverseLerp(0.65f, 1f, _tension)));
-            _chromatic.intensity.value = Mathf.Lerp(_baseChromatic, 0.32f, spike);
+            float spike = Mathf.Clamp01(Mathf.Max(_fright * 0.90f, Mathf.InverseLerp(0.60f, 1f, _tension)));
+            _chromatic.intensity.value = Mathf.Lerp(_baseChromatic, 0.38f, spike);
         }
     }
 

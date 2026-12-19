@@ -5,10 +5,10 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Full PC-standard settings menu (Audio buses, Brightness, FOV, Look sensitivity, Invert-Y,
-/// Reduced Motion accessibility, Text & Voice language, Display mode, Resolution, VSync/FPS, Quality).
-/// Works with existing scene wiring by dynamically building any missing rows inside a scrollable column
-/// styled after the existing controls so no .unity scene edits are required.
+/// Unified, single-column scrollable PC settings menu (Audio, Sensitivity, Brightness, FOV, Language,
+/// Subtitles, Accessibility, Display Mode, Resolution, VSync/FPS, Quality).
+/// Replaces legacy scattered static controls with a single framed ScrollRect + visible Scrollbar so
+/// labels, sliders, and buttons NEVER overlap on any resolution or aspect ratio.
 /// </summary>
 public class SettingsPanel : MonoBehaviour
 {
@@ -19,43 +19,29 @@ public class SettingsPanel : MonoBehaviour
     [SerializeField] private Button _voiceMode;
     [SerializeField] private TMP_Text _voiceModeLabel;
     [SerializeField] private Button _back;
-    [SerializeField] private PlayerInputReader _input;   // optional: only in the game scene
+    [SerializeField] private PlayerInputReader _input;
 
     public event Action Closed;
 
     private readonly List<Action> _refreshActions = new List<Action>();
     private readonly List<Resolution> _resolutions = new List<Resolution>();
     private int _resIndex;
-    private bool _extrasBuilt;
+    private bool _built;
+    private ScrollRect _scrollRect;
 
     private static readonly int[] FpsOptions = { 0, 60, 120, 144 };
 
     private void Awake()
     {
         BuildResolutionList();
-
-        if (_volume != null)
-        {
-            StyleSlider(_volume);
-            _volume.onValueChanged.AddListener(v => GameSettings.Volume = v);
-        }
-        if (_sensitivity != null)
-        {
-            StyleSlider(_sensitivity);
-            _sensitivity.onValueChanged.AddListener(v => { GameSettings.Sensitivity = v; if (_input != null) _input.ReloadSettings(); });
-        }
-        if (_language != null) _language.onClick.AddListener(ToggleLanguage);
-        if (_voiceMode != null) _voiceMode.gameObject.SetActive(false);
         if (_back != null) _back.onClick.AddListener(Close);
-
-        BuildExtendedControlsIfNeeded();
+        BuildUnifiedScrollLayout();
     }
 
     private void OnEnable()
     {
-        if (_volume != null) _volume.SetValueWithoutNotify(GameSettings.Volume);
-        if (_sensitivity != null) _sensitivity.SetValueWithoutNotify(GameSettings.Sensitivity);
         RefreshAllLabels();
+        if (_scrollRect != null) _scrollRect.verticalNormalizedPosition = 1f;
     }
 
     private void ToggleLanguage()
@@ -64,22 +50,8 @@ public class SettingsPanel : MonoBehaviour
         RefreshAllLabels();
     }
 
-    private void ToggleVoiceMode()
-    {
-        GameSettings.VoiceMode = GameSettings.VoiceMode == LocalizedAudio.AuthenticTurkish
-            ? LocalizedAudio.MatchTextLanguage
-            : LocalizedAudio.AuthenticTurkish;
-        RefreshAllLabels();
-    }
-
     private void RefreshAllLabels()
     {
-        if (_languageLabel != null) _languageLabel.text = Loc.T("#settings.language_name");
-        if (_voiceModeLabel != null)
-        {
-            bool authenticTr = GameSettings.VoiceMode == LocalizedAudio.AuthenticTurkish;
-            _voiceModeLabel.text = Loc.T(authenticTr ? "#settings.voice_tr_sub" : "#settings.voice_match");
-        }
         for (int i = 0; i < _refreshActions.Count; i++) _refreshActions[i]?.Invoke();
     }
 
@@ -113,27 +85,65 @@ public class SettingsPanel : MonoBehaviour
         }
     }
 
-    // Dynamically adds PC settings rows to a compact right-side scrollable column when not manually wired in the scene.
-    private void BuildExtendedControlsIfNeeded()
+    private void BuildUnifiedScrollLayout()
     {
-        if (_extrasBuilt || _volume == null || _language == null) return;
-        _extrasBuilt = true;
+        if (_built || _volume == null || _language == null) return;
+        _built = true;
 
         TMP_FontAsset font = _languageLabel != null ? _languageLabel.font : null;
 
-        GameObject scrollGo = new GameObject("ExtendedSettingsScroll", typeof(RectTransform), typeof(Image), typeof(Mask), typeof(ScrollRect));
-        scrollGo.transform.SetParent(transform, false);
-        RectTransform scrollRt = scrollGo.GetComponent<RectTransform>();
-        scrollRt.anchorMin = new Vector2(0.56f, 0.16f);
-        scrollRt.anchorMax = new Vector2(0.95f, 0.84f);
-        scrollRt.offsetMin = Vector2.zero;
-        scrollRt.offsetMax = Vector2.zero;
-        Image scrollBg = scrollGo.GetComponent<Image>();
-        scrollBg.color = new Color(0.05f, 0.05f, 0.06f, 0.72f);
-        scrollGo.GetComponent<Mask>().showMaskGraphic = true;
+        // Position Title cleanly at top and Back button cleanly at bottom
+        Transform titleTr = transform.Find("Title");
+        if (titleTr != null)
+        {
+            RectTransform trt = titleTr.GetComponent<RectTransform>();
+            trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 1f);
+            trt.pivot = new Vector2(0.5f, 1f);
+            trt.anchoredPosition = new Vector2(0f, -34f);
+            trt.sizeDelta = new Vector2(960f, 76f);
+            TMP_Text tt = titleTr.GetComponent<TMP_Text>();
+            if (tt != null) { tt.fontSize = 54f; tt.enableAutoSizing = true; tt.fontSizeMin = 32f; tt.fontSizeMax = 56f; }
+        }
 
+        if (_back != null)
+        {
+            RectTransform brt = _back.GetComponent<RectTransform>();
+            brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0f);
+            brt.pivot = new Vector2(0.5f, 0f);
+            brt.anchoredPosition = new Vector2(0f, 36f);
+            brt.sizeDelta = new Vector2(300f, 64f);
+        }
+
+        // Remove any stale ExtendedSettingsScroll if present
+        Transform oldScroll = transform.Find("ExtendedSettingsScroll");
+        if (oldScroll != null) Destroy(oldScroll.gameObject);
+
+        // Centered framed card holding ALL settings in one crisp scrollable column
+        GameObject frameGo = new GameObject("SettingsCard", typeof(RectTransform), typeof(Image), typeof(Outline));
+        frameGo.transform.SetParent(transform, false);
+        RectTransform frt = frameGo.GetComponent<RectTransform>();
+        frt.anchorMin = new Vector2(0.18f, 0.13f);
+        frt.anchorMax = new Vector2(0.82f, 0.85f);
+        frt.offsetMin = Vector2.zero;
+        frt.offsetMax = Vector2.zero;
+        frameGo.GetComponent<Image>().color = new Color(0.055f, 0.052f, 0.058f, 0.92f);
+        Outline frameOut = frameGo.GetComponent<Outline>();
+        frameOut.effectColor = new Color(0.45f, 0.35f, 0.24f, 0.55f);
+        frameOut.effectDistance = new Vector2(1.5f, -1.5f);
+
+        // Viewport with RectMask2D (clean clipping, zero stencil artifacts)
+        GameObject viewportGo = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D), typeof(Image));
+        viewportGo.transform.SetParent(frameGo.transform, false);
+        RectTransform vrt = viewportGo.GetComponent<RectTransform>();
+        vrt.anchorMin = Vector2.zero;
+        vrt.anchorMax = Vector2.one;
+        vrt.offsetMin = new Vector2(16f, 14f);
+        vrt.offsetMax = new Vector2(-34f, -14f);
+        viewportGo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.01f); // ensures scroll wheel hit-testing
+
+        // Content container with VerticalLayoutGroup + ContentSizeFitter
         GameObject contentGo = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
-        contentGo.transform.SetParent(scrollGo.transform, false);
+        contentGo.transform.SetParent(viewportGo.transform, false);
         RectTransform contentRt = contentGo.GetComponent<RectTransform>();
         contentRt.anchorMin = new Vector2(0f, 1f);
         contentRt.anchorMax = new Vector2(1f, 1f);
@@ -142,8 +152,8 @@ public class SettingsPanel : MonoBehaviour
         contentRt.offsetMax = Vector2.zero;
 
         VerticalLayoutGroup vlg = contentGo.GetComponent<VerticalLayoutGroup>();
-        vlg.padding = new RectOffset(18, 18, 16, 16);
-        vlg.spacing = 12f;
+        vlg.padding = new RectOffset(20, 20, 12, 16);
+        vlg.spacing = 14f;
         vlg.childControlWidth = true;
         vlg.childControlHeight = false;
         vlg.childForceExpandWidth = true;
@@ -152,60 +162,100 @@ public class SettingsPanel : MonoBehaviour
         ContentSizeFitter fitter = contentGo.GetComponent<ContentSizeFitter>();
         fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        ScrollRect sr = scrollGo.GetComponent<ScrollRect>();
-        sr.content = contentRt;
-        sr.horizontal = false;
-        sr.vertical = true;
-        sr.scrollSensitivity = 28f;
+        // Visible slim vertical scrollbar on the right edge
+        Scrollbar sb = BuildScrollbar(frameGo.transform);
 
-        // Audio bus sliders
+        _scrollRect = frameGo.AddComponent<ScrollRect>();
+        _scrollRect.viewport = vrt;
+        _scrollRect.content = contentRt;
+        _scrollRect.verticalScrollbar = sb;
+        _scrollRect.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+        _scrollRect.horizontal = false;
+        _scrollRect.vertical = true;
+        _scrollRect.movementType = ScrollRect.MovementType.Clamped;
+        _scrollRect.scrollSensitivity = 36f;
+
+        // Populate ALL rows cleanly in one unified list (using _volume and _language as templates)
+        AddSliderRow(contentRt, font, "#settings.volume", 0f, 1f, () => GameSettings.Volume, v => GameSettings.Volume = v, v => Mathf.RoundToInt(v * 100f) + "%");
         AddSliderRow(contentRt, font, "#settings.sfx_volume", 0f, 1f, () => GameSettings.SfxVolume, v => GameSettings.SfxVolume = v, v => Mathf.RoundToInt(v * 100f) + "%");
         AddSliderRow(contentRt, font, "#settings.voice_volume", 0f, 1f, () => GameSettings.VoiceVolume, v => GameSettings.VoiceVolume = v, v => Mathf.RoundToInt(v * 100f) + "%");
         AddSliderRow(contentRt, font, "#settings.ambience_volume", 0f, 1f, () => GameSettings.AmbienceVolume, v => GameSettings.AmbienceVolume = v, v => Mathf.RoundToInt(v * 100f) + "%");
 
-        // Visual & camera sliders
+        AddSliderRow(contentRt, font, "#settings.sensitivity", 0.3f, 2.0f, () => GameSettings.Sensitivity,
+            v => { GameSettings.Sensitivity = v; if (_input != null) _input.ReloadSettings(); },
+            v => Mathf.RoundToInt(v * 100f) + "%");
         AddSliderRow(contentRt, font, "#settings.brightness", -0.8f, 1.4f, () => GameSettings.Brightness, v => GameSettings.Brightness = v, v => (v >= 0f ? "+" : "") + v.ToString("0.0") + " EV");
         AddSliderRow(contentRt, font, "#settings.fov", 60f, 95f, () => GameSettings.FieldOfView, v => GameSettings.FieldOfView = v, v => Mathf.RoundToInt(v) + "\u00B0");
 
-        // Subtitles (Turkish: OFF by default, toggleable; English: always ON and locked)
-        AddToggleRow(contentRt, font, "#settings.subtitles",
-            FormatSubtitlesLabel,
-            ToggleSubtitles,
-            () => !LocalizedAudio.RequiresSubtitlesForTranslation);
-
-        // Accessibility & Controls
+        AddToggleRow(contentRt, font, "#settings.language", () => Loc.T("#settings.language_name"), ToggleLanguage);
+        AddToggleRow(contentRt, font, "#settings.subtitles", FormatSubtitlesLabel, ToggleSubtitles, () => !LocalizedAudio.RequiresSubtitlesForTranslation);
         AddToggleRow(contentRt, font, "#settings.invert_y",
             () => Loc.T(GameSettings.InvertY ? "#settings.on" : "#settings.off"),
             () => { GameSettings.InvertY = !GameSettings.InvertY; if (_input != null) _input.ReloadSettings(); RefreshAllLabels(); });
-
         AddToggleRow(contentRt, font, "#settings.reduced_motion",
             () => Loc.T(GameSettings.ReducedMotion ? "#settings.on" : "#settings.off"),
             () => { GameSettings.ReducedMotion = !GameSettings.ReducedMotion; RefreshAllLabels(); });
 
-        // Display & Performance (desktop)
         if (!Application.isMobilePlatform)
         {
-            AddToggleRow(contentRt, font, "#settings.display_mode",
-                FormatDisplayMode,
-                CycleDisplayMode);
-
-            AddToggleRow(contentRt, font, "#settings.resolution",
-                () => _resolutions[_resIndex].width + " x " + _resolutions[_resIndex].height,
-                CycleResolution);
+            AddToggleRow(contentRt, font, "#settings.display_mode", FormatDisplayMode, CycleDisplayMode);
+            AddToggleRow(contentRt, font, "#settings.resolution", () => _resolutions[_resIndex].width + " x " + _resolutions[_resIndex].height, CycleResolution);
         }
 
-        AddToggleRow(contentRt, font, "#settings.vsync",
-            FormatVSyncAndFps,
-            CycleVSyncAndFps);
+        AddToggleRow(contentRt, font, "#settings.vsync", FormatVSyncAndFps, CycleVSyncAndFps);
+        AddToggleRow(contentRt, font, "#settings.quality", FormatQualityLabel, () =>
+        {
+            int count = Mathf.Max(1, QualitySettings.names.Length);
+            GameSettings.QualityLevel = (GameSettings.QualityLevel + 1) % count;
+            RefreshAllLabels();
+        });
 
-        AddToggleRow(contentRt, font, "#settings.quality",
-            FormatQualityLabel,
-            () =>
-            {
-                int count = Mathf.Max(1, QualitySettings.names.Length);
-                GameSettings.QualityLevel = (GameSettings.QualityLevel + 1) % count;
-                RefreshAllLabels();
-            });
+        // Hide legacy static controls so NOTHING overlaps behind or in front of SettingsCard
+        HideChild("VolumeLabel");
+        HideChild("SensLabel");
+        HideChild("LangLabel");
+        if (_volume != null) _volume.gameObject.SetActive(false);
+        if (_sensitivity != null) _sensitivity.gameObject.SetActive(false);
+        if (_language != null) _language.gameObject.SetActive(false);
+        if (_voiceMode != null) _voiceMode.gameObject.SetActive(false);
+    }
+
+    private void HideChild(string childName)
+    {
+        Transform t = transform.Find(childName);
+        if (t != null) t.gameObject.SetActive(false);
+    }
+
+    private static Scrollbar BuildScrollbar(Transform parent)
+    {
+        GameObject sbGo = new GameObject("Scrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
+        sbGo.transform.SetParent(parent, false);
+        RectTransform sbrt = sbGo.GetComponent<RectTransform>();
+        sbrt.anchorMin = new Vector2(1f, 0f);
+        sbrt.anchorMax = new Vector2(1f, 1f);
+        sbrt.pivot = new Vector2(1f, 0.5f);
+        sbrt.offsetMin = new Vector2(-22f, 16f);
+        sbrt.offsetMax = new Vector2(-10f, -16f);
+        sbGo.GetComponent<Image>().color = new Color(0.14f, 0.13f, 0.12f, 0.8f);
+
+        GameObject areaGo = new GameObject("SlidingArea", typeof(RectTransform));
+        areaGo.transform.SetParent(sbGo.transform, false);
+        RectTransform art = areaGo.GetComponent<RectTransform>();
+        art.anchorMin = Vector2.zero; art.anchorMax = Vector2.one;
+        art.offsetMin = new Vector2(2f, 2f); art.offsetMax = new Vector2(-2f, -2f);
+
+        GameObject handleGo = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+        handleGo.transform.SetParent(areaGo.transform, false);
+        RectTransform hrt = handleGo.GetComponent<RectTransform>();
+        hrt.anchorMin = Vector2.zero; hrt.anchorMax = Vector2.one;
+        hrt.offsetMin = Vector2.zero; hrt.offsetMax = Vector2.zero;
+        handleGo.GetComponent<Image>().color = new Color(0.784f, 0.482f, 0.227f, 0.9f);
+
+        Scrollbar sb = sbGo.GetComponent<Scrollbar>();
+        sb.handleRect = hrt;
+        sb.targetGraphic = handleGo.GetComponent<Image>();
+        sb.direction = Scrollbar.Direction.BottomToTop;
+        return sb;
     }
 
     private static string FormatQualityLabel()
@@ -281,12 +331,12 @@ public class SettingsPanel : MonoBehaviour
         if (GameSettings.VSync)
         {
             GameSettings.VSync = false;
-            GameSettings.FpsLimit = 60;
+            GameSettings.FpsLimit = FpsOptions[0]; // 0 = Unlimited FPS
         }
         else
         {
             int cur = GameSettings.FpsLimit;
-            int nextIdx = 0;
+            int nextIdx = FpsOptions.Length;
             for (int i = 0; i < FpsOptions.Length; i++) if (FpsOptions[i] == cur) { nextIdx = i + 1; break; }
             if (nextIdx >= FpsOptions.Length) GameSettings.VSync = true;
             else GameSettings.FpsLimit = FpsOptions[nextIdx];
@@ -300,25 +350,27 @@ public class SettingsPanel : MonoBehaviour
         row.transform.SetParent(parent, false);
         row.GetComponent<LayoutElement>().preferredHeight = 56f;
 
-        TextMeshProUGUI lbl = MakeText(row.transform, "Label", font, 20f, TextAlignmentOptions.MidlineLeft);
+        TextMeshProUGUI lbl = MakeText(row.transform, "Label", font, 24f, TextAlignmentOptions.MidlineLeft);
         RectTransform lrt = lbl.rectTransform;
-        lrt.anchorMin = new Vector2(0f, 0.5f); lrt.anchorMax = new Vector2(0.55f, 1f);
-        lrt.offsetMin = Vector2.zero; lrt.offsetMax = Vector2.zero;
-
-        TextMeshProUGUI val = MakeText(row.transform, "Value", font, 18f, TextAlignmentOptions.MidlineRight);
-        val.color = new Color(0.9f, 0.8f, 0.55f);
-        RectTransform vrt = val.rectTransform;
-        vrt.anchorMin = new Vector2(0.55f, 0.5f); vrt.anchorMax = new Vector2(1f, 1f);
-        vrt.offsetMin = Vector2.zero; vrt.offsetMax = Vector2.zero;
+        lrt.anchorMin = new Vector2(0f, 0f); lrt.anchorMax = new Vector2(0.42f, 1f);
+        lrt.offsetMin = Vector2.zero; lrt.offsetMax = new Vector2(-12f, 0f);
 
         Slider slider = Instantiate(_volume, row.transform);
+        slider.gameObject.SetActive(true);
         StyleSlider(slider);
         slider.onValueChanged.RemoveAllListeners();
         RectTransform srt = slider.GetComponent<RectTransform>();
-        srt.anchorMin = new Vector2(0f, 0f); srt.anchorMax = new Vector2(1f, 0.45f);
+        srt.anchorMin = new Vector2(0.44f, 0.26f); srt.anchorMax = new Vector2(0.84f, 0.74f);
         srt.offsetMin = Vector2.zero; srt.offsetMax = Vector2.zero;
         slider.minValue = min;
         slider.maxValue = max;
+
+        TextMeshProUGUI val = MakeText(row.transform, "Value", font, 22f, TextAlignmentOptions.MidlineRight);
+        val.color = new Color(0.92f, 0.80f, 0.55f);
+        RectTransform vrt = val.rectTransform;
+        vrt.anchorMin = new Vector2(0.86f, 0f); vrt.anchorMax = new Vector2(1f, 1f);
+        vrt.offsetMin = Vector2.zero; vrt.offsetMax = Vector2.zero;
+
         slider.onValueChanged.AddListener(v =>
         {
             setter(v);
@@ -338,27 +390,33 @@ public class SettingsPanel : MonoBehaviour
     {
         GameObject row = new GameObject("Row_" + labelKey, typeof(RectTransform), typeof(LayoutElement));
         row.transform.SetParent(parent, false);
-        row.GetComponent<LayoutElement>().preferredHeight = 46f;
+        row.GetComponent<LayoutElement>().preferredHeight = 52f;
 
-        TextMeshProUGUI lbl = MakeText(row.transform, "Label", font, 20f, TextAlignmentOptions.MidlineLeft);
+        TextMeshProUGUI lbl = MakeText(row.transform, "Label", font, 24f, TextAlignmentOptions.MidlineLeft);
         RectTransform lrt = lbl.rectTransform;
-        lrt.anchorMin = new Vector2(0f, 0f); lrt.anchorMax = new Vector2(0.48f, 1f);
-        lrt.offsetMin = Vector2.zero; lrt.offsetMax = Vector2.zero;
+        lrt.anchorMin = new Vector2(0f, 0f); lrt.anchorMax = new Vector2(0.42f, 1f);
+        lrt.offsetMin = Vector2.zero; lrt.offsetMax = new Vector2(-12f, 0f);
 
         Button btn = Instantiate(_language, row.transform);
+        btn.gameObject.SetActive(true);
+        LocText lt = btn.GetComponentInChildren<LocText>();
+        if (lt != null) DestroyImmediate(lt);
         btn.onClick.RemoveAllListeners();
         btn.onClick.AddListener(() => onClick());
         RectTransform brt = btn.GetComponent<RectTransform>();
-        brt.anchorMin = new Vector2(0.5f, 0.05f); brt.anchorMax = new Vector2(1f, 0.95f);
+        brt.anchorMin = new Vector2(0.44f, 0.06f); brt.anchorMax = new Vector2(1f, 0.94f);
         brt.offsetMin = Vector2.zero; brt.offsetMax = Vector2.zero;
 
         TMP_Text btnText = btn.GetComponentInChildren<TMP_Text>();
         if (btnText != null)
         {
-            btnText.fontSize = 18f;
+            btnText.fontSize = 22f;
             btnText.enableAutoSizing = true;
-            btnText.fontSizeMin = 13f;
-            btnText.fontSizeMax = 19f;
+            btnText.fontSizeMin = 15f;
+            btnText.fontSizeMax = 22f;
+            RectTransform trt = btnText.rectTransform;
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(12f, 4f); trt.offsetMax = new Vector2(-12f, -4f);
         }
 
         _refreshActions.Add(() =>
@@ -376,17 +434,17 @@ public class SettingsPanel : MonoBehaviour
         if (bgTr != null)
         {
             Image bgImg = bgTr.GetComponent<Image>();
-            if (bgImg != null) bgImg.color = new Color(0.118f, 0.110f, 0.102f, 1f); // #1E1C1A
+            if (bgImg != null) bgImg.color = new Color(0.118f, 0.110f, 0.102f, 1f);
         }
         if (slider.fillRect != null)
         {
             Image fillImg = slider.fillRect.GetComponent<Image>();
-            if (fillImg != null) fillImg.color = new Color(0.784f, 0.482f, 0.227f, 1f); // #C87B3A
+            if (fillImg != null) fillImg.color = new Color(0.784f, 0.482f, 0.227f, 1f);
         }
         if (slider.handleRect != null)
         {
             Image handleImg = slider.handleRect.GetComponent<Image>();
-            if (handleImg != null) handleImg.color = new Color(0.918f, 0.886f, 0.827f, 1f); // #EAE2D3
+            if (handleImg != null) handleImg.color = new Color(0.918f, 0.886f, 0.827f, 1f);
         }
     }
 
@@ -397,6 +455,9 @@ public class SettingsPanel : MonoBehaviour
         TextMeshProUGUI t = go.AddComponent<TextMeshProUGUI>();
         if (font != null) t.font = font;
         t.fontSize = size;
+        t.enableAutoSizing = true;
+        t.fontSizeMin = 16f;
+        t.fontSizeMax = size;
         t.alignment = align;
         t.color = new Color(0.92f, 0.9f, 0.85f);
         t.raycastTarget = false;

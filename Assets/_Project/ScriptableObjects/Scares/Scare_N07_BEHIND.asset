@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Scare_N07_BEHIND
   m_EditorClassIdentifier: Assembly-CSharp::ScareEventData
   _id: N07_BEHIND
-  _trigger: 0
-  _triggerTime: 335
+  _trigger: 2
+  _triggerTime: 0
   _zoneId: 
   _stoveCondition: 0
   _once: 1
@@ -30,3 +30,9 @@ MonoBehaviour:
     Intensity: 1.8
     Text: 
     Voice: {fileID: 0}
+    Call: {fileID: 0}
+  _poolWeight: 0
+  _minTension: 0
+  _maxTension: 1
+  _cooldown: 90
+  _fright: 0.2

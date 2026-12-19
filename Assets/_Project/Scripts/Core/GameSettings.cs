@@ -181,12 +181,19 @@ public static class GameSettings
         }
         ApplyCameraAntialiasing(QualitySettings.GetQualityLevel());
 
-        if (!Application.isMobilePlatform && PlayerPrefs.HasKey(ResWidthKey) && PlayerPrefs.HasKey(ResHeightKey))
+        if (!Application.isMobilePlatform)
         {
-            int w = PlayerPrefs.GetInt(ResWidthKey, Screen.width);
-            int h = PlayerPrefs.GetInt(ResHeightKey, Screen.height);
-            if (w >= 640 && h >= 480 && (Screen.width != w || Screen.height != h || Screen.fullScreenMode != ScreenMode))
-                Screen.SetResolution(w, h, ScreenMode);
+            if (PlayerPrefs.HasKey(ResWidthKey) && PlayerPrefs.HasKey(ResHeightKey))
+            {
+                int w = PlayerPrefs.GetInt(ResWidthKey, Screen.width);
+                int h = PlayerPrefs.GetInt(ResHeightKey, Screen.height);
+                if (w >= 640 && h >= 480 && (Screen.width != w || Screen.height != h || Screen.fullScreenMode != ScreenMode))
+                    Screen.SetResolution(w, h, ScreenMode);
+            }
+            else if (PlayerPrefs.HasKey(FullscreenKey) && Screen.fullScreenMode != ScreenMode)
+            {
+                Screen.fullScreenMode = ScreenMode;
+            }
         }
         Notify();
     }
@@ -258,6 +265,8 @@ public static class GameSettings
     private static void ApplyLanguage()
     {
         string code = Language;
+        var initOp = LocalizationSettings.InitializationOperation;
+        if (!initOp.IsDone) initOp.WaitForCompletion();
         if (LocalizationSettings.AvailableLocales == null) return;
         foreach (var l in LocalizationSettings.AvailableLocales.Locales)
             if (l.Identifier.Code == code) { LocalizationSettings.SelectedLocale = l; return; }

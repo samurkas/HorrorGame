@@ -29,6 +29,6 @@ public class LocText : MonoBehaviour
     public void Refresh()
     {
         if (_label == null) _label = GetComponent<TMP_Text>();
-        if (!string.IsNullOrEmpty(_key)) _label.text = Loc.T("#" + _key);
+        if (!string.IsNullOrEmpty(_key)) _label.text = Loc.T(_key[0] == '#' ? _key : "#" + _key);
     }
 }

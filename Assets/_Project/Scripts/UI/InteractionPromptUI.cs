@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 /// <summary>Shows the interaction hint under the crosshair using device-aware glyphs and crosshair feedback.</summary>
@@ -26,6 +27,7 @@ public class InteractionPromptUI : MonoBehaviour
     {
         if (_interactor != null) _interactor.PromptChanged += OnPromptChanged;
         if (_input != null) _input.DeviceChanged += OnDeviceChanged;
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         OnPromptChanged(string.Empty);
     }
 
@@ -33,7 +35,10 @@ public class InteractionPromptUI : MonoBehaviour
     {
         if (_interactor != null) _interactor.PromptChanged -= OnPromptChanged;
         if (_input != null) _input.DeviceChanged -= OnDeviceChanged;
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
     }
+
+    private void OnLocaleChanged(UnityEngine.Localization.Locale _) => Refresh();
 
     private void OnDeviceChanged(InputDeviceKind _) => Refresh();
 

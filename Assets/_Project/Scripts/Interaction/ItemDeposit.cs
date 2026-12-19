@@ -24,13 +24,28 @@ public class ItemDeposit : MonoBehaviour, IInteractable
 
     private int _deposited;
 
-    public bool IsComplete => _deposited >= _required;
+    private string ProgressFlagPrefix => "deposit_" + (string.IsNullOrEmpty(_flagId) ? gameObject.name : _flagId) + "_";
+
+    public bool IsComplete => _deposited >= _required || (!string.IsNullOrEmpty(_flagId) && GameFlags.Has(_flagId));
+
+    private void Start()
+    {
+        if (!string.IsNullOrEmpty(_flagId) && GameFlags.Has(_flagId))
+        {
+            _deposited = _required;
+            return;
+        }
+        int restored = 0;
+        for (int i = 1; i <= _required; i++)
+            if (GameFlags.Has(ProgressFlagPrefix + i)) restored = i;
+        _deposited = restored;
+    }
 
     public string GetPrompt() => IsComplete ? string.Empty : Loc.T(_prompt);
 
     public void Interact(PlayerInteractor interactor)
     {
-        if (IsComplete || interactor.Inventory == null) return;
+        if (IsComplete || interactor == null || interactor.Inventory == null || _item == null) return;
         int have = interactor.Inventory.Count(_item);
         if (have <= 0)
         {
@@ -39,14 +54,17 @@ public class ItemDeposit : MonoBehaviour, IInteractable
         }
 
         int take = Mathf.Min(have, _required - _deposited);
-        interactor.Inventory.Remove(_item, take);
+        if (take <= 0 || !interactor.Inventory.Remove(_item, take)) return;
+        int before = _deposited;
         _deposited += take;
+        for (int i = before + 1; i <= _deposited; i++)
+            GameFlags.Set(ProgressFlagPrefix + i);
 
         if (IsComplete)
         {
-            GameFlags.Set(_flagId);
+            if (!string.IsNullOrEmpty(_flagId)) GameFlags.Set(_flagId);
             Say(Loc.T(_doneMessage));
-            _completed.Invoke();
+            _completed?.Invoke();
         }
         else
         {

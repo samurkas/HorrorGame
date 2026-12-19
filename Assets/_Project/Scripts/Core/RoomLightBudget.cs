@@ -18,8 +18,8 @@ public class RoomLightBudget : MonoBehaviour
     }
 
     private const float CheckInterval = 0.25f;
-    private const float DesktopCullDistance = 15.5f;
-    private const float MobileCullDistance = 11.5f;
+    private const float DesktopCullDistance = 26f;
+    private const float MobileCullDistance = 15f;
 
     private Transform _player;
     private ColdSystem _cold;
@@ -59,9 +59,11 @@ public class RoomLightBudget : MonoBehaviour
         {
             Light l = allLights[i];
             if (l == null || l.type == LightType.Directional) continue;
-            // Never interfere with the player's flashlight or the stove light.
+            // Never interfere with the player's flashlight, hand fill light, stove light, or baked lights.
             if (l.GetComponentInParent<Flashlight>() != null) continue;
+            if (l.GetComponentInParent<HandsRig>() != null || l.name == "HandFill") continue;
             if (l.GetComponentInParent<Stove>() != null) continue;
+            if (l.bakingOutput.lightmapBakeType == LightmapBakeType.Baked) continue;
 
             // On mobile, strip realtime shadows from secondary room lights to avoid GPU stalls.
             if (Application.isMobilePlatform && l.shadows != LightShadows.None)
@@ -113,7 +115,7 @@ public class RoomLightBudget : MonoBehaviour
             if (l.intensity <= 0.0001f) continue;
 
             Vector3 diff = l.transform.position - p;
-            bool verticalSeparated = Mathf.Abs(diff.y) > 3.6f; // cellar vs main floor
+            bool verticalSeparated = Mathf.Abs(diff.y) > 5.5f; // cellar vs main floor
             bool inRange = !verticalSeparated && diff.sqrMagnitude <= maxSqr;
             if (l.enabled != inRange) l.enabled = inRange;
         }

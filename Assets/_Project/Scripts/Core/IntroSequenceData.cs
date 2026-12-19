@@ -20,11 +20,20 @@ public class IntroBeat
     [Tooltip("Optional existing audio clip played when this beat begins.")]
     public AudioClip Clip;
     [Range(0f, 1f)] public float Volume = 0.85f;
+    [Tooltip("Optional secondary SFX clip played partway through the beat (e.g., mirror crack or breath).")]
+    public AudioClip SecondaryClip;
+    public float SecondaryDelay = 3.5f;
     [Tooltip("If > 0, plays this many procedural knocks partway through the beat.")]
     public int ProceduralKnocks;
     public float KnockDelay = 2.5f;
     public float FadeIn = 1.1f;
     public float FadeOut = 1.0f;
+    [Tooltip("Optional temporary 3D intro prop group to activate only during this beat (e.g., Intro_FuneralMourners, Intro_CribSet).")]
+    public string ActivateGroupName;
+    [Tooltip("Briefly flashes the corridor mirror apparition during this beat.")]
+    public bool FlashMirrorGhost;
+    [Tooltip("Smoothly rises the dark shadow figure behind the rocking baby crib during this beat.")]
+    public bool RevealCribShadow;
 }
 
 /// <summary>

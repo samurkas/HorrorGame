@@ -20,18 +20,24 @@ public class OutdoorStalker : MonoBehaviour
     [SerializeField] private Door _frontDoor;
 
     [Header("Behaviour")]
-    [SerializeField] private float _delayOutdoors = 4f;
-    [SerializeField] private float _spawnDistance = 26f;
-    [SerializeField] private float _speedUnseen = 1.7f;
-    [SerializeField] private float _speedSeen = 0.8f;
-    [SerializeField] private float _speedFlashlit = 0.35f;
-    [SerializeField] private float _vanishDistance = 9f;
-    [SerializeField] private float _strikeDistance = 4.6f;
-    [SerializeField] private float _flashlightSuppressSeconds = 2.8f;
-    [SerializeField] private float _strikeWarmthLoss = 0.28f;
-    [SerializeField] private float _strikeHealthLoss = 0.22f;
-    [SerializeField] private float _cooldownSeconds = 35f;
-    [Range(0f, 1f)] [SerializeField] private float _repeatChance = 0.6f;
+    [SerializeField] private float _delayOutdoors = 2.0f;
+    [SerializeField] private float _spawnDistance = 15.5f;
+    [SerializeField] private float _speedUnseen = 2.8f;
+    [SerializeField] private float _speedSeen = 1.4f;
+    [SerializeField] private float _speedFlashlit = 0.7f;
+    [SerializeField] private float _vanishDistance = 8.5f;
+    [SerializeField] private float _strikeDistance = 4.2f;
+    [SerializeField] private float _flashlightSuppressSeconds = 2.4f;
+    [SerializeField] private float _strikeWarmthLoss = 0.32f;
+    [SerializeField] private float _strikeHealthLoss = 0.25f;
+    [SerializeField] private float _cooldownSeconds = 18f;
+    [Range(0f, 1f)] [SerializeField] private float _repeatChance = 0.85f;
+
+    [Header("Audio")]
+    [SerializeField] private AudioClip[] _snowStepClips;
+    [SerializeField] private AudioClip _breathClipAsset;
+    [SerializeField] private AudioClip _stingClipAsset;
+    [SerializeField] private AudioClip _scratchClipAsset;
 
     private bool _active;
     private float _outdoorTime;
@@ -42,15 +48,20 @@ public class OutdoorStalker : MonoBehaviour
     private AudioSource _sfx;
     private AudioClip _shockClip;
     private AudioClip _scratchClip;
+    private AudioClip _breathClip;
+    private float _stepTimer;
+    private int _stepIndex;
     private float _openDoorCheckTimer;
     private bool _pendingDoorCheck;
     private Door _yardDoor;
+    private PlayerInputReader _input;
 
     public bool IsVisible => _active;
 
     private void Awake()
     {
         _cam = Camera.main;
+        _input = FindAnyObjectByType<PlayerInputReader>();
         if (_figure != null) _figure.gameObject.SetActive(false);
         if (_flashlight == null && _player != null) _flashlight = _player.GetComponentInChildren<Flashlight>(true);
         Door[] doors = FindObjectsByType<Door>();
@@ -63,15 +74,32 @@ public class OutdoorStalker : MonoBehaviour
         _sfx.playOnAwake = false;
         _sfx.spatialBlend = 0f;
         AudioRouting.Route(_sfx, AudioRouting.Bus.Sfx);
-        _shockClip = ProceduralAudio.Thump();
-        _scratchClip = ProceduralAudio.Scratch();
+        _shockClip = _stingClipAsset != null ? _stingClipAsset : ProceduralAudio.HorrorSting();
+        _scratchClip = _scratchClipAsset != null ? _scratchClipAsset : ProceduralAudio.Scratch();
+        _breathClip = _breathClipAsset != null ? _breathClipAsset : ProceduralAudio.CloseBreath();
     }
+
+    private void OnDisable() => Vanish();
 
     private bool HasOpenExteriorDoor() =>
         (_frontDoor != null && _frontDoor.IsOpen) || (_yardDoor != null && _yardDoor.IsOpen);
 
     private void Update()
     {
+        // Yield Figure_Stalker completely during the 1985 Flashback, Interrogation, Ending, or open Note/UI modals!
+        if (Flashback1985Director.IsRunning || !NightEvents.IsRunning)
+        {
+            if (_active)
+            {
+                _active = false;
+                if (_hands != null) _hands.SetFearSource("stalker", 0f);
+                if (!Flashback1985Director.IsRunning && _figure != null) _figure.gameObject.SetActive(false);
+            }
+            _outdoorTime = 0f;
+            return;
+        }
+        if (_input != null && !_input.GameplayEnabled) return;
+
         if (_cooldown > 0f) _cooldown -= Time.deltaTime;
         if (_cam == null) _cam = Camera.main;
 
@@ -142,7 +170,7 @@ public class OutdoorStalker : MonoBehaviour
         if (!found) return;
 
         _figure.position = pos;
-        FaceHouse();
+        FaceTarget();
         _figure.gameObject.SetActive(true);
         _active = true;
         _appearances++;
@@ -151,14 +179,16 @@ public class OutdoorStalker : MonoBehaviour
         PlaytestLog.Write("stalker_appeared", 0, Time.time, "dist=" + _spawnDistance.ToString("0"));
     }
 
-    private void FaceHouse()
+    private void FaceTarget()
     {
-        Vector3 to = _houseCenter.position - _figure.position; to.y = 0f;
+        Vector3 targetPos = _player != null ? _player.position : (_houseCenter != null ? _houseCenter.position : _figure.position);
+        Vector3 to = targetPos - _figure.position; to.y = 0f;
         if (to.sqrMagnitude > 0.01f) _figure.rotation = Quaternion.LookRotation(to.normalized, Vector3.up);
     }
 
     private void Walk()
     {
+        if (_cam == null || _player == null || _figure == null) return;
         Vector3 head = _figure.position + Vector3.up * 1.6f;
         Vector3 toFig = (head - _cam.transform.position).normalized;
         float dist = Vector3.Distance(_figure.position, _player.position);
@@ -166,7 +196,7 @@ public class OutdoorStalker : MonoBehaviour
         bool flashlit = watched && _flashlight != null && _flashlight.IsOn && dist < 18f;
         float speed = flashlit ? _speedFlashlit : (watched ? _speedSeen : _speedUnseen);
 
-        FaceHouse();
+        FaceTarget();
         // Walk around obstacles instead of through them: if something blocks the way, sidestep along it.
         Vector3 waist = _figure.position + Vector3.up * 1f;
         Vector3 step = _figure.forward;
@@ -180,7 +210,21 @@ public class OutdoorStalker : MonoBehaviour
         // Heavy, uneven gait: a slow sway so it does not glide.
         _figure.position += _figure.right * (Mathf.Sin(Time.time * 2.2f) * 0.25f * Time.deltaTime);
 
-        if (_hands != null) _hands.SetFearSource("stalker", watched ? 0.35f : 0.14f);
+        // Heavy crunching snow footsteps + cold rasp as Karakoncolos stalks closer through the dark blizzard
+        _stepTimer -= Time.deltaTime;
+        if (_stepTimer <= 0f)
+        {
+            _stepTimer = Mathf.Lerp(0.48f, 0.95f, Mathf.Clamp01((dist - 4f) / 14f));
+            AudioClip stepClip = (_snowStepClips != null && _snowStepClips.Length > 0)
+                ? _snowStepClips[_stepIndex++ % _snowStepClips.Length]
+                : ProceduralAudio.Footstep(FootstepSurface.Snow, (_stepIndex++ % 4) + 1);
+            float vol = Mathf.Lerp(0.88f, 0.22f, Mathf.Clamp01((dist - 4f) / 16f));
+            AudioRouting.PlayOneShotAt(stepClip, _figure.position + Vector3.up * 0.2f, AudioRouting.Bus.Sfx, vol);
+            if (dist < 10f && _stepIndex % 4 == 0 && _breathClip != null)
+                AudioRouting.PlayOneShotAt(_breathClip, _figure.position + Vector3.up * 1.6f, AudioRouting.Bus.Sfx, 0.65f);
+        }
+
+        if (_hands != null) _hands.SetFearSource("stalker", watched ? 0.50f : 0.22f);
 
         Vector3 flat = _figure.position - _player.position; flat.y = 0f;
         float closeDist = Mathf.Min(_strikeDistance, _vanishDistance * 0.55f);

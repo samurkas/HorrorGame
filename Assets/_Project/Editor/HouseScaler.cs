@@ -52,8 +52,12 @@ public static class HouseScaler
         if (player == null) return;
         Vector3 p = player.transform.position;
         player.transform.position = new Vector3(p.x * Factor, p.y, p.z * Factor);
+        Transform camRoot = player.transform.Find("CameraRoot");
+        GameObject mainCam = GameObject.Find("Main Camera");
+        if (camRoot != null && mainCam != null)
+            mainCam.transform.SetPositionAndRotation(camRoot.position, camRoot.rotation);
         ColdSystem cold = player.GetComponent<ColdSystem>();
-        if (cold != null) HouseBlockoutBuilder.SetProp(cold, "_warmRadius", 4.5f * Factor);
+        if (cold != null) HouseBlockoutBuilder.SetProp(cold, "_warmRadius", 5.2f * Factor);
         Physics.SyncTransforms();
     }
 }

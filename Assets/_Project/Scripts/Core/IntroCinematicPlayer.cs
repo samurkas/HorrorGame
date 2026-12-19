@@ -82,17 +82,39 @@ public class IntroCinematicPlayer : MonoBehaviour
         if (_sequence.AmbienceLoop != null)
         {
             _ambienceSource.clip = _sequence.AmbienceLoop;
-            _ambienceSource.volume = _sequence.AmbienceVolume;
+            _ambienceSource.volume = _sequence.AmbienceVolume * AudioRouting.GetBusVolume(AudioRouting.Bus.Ambience);
             _ambienceSource.Play();
         }
 
         PlaytestLog.Write("intro_start", 1, 0f);
         _hud.SetFade(1f);
 
+        // Locate optional 3D prologue vignettes (hidden automatically when intro ends or is skipped)
+        GameObject funeralGroup = FindSceneObject("Intro_FuneralMourners");
+        GameObject cribGroup = FindSceneObject("Intro_CribSet");
+        GameObject cribShadow = FindSceneObject("Intro_ShadowFigure");
+        GameObject mirrorGhost = FindSceneObject("MirrorApparition");
+        Vector3 cribShadowBasePos = cribShadow != null ? cribShadow.transform.localPosition : Vector3.zero;
+
+        if (funeralGroup != null) funeralGroup.SetActive(false);
+        if (cribGroup != null) cribGroup.SetActive(false);
+        if (cribShadow != null) cribShadow.SetActive(false);
+
         for (int i = 0; i < _sequence.Beats.Count && !_skipRequested; i++)
         {
             IntroBeat beat = _sequence.Beats[i];
             if (beat == null || beat.Duration <= 0.1f) continue;
+
+            // Activate only the 3D prop vignette belonging to this beat
+            if (funeralGroup != null) funeralGroup.SetActive(beat.ActivateGroupName == "Intro_FuneralMourners");
+            if (cribGroup != null) cribGroup.SetActive(beat.ActivateGroupName == "Intro_CribSet");
+            if (cribShadow != null)
+            {
+                cribShadow.SetActive(beat.RevealCribShadow);
+                if (beat.RevealCribShadow)
+                    cribShadow.transform.localPosition = cribShadowBasePos + new Vector3(0f, -0.55f, 0.35f);
+            }
+            if (mirrorGhost != null) mirrorGhost.SetActive(false);
 
             _hud.SetCard(beat.TitleKey ?? string.Empty, beat.BodyKey ?? string.Empty);
             if (!string.IsNullOrEmpty(beat.SubtitleKey))
@@ -105,6 +127,7 @@ public class IntroCinematicPlayer : MonoBehaviour
             }
 
             bool knocksPlayed = beat.ProceduralKnocks <= 0;
+            bool secondaryPlayed = beat.SecondaryClip == null;
             float elapsed = 0f;
             while (elapsed < beat.Duration && !_skipRequested)
             {
@@ -121,6 +144,29 @@ public class IntroCinematicPlayer : MonoBehaviour
                         cam.transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
                 }
 
+                // Looming Karakoncolos shadow slowly rises behind the rocking baby cradle
+                if (beat.RevealCribShadow && cribShadow != null)
+                {
+                    float rise = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.32f, 0.78f, u));
+                    cribShadow.transform.localPosition = Vector3.Lerp(
+                        cribShadowBasePos + new Vector3(0f, -0.55f, 0.35f),
+                        cribShadowBasePos,
+                        rise);
+                }
+
+                // Flash ghostly apparition inside the cracked corridor mirror right when the glass cracks!
+                if (beat.FlashMirrorGhost && mirrorGhost != null)
+                {
+                    bool flashOn = elapsed >= beat.SecondaryDelay + 0.15f && elapsed <= beat.SecondaryDelay + 0.85f;
+                    if (mirrorGhost.activeSelf != flashOn) mirrorGhost.SetActive(flashOn);
+                }
+
+                if (!secondaryPlayed && elapsed >= beat.SecondaryDelay)
+                {
+                    secondaryPlayed = true;
+                    _sfxSource.PlayOneShot(beat.SecondaryClip, Mathf.Clamp01(beat.Volume * 1.05f));
+                }
+
                 if (!knocksPlayed && elapsed >= beat.KnockDelay)
                 {
                     knocksPlayed = true;
@@ -128,17 +174,27 @@ public class IntroCinematicPlayer : MonoBehaviour
                     if (knock != null) _sfxSource.PlayOneShot(knock, beat.Volume);
                 }
 
-                // Fade curve: fade in from black, hold slightly dim for readability, fade out to black.
-                float alpha = 0.22f;
+                // Fade curve: fade in from black, keep dim subtle veil (0.14) so 3D scenes stay clearly visible, fade out to black.
+                float alpha = 0.14f;
                 if (beat.FadeIn > 0.01f && elapsed < beat.FadeIn)
-                    alpha = Mathf.Lerp(1f, 0.22f, elapsed / beat.FadeIn);
+                    alpha = Mathf.Lerp(1f, 0.14f, elapsed / beat.FadeIn);
                 else if (beat.FadeOut > 0.01f && elapsed > beat.Duration - beat.FadeOut)
-                    alpha = Mathf.Lerp(0.22f, 1f, (elapsed - (beat.Duration - beat.FadeOut)) / beat.FadeOut);
+                    alpha = Mathf.Lerp(0.14f, 1f, (elapsed - (beat.Duration - beat.FadeOut)) / beat.FadeOut);
                 _hud.SetFade(alpha);
 
                 yield return null;
             }
         }
+
+        // Clean teardown of all temporary 3D intro actors
+        if (funeralGroup != null) funeralGroup.SetActive(false);
+        if (cribGroup != null) cribGroup.SetActive(false);
+        if (cribShadow != null)
+        {
+            cribShadow.transform.localPosition = cribShadowBasePos;
+            cribShadow.SetActive(false);
+        }
+        if (mirrorGhost != null) mirrorGhost.SetActive(false);
 
         // Clean teardown
         _sfxSource.Stop();
@@ -160,5 +216,13 @@ public class IntroCinematicPlayer : MonoBehaviour
 
         if (_input != null) _input.PopLock(LockOwner);
         _playing = false;
+    }
+
+    private static GameObject FindSceneObject(string name)
+    {
+        foreach (Transform t in Resources.FindObjectsOfTypeAll<Transform>())
+            if (t != null && t.name == name && t.gameObject.scene.IsValid())
+                return t.gameObject;
+        return null;
     }
 }

@@ -17,6 +17,10 @@ public class DoorVoiceSystem : MonoBehaviour
     [SerializeField] private ScareDirector _director;
     [SerializeField] private EndingController _ending;
     [SerializeField] private HandsRig _hands;
+    [Header("Organic Audio")]
+    [SerializeField] private AudioClip _knockClip;
+    [SerializeField] private AudioClip _angryKnockClip;
+    [SerializeField] private AudioClip _scratchClip;
 
     private enum State { Idle, Calling, Resolved }
     private State _state = State.Idle;
@@ -26,23 +30,46 @@ public class DoorVoiceSystem : MonoBehaviour
 
     public bool EncounterActive => _state == State.Calling;
 
-    private void Awake() { AudioRouting.Route(_voiceSource, AudioRouting.Bus.Voice); }
+    private void Awake()
+    {
+        // Use a dedicated AudioSource for Voice so ScareDirector's Door_Front SFX source never races on AudioRouting bus.
+        if (_voiceSource != null && _voiceSource.GetComponent<Door>() == null)
+        {
+            AudioSource dedicated = _voiceSource.gameObject.AddComponent<AudioSource>();
+            dedicated.playOnAwake = false;
+            dedicated.spatialBlend = _voiceSource.spatialBlend;
+            dedicated.minDistance = _voiceSource.minDistance;
+            dedicated.maxDistance = _voiceSource.maxDistance;
+            dedicated.rolloffMode = _voiceSource.rolloffMode;
+            _voiceSource = dedicated;
+        }
+        AudioRouting.Route(_voiceSource, AudioRouting.Bus.Voice);
+    }
 
     private void OnEnable()
     {
-        _input.AnswerPressed += OnAnswer;
+        if (_input != null) _input.AnswerPressed += OnAnswer;
         if (_door != null) _door.InteractAttempted += OnDoorTouched;
     }
 
     private void OnDisable()
     {
-        _input.AnswerPressed -= OnAnswer;
+        if (_input != null) _input.AnswerPressed -= OnAnswer;
         if (_door != null) _door.InteractAttempted -= OnDoorTouched;
+        if (_routine != null) { StopCoroutine(_routine); _routine = null; }
+        if (_voiceSource != null) _voiceSource.Stop();
+        if (_hands != null) _hands.SetFearSource("door_voice", 0f);
+        if (_state == State.Calling)
+        {
+            _state = State.Idle;
+            NightEvents.SetDoorEncounterState(false, false);
+        }
     }
 
     public void Begin(DoorVoiceData data)
     {
-        if (_state == State.Calling) return;
+        if (data == null || _state == State.Calling) return;
+        if (_routine != null) { StopCoroutine(_routine); _routine = null; }
         _data = data;
         _answered = false;
         _state = State.Calling;
@@ -50,48 +77,72 @@ public class DoorVoiceSystem : MonoBehaviour
         _routine = StartCoroutine(Encounter());
     }
 
+    private int EncounterNightTag()
+    {
+        if (_data != null && (_data.name.IndexOf("N07", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || _data.name.IndexOf("Grandfather", System.StringComparison.OrdinalIgnoreCase) >= 0))
+            return 7;
+        return NightEvents.CurrentNight != null ? NightEvents.CurrentNight.NightNumber : 1;
+    }
+
     private IEnumerator Encounter()
     {
-        _voiceSource.PlayOneShot(ProceduralAudio.Knock(_data.KnockCount, 0.42f));
+        AudioClip kClip = _knockClip != null ? _knockClip : ProceduralAudio.Knock(_data.KnockCount, 0.42f);
+        if (_voiceSource != null && kClip != null) AudioRouting.PlayOneShotAt(kClip, _voiceSource.transform.position, AudioRouting.Bus.Sfx, 1f, 1.5f, 32f);
+        if (_door != null) _door.Rattle(0.65f);
         yield return new WaitForSeconds(_data.KnockCount * 0.42f + 1.6f);
+        if (!NightEvents.IsRunning || _state != State.Calling) { CancelSilent(); yield break; }
 
         // If the player answered an earlier night's door or the fake call, the creature remembers their voice.
         if ((GameFlags.Has("answered_door_any") || GameFlags.Has("answered_fake_call")) && _hud != null)
         {
             _hud.ShowSystemMessage("#sys.door_remembers", 4.5f, true);
             yield return new WaitForSeconds(3.2f);
+            if (!NightEvents.IsRunning || _state != State.Calling) { CancelSilent(); yield break; }
         }
 
         foreach (DoorVoiceLine line in _data.Lines)
         {
-            if (_state != State.Calling) yield break;
+            if (_state != State.Calling || !NightEvents.IsRunning) { CancelSilent(); yield break; }
             AudioClip clip = line.ResolveClip(out string voiceLocale);
             float dur = clip != null ? clip.length : line.FallbackSeconds;
             if (_hud != null) _hud.ShowVoiceSubtitle(Loc.T(_data.Speaker) + ": " + Loc.T(line.Text), dur, voiceLocale, clip != null);
-            if (clip != null) _voiceSource.PlayOneShot(clip);
+            if (clip != null && _voiceSource != null) _voiceSource.PlayOneShot(clip);
             yield return new WaitForSeconds(dur + line.PauseAfter);
         }
 
         // Last line said: the player must now stay silent for the patience time.
         float waited = 0f;
-        while (waited < _data.PatienceSeconds && _state == State.Calling)
+        while (waited < _data.PatienceSeconds && _state == State.Calling && NightEvents.IsRunning)
         {
             waited += Time.deltaTime;
             yield return null;
         }
+        if (!NightEvents.IsRunning) { CancelSilent(); yield break; }
         if (_state == State.Calling) Resolve();
+    }
+
+    private void CancelSilent()
+    {
+        if (_state == State.Calling)
+        {
+            _state = State.Idle;
+            NightEvents.SetDoorEncounterState(false, false);
+        }
+        if (_voiceSource != null) _voiceSource.Stop();
+        _routine = null;
     }
 
     private void OnAnswer()
     {
-        if (_state != State.Calling || _answered) return;
+        if (_state != State.Calling || _answered || _data == null) return;
         _answered = true;
-        int nightNum = NightEvents.CurrentNight != null ? NightEvents.CurrentNight.NightNumber : 0;
+        int nightTag = EncounterNightTag();
         GameFlags.Set("answered_door_any");
-        if (nightNum > 0) GameFlags.Set("answered_door_n" + nightNum);
-        PlaytestLog.Write("door_answered", nightNum, NightEvents.NightSeconds);
+        if (nightTag > 0) GameFlags.Set("answered_door_n" + nightTag);
+        PlaytestLog.Write("door_answered", nightTag, NightEvents.NightSeconds);
         if (_routine != null) StopCoroutine(_routine);
-        _voiceSource.Stop();
+        if (_voiceSource != null) _voiceSource.Stop();
         if (_hud != null) _hud.ShowSystemMessage(_data.AnsweredSubtitle, 4f, true);
         _routine = StartCoroutine(Aftermath());
     }
@@ -102,8 +153,14 @@ public class DoorVoiceSystem : MonoBehaviour
         const float knockInterval = 0.28f;
         float knockBeat = angryKnocks * knockInterval + 1.2f;
 
-        _voiceSource.PlayOneShot(ProceduralAudio.Knock(angryKnocks, knockInterval));
+        AudioClip angry = _angryKnockClip != null ? _angryKnockClip : ProceduralAudio.Knock(angryKnocks, knockInterval);
+        _voiceSource.PlayOneShot(angry);
+        if (_door != null) _door.Rattle(1.55f);
         if (_hands != null) _hands.SetFearSource("door_voice", _data.FearOnAnswer);
+        Stove stove = FindAnyObjectByType<Stove>();
+        if (stove != null) stove.DrainFuel(0.24f);
+        TensionDirector td = FindAnyObjectByType<TensionDirector>();
+        if (td != null) td.AddFright(0.55f);
         if (_data.OnAnswer != null && _director != null) _director.Fire(_data.OnAnswer);
 
         // End the active door encounter once the violent knocking stops, while letting fear linger.
@@ -132,10 +189,10 @@ public class DoorVoiceSystem : MonoBehaviour
     private void Resolve()
     {
         _state = State.Resolved;
-        int nightNum = NightEvents.CurrentNight != null ? NightEvents.CurrentNight.NightNumber : 0;
-        if (nightNum > 0) GameFlags.Set("silent_door_n" + nightNum);
+        int nightTag = EncounterNightTag();
+        if (nightTag > 0) GameFlags.Set("silent_door_n" + nightTag);
         NightEvents.SetDoorEncounterState(false, true);
         if (_hud != null) _hud.ShowSystemMessage(_data.ResolvedSubtitle, 5f, true);
-        if (_director != null) _director.PlayAt("Door_Front", null, ProceduralSound.Scratch, 0.5f);
+        if (_director != null) _director.PlayAt("Door_Front", _scratchClip, ProceduralSound.Scratch, 0.55f);
     }
 }

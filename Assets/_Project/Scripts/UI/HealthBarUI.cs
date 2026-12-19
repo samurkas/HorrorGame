@@ -14,11 +14,20 @@ public class HealthBarUI : MonoBehaviour
     [SerializeField] private Color _critical = new Color(1f, 0.5f, 0.1f, 1f);
     [SerializeField] private float _fadeSpeed = 3f;
 
+    private PlayerInputReader _input;
+
+    private void Awake()
+    {
+        _input = FindAnyObjectByType<PlayerInputReader>();
+    }
+
     private void Update()
     {
+        if (_cold == null || _group == null || _fill == null) return;
         float h = _cold.Health;
-        bool show = _cold.IsOutdoors || h < 0.995f;
-        _group.alpha = Mathf.MoveTowards(_group.alpha, show ? 1f : 0f, _fadeSpeed * Time.deltaTime);
+        bool gameplay = _input == null || _input.GameplayEnabled;
+        bool show = gameplay && (_cold.IsOutdoors || h < 0.995f);
+        _group.alpha = Mathf.MoveTowards(_group.alpha, show ? 1f : 0f, (gameplay ? _fadeSpeed : 12f) * Time.unscaledDeltaTime);
         RectTransform r = _fill.rectTransform;
         r.anchorMax = new Vector2(Mathf.Clamp01(h), 1f);
         _fill.color = Color.Lerp(_critical, _healthy, Mathf.Clamp01(h * 1.6f));

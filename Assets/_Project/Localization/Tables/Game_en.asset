@@ -197,7 +197,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3089076265
-    m_Localized: "If you are reading this, I am gone and the winter has started.\n\nThe nights of zemheri are long. Keep the stove burning. Never let it go out.\n\nIf someone calls your name from the door - even if it is a voice you love - do not open. Do not answer.\n\nLeave his name or my secret in the open and it tracks them through the house; I locked what I could not say aloud piece by piece for my blood alone. The key to the pantry is in the kitchen drawer. Check the calendar on the cabinet and the cracked mirror in the hall.\n\n- H\xFCsrev"
+    m_Localized: "If you are reading this, I am gone and the winter has sealed the pass.\n\nTonight is the last debt of zemheri. Keep the stove burning \u2014 if the fire dies, this house stops being a shelter.\n\nIf someone calls your name from the front door \u2014 even in a voice you love \u2014 do not open it. Do not answer.\n\nLeave my secret in the open and it tracks it through the walls; I locked the truth behind rooms and numbers so only my blood can piece it together before three o'clock. The pantry key is in the kitchen drawer. Check the torn calendar on top of the kitchen cabinet and the cracked mirror in the corridor.\n\n- H\xFCsrev"
     m_Metadata:
       m_Items: []
   - m_Id: 3089076266
@@ -401,7 +401,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118637
-    m_Localized: "The power will go on the seventh night. It always does. When an avalanche seals the pass and snaps the village lines, you are cut off until the thaw. Do not mourn the light. The stove, the oil lamps and the battery tape player are enough.\n\nIf you hear a baby crying behind the walls \u2014 there is no baby here. Years ago that was the first voice it learned in this house; it still tries it to draw you to the door.\n\nKuymak: cornflour, butter and cheese, from the pantry. Cook it in the pot on the stove until it pulls like rope. Set the bowl on the threshold. It eats what is left outside the door so it does not have to come inside.\n\nIf you hear me at the door that night - it is not me. I am already in the ground."
+    m_Localized: "When the avalanche snaps the village lines, the house loses power until thaw. Do not mourn the light. The stove, the oil lamps and the battery tape player are enough.\n\nIf you hear a baby crying behind the walls \u2014 there is no baby here. Years ago that was the first voice it learned in this house; it still tries it to draw you to the door.\n\nKuymak: cornflour, butter and cheese, from the pantry. Cook it in the pot on the stove until it pulls like rope. Set the bowl on the threshold. It eats what is left outside the door so it does not have to come inside.\n\nIf you hear me at the door tonight \u2014 it is not me. I am already in the ground."
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118638
@@ -702,7 +702,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358537
-    m_Localized: The power fails on the seventh night, he says. Kuymak at the threshold feeds it so it will not come in.
+    m_Localized: When the avalanche snaps the lines, the power fails. Kuymak at the threshold feeds it so it will not come in.
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358538
@@ -889,7 +889,7 @@ MonoBehaviour:
       Every winter since: double. "The fire must never be low."
 
 
-      In the margin: "Three o''clock again. I stopped the clock at the hour, as always."'
+      In the margin: "Three hours past midnight again. I stopped the living room wall clock at that exact hour so it cannot count the night."'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617866
@@ -962,7 +962,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617881
-    m_Localized: 'Behind the clock face, in Husrev''s hand: "It comes when the clock strikes three. Stop the clock at that hour and it loses count of the night."'
+    m_Localized: "Behind the clock face lies a heavy iron crowbar and a folded slip in H\xFCsrev's hand:\n\n\"It comes when the clock strikes three. Stop the clock at that hour and it loses count. Take the iron bar to the barn and pry open the nailed cellar boards \u2014 everything I hid is below.\""
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617882
@@ -1551,7 +1551,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027713
-    m_Localized: "Grandfather H\xFCsrev's funeral ended at dusk.\nThe villagers urged me to come down, but I stayed to pack by morning; the blizzard sealed the pass."
+    m_Localized: "Grandfather H\xFCsrev's funeral ended at dusk in the falling snow.\nThe Imam prayed at the graveside but refused to cross the threshold of the old house."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027714
@@ -1559,7 +1559,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027715
-    m_Localized: "Since that one winter night of my childhood, no one from the family stepped inside this house in winter.\nOnly he stayed \u2014 never letting the stove go cold."
+    m_Localized: "Since that winter night, no one from the family ever returned in January.\nOnly he stayed \u2014 keeping the stove burning every single night until his final breath."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027716
@@ -1581,15 +1581,15 @@ MonoBehaviour:
   - m_Id: 384152087027720
     m_Localized: 'His half-torn notebook waits on the kitchen table.
 
-      The silence of the house still carries his forty winters alone...'
+      Every locked room, every hidden cipher leads down beneath the barn...'
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027721
-    m_Localized: FIRST NIGHT
+    m_Localized: THE SEVENTH SEAL
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027722
-    m_Localized: "Read the notebook in the kitchen and keep the fire alive \u2014\nas the blizzard rises outside, three slow knocks sound on the front door."
+    m_Localized: "Read the notebook, inspect the cracked hall mirror, uncover the truth buried in the cellar, and burn the Seventh Seal in the stove \u2014\noutside, three slow knocks echo against the front door."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027723
@@ -1613,7 +1613,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027728
-    m_Localized: "January 1985. The 14th is circled in dark red ink, torn along the edge.\n\nIn H\xFCsrev's hand below the date: \"Behind the hall mirror, four digits: the day and the month it began \u2014 1401.\""
+    m_Localized: "January 1985. The 14th is circled in dark red ink, torn along the edge.\n\nIn H\xFCsrev's hand below the date: \"Behind the cracked mirror in the hall, four digits: first the day, then the month it began.\""
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027729
@@ -1621,7 +1621,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027730
-    m_Localized: "The glass cracked down the middle the night of 14 January when I came home alone. I never replaced it; I could not bear to see myself whole.\n\nDo not overlook the iron box in the pantry or the tally strip on its shelf. The iron lockbox down in the cellar holds my last word \u2014 only forty winters and the last two digits of that year will open it."
+    m_Localized: "The glass cracked down the middle the night of 14 January when I came home alone. I never replaced it; I could not bear to see myself whole.\n\nSearch the pantry strongbox and the tally strip on its shelf. Down in the cellar, my iron lockbox holds my final word \u2014 its four digits are the winters I counted first, then the last two digits of that year."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027731
@@ -1629,10 +1629,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027732
-    m_Localized: 'Scratched onto a strip of birch bark tucked on the pantry shelf:
-
-
-      "Seven iron combs forged in winter. Forty zemheris counted on the wood. The pantry iron box takes both numbers in order: seven, then forty (0740)."'
+    m_Localized: "Scratched onto a strip of birch bark tucked on the pantry shelf:\n\n\"Seven iron combs forged in winter. Forty zemheris counted on the wood. The iron strongbox in this pantry takes both counts in order \u2014 combs first, then winters.\""
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027733
@@ -1640,7 +1637,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027734
-    m_Localized: "A tarnished brass tag tied with red wool, stamped \"YUSUF \u2014 7\".\n\nOn the back, H\xFCsrev wrote: \"The comb-maker forged seven in the winter of 1984. Two broke over forty winters, four remain hidden in this house, and the seventh was lost in the snow with my brother Yusuf the night the mirror cracked. Only down in the cellar will you learn why I locked it away.\""
+    m_Localized: "A tarnished brass tag tied with red wool, stamped \"YUSUF \u2014 7\", resting beside Grandfather's room key.\n\nOn the back, H\xFCsrev wrote: \"The comb-maker forged seven in the winter of 1984. Two broke over forty winters, four remain hidden in this house, and the seventh was lost in the snow with my brother Yusuf the night the mirror cracked. Unlock my room to learn what the storm took.\""
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027735
@@ -1648,19 +1645,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027736
-    m_Localized: "Deniz, my blood,\n\nIf you opened this cellar box, you know what I did on 14 January 1985. On the twelfth night the door will unlatch by itself. Speak MY name \u2014 H\xFCsrev \u2014 so the forty-year debt closes on the dead, not on you.\n\nWhen spring thaws the hill, carve Yusuf's name on the empty stone."
+    m_Localized: "Deniz, my blood,\n\nIf you opened this cellar box, you know what I did on 14 January 1985. Tonight the front door will unlatch by itself. Speak MY name \u2014 H\xFCsrev \u2014 so the forty-year debt closes on the dead, not on you.\n\nWhen spring thaws the hill, carve Yusuf's name on the empty stone."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027737
-    m_Localized: "Torn 1985 calendar: 14 January is circled. H\xFCsrev hid something behind the hall mirror (1401)."
+    m_Localized: 'Torn 1985 calendar: 14 January is circled. Behind the cracked hall mirror lies a four-digit compartment (day then month).'
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027738
-    m_Localized: "Behind the cracked mirror: the glass split on 14 January when H\xFCsrev returned alone. The cellar lockbox opens with forty winters and '85."
+    m_Localized: "Behind the cracked mirror: the glass split on 14 January when H\xFCsrev returned alone. The cellar lockbox opens with the winters counted and the last two digits of that year."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027739
-    m_Localized: 'Pantry tally strip: seven combs and forty winters (0740) open the iron strongbox in the pantry.'
+    m_Localized: "Pantry tally strip: the iron strongbox in the pantry wants two counts in order \u2014 forged combs first, then counted winters."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027740
@@ -1668,7 +1665,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027741
-    m_Localized: "H\xFCsrev's sealed will in the cellar lockbox: on the twelfth night, give his own name \u2014 H\xFCsrev \u2014 to close the debt of 1985."
+    m_Localized: "H\xFCsrev's sealed will in the cellar lockbox: tonight, when the door unlatches, give his own name \u2014 H\xFCsrev \u2014 to close the debt of 1985."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027742
@@ -1781,6 +1778,435 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 426029356146700
     m_Localized: The cellar iron lockbox is sealed; the note behind the mirror whispers both halves of its code.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193028866048
+    m_Localized: ZEMHERI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557824
+    m_Localized: One long night in Kardere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557825
+    m_Localized: Act {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557826
+    m_Localized: Grandfather's Room Key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557827
+    m_Localized: A heavy brass key from the pantry strongbox.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557828
+    m_Localized: Barn Door Key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557829
+    m_Localized: A cold iron key wrapped in red wool.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557830
+    m_Localized: Iron Crowbar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557831
+    m_Localized: Heavy enough to pry nailed planks apart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557832
+    m_Localized: Unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557833
+    m_Localized: Door unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557834
+    m_Localized: "Locked \u2014 requires:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557835
+    m_Localized: UNLOCK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557836
+    m_Localized: "Nailed shut \u2014 needs a crowbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557837
+    m_Localized: Pry open boards (Crowbar)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557838
+    m_Localized: The cellar boards are nailed down tight. You need a heavy iron bar to pry them open.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557839
+    m_Localized: The rusted nails give way. Cold air rises from the cellar below.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557840
+    m_Localized: '"First the day, then the month it began." (DDMM)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557841
+    m_Localized: '"Forged combs first, then counted winters."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557842
+    m_Localized: '"The year the winter storm took him."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557843
+    m_Localized: '"Set the hands to the hour it comes." (HHMM)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557844
+    m_Localized: '"Counted winters first, then the last two digits of that year."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557845
+    m_Localized: "Read H\xFCsrev's notebook on the kitchen table and keep the stove burning."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557846
+    m_Localized: Find the pantry key in the kitchen drawer; inspect the calendar and corridor mirror.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557847
+    m_Localized: Search the pantry shelf and solve the iron strongbox to unlock Grandfather's room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557848
+    m_Localized: Unlock Grandfather's room at the east end of the corridor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557849
+    m_Localized: Deduce the year from the documents and open the coded chest in Grandfather's room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557850
+    m_Localized: Check the wood ledger and stop the living room wall clock at the right hour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557851
+    m_Localized: Unlock the barn from the kitchen and pry open the nailed cellar trapdoor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557852
+    m_Localized: "Descend into the cellar, uncover Yusuf's fate, and break H\xFCsrev's iron lockbox."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557853
+    m_Localized: "You have the truth of 1985. Return to the living room \u2014 something approaches the front door."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557854
+    m_Localized: The front door stands unlatched. Step forward and face the one in the snow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1526607360548864
+    m_Localized: Something cold exhales right behind your neck...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1526607498960896
+    m_Localized: "Nothing is there \u2014 only a freezing draft where it stood."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1526607498960897
+    m_Localized: Something slipped back behind the doorframe in the dark.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1526607498960898
+    m_Localized: For a split second, someone else stood behind your shoulder in the cracked glass.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809487265792
+    m_Localized: THE UNMARKED STONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208832
+    m_Localized: "Right beside Grandfather's fresh grave stands a second stone \u2014 empty and nameless for forty winters.\nThe villagers hurried down the mountain before dark, refusing even to whisper who it belongs to."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208833
+    m_Localized: "14 JANUARY 1985 \u2014 THE CRADLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208834
+    m_Localized: 'There has not been a baby in this house for forty years.
+
+      Yet since my childhood nightmare here, the sound of an empty cradle rocking and an infant crying behind the walls still haunts the silence.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208835
+    m_Localized: Somewhere in the dark, a cradle rocks... and a baby cries.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208836
+    m_Localized: THE CRACKED MIRROR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208837
+    m_Localized: "The night H\xFCsrev came home alone from the blizzard of 1985, the hallway mirror split down the middle.\nBehind the glass, he hid the first key to a forty-year debt he never dared speak aloud."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208838
+    m_Localized: Something freezing swept right behind your neck... your throat burns and dark blood splatters the floorboards!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208839
+    m_Localized: "Your lungs seize with icy dread \u2014 you double over coughing dark blood onto the floor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208840
+    m_Localized: Yusuf's Seventh Comb (Red Wool Seal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208841
+    m_Localized: The seventh iron comb wrapped in blood-stained red wool from 14 January 1985. Burn it in the lit stove to break the forty-year debt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208842
+    m_Localized: Burn the Seventh Seal in the stove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208843
+    m_Localized: "The iron comb screams in the flames! Red ash rises up the chimney \u2014 the forty-year seal is broken!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208844
+    m_Localized: All four iron combs are locked away. The scratching inside the walls eases for now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208845
+    m_Localized: The hot kuymak steams at the threshold. A brief warmth settles over the house.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208846
+    m_Localized: Carry Yusuf's Seventh Comb back upstairs and burn it in the lit living-room stove to break the curse!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208847
+    m_Localized: I threw Yusuf's seventh iron comb into the roaring stove. The forty-year seal shattered in the flames; now only the final reckoning at the front door remains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208848
+    m_Localized: Crack the cellar iron lockbox beside the rocking cradle (combine the forty winters scratched on the wall with the last two digits of that fateful year) to recover Yusuf's Seventh Comb and burn it in the stove.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208849
+    m_Localized: Yusuf's Winter Coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208850
+    m_Localized: 'A heavy child''s wool coat folded neatly in the damp cellar, frozen stiff at the hem.
+
+
+      Tucked inside the pocket: a frayed strand of red wool and a single snapped iron tooth from the seventh comb.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208851
+    m_Localized: Unmarked Gravestone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208852
+    m_Localized: "Cold pale stone beside Grandfather's fresh grave. Not a single letter is carved into it.\n\nForty winters ago the ground remained empty \u2014 waiting for Yusuf's name to be spoken without fear."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877883969536
+    m_Localized: Hide inside wardrobe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941056
+    m_Localized: Step out of wardrobe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941057
+    m_Localized: "[SPACE] Hold Breath  \u2022  [E / ESC] Exit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941058
+    m_Localized: "Your lungs give out \u2014 you gasp loudly inside the wardrobe!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941059
+    m_Localized: Something outside tests the front door latch in the dark...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941060
+    m_Localized: "Heavy iron scraping overhead \u2014 it is inside the house! Hide in the bedroom wardrobe and hold your breath!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941061
+    m_Localized: The heavy steps fade back down the hall... the air warms slightly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941062
+    m_Localized: CAUGHT IN THE DARK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941063
+    m_Localized: Cold fingers pry the wood apart before you can draw another breath. The stove burns down to black ash, and the house waits for the next winter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941064
+    m_Localized: "Three deep gongs ring through the house. The clock stops at 03:00 \u2014 something heavy clatters onto the shelf beneath it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941065
+    m_Localized: -1 Hr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941066
+    m_Localized: +1 Hr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941067
+    m_Localized: -15 Min
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941068
+    m_Localized: +15 Min
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941069
+    m_Localized: STOP CLOCK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941070
+    m_Localized: Examine torn photograph board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941071
+    m_Localized: 1985 TORN PHOTOGRAPH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941072
+    m_Localized: You haven't found this torn corner yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941073
+    m_Localized: Click to fit piece
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941074
+    m_Localized: "Pieces found: {0}/4  \u2022  Placed: {1}/4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941075
+    m_Localized: FLIP PHOTO OVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941076
+    m_Localized: "\"14 January 1985 \u2014 Kardere.\n\nIf you find all four pieces, remember where it came from:\nBlack Sea. Deep snow. It has no hearth of its own.\n\n\u2014 H\xFCsrev\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941077
+    m_Localized: 'Top-Left: Snowbound Black Sea coast & dark pines'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941078
+    m_Localized: "Top-Right: H\xFCsrev holding an oil lamp by the gate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941079
+    m_Localized: 'Bottom-Left: Small child in a heavy wool coat (Yusuf)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941080
+    m_Localized: 'Bottom-Right: Tall gaunt shadow behind the garden well'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941081
+    m_Localized: "All four pieces align. On the back, H\xFCsrev's pencil reveals where the creature came from."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941082
+    m_Localized: Peer down the frozen well
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941083
+    m_Localized: "Your breath echoes back from the icy shaft \u2014 too slowly, and in a deeper voice..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941084
+    m_Localized: Two pale eyes open at the bottom of the well, staring straight up at you!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941085
+    m_Localized: Climb ladder to Attic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941086
+    m_Localized: Climb down to Corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941087
+    m_Localized: The hatch slams shut behind you! Something drags iron teeth slowly across the rafters in the dark...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941088
+    m_Localized: Broken Combs #5 & #6 (Attic)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941089
+    m_Localized: "Two bent, rust-blackened iron wool combs lie tossed onto an old crate beneath the beams.\n\nScrawled in charcoal on the crate lid: \"Four locked in the chest. Two snapped in the attic when it tried to pry the roof planks. Only the seventh \u2014 wrapped in Yusuf's red wool \u2014 still holds the blood from 14 January.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941090
+    m_Localized: "In the dark attic above the corridor I found the 5th and 6th broken iron wool combs \u2014 proof of all seven forged in 1984."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941091
+    m_Localized: Climb the wooden ladder leaning against the north wall of the corridor to inspect the dark attic rafters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941092
+    m_Localized: Something stared back up from the bottom of the frozen garden well, echoing my breath in a voice not my own.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941093
+    m_Localized: Step out into the snowy yard and lean over the stone well to look down into the frozen shaft.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941094
+    m_Localized: 14 JANUARY 1985
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941095
+    m_Localized: "H\xFCsrev's Memory \u2014 Into the Blizzard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941096
+    m_Localized: "The snow swallows the garden path. You grip the lantern \u2014 Yusuf's tiny footprints vanish ahead..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941097
+    m_Localized: '"What is your name, stranger? Who walks out in Zemheri?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941098
+    m_Localized: "\"Brother... I'm freezing...\" \u2014 the lantern shatters in the snow!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941099
+    m_Localized: KARDERE ARCHIVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941100
+    m_Localized: UNLOCKED ENDINGS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941101
+    m_Localized: VILLAGE LORE CARDS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941102
+    m_Localized: Not yet discovered
     m_Metadata:
       m_Items: []
   references:

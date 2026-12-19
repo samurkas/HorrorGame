@@ -49,12 +49,33 @@ public class EndingController : MonoBehaviour
         StartCoroutine(Run(title, body, resetProgress));
     }
 
+    /// <summary>Immediately closes all interactive UI modals and exits any HideSpot before cutscenes/endings.</summary>
+    public static void ForceCloseActiveModals()
+    {
+        if (HideSpot.IsPlayerHidden) HideSpot.ForceExit();
+        NoteReaderUI note = FindAnyObjectByType<NoteReaderUI>(FindObjectsInactive.Include);
+        if (note != null) note.ForceClose();
+        CaseJournalUI journal = FindAnyObjectByType<CaseJournalUI>(FindObjectsInactive.Include);
+        if (journal != null) journal.ForceClose();
+        CodeLockUI codeLock = FindAnyObjectByType<CodeLockUI>(FindObjectsInactive.Include);
+        if (codeLock != null) codeLock.ForceClose();
+        ClockDialUI clock = FindAnyObjectByType<ClockDialUI>(FindObjectsInactive.Include);
+        if (clock != null) clock.ForceClose();
+        PhotoBoardUI board = FindAnyObjectByType<PhotoBoardUI>(FindObjectsInactive.Include);
+        if (board != null) board.ForceClose();
+    }
+
     private IEnumerator Run(string title, string body, bool resetProgress)
     {
-        _input.PushLock("ending");
+        ForceCloseActiveModals();
+        if (_input != null) _input.PushLock("ending");
         if (_director != null) _director.Stop();
-        yield return _hud.FadeTo(1f, 1.6f);
-        yield return _hud.ShowCard(title, body, _cardSeconds);
+        if (_hud != null)
+        {
+            _hud.ClearSubtitle();
+            yield return _hud.FadeTo(1f, 1.6f);
+            yield return _hud.ShowCard(title, body, _cardSeconds);
+        }
         if (resetProgress)
         {
             SaveSystem.NewGame();

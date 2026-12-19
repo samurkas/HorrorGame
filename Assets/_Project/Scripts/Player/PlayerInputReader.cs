@@ -100,6 +100,10 @@ public class PlayerInputReader : MonoBehaviour
             }
         }
         _lockStack.Add(new LockEntry { Owner = owner, OnCancel = onCancel });
+        // Prevent stuck virtual touch stick when a modal or cutscene opens mid-drag.
+        _touchMove = Vector2.zero;
+        _touchSprint = false;
+        UpdateCursorForLockState();
     }
 
     /// <summary>Releases a previously pushed gameplay lock for <paramref name="owner"/>.</summary>
@@ -111,8 +115,39 @@ public class PlayerInputReader : MonoBehaviour
             if (_lockStack[i].Owner == owner)
             {
                 _lockStack.RemoveAt(i);
+                UpdateCursorForLockState();
                 return;
             }
+        }
+    }
+
+    private static bool IsNoCursorLock(string owner)
+    {
+        return owner == "night_flow"
+            || owner == "ending"
+            || owner == "intro_cinematic"
+            || owner == "attic_ladder"
+            || owner == "hide_spot"
+            || owner == "flashback_leadin";
+    }
+
+    private void UpdateCursorForLockState()
+    {
+        if (Application.isMobilePlatform) return;
+        bool needsCursor = false;
+        for (int i = 0; i < _lockStack.Count; i++)
+        {
+            if (!IsNoCursorLock(_lockStack[i].Owner)) { needsCursor = true; break; }
+        }
+        if (needsCursor)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
         }
     }
 
@@ -142,37 +177,36 @@ public class PlayerInputReader : MonoBehaviour
     public bool CrouchHeld => GameplayEnabled && ((_crouch != null && _crouch.IsPressed()) || _touchCrouch);
 
     /// <summary>Look delta in degrees for this frame (mouse, gamepad, or touch already normalized).</summary>
-    public Vector2 LookDelta
+    public Vector2 LookDelta => GameplayEnabled ? ReadLookDeltaUnchecked() : Vector2.zero;
+
+    /// <summary>Look delta ignoring gameplay lock (used for subtle peeking inside a HideSpot while not paused).</summary>
+    public Vector2 LookDeltaRaw => Time.timeScale > 0f ? ReadLookDeltaUnchecked() : Vector2.zero;
+
+    private Vector2 ReadLookDeltaUnchecked()
     {
-        get
+        if (_touchLookLatchedFrame != Time.frameCount)
         {
-            if (_touchLookLatchedFrame != Time.frameCount)
-            {
-                _touchLookLatchedFrame = Time.frameCount;
-                _frameTouchLookDelta = _touchLookDelta;
-                _touchLookDelta = Vector2.zero;
-            }
-
-            if (!GameplayEnabled)
-                return Vector2.zero;
-
-            Vector2 delta = Vector2.zero;
-            if (_look != null)
-            {
-                Vector2 raw = _look.ReadValue<Vector2>();
-                bool gamepad = _look.activeControl != null && _look.activeControl.device is Gamepad;
-                if (raw.sqrMagnitude > 0.0001f) UpdateDeviceFromControl(_look.activeControl);
-                delta = gamepad
-                    ? raw * (_gamepadLookSpeed * Time.deltaTime * _sensitivity)
-                    : raw * (_mouseSensitivity * _sensitivity);
-            }
-
-            if (_frameTouchLookDelta.sqrMagnitude > 0f)
-                delta += _frameTouchLookDelta * _sensitivity;
-
-            if (_invertY) delta.y = -delta.y;
-            return delta;
+            _touchLookLatchedFrame = Time.frameCount;
+            _frameTouchLookDelta = _touchLookDelta;
+            _touchLookDelta = Vector2.zero;
         }
+
+        Vector2 delta = Vector2.zero;
+        if (_look != null)
+        {
+            Vector2 raw = _look.ReadValue<Vector2>();
+            bool gamepad = _look.activeControl != null && _look.activeControl.device is Gamepad;
+            if (raw.sqrMagnitude > 0.0001f) UpdateDeviceFromControl(_look.activeControl);
+            delta = gamepad
+                ? raw * (_gamepadLookSpeed * Time.deltaTime * _sensitivity)
+                : raw * (_mouseSensitivity * _sensitivity);
+        }
+
+        if (_frameTouchLookDelta.sqrMagnitude > 0f)
+            delta += _frameTouchLookDelta * _sensitivity;
+
+        if (_invertY) delta.y = -delta.y;
+        return delta;
     }
 
     public event Action InteractPressed;
@@ -280,7 +314,7 @@ public class PlayerInputReader : MonoBehaviour
         _uiInventory = _uiMap.AddAction("Inventory", InputActionType.Button);
         _uiInventory.AddBinding("<Keyboard>/tab");
         _uiInventory.AddBinding("<Keyboard>/i");
-        _uiInventory.AddBinding("<Gamepad>/dpad/down");
+        _uiInventory.AddBinding("<Gamepad>/buttonNorth");
 
         _uiNavUp = _uiMap.AddAction("NavUp", InputActionType.Button);
         _uiNavUp.AddBinding("<Keyboard>/upArrow");

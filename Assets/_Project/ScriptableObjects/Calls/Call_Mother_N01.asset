@@ -18,29 +18,35 @@ MonoBehaviour:
   - Id: N01_MOTHER_01
     Text: '#phone.N01_MOTHER_01'
     Clip: {fileID: 8300000, guid: 9b40d965beb9a984981acc5ce058f202, type: 3}
+    LocalizedClip:
+      _overrides: []
     FallbackSeconds: 3.8
     PauseAfter: 1.1
     FromPlayer: 0
   - Id: N01_MOTHER_02
     Text: '#phone.N01_MOTHER_02'
     Clip: {fileID: 0}
+    LocalizedClip:
+      _overrides: []
     FallbackSeconds: 3.4
     PauseAfter: 1.1
     FromPlayer: 1
   - Id: N01_MOTHER_03
     Text: '#phone.N01_MOTHER_03'
     Clip: {fileID: 8300000, guid: ce70b3eaffff08749a59a9a30696317a, type: 3}
+    LocalizedClip:
+      _overrides: []
     FallbackSeconds: 5.2
     PauseAfter: 1.1
     FromPlayer: 0
   - Id: N01_MOTHER_04
     Text: '#phone.N01_MOTHER_04'
     Clip: {fileID: 8300000, guid: d6df4c6122b54dc4c9f124029356da44, type: 3}
+    LocalizedClip:
+      _overrides: []
     FallbackSeconds: 4.6
     PauseAfter: 1.1
     FromPlayer: 0
-  _minSignal: 0.35
-  _dropSeconds: 6
   _ringSeconds: 25
   _doneFlag: call_mother_1
   _isFake: 0

@@ -22,6 +22,7 @@ public class OilLampFlicker : MonoBehaviour
     private float _seed;
     private float _phase;
     private bool _extinguished;
+    private float _scareMultiplier = 1f;
 
     public bool IsExtinguished => _extinguished;
 
@@ -42,7 +43,14 @@ public class OilLampFlicker : MonoBehaviour
     public void SetExtinguished(bool extinguished)
     {
         _extinguished = extinguished;
-        if (_light != null) _light.intensity = extinguished ? 0f : _baseIntensity;
+        if (_light != null) _light.intensity = extinguished ? 0f : _baseIntensity * _scareMultiplier;
+    }
+
+    /// <summary>Temporary multiplier (0..1) driven by ScareDirector flicker events without fighting Update().</summary>
+    public void SetScareMultiplier(float mul)
+    {
+        _scareMultiplier = Mathf.Clamp01(mul);
+        if (_light != null && !_extinguished) _light.intensity = _baseIntensity * _scareMultiplier;
     }
 
     private void Update()
@@ -73,7 +81,7 @@ public class OilLampFlicker : MonoBehaviour
             if (spike < 0.16f) dip = Mathf.Lerp(1f, 0.25f, tensionFactor);
         }
 
-        _light.intensity = Mathf.Max(0.05f, _baseIntensity * (1f + delta * amp) * dip);
+        _light.intensity = Mathf.Max(0.05f * _scareMultiplier, _baseIntensity * (1f + delta * amp) * dip * _scareMultiplier);
         _light.range = _baseRange * (1f + delta * _rangeAmplitude);
     }
 }

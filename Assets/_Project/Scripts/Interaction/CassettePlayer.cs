@@ -17,13 +17,31 @@ public class CassettePlayer : MonoBehaviour, IInteractable
     [SerializeField] private string _doneFlag = "tapes_played";
     [SerializeField] private AudioSource _source;
     [SerializeField] private HudMessages _hud;
+    [Header("Tape Mechanical SFX")]
+    [SerializeField] private AudioClip _clickClip;
+    [SerializeField] private AudioClip _hissLoopClip;
 
+    private AudioSource _hissSource;
     private bool _playing;
     private readonly List<int> _queue = new List<int>();
 
     private void Awake()
     {
         if (_source != null) AudioRouting.Route(_source, AudioRouting.Bus.Voice);
+        _hissSource = gameObject.AddComponent<AudioSource>();
+        _hissSource.playOnAwake = false;
+        _hissSource.loop = true;
+        _hissSource.spatialBlend = 1f;
+        _hissSource.minDistance = 1f;
+        _hissSource.maxDistance = 8f;
+        _hissSource.volume = 0.22f;
+        AudioRouting.Route(_hissSource, AudioRouting.Bus.Sfx);
+    }
+
+    private void OnDisable()
+    {
+        if (_hissSource != null && _hissSource.isPlaying) _hissSource.Stop();
+        _playing = false;
     }
 
     public string GetPrompt()
@@ -79,6 +97,15 @@ public class CassettePlayer : MonoBehaviour, IInteractable
     private IEnumerator PlayQueue()
     {
         _playing = true;
+        if (_clickClip != null && _source != null) _source.PlayOneShot(_clickClip, 0.85f);
+        if (_hissSource != null && _hissLoopClip != null)
+        {
+            _hissSource.clip = _hissLoopClip;
+            _hissSource.Play();
+        }
+        yield return new WaitForSeconds(0.32f);
+
+        TensionDirector td = FindAnyObjectByType<TensionDirector>();
         for (int q = 0; q < _queue.Count; q++)
         {
             int i = _queue[q];
@@ -88,11 +115,15 @@ public class CassettePlayer : MonoBehaviour, IInteractable
             float duration = clip != null ? clip.length : 4f;
             string subKey = (_subtitleKeys != null && i < _subtitleKeys.Length) ? _subtitleKeys[i] : string.Empty;
 
+            if (td != null) td.AddFright(0.16f);
             if (_hud != null && !string.IsNullOrEmpty(subKey)) _hud.ShowVoiceSubtitle(subKey, duration, voiceLocale, clip != null);
             if (_source != null && clip != null) _source.PlayOneShot(clip);
             yield return new WaitForSeconds(duration + 0.8f);
             GameFlags.Set(PlayedFlag(i));
         }
+
+        if (_hissSource != null && _hissSource.isPlaying) _hissSource.Stop();
+        if (_clickClip != null && _source != null) _source.PlayOneShot(_clickClip, 0.65f);
 
         if (AllTapesPlayed())
         {

@@ -19,7 +19,7 @@ public static partial class PlayerAndPropsBuilder
     public static void Build()
     {
         HouseScaler.Unflatten();
-        foreach (string n in new[] { "Props", "Lights", "Player", "Main Camera", "HUD", "Global Volume" })
+        foreach (string n in new[] { "Props", "Lights", "Player", "Main Camera", "HUD", "Global Volume", "Candles", "AtmosphereController" })
         {
             GameObject old = GameObject.Find(n);
             if (old != null) Object.DestroyImmediate(old);
@@ -37,26 +37,91 @@ public static partial class PlayerAndPropsBuilder
         // ---------- Props + Decor ----------
         BuildProps(reader);
 
-        // ---------- Ambient: dark, cold, no sun ----------
-        RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.23f, 0.27f, 0.38f);   // dim moonlit gloom, not pitch black
-        RenderSettings.skybox = null;
+        // ---------- Ambient: bone-chilling pitch-dark winter night (deep true shadows inside & out) ----------
+        RenderSettings.ambientMode = AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(0.020f, 0.028f, 0.048f);
+        RenderSettings.ambientEquatorColor = new Color(0.011f, 0.015f, 0.024f);
+        RenderSettings.ambientGroundColor = new Color(0.004f, 0.005f, 0.009f);
+        RenderSettings.ambientIntensity = 1.0f;
+        RenderSettings.reflectionIntensity = 0.26f;
+
+        Material skyMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Sky_ZemheriNight.mat");
+        if (skyMat != null)
+        {
+            if (skyMat.HasProperty("_Exposure")) skyMat.SetFloat("_Exposure", 0.075f);
+            if (skyMat.HasProperty("_Tint")) skyMat.SetColor("_Tint", new Color(0.36f, 0.46f, 0.68f, 1f));
+            EditorUtility.SetDirty(skyMat);
+            RenderSettings.skybox = skyMat;
+        }
+        else
+        {
+            RenderSettings.skybox = null;
+        }
         foreach (Light l in Object.FindObjectsByType<Light>())
             if (l.type == LightType.Directional) Object.DestroyImmediate(l.gameObject);
+
+        GameObject moonGo = new GameObject("MoonLight");
+        moonGo.transform.rotation = Quaternion.Euler(46f, -34f, 0f);
+        Light moon = moonGo.AddComponent<Light>();
+        moon.type = LightType.Directional;
+        moon.color = new Color(0.36f, 0.48f, 0.76f);
+        moon.intensity = 0.085f;
+        moon.shadows = LightShadows.Soft;
+        moon.shadowStrength = 0.88f;
+        RenderSettings.sun = moon;
+
         BuildAtmosphere(camGo);
 
         Phase2Builder.Build();
         Phase3Builder.Build();
         Phase4Builder.BuildPause();
         Phase5Builder.Build();
+        WireInventoryCatalog();
+        EnforceHudSiblingOrder();
         HouseScaler.Flatten(true);
 
-        // Build settings: this scene first
-        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/_Project/Scenes/House_Blockout.unity", true) };
+        // Build settings: keep MainMenu=0 and House_Blockout=1
+        AudioFixBuilder.RegisterScenes();
 
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         EditorSceneManager.SaveOpenScenes();
         Debug.Log("[Zemheri] Player, props and HUD built; scene saved.");
+    }
+
+    private static void WireInventoryCatalog()
+    {
+        Inventory inv = Object.FindAnyObjectByType<Inventory>();
+        if (inv == null) return;
+        string[] guids = AssetDatabase.FindAssets("t:ItemData", new[] { "Assets/_Project/ScriptableObjects/Items" });
+        SerializedObject so = new SerializedObject(inv);
+        SerializedProperty cat = so.FindProperty("_catalog");
+        if (cat == null) return;
+        cat.arraySize = guids.Length;
+        for (int i = 0; i < guids.Length; i++)
+            cat.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<ItemData>(AssetDatabase.GUIDToAssetPath(guids[i]));
+        so.ApplyModifiedProperties();
+    }
+
+    public static void EnforceHudSiblingOrder()
+    {
+        GameObject hud = GameObject.Find("HUD");
+        if (hud == null) return;
+        // Modals sit BELOW SubtitleBg/Subtitle (so wrong-code / missing-piece feedback is visible)
+        // and BELOW Fade/CardTitle/CardBody (so death/ending screens always cover open modals).
+        string[] order =
+        {
+            "Frost", "BloodOverlay", "Crosshair", "PromptText", "ObjectiveHud", "HealthBar", "InventoryHudStrip", "PhonePanel", "HideSpotHud",
+            "NotePanel", "CaseJournal", "CodeLockUI", "ClockDialPanel", "PhotoBoardPanel", "Interrogation",
+            "SubtitleBg", "Subtitle",
+            "Fade", "CardTitle", "CardBody", "IntroSkipHint",
+            "PauseMenu", "TouchControlsOverlay"
+        };
+        int idx = 0;
+        for (int i = 0; i < order.Length; i++)
+        {
+            Transform t = hud.transform.Find(order[i]);
+            if (t != null) t.SetSiblingIndex(idx++);
+        }
     }
 
     private static void BuildPlayerRig(out GameObject camGo, out PlayerInputReader input, out PlayerInteractor interactor)
@@ -92,21 +157,32 @@ public static partial class PlayerAndPropsBuilder
 
         Transform handsRoot;
         Transform lightMount;
-        BuildHands(camRoot.transform, out handsRoot, out lightMount);
+        Renderer lensRenderer;
+        GameObject beamObject;
+        BuildHands(camRoot.transform, out handsRoot, out lightMount, out lensRenderer, out beamObject);
         GameObject flashGo = new GameObject("Flashlight");
         flashGo.transform.SetParent(lightMount, false);
         flashGo.transform.localPosition = Vector3.zero;
         flashGo.transform.localRotation = Quaternion.identity;
         Light spot = flashGo.AddComponent<Light>();
-        spot.type = LightType.Spot; spot.range = 14f; spot.spotAngle = 60f; spot.innerSpotAngle = 28f;
-        spot.intensity = 12f; spot.color = new Color(1f, 0.93f, 0.8f); spot.shadows = LightShadows.Soft;
+        spot.type = LightType.Spot; spot.range = 22f; spot.spotAngle = 56f; spot.innerSpotAngle = 24f;
+        spot.intensity = 22f; spot.color = new Color(1f, 0.92f, 0.76f);
+        spot.shadows = LightShadows.Soft;
+        spot.shadowBias = 0.04f;
+        spot.shadowNormalBias = 0.25f;
+        var flashUrp = flashGo.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>()
+            ?? flashGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>();
+        P(flashUrp, "m_AdditionalLightsShadowResolutionTier", 1); // Medium (512px) in URP atlas
+        Texture cookie = AssetDatabase.LoadAssetAtPath<Texture>("Assets/_Project/Textures/Flashlight_Cookie.png");
+        if (cookie != null) spot.cookie = cookie;
         Flashlight flash = flashGo.AddComponent<Flashlight>();
 
         camGo = new GameObject("Main Camera");
         camGo.tag = "MainCamera";
         Camera cam = camGo.AddComponent<Camera>();
-        cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black;
-        cam.nearClipPlane = 0.05f; cam.fieldOfView = 70f;
+        cam.clearFlags = RenderSettings.skybox != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0.010f, 0.013f, 0.022f);
+        cam.nearClipPlane = 0.04f; cam.fieldOfView = 70f;
         camGo.AddComponent<AudioListener>();
         camGo.AddComponent<CinemachineBrain>();
         camGo.transform.position = camRoot.transform.position;
@@ -116,7 +192,9 @@ public static partial class PlayerAndPropsBuilder
         P(fpc, "_input", input); P(fpc, "_cameraRoot", camRoot.transform);
         P(look, "_input", input); P(look, "_cameraRoot", camRoot.transform);
         P(interactor, "_input", input); P(interactor, "_cameraRoot", camRoot.transform); P(interactor, "_inventory", inv);
-        P(flash, "_input", input); P(flash, "_light", spot); P(flash, "_baseIntensity", 20f);
+        P(flash, "_input", input); P(flash, "_light", spot); P(flash, "_baseIntensity", 22f);
+        if (lensRenderer != null) P(flash, "_lensRenderer", lensRenderer);
+        if (beamObject != null) P(flash, "_beamObject", beamObject);
         P(fpc, "_standHeight", 1.7f); P(fpc, "_eyeOffsetFromTop", 0.15f); P(fpc, "_crouchHeight", 1.05f);
         HandsRig hands = player.AddComponent<HandsRig>();
         P(hands, "_controller", fpc); P(hands, "_input", input); P(hands, "_hands", handsRoot); P(hands, "_flashlight", flash);
@@ -156,6 +234,7 @@ public static partial class PlayerAndPropsBuilder
 
         InteractionPromptUI promptUi = hud.AddComponent<InteractionPromptUI>();
         P(promptUi, "_interactor", interactor); P(promptUi, "_label", prompt);
+        P(promptUi, "_crosshair", dot.GetComponent<RectTransform>()); P(promptUi, "_crosshairImage", dotImg);
         NoteReaderUI reader = hud.AddComponent<NoteReaderUI>();
         P(reader, "_input", input); P(reader, "_panel", panel); P(reader, "_title", title); P(reader, "_body", body); P(reader, "_closeHint", closeHint);
         return reader;

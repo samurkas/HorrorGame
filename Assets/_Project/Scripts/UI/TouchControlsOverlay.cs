@@ -103,6 +103,8 @@ public class TouchControlsOverlay : MonoBehaviour
 
         _root = new GameObject("TouchControlsOverlay", typeof(RectTransform), typeof(SafeAreaFitter));
         _root.transform.SetParent(canvas.transform, false);
+        Transform fade = canvas.transform.Find("Fade");
+        if (fade != null) _root.transform.SetSiblingIndex(Mathf.Max(0, fade.GetSiblingIndex()));
         RectTransform rrt = _root.GetComponent<RectTransform>();
         rrt.anchorMin = Vector2.zero;
         rrt.anchorMax = Vector2.one;
@@ -128,7 +130,7 @@ public class TouchControlsOverlay : MonoBehaviour
         srt.anchorMin = new Vector2(0f, 0f);
         srt.anchorMax = new Vector2(0f, 0f);
         srt.pivot = new Vector2(0.5f, 0.5f);
-        srt.anchoredPosition = new Vector2(140f, 140f);
+        srt.anchoredPosition = new Vector2(145f, 195f);
         srt.sizeDelta = new Vector2(180f, 180f);
         stickBg.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.12f);
 
@@ -140,19 +142,19 @@ public class TouchControlsOverlay : MonoBehaviour
         TouchStick stick = stickBg.AddComponent<TouchStick>();
         stick.Init(_input, hrt, 75f);
 
-        // Action buttons (bottom-right & top-right)
-        _interactButtonGo = CreateTouchButton(_root.transform, "BtnInteract", "#touch.interact", new Vector2(1f, 0f), new Vector2(-130f, 195f), new Vector2(180f, 72f),
+        // Action buttons (bottom-right & top-right, clear of SubtitleBg, HealthBar, InventoryHudStrip, PhonePanel)
+        _interactButtonGo = CreateTouchButton(_root.transform, "BtnInteract", "#touch.interact", new Vector2(1f, 0f), new Vector2(-140f, 240f), new Vector2(190f, 72f),
             () => _input.TriggerTouchInteract(), out _interactLabel);
         _interactButtonGo.SetActive(false);
 
-        _answerButtonGo = CreateTouchButton(_root.transform, "BtnAnswer", "#touch.answer", new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(210f, 64f),
+        _answerButtonGo = CreateTouchButton(_root.transform, "BtnAnswer", "#touch.answer", new Vector2(0.5f, 0f), new Vector2(0f, 250f), new Vector2(220f, 64f),
             () => _input.TriggerTouchAnswer(), out _);
         _answerButtonGo.SetActive(false);
 
-        CreateTouchButton(_root.transform, "BtnFlashlight", "#touch.flashlight", new Vector2(1f, 0f), new Vector2(-95f, 100f), new Vector2(120f, 60f),
+        CreateTouchButton(_root.transform, "BtnFlashlight", "#touch.flashlight", new Vector2(1f, 0f), new Vector2(-100f, 130f), new Vector2(124f, 60f),
             () => _input.TriggerTouchFlashlight(), out _);
 
-        CreateTouchButton(_root.transform, "BtnCrouch", "#touch.crouch", new Vector2(1f, 0f), new Vector2(-230f, 100f), new Vector2(120f, 60f),
+        CreateTouchButton(_root.transform, "BtnCrouch", "#touch.crouch", new Vector2(1f, 0f), new Vector2(-240f, 130f), new Vector2(124f, 60f),
             ToggleCrouch, out _crouchLabel);
 
         CreateTouchButton(_root.transform, "BtnJournal", "#touch.journal", new Vector2(1f, 1f), new Vector2(-190f, -55f), new Vector2(115f, 52f),
@@ -234,7 +236,11 @@ public class TouchControlsOverlay : MonoBehaviour
             _input.SetTouchMove(norm, sprint);
         }
 
-        public void OnPointerUp(PointerEventData eventData)
+        public void OnPointerUp(PointerEventData eventData) => ResetStick();
+
+        private void OnDisable() => ResetStick();
+
+        private void ResetStick()
         {
             if (_handle != null) _handle.anchoredPosition = Vector2.zero;
             if (_input != null) _input.SetTouchMove(Vector2.zero, false);

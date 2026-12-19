@@ -63,38 +63,32 @@ public static partial class Phase3Builder
         // ---------- Barn + cellar annex ----------
         GameObject annex = new GameObject("Annex");
         BuildBarnAndCellar(annex.transform, wood, plank, wall, furn, hay);
+        Physics.SyncTransforms();
 
-        // Existing pantry comb only exists on night 3 (one of four).
-        GameObject pantryComb = GameObject.Find("Pickup_WoolComb");
-        if (pantryComb != null) Only(pantryComb, 3, 3);
-
-        // ---------- Night 3: combs + chest ----------
+        // Single-Chapter Mode: all 4 iron wool combs are continuously discoverable (1 in Pantry, 1 on top of Bedroom cabinet, 2 in Barn)
         GameObject n3 = new GameObject("Night3Props");
-        Pickup("Pickup_Comb_Barn1", comb, new Vector3(8.6f, 0.55f, -3.6f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform, 3, 3);
-        Pickup("Pickup_Comb_Barn2", comb, new Vector3(7.0f, 0.62f, -1.2f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform, 3, 3);
-        Pickup("Pickup_Comb_Bedroom", comb, new Vector3(3.8f, 0.04f, 10.6f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform, 3, 3);
+        Pickup("Pickup_Comb_Barn1", comb, new Vector3(9.55f, 0.48f, -4.45f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform);
+        Pickup("Pickup_Comb_Barn2", comb, new Vector3(8.85f, 0.53f, -0.65f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform);
+        float bedCabTop = RaySurfaceY(3.55f, 10.40f, 2.2f, 0.95f);
+        Pickup("Pickup_Comb_Bedroom", comb, new Vector3(3.55f, bedCabTop + 0.025f, 10.40f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform);
 
         while (GameObject.Find("CombChest") != null) Object.DestroyImmediate(GameObject.Find("CombChest"));   // earlier builds left duplicates
         GameObject chest = new GameObject("CombChest");
-        chest.transform.position = new Vector3(10.5f, 0f, 4.5f);
-        HouseBlockoutBuilder.Box("Body", new Vector3(0f, 0.25f, 0f), new Vector3(0.9f, 0.5f, 0.5f), furn, chest.transform);
-        HouseBlockoutBuilder.Box("Band1", new Vector3(-0.25f, 0.26f, 0f), new Vector3(0.06f, 0.52f, 0.52f), combM, chest.transform);
-        HouseBlockoutBuilder.Box("Band2", new Vector3(0.25f, 0.26f, 0f), new Vector3(0.06f, 0.52f, 0.52f), combM, chest.transform);
-        HouseBlockoutBuilder.Box("Lid", new Vector3(0f, 0.53f, 0f), new Vector3(0.92f, 0.06f, 0.52f), furn, chest.transform);
-        chest.AddComponent<NightOnly>(); P(chest.GetComponent<NightOnly>(), "_fromNight", 3);
-        GameObject chestTrigger = HouseBlockoutBuilder.Box("DepositTrigger", new Vector3(0f, 0.9f, 0f), new Vector3(0.9f, 0.6f, 0.5f), furn, chest.transform);
-        chestTrigger.GetComponent<MeshRenderer>().enabled = false;
-        ItemDeposit combDeposit = chestTrigger.AddComponent<ItemDeposit>();
+        chest.transform.position = new Vector3(10.75f, 0f, 4.55f);
+        GameObject chestBody = HouseBlockoutBuilder.Box("Body", new Vector3(0f, 0.25f, 0f), new Vector3(0.9f, 0.5f, 0.5f), furn, chest.transform);
+        HouseBlockoutBuilder.Box("Band1", new Vector3(-0.25f, 0.26f, 0f), new Vector3(0.06f, 0.52f, 0.52f), combM, chest.transform).GetComponent<Collider>().enabled = false;
+        HouseBlockoutBuilder.Box("Band2", new Vector3(0.25f, 0.26f, 0f), new Vector3(0.06f, 0.52f, 0.52f), combM, chest.transform).GetComponent<Collider>().enabled = false;
+        HouseBlockoutBuilder.Box("Lid", new Vector3(0f, 0.53f, 0f), new Vector3(0.92f, 0.06f, 0.52f), furn, chest.transform).GetComponent<Collider>().enabled = false;
+        ItemDeposit combDeposit = chestBody.AddComponent<ItemDeposit>();
         P(combDeposit, "_item", comb); P(combDeposit, "_required", 4); P(combDeposit, "_flagId", "combs_locked"); P(combDeposit, "_hud", hud);
         P(combDeposit, "_prompt", "#ui.combs_prompt"); P(combDeposit, "_needMessage", "#ui.combs_need");
         P(combDeposit, "_progressMessage", "#ui.combs_progress"); P(combDeposit, "_doneMessage", "#ui.combs_done");
-        Only(chestTrigger, 3, 3);
 
-        // ---------- Night 7: kuymak ----------
+        // ---------- Kuymak ingredients & pot (aligned cleanly to lowered eye-reachable Shelf_High at y=1.16) ----------
         GameObject n7 = new GameObject("Night7Props");
-        Pickup("Pickup_CornFlour", flour, new Vector3(8.2f, 1.46f, 8.3f), new Vector3(0.18f, 0.24f, 0.14f), food, n7.transform, 7, 7);
-        Pickup("Pickup_Butter", butter, new Vector3(8.2f, 0.85f, 8.0f), new Vector3(0.14f, 0.07f, 0.1f), food, n7.transform, 7, 7);
-        Pickup("Pickup_Cheese", cheese, new Vector3(8.2f, 1.45f, 9.8f), new Vector3(0.18f, 0.1f, 0.14f), food, n7.transform, 7, 7);
+        Pickup("Pickup_CornFlour", flour, new Vector3(8.08f, 1.315f, 8.95f), new Vector3(0.18f, 0.24f, 0.14f), food, n7.transform);
+        Pickup("Pickup_Butter", butter, new Vector3(8.08f, 1.23f, 8.35f), new Vector3(0.14f, 0.07f, 0.1f), food, n7.transform);
+        Pickup("Pickup_Cheese", cheese, new Vector3(8.08f, 1.245f, 9.55f), new Vector3(0.18f, 0.1f, 0.14f), food, n7.transform);
 
         GameObject pot = HouseBlockoutBuilder.Box("KuymakPot", new Vector3(0.55f, 0.92f, 2.5f), new Vector3(0.34f, 0.24f, 0.34f), copper, n7.transform);
         CookingPot cookingPot = pot.AddComponent<CookingPot>();
@@ -111,31 +105,68 @@ public static partial class Phase3Builder
         ItemDeposit bowlDeposit = bowl.AddComponent<ItemDeposit>();
         P(bowlDeposit, "_item", kuymak); P(bowlDeposit, "_required", 1); P(bowlDeposit, "_flagId", "kuymak_left"); P(bowlDeposit, "_hud", hud);
         P(bowlDeposit, "_prompt", "#ui.kuymak_prompt"); P(bowlDeposit, "_needMessage", "#ui.kuymak_need"); P(bowlDeposit, "_doneMessage", "#ui.kuymak_done");
-        Only(bowl, 7, 7);
-        Only(pot, 7, 7);
 
-        // ---------- Notes spread over the nights ----------
+        // ---------- Story notes placed in proper mystery progression order (zero early spoilers in Bedroom!) ----------
         GameObject notes = new GameObject("NoteProps");
-        NoteProp("Note_Journal_02", j2, "", new Vector3(2.4f, 0.73f, 10.55f), paper, notes.transform, reader, 3, 0);
-        NoteProp("Note_Journal_03", j3, "", new Vector3(9.4f, 0.815f, 2.25f), paper, notes.transform, reader, 7, 0);
-        NoteProp("Note_Torn_02", t2, "", new Vector3(11.2f, 0.53f, 8.8f), paper, notes.transform, reader, 7, 0);
-        NoteProp("Note_Torn_03", t3, "", new Vector3(2.4f, 0.73f, 10.2f), paper, notes.transform, reader, 7, 0);
-        NoteProp("Note_Torn_04", t4, "", new Vector3(8.2f, 0.84f, 10.2f), paper, notes.transform, reader, 7, 0);
+        // Comb lore sits inside the locked Pantry beside the first iron comb (not in unlocked Bedroom at minute 1!)
+        NoteProp("Note_Journal_02", j2, "", new Vector3(8.08f, 0.855f, 8.65f), paper, notes.transform, reader);
+        NoteProp("Note_Journal_03", j3, "", new Vector3(9.25f, 0.815f, 8.65f), paper, notes.transform, reader);
+        NoteProp("Note_Torn_02", t2, "", new Vector3(11.35f, 0.57f, 9.15f), paper, notes.transform, reader);
+        // Moved Note_Torn_03 into Grandfather's locked room so Yusuf's fate is never spoiled in minute 1!
+        NoteProp("Note_Torn_03", t3, "", new Vector3(11.35f, 0.57f, 9.85f), paper, notes.transform, reader);
+        float pantryCrateTop = RaySurfaceY(5.55f, 8.85f, 2.0f, 0.42f);
+        NoteProp("Note_Torn_04", t4, "", new Vector3(5.55f, pantryCrateTop + 0.015f, 8.85f), paper, notes.transform, reader);
 
+        // Physical preserved pantry jars on the high pantry shelf (matching Doc_PantryJars!)
+        Material jarGlass = HouseBlockoutBuilder.Mat("Pantry_JarGlass", new Color(0.42f, 0.34f, 0.20f), 0.72f);
+        for (int j = 0; j < 4; j++)
+        {
+            float jz = 9.78f + j * 0.16f;
+            GameObject jar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            jar.name = "Pantry_Jar_" + j;
+            jar.transform.SetParent(notes.transform, false);
+            jar.transform.position = new Vector3(8.14f, 1.505f, jz);
+            jar.transform.localScale = new Vector3(0.085f, 0.075f, 0.085f);
+            jar.GetComponent<MeshRenderer>().sharedMaterial = jarGlass;
+            Object.DestroyImmediate(jar.GetComponent<Collider>());
+            GameObject lid = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            lid.name = "Lid";
+            lid.transform.SetParent(jar.transform, false);
+            lid.transform.localPosition = new Vector3(0f, 1.05f, 0f);
+            lid.transform.localScale = new Vector3(1.06f, 0.16f, 1.06f);
+            lid.GetComponent<MeshRenderer>().sharedMaterial = wood;
+            Object.DestroyImmediate(lid.GetComponent<Collider>());
+        }
+
+        // ---------- Cellar truth props, rocking baby cradle, Yusuf's coat & candle (gated physically by Cellar_Boards!) ----------
         GameObject n11 = new GameObject("Night11Props");
-        GameObject crate = HouseBlockoutBuilder.Box("Crate_Yusuf", new Vector3(8.0f, 0.2f - 2.7f, -3.8f), new Vector3(0.9f, 0.4f, 0.6f), furn, n11.transform);
-        Only(crate, 11, 0);
-        NoteProp("Note_Confession", confession, "clue_name", new Vector3(7.8f, 0.42f - 2.7f, -3.8f), paper, n11.transform, reader, 11, 0);
-        NoteProp("Note_Photo", photo, "clue_from", new Vector3(8.1f, 0.42f - 2.7f, -3.7f), paper, n11.transform, reader, 11, 0);
-        NoteProp("Note_Record", record, "clue_to", new Vector3(8.4f, 0.42f - 2.7f, -3.9f), paper, n11.transform, reader, 11, 0);
-        GameObject coat = HouseBlockoutBuilder.Box("Yusuf_Coat", new Vector3(10.0f, 0.1f - 2.7f, -1.2f), new Vector3(0.5f, 0.2f, 0.4f), figureM, n11.transform);
-        Only(coat, 11, 0);
+        HouseBlockoutBuilder.Box("Crate_Yusuf", new Vector3(7.9f, -2.5f, -3.7f), new Vector3(1.1f, 0.4f, 0.7f), furn, n11.transform);
+        NoteProp("Note_Confession", confession, "clue_name", new Vector3(7.55f, -2.285f, -3.70f), paper, n11.transform, reader);
+        NoteProp("Note_Photo", photo, "clue_from", new Vector3(7.90f, -2.285f, -3.62f), paper, n11.transform, reader);
+        NoteProp("Note_Record", record, "clue_to", new Vector3(8.25f, -2.285f, -3.74f), paper, n11.transform, reader);
+        HouseBlockoutBuilder.Box("Cellar_Table", new Vector3(7.2f, -2.3f, -1.6f), new Vector3(0.9f, 0.8f, 0.6f), furn, n11.transform);
+
+        // Interactive folded wool coat of Yusuf (no longer an empty black cube!)
+        Material coatMat = HouseBlockoutBuilder.Mat("Yusuf_WoolCoat", new Color(0.14f, 0.12f, 0.11f), 0.08f);
+        NoteData coatNote = HouseBlockoutBuilder.MakeNote("Note_YusufCoat", "#note.yusuf_coat.title", "#note.yusuf_coat.body");
+        GameObject yCoat = HouseBlockoutBuilder.Box("Yusuf_Coat", new Vector3(10.0f, -2.62f, -1.2f), new Vector3(0.56f, 0.16f, 0.44f), coatMat, n11.transform);
+        HouseBlockoutBuilder.Box("Coat_Collar", new Vector3(0f, 0.09f, 0.10f), new Vector3(0.32f, 0.05f, 0.16f), coatMat, yCoat.transform).GetComponent<Collider>().enabled = false;
+        NoteInteractable coatNi = yCoat.AddComponent<NoteInteractable>();
+        P(coatNi, "_note", coatNote); P(coatNi, "_reader", reader); P(coatNi, "_flagOnRead", "inspected_yusuf_coat");
+
+        // Eerie antique wooden rocking baby cradle (Bebek Beşiği) hidden in the cellar corner!
+        BuildWoodenCrib(n11.transform, "Baby_Crib_Cellar", new Vector3(6.85f, -2.70f, -3.85f), 22f, wood, false);
+
+        Material waxMat = HouseBlockoutBuilder.LoadMat("Rug_Cream");
+        Material flameMat = HouseBlockoutBuilder.LoadMat("Lamp_Glow");
+        GameObject cellarCandle = PlayerAndPropsBuilder.BuildCandle(n11.transform, "Candle_6", new Vector3(6.95f, -1.90f, -1.55f), 0.62f, 3.2f, waxMat, flameMat);
+
         GameObject cellarLamp = new GameObject("CellarLamp");
         cellarLamp.transform.SetParent(n11.transform, false);
-        cellarLamp.transform.position = new Vector3(9f, -1.3f, -2.5f);
+        cellarLamp.transform.position = new Vector3(8.8f, -1.1f, -2.5f);
         Light cl = cellarLamp.AddComponent<Light>();
-        cl.type = LightType.Point; cl.color = new Color(1f, 0.6f, 0.3f); cl.intensity = 1.3f; cl.range = 6.5f; cl.shadows = LightShadows.None;
-        Only(cellarLamp, 11, 0);
+        cl.type = LightType.Point; cl.color = new Color(0.88f, 0.52f, 0.24f); cl.intensity = 0.30f; cl.range = 3.2f; cl.shadows = LightShadows.None;
+        cellarLamp.AddComponent<OilLampFlicker>();
 
         // ---------- Anchors / doors / figures ----------
         Transform aBarn = Anchor(anchorsRoot, "Barn", new Vector3(9f, 1.2f, -2.5f));
@@ -143,11 +174,12 @@ public static partial class Phase3Builder
         GameObject figWindow = BuildFigure("Figure_Window", anchorsRoot, new Vector3(4.8f, 0f, -0.9f), 0f, figureM);
         GameObject figDoor = BuildFigure("Figure_Door", anchorsRoot, new Vector3(3f, 0f, -0.7f), 0f, figureM);
         GameObject figBehind = BuildFigure("Figure_Behind", anchorsRoot, new Vector3(0f, -50f, 0f), 0f, figureM);
+        GameObject figPeeker = BuildFigure("Figure_Peeker", anchorsRoot, new Vector3(0f, -55f, 0f), 0f, figureM);
         figWindow.SetActive(false); figDoor.SetActive(false);
-        figBehind.SetActive(false);
+        figBehind.SetActive(false); figPeeker.SetActive(false);
 
-        AppendIds(director, "_anchors", "Target", new[] { "Barn", "Cellar", "Figure_Window", "Figure_Door", "Figure_Behind" },
-            new Object[] { aBarn, aCellar, figWindow.transform, figDoor.transform, figBehind.transform });
+        AppendIds(director, "_anchors", "Target", new[] { "Barn", "Cellar", "Candle_6", "Figure_Window", "Figure_Door", "Figure_Behind", "Figure_Peeker" },
+            new Object[] { aBarn, aCellar, cellarCandle.transform, figWindow.transform, figDoor.transform, figBehind.transform, figPeeker.transform });
         AppendIds(director, "_doors", "Door", new[] { "Door_Barn" }, new Object[] { GameObject.Find("Door_Barn").GetComponent<Door>() });
 
         // ---------- Door voice: grandfather ----------
@@ -166,20 +198,25 @@ public static partial class Phase3Builder
 
     // ---------- Props helpers ----------
 
-    private static GameObject Pickup(string name, ItemData item, Vector3 pos, Vector3 size, Material mat, Transform parent, int from, int to)
+    private static GameObject Pickup(string name, ItemData item, Vector3 pos, Vector3 size, Material mat, Transform parent)
     {
         GameObject g = HouseBlockoutBuilder.Box(name, pos, size, mat, parent);
         P(g.AddComponent<PickupItem>(), "_item", item);
-        Only(g, from, to);
         return g;
     }
 
-    private static void NoteProp(string name, NoteData note, string flag, Vector3 pos, Material paper, Transform parent, NoteReaderUI reader, int from, int to)
+    private static void NoteProp(string name, NoteData note, string flag, Vector3 pos, Material paper, Transform parent, NoteReaderUI reader)
     {
-        GameObject g = HouseBlockoutBuilder.Box(name, pos, new Vector3(0.3f, 0.02f, 0.2f), paper, parent);
+        GameObject g = HouseBlockoutBuilder.Box(name, pos, new Vector3(0.28f, 0.018f, 0.19f), paper, parent);
         NoteInteractable ni = g.AddComponent<NoteInteractable>();
         P(ni, "_note", note); P(ni, "_reader", reader); P(ni, "_flagOnRead", flag);
-        Only(g, from, to);
+    }
+
+    private static float RaySurfaceY(float x, float z, float startY, float fallbackY)
+    {
+        if (Physics.Raycast(new Vector3(x, startY, z), Vector3.down, out RaycastHit hit, 3f, ~0, QueryTriggerInteraction.Ignore))
+            return hit.point.y;
+        return fallbackY;
     }
 
     private static void Only(GameObject g, int from, int to)

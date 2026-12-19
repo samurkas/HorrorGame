@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Scare_N07_POWER
   m_EditorClassIdentifier: Assembly-CSharp::ScareEventData
   _id: N07_POWER
-  _trigger: 0
-  _triggerTime: 6
+  _trigger: 2
+  _triggerTime: 0
   _zoneId: 
   _stoveCondition: 0
   _once: 1
@@ -30,6 +30,7 @@ MonoBehaviour:
     Intensity: 0.5
     Text: 
     Voice: {fileID: 0}
+    Call: {fileID: 0}
   - Type: 8
     Delay: 0.4
     AnchorId: 
@@ -40,3 +41,9 @@ MonoBehaviour:
     Intensity: 0.5
     Text: '#sys.n07_power'
     Voice: {fileID: 0}
+    Call: {fileID: 0}
+  _poolWeight: 0
+  _minTension: 0
+  _maxTension: 1
+  _cooldown: 90
+  _fright: 0.2

@@ -33,19 +33,19 @@ public class TutorialHints : MonoBehaviour
 
     private void OnNightLoaded(NightData night)
     {
-        _active = night != null && night.NightNumber == 1;
+        _active = NightManager.SingleChapterMode || (night != null && night.NightNumber == 1);
     }
 
     private void Update()
     {
-        if (!_active || !_input.GameplayEnabled) return;
+        if (!_active || _input == null || !_input.GameplayEnabled || _hud == null) return;
         _playTime += Time.deltaTime;
 
         if (_playTime > 4f) Show("tut_move", "#tut.move");
         if (_playTime > 16f) Show("tut_flashlight", "#tut.flashlight");
         if (_playTime > 40f) Show("tut_interact", "#tut.interact");
-        if (_cold.Warmth < _coldThreshold) Show("tut_cold", "#tut.cold");
-        if (_cold.Warmth < 0.5f && _stove != null && _stove.Fuel < 0.3f) Show("tut_wood", "#tut.wood");
+        if (_cold != null && _cold.Warmth < _coldThreshold) Show("tut_cold", "#tut.cold");
+        if (_cold != null && _cold.Warmth < 0.5f && _stove != null && _stove.Fuel < 0.3f) Show("tut_wood", "#tut.wood");
         if (NightEvents.DoorEncounterActive || (_doorVoice != null && _doorVoice.EncounterActive)) Show("tut_door", "#tut.door");
     }
 
@@ -57,10 +57,12 @@ public class TutorialHints : MonoBehaviour
 
     private void Show(string flag, string key)
     {
-        // The door warning is urgent: it ignores the 8 s spacing.
-        if (GameFlags.Has(flag) || (flag != "tut_door" && Time.time - _lastShown < 8f)) return;
+        if (_hud == null || GameFlags.Has(flag)) return;
+        bool isDoorWarn = flag == "tut_door";
+        // Non-urgent hints wait until any spoken line finishes (instead of being silently dropped and lost).
+        if (!isDoorWarn && (Time.time - _lastShown < 8f || _hud.IsUrgentShowing)) return;
         GameFlags.Set(flag);
         _lastShown = Time.time;
-        _hud.ShowSubtitle(key, 6f);
+        _hud.ShowSubtitle(key, 6f, isDoorWarn);
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -24,19 +25,48 @@ public class PauseMenu : MonoBehaviour
 
     private void Awake()
     {
-        _panel.SetActive(false);
-        _resume.onClick.AddListener(Resume);
-        _settingsButton.onClick.AddListener(() => { _buttons.SetActive(false); _settings.gameObject.SetActive(true); });
-        _settings.Closed += () => _buttons.SetActive(true);
-        _mainMenu.onClick.AddListener(ToMenu);
+        if (_panel != null) _panel.SetActive(false);
+        if (_resume != null) _resume.onClick.AddListener(Resume);
+        if (_settingsButton != null) _settingsButton.onClick.AddListener(() => { if (_buttons != null) _buttons.SetActive(false); if (_settings != null) _settings.gameObject.SetActive(true); });
+        if (_settings != null) _settings.Closed += OnSettingsClosed;
+        if (_mainMenu != null) _mainMenu.onClick.AddListener(ToMenu);
     }
 
-    private void OnEnable() => _input.CancelPressed += OnCancel;
-    private void OnDisable() => _input.CancelPressed -= OnCancel;
+    private void OnEnable() { if (_input != null) _input.CancelPressed += OnCancel; }
+
+    private void OnDisable()
+    {
+        if (_input != null) _input.CancelPressed -= OnCancel;
+        if (_paused)
+        {
+            _paused = false;
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            if (_input != null) _input.PopLock(LockOwner);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (_settings != null) _settings.Closed -= OnSettingsClosed;
+        if (_paused)
+        {
+            _paused = false;
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+        }
+    }
+
+    private void OnSettingsClosed()
+    {
+        if (_buttons != null) _buttons.SetActive(true);
+        if (EventSystem.current != null && _resume != null)
+            EventSystem.current.SetSelectedGameObject(_resume.gameObject);
+    }
 
     private void OnCancel()
     {
-        if (_paused) return;
+        if (_paused || _input == null) return;
         if (!_input.GameplayEnabled || (_interrogation != null && _interrogation.IsActive)) return;
         Pause();
     }
@@ -44,7 +74,7 @@ public class PauseMenu : MonoBehaviour
     private void OnPauseCancel()
     {
         if (!_paused || Time.frameCount == _pausedFrame) return;
-        if (_settings.gameObject.activeSelf) _settings.Close();
+        if (_settings != null && _settings.gameObject.activeSelf) _settings.Close();
         else Resume();
     }
 
@@ -52,35 +82,39 @@ public class PauseMenu : MonoBehaviour
     {
         _paused = true;
         _pausedFrame = Time.frameCount;
-        _panel.SetActive(true);
-        _buttons.SetActive(true);
-        _settings.gameObject.SetActive(false);
-        _input.PushLock(LockOwner, OnPauseCancel);
+        if (_panel != null) _panel.SetActive(true);
+        if (_buttons != null) _buttons.SetActive(true);
+        if (_settings != null) _settings.gameObject.SetActive(false);
+        if (_input != null) _input.PushLock(LockOwner, OnPauseCancel);
         Time.timeScale = 0f;
         AudioListener.pause = true;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        if (EventSystem.current != null && _resume != null)
+            EventSystem.current.SetSelectedGameObject(_resume.gameObject);
     }
 
     private void Resume()
     {
         _paused = false;
-        _panel.SetActive(false);
+        if (_panel != null) _panel.SetActive(false);
         Time.timeScale = 1f;
         AudioListener.pause = false;
-        if (!Application.isMobilePlatform)
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        if (_input != null) _input.PopLock(LockOwner);
+        if (!Application.isMobilePlatform && (_input == null || _input.GameplayEnabled))
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
-        _input.PopLock(LockOwner);
     }
 
     private void ToMenu()
     {
+        _paused = false;
         Time.timeScale = 1f;
         AudioListener.pause = false;
-        _input.PopLock(LockOwner);
+        if (_input != null) _input.PopLock(LockOwner);
         SceneManager.LoadScene(SaveSystem.MenuScene);
     }
 }

@@ -30,6 +30,7 @@ MonoBehaviour:
     Intensity: 0.5
     Text: 
     Voice: {fileID: 0}
+    Call: {fileID: 0}
   - Type: 1
     Delay: 0
     AnchorId: Door_Front
@@ -40,6 +41,7 @@ MonoBehaviour:
     Intensity: 0.5
     Text: 
     Voice: {fileID: 0}
+    Call: {fileID: 0}
   - Type: 7
     Delay: 0.2
     AnchorId: 
@@ -50,3 +52,9 @@ MonoBehaviour:
     Intensity: 0.6
     Text: 
     Voice: {fileID: 0}
+    Call: {fileID: 0}
+  _poolWeight: 0
+  _minTension: 0
+  _maxTension: 1
+  _cooldown: 90
+  _fright: 0.2

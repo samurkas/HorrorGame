@@ -1,6 +1,7 @@
 using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 /// <summary>
@@ -39,6 +40,7 @@ public class InventoryHudUI : MonoBehaviour
             _inventory.ItemRemoved += OnInventoryChanged;
         }
         if (_input != null) _input.InventoryPressed += OnInventoryToggle;
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
     }
 
     private void OnDestroy()
@@ -49,7 +51,10 @@ public class InventoryHudUI : MonoBehaviour
             _inventory.ItemRemoved -= OnInventoryChanged;
         }
         if (_input != null) _input.InventoryPressed -= OnInventoryToggle;
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
     }
+
+    private void OnLocaleChanged(UnityEngine.Localization.Locale _) => RefreshText();
 
     private void OnInventoryChanged(ItemData _) => Reveal(4.5f);
 
@@ -108,15 +113,17 @@ public class InventoryHudUI : MonoBehaviour
 
         GameObject root = new GameObject("InventoryHudStrip", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
         root.transform.SetParent(canvas.transform, false);
+        Transform fade = canvas.transform.Find("Fade");
+        if (fade != null) root.transform.SetSiblingIndex(Mathf.Max(0, fade.GetSiblingIndex()));
         RectTransform rt = root.GetComponent<RectTransform>();
         rt.anchorMin = new Vector2(0f, 0f);
         rt.anchorMax = new Vector2(0f, 0f);
         rt.pivot = new Vector2(0f, 0f);
-        rt.anchoredPosition = new Vector2(28f, 26f);
-        rt.sizeDelta = new Vector2(720f, 44f);
+        rt.anchoredPosition = new Vector2(36f, 22f);
+        rt.sizeDelta = new Vector2(760f, 40f);
 
         Image bg = root.GetComponent<Image>();
-        bg.color = new Color(0.04f, 0.04f, 0.05f, 0.58f);
+        bg.color = new Color(0.04f, 0.04f, 0.05f, 0.64f);
         bg.raycastTarget = false;
 
         _group = root.GetComponent<CanvasGroup>();
@@ -124,10 +131,15 @@ public class InventoryHudUI : MonoBehaviour
         _group.blocksRaycasts = false;
         _group.interactable = false;
 
+        TMP_FontAsset font = canvas.GetComponentInChildren<TMP_Text>(true)?.font;
         GameObject textGo = new GameObject("Items", typeof(RectTransform));
         textGo.transform.SetParent(root.transform, false);
         _label = textGo.AddComponent<TextMeshProUGUI>();
-        _label.fontSize = 22f;
+        if (font != null) _label.font = font;
+        _label.fontSize = 20f;
+        _label.enableAutoSizing = true;
+        _label.fontSizeMin = 14f;
+        _label.fontSizeMax = 20f;
         _label.alignment = TextAlignmentOptions.MidlineLeft;
         _label.color = new Color(0.92f, 0.88f, 0.78f, 0.95f);
         _label.raycastTarget = false;

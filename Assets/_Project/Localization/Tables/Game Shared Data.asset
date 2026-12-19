@@ -1715,6 +1715,430 @@ MonoBehaviour:
     m_Key: case.hint.cellar_box
     m_Metadata:
       m_Items: []
+  - m_Id: 1202193028866048
+    m_Key: chapter.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557824
+    m_Key: chapter.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557825
+    m_Key: menu.act
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557826
+    m_Key: item.grandfather_key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557827
+    m_Key: item.grandfather_key.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557828
+    m_Key: item.barn_key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557829
+    m_Key: item.barn_key.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557830
+    m_Key: item.crowbar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557831
+    m_Key: item.crowbar.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557832
+    m_Key: ui.unlock_with
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557833
+    m_Key: ui.door_unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557834
+    m_Key: ui.need_key_prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557835
+    m_Key: ui.unlock_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557836
+    m_Key: ui.barricade_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557837
+    m_Key: ui.barricade_pry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557838
+    m_Key: sys.need_crowbar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557839
+    m_Key: sys.cellar_pried
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557840
+    m_Key: lock.hint.mirror
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557841
+    m_Key: lock.hint.pantry_box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557842
+    m_Key: lock.hint.chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557843
+    m_Key: lock.hint.clock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557844
+    m_Key: lock.hint.cellar_box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557845
+    m_Key: lead.read_journal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557846
+    m_Key: lead.open_pantry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557847
+    m_Key: lead.pantry_mystery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557848
+    m_Key: lead.enter_grandfather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557849
+    m_Key: lead.grandfather_chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557850
+    m_Key: lead.solve_clock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557851
+    m_Key: lead.pry_cellar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557852
+    m_Key: lead.cellar_truth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557853
+    m_Key: lead.return_front
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202193108557854
+    m_Key: lead.finale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1526607360548864
+    m_Key: sys.behind_breath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1526607498960896
+    m_Key: sys.behind_gone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1526607498960897
+    m_Key: sys.peeker_seen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1526607498960898
+    m_Key: sys.mirror_glimpse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809487265792
+    m_Key: intro.beat2_grave.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208832
+    m_Key: intro.beat2_grave.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208833
+    m_Key: intro.beat3_crib.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208834
+    m_Key: intro.beat3_crib.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208835
+    m_Key: intro.beat3_crib.sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208836
+    m_Key: intro.beat4_mirror.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208837
+    m_Key: intro.beat4_mirror.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208838
+    m_Key: sys.blood_cough_first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208839
+    m_Key: sys.blood_cough
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208840
+    m_Key: item.seventh_comb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208841
+    m_Key: item.seventh_comb.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208842
+    m_Key: ui.burn_seventh_comb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208843
+    m_Key: sys.seventh_seal_burned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208844
+    m_Key: sys.combs_ward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208845
+    m_Key: sys.kuymak_ward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208846
+    m_Key: lead.burn_relic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208847
+    m_Key: case.c34
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208848
+    m_Key: case.hint.seventh_seal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208849
+    m_Key: note.yusuf_coat.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208850
+    m_Key: note.yusuf_coat.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208851
+    m_Key: note.empty_grave.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1687809529208852
+    m_Key: note.empty_grave.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877883969536
+    m_Key: ui.hide_enter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941056
+    m_Key: ui.hide_exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941057
+    m_Key: ui.hide_controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941058
+    m_Key: sys.breath_gasp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941059
+    m_Key: sys.door_rattle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941060
+    m_Key: sys.hunt_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941061
+    m_Key: sys.hunt_survived
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941062
+    m_Key: end.hunted.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941063
+    m_Key: end.hunted.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941064
+    m_Key: sys.clock_stopped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941065
+    m_Key: ui.clock_h_minus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941066
+    m_Key: ui.clock_h_plus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941067
+    m_Key: ui.clock_m_minus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941068
+    m_Key: ui.clock_m_plus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941069
+    m_Key: ui.clock_stop_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941070
+    m_Key: ui.photo_board_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941071
+    m_Key: ui.photo_board_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941072
+    m_Key: ui.photo_piece_missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941073
+    m_Key: ui.photo_click_place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941074
+    m_Key: ui.photo_progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941075
+    m_Key: ui.photo_flip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941076
+    m_Key: ui.photo_back_text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941077
+    m_Key: ui.photo_q1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941078
+    m_Key: ui.photo_q2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941079
+    m_Key: ui.photo_q3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941080
+    m_Key: ui.photo_q4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941081
+    m_Key: sys.photo_assembled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941082
+    m_Key: ui.well_inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941083
+    m_Key: sys.well_echo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941084
+    m_Key: sys.well_eyes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941085
+    m_Key: ui.climb_attic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941086
+    m_Key: ui.descend_attic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941087
+    m_Key: sys.attic_enter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941088
+    m_Key: note.attic_combs.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941089
+    m_Key: note.attic_combs.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941090
+    m_Key: case.c35
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941091
+    m_Key: case.hint.attic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941092
+    m_Key: case.c36
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941093
+    m_Key: case.hint.well
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941094
+    m_Key: fb.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941095
+    m_Key: fb.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941096
+    m_Key: fb.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941097
+    m_Key: fb.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941098
+    m_Key: fb.yusuf_cry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941099
+    m_Key: menu.archive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941100
+    m_Key: archive.endings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941101
+    m_Key: archive.cards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737877904941102
+    m_Key: archive.locked
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

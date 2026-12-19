@@ -74,8 +74,11 @@ public static class Phase4Builder
         cb.pressedColor = new Color(0.8f, 0.45f, 0.25f, 1f);
         cb.selectedColor = Color.white;
         b.colors = cb;
-        TextMeshProUGUI t = Label(go.transform, "Label", key, 34f, TextAlignmentOptions.Center, Vector2.zero, size);
+        TextMeshProUGUI t = Label(go.transform, "Label", key, 30f, TextAlignmentOptions.Center, Vector2.zero, size);
+        t.enableAutoSizing = true; t.fontSizeMin = 18f; t.fontSizeMax = 30f;
         t.raycastTarget = false;
+        LayoutElement le = go.AddComponent<LayoutElement>();
+        le.preferredWidth = size.x; le.preferredHeight = size.y; le.minHeight = size.y * 0.85f;
         return b;
     }
 
@@ -150,10 +153,22 @@ public static class Phase4Builder
         GameObject buttons = new GameObject("Buttons", typeof(RectTransform));
         buttons.transform.SetParent(panel.transform, false);
         Stretch(buttons);
-        Label(buttons.transform, "Title", "pause.title", 70f, TextAlignmentOptions.Center, new Vector2(0f, 230f), new Vector2(900f, 110f));
-        Button resume = MakeButton(buttons.transform, "Resume", "pause.resume", new Vector2(0f, 80f), new Vector2(420f, 76f));
-        Button settingsBtn = MakeButton(buttons.transform, "SettingsButton", "menu.settings", new Vector2(0f, -20f), new Vector2(420f, 76f));
-        Button menuBtn = MakeButton(buttons.transform, "MainMenuButton", "pause.menu", new Vector2(0f, -120f), new Vector2(420f, 76f));
+        Label(buttons.transform, "Title", "pause.title", 64f, TextAlignmentOptions.Center, new Vector2(0f, 235f), new Vector2(900f, 96f));
+
+        GameObject group = new GameObject("ButtonGroup", typeof(RectTransform), typeof(VerticalLayoutGroup));
+        group.transform.SetParent(buttons.transform, false);
+        RectTransform grt = group.GetComponent<RectTransform>();
+        grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 0.5f);
+        grt.anchoredPosition = new Vector2(0f, -20f);
+        grt.sizeDelta = new Vector2(440f, 280f);
+        VerticalLayoutGroup vlg = group.GetComponent<VerticalLayoutGroup>();
+        vlg.spacing = 18f; vlg.childAlignment = TextAnchor.MiddleCenter;
+        vlg.childControlWidth = true; vlg.childControlHeight = true;
+        vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
+
+        Button resume = MakeButton(group.transform, "Resume", "pause.resume", Vector2.zero, new Vector2(420f, 74f));
+        Button settingsBtn = MakeButton(group.transform, "SettingsButton", "menu.settings", Vector2.zero, new Vector2(420f, 74f));
+        Button menuBtn = MakeButton(group.transform, "MainMenuButton", "pause.menu", Vector2.zero, new Vector2(420f, 74f));
 
         PlayerInputReader input = GameObject.Find("Player").GetComponent<PlayerInputReader>();
         SettingsPanel settings = BuildSettings(panel.transform, input);
@@ -200,36 +215,91 @@ public static class Phase4Builder
         GameObject main = new GameObject("MainPanel", typeof(RectTransform));
         main.transform.SetParent(canvasGo.transform, false);
         Stretch(main);
-        TextMeshProUGUI title = Label(main.transform, "Title", "menu.title", 130f, TextAlignmentOptions.Center, new Vector2(0f, 330f), new Vector2(1400f, 180f));
+        TextMeshProUGUI title = Label(main.transform, "Title", "menu.title", 122f, TextAlignmentOptions.Center, new Vector2(0f, 345f), new Vector2(1400f, 165f));
         title.characterSpacing = 18f;
-        TextMeshProUGUI sub = Label(main.transform, "Subtitle", "menu.subtitle", 34f, TextAlignmentOptions.Center, new Vector2(0f, 235f), new Vector2(1200f, 60f));
-        sub.color = new Color(0.7f, 0.78f, 0.95f, 0.75f);
+        TextMeshProUGUI sub = Label(main.transform, "Subtitle", "menu.subtitle", 32f, TextAlignmentOptions.Center, new Vector2(0f, 245f), new Vector2(1200f, 54f));
+        sub.color = new Color(0.7f, 0.78f, 0.95f, 0.80f);
 
-        Button cont = MakeButton(main.transform, "Continue", "menu.continue", new Vector2(0f, 90f), new Vector2(520f, 76f));
-        Button newGame = MakeButton(main.transform, "NewGame", "menu.new_game", new Vector2(0f, -10f), new Vector2(520f, 76f));
-        Button settingsBtn = MakeButton(main.transform, "Settings", "menu.settings", new Vector2(0f, -110f), new Vector2(520f, 76f));
-        Button creditsBtn = MakeButton(main.transform, "Credits", "menu.credits", new Vector2(0f, -210f), new Vector2(520f, 76f));
-        Button quit = MakeButton(main.transform, "Quit", "menu.quit", new Vector2(0f, -310f), new Vector2(520f, 76f));
-        TextMeshProUGUI confirm = Phase2Builder.MakeHudText(main.transform, "ConfirmHint", 28f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, -400f), new Vector2(1400f, 50f));
+        GameObject btnGroup = new GameObject("MenuButtons", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+        btnGroup.transform.SetParent(main.transform, false);
+        RectTransform bgrt = btnGroup.GetComponent<RectTransform>();
+        bgrt.anchorMin = bgrt.anchorMax = new Vector2(0.5f, 0.5f);
+        bgrt.anchoredPosition = new Vector2(0f, -88f);
+        bgrt.sizeDelta = new Vector2(520f, 470f);
+        VerticalLayoutGroup mvlg = btnGroup.GetComponent<VerticalLayoutGroup>();
+        mvlg.spacing = 12f; mvlg.childAlignment = TextAnchor.MiddleCenter;
+        mvlg.childControlWidth = true; mvlg.childControlHeight = true;
+        mvlg.childForceExpandWidth = true; mvlg.childForceExpandHeight = false;
+        ContentSizeFitter mcsf = btnGroup.GetComponent<ContentSizeFitter>();
+        mcsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        mcsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        Button cont = MakeButton(btnGroup.transform, "Continue", "menu.continue", Vector2.zero, new Vector2(520f, 66f));
+        Button newGame = MakeButton(btnGroup.transform, "NewGame", "menu.new_game", Vector2.zero, new Vector2(520f, 66f));
+        Button archiveBtn = MakeButton(btnGroup.transform, "Archive", "menu.archive", Vector2.zero, new Vector2(520f, 66f));
+        Button settingsBtn = MakeButton(btnGroup.transform, "Settings", "menu.settings", Vector2.zero, new Vector2(520f, 66f));
+        Button creditsBtn = MakeButton(btnGroup.transform, "Credits", "menu.credits", Vector2.zero, new Vector2(520f, 66f));
+        Button quit = MakeButton(btnGroup.transform, "Quit", "menu.quit", Vector2.zero, new Vector2(520f, 66f));
+        TextMeshProUGUI confirm = Phase2Builder.MakeHudText(main.transform, "ConfirmHint", 25f, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 64f), new Vector2(1400f, 52f));
         confirm.color = new Color(1f, 0.6f, 0.4f, 0.95f);
+        confirm.enableAutoSizing = true; confirm.fontSizeMin = 18f; confirm.fontSizeMax = 25f;
 
         SettingsPanel settings = BuildSettings(canvasGo.transform, null);
 
+        // Framed scrollable CreditsPanel — ZERO overlap between Title, Body, and Back!
         GameObject credits = Panel(canvasGo.transform, "CreditsPanel", new Color(0.02f, 0.02f, 0.03f, 0.97f));
-        Label(credits.transform, "Title", "credits.title", 64f, TextAlignmentOptions.Center, new Vector2(0f, 400f), new Vector2(900f, 100f));
-        TextMeshProUGUI body = Label(credits.transform, "Body", "credits.body", 32f, TextAlignmentOptions.Top, new Vector2(0f, 60f), new Vector2(1300f, 640f));
+        TextMeshProUGUI cTitle = Label(credits.transform, "Title", "credits.title", 54f, TextAlignmentOptions.Center, Vector2.zero, new Vector2(1000f, 80f));
+        RectTransform ctrt = cTitle.rectTransform;
+        ctrt.anchorMin = ctrt.anchorMax = new Vector2(0.5f, 1f);
+        ctrt.pivot = new Vector2(0.5f, 1f);
+        ctrt.anchoredPosition = new Vector2(0f, -44f);
+
+        GameObject cScrollGo = new GameObject("CreditsScroll", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
+        cScrollGo.transform.SetParent(credits.transform, false);
+        RectTransform csrt = cScrollGo.GetComponent<RectTransform>();
+        csrt.anchorMin = new Vector2(0.16f, 0.17f); csrt.anchorMax = new Vector2(0.84f, 0.83f);
+        csrt.offsetMin = Vector2.zero; csrt.offsetMax = Vector2.zero;
+        cScrollGo.GetComponent<Image>().color = new Color(0.05f, 0.05f, 0.06f, 0.72f);
+
+        GameObject cContent = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+        cContent.transform.SetParent(cScrollGo.transform, false);
+        RectTransform ccrt = cContent.GetComponent<RectTransform>();
+        ccrt.anchorMin = new Vector2(0f, 1f); ccrt.anchorMax = new Vector2(1f, 1f);
+        ccrt.pivot = new Vector2(0.5f, 1f); ccrt.anchoredPosition = Vector2.zero; ccrt.sizeDelta = new Vector2(0f, 0f);
+        VerticalLayoutGroup cvlg = cContent.GetComponent<VerticalLayoutGroup>();
+        cvlg.padding = new RectOffset(40, 40, 28, 28);
+        cvlg.childControlWidth = true; cvlg.childControlHeight = true;
+        cvlg.childForceExpandWidth = true; cvlg.childForceExpandHeight = false;
+        ContentSizeFitter ccsf = cContent.GetComponent<ContentSizeFitter>();
+        ccsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        TextMeshProUGUI body = Label(cContent.transform, "Body", "credits.body", 28f, TextAlignmentOptions.Top, Vector2.zero, new Vector2(1100f, 600f));
         body.textWrappingMode = TextWrappingModes.Normal;
-        Button creditsBack = MakeButton(credits.transform, "Back", "ui.back", new Vector2(0f, -400f), new Vector2(300f, 70f));
+        ScrollRect csr = cScrollGo.GetComponent<ScrollRect>();
+        csr.viewport = csrt; csr.content = ccrt; csr.horizontal = false; csr.vertical = true; csr.scrollSensitivity = 32f;
+
+        Button creditsBack = MakeButton(credits.transform, "Back", "ui.back", Vector2.zero, new Vector2(300f, 68f));
+        RectTransform cbrt = creditsBack.GetComponent<RectTransform>();
+        cbrt.anchorMin = cbrt.anchorMax = new Vector2(0.5f, 0f);
+        cbrt.pivot = new Vector2(0.5f, 0f);
+        cbrt.anchoredPosition = new Vector2(0f, 44f);
         credits.SetActive(false);
 
         GameObject ctrl = new GameObject("MenuController");
         MainMenuController mc = ctrl.AddComponent<MainMenuController>();
+        ctrl.AddComponent<ArchiveGalleryUI>();
         P(mc, "_mainPanel", main); P(mc, "_settings", settings); P(mc, "_creditsPanel", credits);
         P(mc, "_continue", cont); P(mc, "_continueLabel", cont.GetComponentInChildren<TextMeshProUGUI>());
-        P(mc, "_newGame", newGame); P(mc, "_settingsButton", settingsBtn); P(mc, "_creditsButton", creditsBtn);
+        P(mc, "_newGame", newGame); P(mc, "_archiveButton", archiveBtn); P(mc, "_settingsButton", settingsBtn); P(mc, "_creditsButton", creditsBtn);
         P(mc, "_creditsBack", creditsBack); P(mc, "_quit", quit); P(mc, "_confirmHint", confirm);
         // Continue label is composed in code ("Continue - Night N"), so drop its LocText
         Object.DestroyImmediate(cont.GetComponentInChildren<LocText>());
+
+        // Live 3D winter atmosphere with real storm wind loop & lurking window silhouette
+        GameObject atmGo = new GameObject("MainMenuAtmosphere");
+        MainMenuAtmosphere atm = atmGo.AddComponent<MainMenuAtmosphere>();
+        AudioClip windClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/wind_loop.mp3");
+        if (windClip != null) P(atm, "_windClipOverride", windClip);
 
         new GameObject("SteamService").AddComponent<SteamService>();
 

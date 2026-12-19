@@ -31,9 +31,8 @@ MonoBehaviour:
   _maxJumpScares: 1
   _events:
   - {fileID: 11400000, guid: 8de160755c775cd459bfb9c6038e389f, type: 2}
+  - {fileID: 11400000, guid: 5e061f69f0d029445ac113e11c68f632, type: 2}
   - {fileID: 11400000, guid: 53b371274adf2434eae87721a3611505, type: 2}
-  - {fileID: 11400000, guid: 7be018e64c2be804c972112c1894ab52, type: 2}
-  - {fileID: 11400000, guid: 9333c001341ae9c42b93df2710139864, type: 2}
   _ambientPool:
   - {fileID: 11400000, guid: 4d95915dc74ea694e8f5757932a92027, type: 2}
   - {fileID: 11400000, guid: bcb73e2eea332fc449892a19f91879e2, type: 2}

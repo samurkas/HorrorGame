@@ -16,28 +16,40 @@ public class PhoneUI : MonoBehaviour
     [SerializeField] private Image[] _bars;
     [SerializeField] private Color _barOff = new Color(1f, 1f, 1f, 0.15f);
 
-    private void Awake() => _group.alpha = 0f;
+    private PlayerInputReader _input;
+
+    private void Awake()
+    {
+        if (_group != null) _group.alpha = 0f;
+        _input = FindAnyObjectByType<PlayerInputReader>();
+    }
 
     private void Update()
     {
-        float target = _phone.ScreenOn ? 1f : 0f;
-        _group.alpha = Mathf.MoveTowards(_group.alpha, target, 5f * Time.deltaTime);
+        if (_phone == null || _group == null) return;
+        bool gameplay = _input == null || _input.GameplayEnabled;
+        float target = gameplay && _phone.ScreenOn ? 1f : 0f;
+        _group.alpha = Mathf.MoveTowards(_group.alpha, target, (gameplay ? 5f : 12f) * Time.unscaledDeltaTime);
         if (_group.alpha <= 0.01f) return;
 
-        // Night runs 23:00 -> 06:00 (the wall clock puzzle's 03:00 falls at 57 % of Night 1).
-        float hours = 23f + NightEvents.NightProgress * 7f;
+        // Single-chapter Zemheri night runs 23:00 -> 03:00 (matching the 03:00 climax hour).
+        float hours = 23f + NightEvents.NightProgress * 4f;
         int h = Mathf.FloorToInt(hours) % 24;
         int m = Mathf.FloorToInt((hours - Mathf.Floor(hours)) * 60f);
-        _clock.text = h.ToString("00") + ":" + m.ToString("00");
-        for (int i = 0; i < _bars.Length; i++) _bars[i].color = _barOff;
+        if (_clock != null) _clock.text = h.ToString("00") + ":" + m.ToString("00");
+        if (_bars != null)
+            for (int i = 0; i < _bars.Length; i++) if (_bars[i] != null) _bars[i].color = _barOff;
 
         PhoneCallData call = _phone.CurrentCall;
-        _title.text = call != null ? Loc.T(call.Caller) : string.Empty;
-        switch (_phone.State)
+        if (_title != null) _title.text = call != null ? Loc.T(call.Caller) : string.Empty;
+        if (_status != null)
         {
-            case PhoneState.Ringing: _status.text = Loc.T("#phone.landline_ring"); break;
-            case PhoneState.Talking: _status.text = Loc.T("#phone.connected"); break;
-            default: _status.text = Loc.T("#phone.nosignal"); break;
+            switch (_phone.State)
+            {
+                case PhoneState.Ringing: _status.text = Loc.T("#phone.landline_ring"); break;
+                case PhoneState.Talking: _status.text = Loc.T("#phone.connected"); break;
+                default: _status.text = Loc.T("#phone.nosignal"); break;
+            }
         }
     }
 }

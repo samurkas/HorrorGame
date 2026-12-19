@@ -27,23 +27,36 @@ public class ScareDirector : MonoBehaviour
     [SerializeField] private DoorVoiceSystem _doorVoice;
     [SerializeField] private InterrogationSystem _interrogation;
     [SerializeField] private PhoneSystem _phone;
-    [Header("Optional scare clips (wood/snow footsteps, scrape)")]
+    [Header("Optional scare clips (wood/snow footsteps, scrape, organic horror)")]
     [SerializeField] private AudioClip[] _woodStepClips;
     [SerializeField] private AudioClip[] _snowStepClips;
     [SerializeField] private AudioClip _propScrapeClip;
+    [SerializeField] private AudioClip _breathClip;
+    [SerializeField] private AudioClip _stingClip;
+    [SerializeField] private AudioClip _candlePuffClip;
+    [SerializeField] private AudioClip _knockClip;
+    [SerializeField] private AudioClip _atticDragClip;
 
     private readonly Dictionary<string, AudioSource> _sources = new Dictionary<string, AudioSource>();
     private readonly Dictionary<string, Transform> _anchorMap = new Dictionary<string, Transform>();
     private readonly Dictionary<string, Door> _doorMap = new Dictionary<string, Door>();
     private readonly Dictionary<string, LightGroup> _lightGroupMap = new Dictionary<string, LightGroup>();
     private readonly Dictionary<Light, float> _originalIntensities = new Dictionary<Light, float>();
+    private readonly HashSet<Light> _permanentlyCutLights = new HashSet<Light>();
     private readonly Dictionary<string, Coroutine> _activeLightRoutines = new Dictionary<string, Coroutine>();
+    private readonly Dictionary<string, Coroutine> _activeCandleRoutines = new Dictionary<string, Coroutine>();
+    private readonly Dictionary<Transform, Vector3> _propOriginalPos = new Dictionary<Transform, Vector3>();
     private readonly Dictionary<ProceduralSound, AudioClip> _clips = new Dictionary<ProceduralSound, AudioClip>();
     private readonly HashSet<string> _fired = new HashSet<string>();
+    private readonly HashSet<string> _timedFired = new HashSet<string>();
     private List<ScareEventData> _events = new List<ScareEventData>();
     private int _jumpScareBudget;
+    private int _trembleSeq;
     private float _time;
     private bool _running;
+    private HouseMutationDirector _houseMutation;
+    private BehindYouDirector _behindYou;
+    private PlayerInputReader _input;
 
     public float NightTime => _time;
 
@@ -88,6 +101,9 @@ public class ScareDirector : MonoBehaviour
                     _originalIntensities[l] = l.intensity;
             }
         }
+        _houseMutation = FindAnyObjectByType<HouseMutationDirector>();
+        _behindYou = FindAnyObjectByType<BehindYouDirector>();
+        _input = FindAnyObjectByType<PlayerInputReader>();
     }
 
     private void OnEnable()
@@ -100,6 +116,7 @@ public class ScareDirector : MonoBehaviour
     {
         NightEvents.NightStarted -= Begin;
         NightEvents.NightCompleted -= OnNightCompleted;
+        Stop();
     }
 
     private void OnNightCompleted(NightData _) => Stop();
@@ -107,14 +124,29 @@ public class ScareDirector : MonoBehaviour
     /// <summary>Start a night: resets the clock and the fired-set and loads its events.</summary>
     public void Begin(NightData night)
     {
-        _events = new List<ScareEventData>(night.Events);
-        _jumpScareBudget = night.MaxJumpScares;
+        Stop();
+        _permanentlyCutLights.Clear();
+        _events = (night != null && night.Events != null) ? new List<ScareEventData>(night.Events) : new List<ScareEventData>();
+        _jumpScareBudget = night != null ? night.MaxJumpScares : 0;
         _fired.Clear();
+        _timedFired.Clear();
         _time = 0f;
-        _running = true;
+        _running = night != null;
     }
 
-    public void Stop() => _running = false;
+    public void Stop()
+    {
+        _running = false;
+        StopAllCoroutines();
+        _activeLightRoutines.Clear();
+        _activeCandleRoutines.Clear();
+        if (_flashlight != null) _flashlight.SetFlickerSource("scare_director", 0f);
+        if (_hands != null)
+        {
+            _hands.SetFearSource("scare_behind", 0f);
+            _hands.SetFearSource("scare_touch", 0f);
+        }
+    }
 
     private void Update()
     {
@@ -123,7 +155,11 @@ public class ScareDirector : MonoBehaviour
         for (int i = 0; i < _events.Count; i++)
         {
             ScareEventData e = _events[i];
-            if (e.Trigger == ScareTrigger.NightTime && _time >= e.TriggerTime) Fire(e);
+            if (e != null && e.Trigger == ScareTrigger.NightTime && _time >= e.TriggerTime && !_timedFired.Contains(e.Id))
+            {
+                _timedFired.Add(e.Id);
+                Fire(e);
+            }
         }
     }
 
@@ -132,18 +168,19 @@ public class ScareDirector : MonoBehaviour
     {
         if (!_running) return;
         for (int i = 0; i < _events.Count; i++)
-            if (_events[i].Trigger == ScareTrigger.Zone && _events[i].ZoneId == zoneId) Fire(_events[i]);
+            if (_events[i] != null && _events[i].Trigger == ScareTrigger.Zone && _events[i].ZoneId == zoneId) Fire(_events[i]);
     }
 
     /// <summary>Fire a Manual event by id (also usable from other systems).</summary>
     public void FireById(string id)
     {
         for (int i = 0; i < _events.Count; i++)
-            if (_events[i].Id == id) Fire(_events[i]);
+            if (_events[i] != null && _events[i].Id == id) Fire(_events[i]);
     }
 
     public void Fire(ScareEventData e)
     {
+        if (e == null) return;
         if (e.Once && _fired.Contains(e.Id)) return;
         if (e.StoveCondition == StoveCondition.Lit && (_stove == null || !_stove.IsLit)) return;
         if (e.StoveCondition == StoveCondition.Out && _stove != null && _stove.IsLit) return;
@@ -175,7 +212,7 @@ public class ScareDirector : MonoBehaviour
                 PlayAt(a.AnchorId, a.Clip, a.Placeholder, a.Volume);
                 break;
             case ScareActionType.Knock:
-                PlayAt(a.AnchorId, a.Clip != null ? a.Clip : ProceduralAudio.Knock(Mathf.Max(1, Mathf.RoundToInt(a.Intensity)), 0.42f), ProceduralSound.None, a.Volume);
+                PlayAt(a.AnchorId, a.Clip != null ? a.Clip : (_knockClip != null ? _knockClip : ProceduralAudio.Knock(Mathf.Max(1, Mathf.RoundToInt(a.Intensity)), 0.42f)), ProceduralSound.None, a.Volume);
                 break;
             case ScareActionType.FlickerFlashlight:
                 StartCoroutine(FlickerFlashlight(a.Intensity, a.Duration));
@@ -222,7 +259,7 @@ public class ScareDirector : MonoBehaviour
                 if (_phone != null && a.Call != null) _phone.Ring(a.Call);
                 break;
             case ScareActionType.ExtinguishCandle:
-                StartCoroutine(ExtinguishCandleRoutine(a.AnchorId, a.Duration, a.Volume));
+                StartCandleExtinguish(a.AnchorId, a.Duration, a.Volume);
                 break;
             case ScareActionType.ShiftProp:
                 ShiftProp(a.AnchorId, a.Intensity, a.Clip, a.Volume);
@@ -238,9 +275,17 @@ public class ScareDirector : MonoBehaviour
     {
         if (clip == null) clip = GetPlaceholder(placeholder);
         if (clip == null) return;
-        AudioSource src;
-        if (!string.IsNullOrEmpty(anchorId) && _sources.TryGetValue(anchorId, out src)) src.PlayOneShot(clip, volume);
-        else if (!string.IsNullOrEmpty(anchorId)) Debug.LogWarning("[ScareDirector] Unknown anchor id: " + anchorId);
+        if (!string.IsNullOrEmpty(anchorId) && _sources.TryGetValue(anchorId, out AudioSource src) && src != null)
+        {
+            if (src.gameObject.activeInHierarchy && src.enabled)
+                src.PlayOneShot(clip, volume);
+            else
+                AudioRouting.PlayOneShotAt(clip, src.transform.position, AudioRouting.Bus.Sfx, volume, 1.5f, 32f);
+        }
+        else if (!string.IsNullOrEmpty(anchorId))
+        {
+            Debug.LogWarning("[ScareDirector] Unknown anchor id: " + anchorId);
+        }
     }
 
     private AudioClip GetPlaceholder(ProceduralSound s)
@@ -263,7 +308,7 @@ public class ScareDirector : MonoBehaviour
         target.gameObject.SetActive(false);
     }
 
-    // Puts the figure on the floor behind the camera, facing the player.
+    // Puts the figure on the floor behind the camera, raycast-checked so it never spawns inside walls.
     private bool PlaceBehind(Transform figure, float distance)
     {
         Camera cam = Camera.main;
@@ -271,17 +316,50 @@ public class ScareDirector : MonoBehaviour
         Vector3 back = -cam.transform.forward; back.y = 0f;
         if (back.sqrMagnitude < 0.01f) return false;
         back.Normalize();
-        Vector3 pos = cam.transform.position + back * distance;
-        if (Physics.Raycast(pos + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 4f, ~0, QueryTriggerInteraction.Ignore)) pos.y = hit.point.y;
-        else pos.y = cam.transform.position.y - 1.6f;
-        figure.position = pos;
-        Vector3 toPlayer = cam.transform.position - pos; toPlayer.y = 0f;
-        figure.rotation = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);
+
+        Vector3 eye = cam.transform.position;
+        float[] angles = { 0f, 22f, -22f, 45f, -45f };
+        Vector3 bestPos = Vector3.zero;
+        bool found = false;
+        for (int i = 0; i < angles.Length; i++)
+        {
+            Vector3 dir = Quaternion.Euler(0f, angles[i], 0f) * back;
+            float usable = distance;
+            if (Physics.SphereCast(eye, 0.32f, dir, out RaycastHit wallHit, distance + 0.35f, ~0, QueryTriggerInteraction.Ignore))
+                usable = Mathf.Max(0f, wallHit.distance - 0.35f);
+            if (usable < 0.85f) continue;
+
+            Vector3 cand = eye + dir * usable;
+            if (Physics.Raycast(cand + Vector3.up * 0.5f, Vector3.down, out RaycastHit floorHit, 4f, ~0, QueryTriggerInteraction.Ignore))
+                cand.y = floorHit.point.y;
+            else
+                cand.y = eye.y - 1.55f;
+
+            bestPos = cand;
+            found = true;
+            break;
+        }
+        if (!found) return false;
+
+        figure.position = bestPos;
+        Vector3 toPlayer = eye - bestPos; toPlayer.y = 0f;
+        if (toPlayer.sqrMagnitude > 0.001f) figure.rotation = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);
         return true;
+    }
+
+    private bool IsFigureBusy()
+    {
+        if (_houseMutation == null) _houseMutation = FindAnyObjectByType<HouseMutationDirector>();
+        if (_behindYou == null) _behindYou = FindAnyObjectByType<BehindYouDirector>();
+        return (_houseMutation != null && _houseMutation.IsHunting)
+            || (_behindYou != null && _behindYou.EncounterActive)
+            || Flashback1985Director.IsRunning
+            || HideSpot.IsPlayerHidden;
     }
 
     private IEnumerator AppearBehind(string anchorId, float distance, float seconds)
     {
+        if (IsFigureBusy() || !NightEvents.IsRunning) yield break;
         if (string.IsNullOrEmpty(anchorId) || !_anchorMap.TryGetValue(anchorId, out Transform target) || target == null)
         {
             Debug.LogWarning("[ScareDirector] Unknown figure anchor: " + anchorId);
@@ -289,47 +367,74 @@ public class ScareDirector : MonoBehaviour
         }
         if (!PlaceBehind(target, distance)) yield break;
         target.gameObject.SetActive(true);
-        if (_hands != null) _hands.SetFearSource("scare_behind", 0.6f);
+        AudioClip br = _breathClip != null ? _breathClip : ProceduralAudio.CloseBreath();
+        AudioRouting.PlayOneShotAt(br, target.position + Vector3.up * 1.4f, AudioRouting.Bus.Sfx, 0.85f);
+        if (_hands != null) _hands.SetFearSource("scare_behind", 0.85f);
         Camera cam = Camera.main;
         float t = 0f, seen = 0f;
-        while (t < seconds && seen < 0.5f)
+        bool stingPlayed = false;
+        while (t < seconds && seen < 0.72f && NightEvents.IsRunning)
         {
+            if (_input != null && !_input.GameplayEnabled) { yield return null; continue; }
+            if (cam == null) cam = Camera.main;
+            if (cam == null) break;
             t += Time.deltaTime;
             Vector3 to = (target.position + Vector3.up * 1.4f - cam.transform.position).normalized;
-            if (Vector3.Dot(cam.transform.forward, to) > 0.75f) seen += Time.deltaTime;   // it vanishes once the player turns and looks
+            if (Vector3.Dot(cam.transform.forward, to) > 0.64f)
+            {
+                if (!stingPlayed)
+                {
+                    stingPlayed = true;
+                    AudioClip st = _stingClip != null ? _stingClip : ProceduralAudio.HorrorSting();
+                    AudioRouting.PlayOneShotAt(st, target.position + Vector3.up * 1.4f, AudioRouting.Bus.Sfx, 0.98f);
+                    TensionDirector td = FindAnyObjectByType<TensionDirector>();
+                    if (td != null) td.AddFright(0.75f);
+                    if (_flashlight != null) StartCoroutine(FlickerFlashlight(0.95f, 1.6f));
+                }
+                seen += Time.deltaTime;
+            }
             yield return null;
         }
         target.gameObject.SetActive(false);
         if (_hands != null) _hands.SetFearSource("scare_behind", 0f);
+        if (NightEvents.IsRunning && !HideSpot.IsPlayerHidden)
+        {
+            BloodCoughEffect cough = FindAnyObjectByType<BloodCoughEffect>();
+            if (cough != null) cough.TriggerAfterPass(true, false);
+        }
     }
 
     private IEnumerator TouchShoulder(string anchorId, float volume)
     {
+        if (IsFigureBusy() || !NightEvents.IsRunning) yield break;
         Transform target = null;
         if (!string.IsNullOrEmpty(anchorId)) _anchorMap.TryGetValue(anchorId, out target);
-        if (target != null && PlaceBehind(target, 0.55f)) target.gameObject.SetActive(true);
-        PlayAt(anchorId, null, ProceduralSound.Thump, volume);
+        if (target != null && PlaceBehind(target, 0.95f)) target.gameObject.SetActive(true);
+        AudioClip st = _stingClip != null ? _stingClip : ProceduralAudio.HorrorSting();
+        AudioRouting.PlayOneShotAt(st, target != null ? target.position + Vector3.up : transform.position, AudioRouting.Bus.Sfx, Mathf.Max(0.9f, volume));
+        TensionDirector td = FindAnyObjectByType<TensionDirector>();
+        if (td != null) td.AddFright(0.85f);
         if (_hands != null) _hands.SetFearSource("scare_touch", 1f);
-        if (_flashlight != null) _flashlight.FlickerIntensity = 1f;
-        yield return new WaitForSeconds(0.45f);
+        if (_flashlight != null) _flashlight.SetFlickerSource("scare_director", 0.96f);
+        yield return new WaitForSeconds(0.95f);
         if (target != null) target.gameObject.SetActive(false);
-        yield return new WaitForSeconds(1.6f);
-        if (_flashlight != null) _flashlight.FlickerIntensity = 0f;
+        yield return new WaitForSeconds(1.4f);
+        if (_flashlight != null) _flashlight.SetFlickerSource("scare_director", 0f);
         if (_hands != null) _hands.SetFearSource("scare_touch", 0f);
     }
 
     private IEnumerator FlickerFlashlight(float intensity, float seconds)
     {
         if (_flashlight == null) yield break;
-        _flashlight.FlickerIntensity = intensity;
+        _flashlight.SetFlickerSource("scare_director", intensity);
         yield return new WaitForSeconds(seconds);
-        _flashlight.FlickerIntensity = 0f;
+        _flashlight.SetFlickerSource("scare_director", 0f);
     }
 
     private IEnumerator Tremble(float intensity, float seconds)
     {
         if (_hands == null) yield break;
-        string channel = "scare_tremble_" + Time.frameCount;
+        string channel = "scare_tremble_" + (++_trembleSeq);
         _hands.SetFearSource(channel, intensity);
         yield return new WaitForSeconds(seconds);
         _hands.SetFearSource(channel, 0f);
@@ -347,12 +452,32 @@ public class ScareDirector : MonoBehaviour
         _activeLightRoutines[groupId] = StartCoroutine(FlickerLights(groupId, group, seconds, outOnly));
     }
 
+    private static void SetLightOut(Light l, bool extinguished)
+    {
+        if (l == null) return;
+        OilLampFlicker fl = l.GetComponent<OilLampFlicker>();
+        if (fl != null) fl.SetExtinguished(extinguished);
+        else if (extinguished) l.intensity = 0f;
+    }
+
+    private void SetLightScale(Light l, float mul)
+    {
+        if (l == null) return;
+        OilLampFlicker fl = l.GetComponent<OilLampFlicker>();
+        if (fl != null) fl.SetScareMultiplier(mul);
+        else l.intensity = GetOriginalIntensity(l) * mul;
+    }
+
     private IEnumerator FlickerLights(string groupId, LightGroup group, float seconds, bool outOnly)
     {
-        // Always read cached Awake intensities so overlapping LightsOut calls never store 0 as the baseline.
         if (outOnly)
         {
-            foreach (Light l in group.Lights) if (l != null) l.intensity = 0f;
+            foreach (Light l in group.Lights)
+            {
+                if (l == null) continue;
+                SetLightOut(l, true);
+                if (seconds <= 0f) _permanentlyCutLights.Add(l);
+            }
             if (seconds <= 0f) { _activeLightRoutines.Remove(groupId); yield break; }
             yield return new WaitForSeconds(seconds);
         }
@@ -364,7 +489,8 @@ public class ScareDirector : MonoBehaviour
                 for (int i = 0; i < group.Lights.Length; i++)
                 {
                     Light l = group.Lights[i];
-                    if (l != null) l.intensity = on ? GetOriginalIntensity(l) : 0f;
+                    if (l != null && !_permanentlyCutLights.Contains(l))
+                        SetLightScale(l, on ? 1f : 0.15f);
                 }
                 yield return new WaitForSeconds(0.07f);
             }
@@ -372,7 +498,11 @@ public class ScareDirector : MonoBehaviour
         for (int i = 0; i < group.Lights.Length; i++)
         {
             Light l = group.Lights[i];
-            if (l != null) l.intensity = GetOriginalIntensity(l);
+            if (l != null && !_permanentlyCutLights.Contains(l))
+            {
+                SetLightOut(l, false);
+                SetLightScale(l, 1f);
+            }
         }
         _activeLightRoutines.Remove(groupId);
     }
@@ -396,11 +526,20 @@ public class ScareDirector : MonoBehaviour
         if (clip != null) AudioRouting.PlayOneShotAt(clip, door.transform.position + Vector3.up, AudioRouting.Bus.Sfx, a.Volume);
     }
 
+    private void StartCandleExtinguish(string anchorId, float seconds, float volume)
+    {
+        if (string.IsNullOrEmpty(anchorId)) return;
+        if (_activeCandleRoutines.TryGetValue(anchorId, out Coroutine running) && running != null)
+            StopCoroutine(running);
+        _activeCandleRoutines[anchorId] = StartCoroutine(ExtinguishCandleRoutine(anchorId, seconds, volume));
+    }
+
     private IEnumerator ExtinguishCandleRoutine(string anchorId, float seconds, float volume)
     {
         if (string.IsNullOrEmpty(anchorId) || !_anchorMap.TryGetValue(anchorId, out Transform target) || target == null)
         {
             Debug.LogWarning("[ScareDirector] Unknown candle anchor: " + anchorId);
+            _activeCandleRoutines.Remove(anchorId);
             yield break;
         }
 
@@ -413,15 +552,16 @@ public class ScareDirector : MonoBehaviour
         else if (light != null) light.intensity = 0f;
         if (flame != null) flame.gameObject.SetActive(false);
 
-        AudioClip puff = GetPlaceholder(ProceduralSound.Creak);
-        if (puff != null && volume > 0.01f) AudioRouting.PlayOneShotAt(puff, target.position, AudioRouting.Bus.Sfx, volume * 0.45f);
+        AudioClip puff = _candlePuffClip != null ? _candlePuffClip : GetPlaceholder(ProceduralSound.CloseBreath);
+        if (puff != null && volume > 0.01f) AudioRouting.PlayOneShotAt(puff, target.position, AudioRouting.Bus.Sfx, volume * 0.72f);
 
-        if (seconds <= 0f) yield break;
+        if (seconds <= 0f) { _activeCandleRoutines.Remove(anchorId); yield break; }
         yield return new WaitForSeconds(seconds);
 
         if (flicker != null) flicker.SetExtinguished(false);
         else if (light != null) light.intensity = savedIntensity;
         if (flame != null) flame.gameObject.SetActive(true);
+        _activeCandleRoutines.Remove(anchorId);
     }
 
     private void ShiftProp(string anchorId, float distance, AudioClip clip, float volume)
@@ -431,19 +571,49 @@ public class ScareDirector : MonoBehaviour
             Debug.LogWarning("[ScareDirector] Unknown prop anchor: " + anchorId);
             return;
         }
+        StartCoroutine(ShiftPropRoutine(target, distance, clip, volume));
+    }
 
-        float move = Mathf.Clamp(distance > 0.01f ? distance : 0.35f, 0.12f, 0.75f);
+    private IEnumerator ShiftPropRoutine(Transform target, float distance, AudioClip clip, float volume)
+    {
+        if (!_propOriginalPos.ContainsKey(target))
+            _propOriginalPos[target] = target.position;
+
+        float move = Mathf.Clamp(distance > 0.01f ? distance : 0.35f, 0.12f, 0.45f);
         Vector3 dir = target.right;
         dir.y = 0f;
         if (dir.sqrMagnitude < 0.01f) dir = Vector3.right;
         dir.Normalize();
 
-        // Keep the prop grounded on the same Y while subtly shifting and turning it toward the room.
-        target.position += dir * move;
-        target.Rotate(0f, 34f, 0f, Space.World);
+        // Keep shifted props within 0.55m of their original placement so repeated ambient scares never push chairs through walls.
+        Vector3 origin = _propOriginalPos[target];
+        if (Vector3.Distance(target.position, origin) > 0.40f)
+            dir = (origin - target.position).normalized;
 
         AudioClip scrape = clip != null ? clip : (_propScrapeClip != null ? _propScrapeClip : GetPlaceholder(ProceduralSound.Creak));
         if (scrape != null) AudioRouting.PlayOneShotAt(scrape, target.position, AudioRouting.Bus.Sfx, Mathf.Clamp01(volume));
+
+        // Also move sibling *_Collider generated by ModelDecorBuilder so invisible colliders never stay behind!
+        Transform siblingCol = target.parent != null ? target.parent.Find(target.name + "_Collider") : null;
+        Vector3 colStartPos = siblingCol != null ? siblingCol.position : Vector3.zero;
+        Vector3 delta = dir * move;
+
+        Vector3 startPos = target.position;
+        Vector3 endPos = startPos + delta;
+        Quaternion startRot = target.rotation;
+        Quaternion endRot = Quaternion.Euler(0f, 28f, 0f) * startRot;
+        float dur = 0.38f;
+        for (float t = 0f; t < dur; t += Time.deltaTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t / dur);
+            target.position = Vector3.Lerp(startPos, endPos, k);
+            target.rotation = Quaternion.Slerp(startRot, endRot, k);
+            if (siblingCol != null) siblingCol.position = Vector3.Lerp(colStartPos, colStartPos + delta, k);
+            yield return null;
+        }
+        target.position = endPos;
+        target.rotation = endRot;
+        if (siblingCol != null) siblingCol.position = colStartPos + delta;
     }
 
     private IEnumerator DistantFootstepsRoutine(string anchorId, int stepCount, AudioClip overrideClip, float volume, float totalDuration)

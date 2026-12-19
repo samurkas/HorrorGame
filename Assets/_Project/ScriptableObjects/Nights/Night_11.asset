@@ -40,8 +40,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1483b0063b2a9354d9720443512611f7, type: 2}
   - {fileID: 11400000, guid: 6fc133b52b0d9cf489b85d7ac82e0625, type: 2}
   - {fileID: 11400000, guid: ac82a889b26157b40ae3c063359574b0, type: 2}
-  - {fileID: 11400000, guid: 278a3e6c354cc7e49893e9bd9551d0a0, type: 2}
-  - {fileID: 11400000, guid: 2a70992d41fd4ca4ab0ace9a24c5150e, type: 2}
   _ambientPool:
   - {fileID: 11400000, guid: 4d95915dc74ea694e8f5757932a92027, type: 2}
   - {fileID: 11400000, guid: bcb73e2eea332fc449892a19f91879e2, type: 2}

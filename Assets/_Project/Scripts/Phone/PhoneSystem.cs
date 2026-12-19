@@ -32,6 +32,9 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     private PhoneCallData _current;
     private Coroutine _routine;
     private float _fearUntil;
+    private float _answeredAt = -10f;
+    private readonly System.Collections.Generic.HashSet<PhoneCallData> _pendingRedials = new System.Collections.Generic.HashSet<PhoneCallData>();
+    private InterrogationSystem _interrogation;
     private Vector3 _handsetRest;
     private Quaternion _handsetRestRot;
 
@@ -49,6 +52,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         AudioRouting.Route(_voiceSource, AudioRouting.Bus.Voice);
         _ringClip = _ringAsset != null ? _ringAsset : ProceduralAudio.PhoneRing();
         if (_cold == null) _cold = FindAnyObjectByType<ColdSystem>();
+        _interrogation = FindAnyObjectByType<InterrogationSystem>();
         if (_handset != null) { _handsetRest = _handset.localPosition; _handsetRestRot = _handset.localRotation; }
     }
 
@@ -99,7 +103,8 @@ public class PhoneSystem : MonoBehaviour, IInteractable
                 BeginCall(_current);
                 break;
             case PhoneState.Talking:
-                HangUp();
+                // 1.1s debounce prevents an accidental double-tap on E from immediately hanging up and dropping the call.
+                if (Time.time - _answeredAt >= 1.1f) HangUp();
                 break;
             default:
                 if (CanDialCheck()) { _current = _checkCall; BeginCall(_checkCall); }
@@ -107,15 +112,27 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         }
     }
 
-    private bool CanDialCheck() => _doorVoice != null && _doorVoice.EncounterActive && _checkCall != null && !GameFlags.Has(_checkCall.DoneFlag);
+    private bool CanDialCheck() => _checkCall != null && !GameFlags.Has(_checkCall.DoneFlag)
+        && ((_doorVoice != null && _doorVoice.EncounterActive) || GameFlags.Has("beat_door_mother"));
 
     // ---------- incoming ----------
 
-    /// <summary>Start an incoming call (ignored while another call is going on).</summary>
+    private bool IsBlockedByMajorBeat() =>
+        !NightEvents.IsRunning
+        || (_doorVoice != null && _doorVoice.EncounterActive)
+        || (_interrogation != null && _interrogation.IsActive)
+        || Flashback1985Director.IsRunning;
+
+    /// <summary>Start an incoming call (queued cleanly if busy or during another story beat).</summary>
     public void Ring(PhoneCallData call)
     {
         if (call == null) return;
-        if (_state != PhoneState.Idle) { StartCoroutine(RingWhenFree(call, 0)); return; }
+        if (!string.IsNullOrEmpty(call.DoneFlag) && GameFlags.Has(call.DoneFlag)) return;
+        if (_state != PhoneState.Idle || IsBlockedByMajorBeat())
+        {
+            if (_pendingRedials.Add(call)) StartCoroutine(RingWhenFree(call, 0));
+            return;
+        }
         _current = call;
         _state = PhoneState.Ringing;
         if (!GameFlags.Has("tut_phone") && _hud != null) { GameFlags.Set("tut_phone"); _hud.ShowSystemMessage("#tut.phone", 7f); }
@@ -125,21 +142,27 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     private IEnumerator RingRoutine(PhoneCallData call, int redial)
     {
         float t = 0f;
-        while (t < call.RingSeconds && _state == PhoneState.Ringing)
+        while (t < call.RingSeconds && _state == PhoneState.Ringing && !IsBlockedByMajorBeat())
         {
             _ringSource.PlayOneShot(_ringClip);
             float wait = _ringClip.length + 1.2f;
-            while (wait > 0f && _state == PhoneState.Ringing) { wait -= Time.deltaTime; t += Time.deltaTime; yield return null; }
+            while (wait > 0f && _state == PhoneState.Ringing && !IsBlockedByMajorBeat()) { wait -= Time.deltaTime; t += Time.deltaTime; yield return null; }
         }
         if (_state == PhoneState.Ringing)
         {
             _ringSource.Stop();
             _state = PhoneState.Idle;
             _current = null;
+            if (IsBlockedByMajorBeat())
+            {
+                if (NightEvents.IsRunning && _pendingRedials.Add(call))
+                    StartCoroutine(RingWhenFree(call, redial, 6f));
+                yield break;
+            }
             if (_hud != null) _hud.ShowSystemMessage(call.MissedText, 4f);
             PlaytestLog.Write("phone_missed", NightNumber(), NightSeconds(), call.Id);
             // A missed call is not lost: it rings again (twice at most) before it counts as missed.
-            if (redial < MaxRedials) StartCoroutine(RingWhenFree(call, redial + 1, 35f));
+            if (redial < MaxRedials && _pendingRedials.Add(call)) StartCoroutine(RingWhenFree(call, redial + 1, 35f));
             else GameFlags.Set("missed_" + call.Id);
         }
     }
@@ -149,8 +172,11 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     private IEnumerator RingWhenFree(PhoneCallData call, int redial, float delay = 2f)
     {
         yield return new WaitForSeconds(delay);
-        // Wait until the line is free; give up if the call was answered meanwhile.
-        while (_state != PhoneState.Idle) yield return new WaitForSeconds(1f);
+        // Wait until the line and major beats are free; give up if answered meanwhile or night ended.
+        while (NightEvents.IsRunning && (_state != PhoneState.Idle || IsBlockedByMajorBeat()))
+            yield return new WaitForSeconds(1f);
+        _pendingRedials.Remove(call);
+        if (!NightEvents.IsRunning) yield break;
         if (!string.IsNullOrEmpty(call.DoneFlag) && GameFlags.Has(call.DoneFlag)) yield break;
         _current = call;
         _state = PhoneState.Ringing;
@@ -162,6 +188,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         if (_routine != null) StopCoroutine(_routine);
         _current = call;
         _state = PhoneState.Talking;
+        _answeredAt = Time.time;
         PlaytestLog.Write("phone_answered", NightNumber(), NightSeconds(), call.Id);
         if (call.FearOnAnswer > 0f && (call.IsFake || call == _checkCall)) Frighten(call.FearOnAnswer, call.FearSeconds);
         if (call.IsFake) GameFlags.Set("answered_fake_call");
@@ -183,10 +210,24 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         if (_hands != null && Time.time >= _fearUntil - 0.05f) _hands.SetFearSource("phone", 0f);
     }
 
+    /// <summary>Stops an unanswered ringing phone (e.g. when the Act 5 front-door climax begins).</summary>
+    public void CancelRinging()
+    {
+        if (_state != PhoneState.Ringing) return;
+        if (_routine != null) { StopCoroutine(_routine); _routine = null; }
+        if (_ringSource != null) _ringSource.Stop();
+        _state = PhoneState.Idle;
+        _current = null;
+    }
+
     private void HangUp()
     {
-        if (_routine != null) StopCoroutine(_routine);
-        _voiceSource.Stop();
+        PhoneCallData ended = _current;
+        if (_routine != null) { StopCoroutine(_routine); _routine = null; }
+        if (_voiceSource != null) _voiceSource.Stop();
+        if (_hud != null) _hud.ClearSubtitle();
+        // Record DoneFlag when hanging up an answered call so story progression doesn't stall permanently.
+        if (ended != null && !string.IsNullOrEmpty(ended.DoneFlag)) GameFlags.Set(ended.DoneFlag);
         _state = PhoneState.Idle;
         _current = null;
     }
@@ -196,6 +237,13 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         yield return new WaitForSeconds(0.6f);   // line connects
         for (int i = 0; i < call.Lines.Count; i++)
         {
+            if (!NightEvents.IsRunning || Flashback1985Director.IsRunning)
+            {
+                if (_voiceSource != null) _voiceSource.Stop();
+                _state = PhoneState.Idle;
+                _current = null;
+                yield break;
+            }
             PhoneLine line = call.Lines[i];
             AudioClip clip = line.ResolveClip(out string voiceLocale);
             float seconds = clip != null ? clip.length : line.FallbackSeconds;
