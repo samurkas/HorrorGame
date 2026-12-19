@@ -18,18 +18,24 @@ public class TutorialHints : MonoBehaviour
     private void Awake()
     {
         if (_doorVoice == null) _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
+        if (_inventory == null) _inventory = FindAnyObjectByType<Inventory>();
     }
 
     private void OnEnable()
     {
         NightEvents.NightLoaded += OnNightLoaded;
+        if (_inventory != null) _inventory.ItemAdded += OnItemAdded;
         if (NightEvents.CurrentNight != null) OnNightLoaded(NightEvents.CurrentNight);
     }
 
     private void OnDisable()
     {
         NightEvents.NightLoaded -= OnNightLoaded;
+        if (_inventory != null) _inventory.ItemAdded -= OnItemAdded;
     }
+
+    // The hint waits in Update until the usual cooldown allows it, so a pickup during a spoken line is not lost.
+    private void OnItemAdded(ItemData item) => _inventoryHintPending = true;
 
     private void OnNightLoaded(NightData night)
     {
@@ -47,9 +53,16 @@ public class TutorialHints : MonoBehaviour
         if (_cold != null && _cold.Warmth < _coldThreshold) Show("tut_cold", "#tut.cold");
         if (_cold != null && _cold.Warmth < 0.5f && _stove != null && _stove.Fuel < 0.3f) Show("tut_wood", "#tut.wood");
         if (NightEvents.DoorEncounterActive || (_doorVoice != null && _doorVoice.EncounterActive)) Show("tut_door", "#tut.door");
+        if (_inventoryHintPending)
+        {
+            Show("tut_inventory", "#tut.inventory");
+            if (GameFlags.Has("tut_inventory")) _inventoryHintPending = false;
+        }
     }
 
     private DoorVoiceSystem _doorVoice;
+    private Inventory _inventory;
+    private bool _inventoryHintPending;
     [SerializeField] private Stove _stove;
 
     // One hint at a time: skip if another hint was shown less than 8 seconds ago.
