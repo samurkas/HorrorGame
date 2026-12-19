@@ -379,11 +379,10 @@ public class BloodCoughEffect : MonoBehaviour
         shape.angle = 22f;
         shape.radius = 0.02f;
 
-        Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Universal Render Pipeline/Unlit");
-        _bloodDropMat = new Material(sh);
-        _bloodDropMat.SetColor("_BaseColor", new Color(0.36f, 0.02f, 0.02f, 0.95f));
+        // Round alpha-blended droplets (a bare Particles/Unlit material is opaque and drew square drops).
+        _bloodDropMat = RuntimeParticleMaterial.CreateSoftAlpha(new Color(0.36f, 0.02f, 0.02f, 0.95f));
         var rend = _bloodSpray.GetComponent<ParticleSystemRenderer>();
-        rend.sharedMaterial = _bloodDropMat;
+        if (_bloodDropMat != null) rend.sharedMaterial = _bloodDropMat;
         rend.shadowCastingMode = ShadowCastingMode.Off;
     }
 

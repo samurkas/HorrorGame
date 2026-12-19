@@ -127,12 +127,9 @@ public class MainMenuAtmosphere : MonoBehaviour
         vel.z = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
 
         var rend = ps.GetComponent<ParticleSystemRenderer>();
-        Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Particles/Standard Unlit");
-        if (sh != null)
-        {
-            Material mat = new Material(sh) { color = new Color(0.88f, 0.92f, 1f, 0.65f) };
-            rend.sharedMaterial = mat;
-        }
+        // Round, alpha-blended flakes like the in-game snow (a bare Particles/Unlit material is opaque: square flakes).
+        Material mat = RuntimeParticleMaterial.CreateSoftAlpha(new Color(0.88f, 0.92f, 1f, 1f));
+        if (mat != null) rend.sharedMaterial = mat;
     }
 
     private void BuildWindAudio()

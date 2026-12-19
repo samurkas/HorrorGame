@@ -102,14 +102,10 @@ public class CookingPot : MonoBehaviour, IInteractable
         col.color = grad;
 
         var rend = ps.GetComponent<ParticleSystemRenderer>();
-        Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-        if (sh == null) sh = Shader.Find("Particles/Standard Unlit");
-        if (sh != null)
-        {
-            Material mat = new Material(sh);
-            mat.color = new Color(0.95f, 0.93f, 0.88f, 0.3f);
-            rend.sharedMaterial = mat;
-        }
+        // Soft alpha-blended wisps (a bare Particles/Unlit material is opaque: the steam drew as solid squares).
+        // Opacity comes from the start colour and fade gradient above, so the tint itself stays opaque.
+        Material mat = RuntimeParticleMaterial.CreateSoftAlpha(new Color(0.95f, 0.93f, 0.88f, 1f));
+        if (mat != null) rend.sharedMaterial = mat;
         return ps;
     }
 
