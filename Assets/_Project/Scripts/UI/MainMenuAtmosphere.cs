@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// Builds a moody live 3D winter-night atmosphere behind the Main Menu camera at runtime
@@ -16,6 +18,8 @@ public class MainMenuAtmosphere : MonoBehaviour
     private float _seed;
     private float _nextPassAt = 6f;
     private float _passProgress = -1f;
+    private Volume _brightnessVolume;
+    private ColorAdjustments _brightnessAdjustments;
 
     public static void EnsureInScene()
     {
@@ -44,7 +48,31 @@ public class MainMenuAtmosphere : MonoBehaviour
         BuildWindowVignette();
         BuildSnowParticles();
         BuildWindAudio();
+        BuildBrightnessVolume();
     }
+
+    // GameSettings.ApplyBrightness only touches volumes that have an authored profile, and the menu has none,
+    // so the Brightness slider did nothing here. This volume carries only the exposure override, the same way
+    // the game scene's grading volume does.
+    private void BuildBrightnessVolume()
+    {
+        GameObject go = new GameObject("MenuBrightnessVolume");
+        go.transform.SetParent(transform, false);
+        _brightnessVolume = go.AddComponent<Volume>();
+        _brightnessVolume.isGlobal = true;
+        _brightnessAdjustments = _brightnessVolume.profile.Add<ColorAdjustments>(false);
+        ApplyMenuBrightness();
+        GameSettings.SettingsChanged += ApplyMenuBrightness;
+    }
+
+    private void ApplyMenuBrightness()
+    {
+        if (_brightnessAdjustments == null) return;
+        _brightnessAdjustments.postExposure.overrideState = true;
+        _brightnessAdjustments.postExposure.value = GameSettings.Brightness;
+    }
+
+    private void OnDestroy() => GameSettings.SettingsChanged -= ApplyMenuBrightness;
 
     private void BuildWindowVignette()
     {
