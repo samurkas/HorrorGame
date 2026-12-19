@@ -258,3 +258,4 @@ Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Pla
 - Ayrıntılı rapor: `Docs/Design/Inceleme_Raporu.md` (14 düzeltme commit'i, kalan riskler, elle test listesi).
 - Öne çıkanlar: Alt-Tab'da duraklatma, gamepad düzeni (Start = duraklat, LB = envanter) ve cihaza göre ipucu metinleri, bozuk kayıttan `.bak` ile kurtarma, kan öksürüğünün parlaklığı bozmaması, NIGHT_* başarımları, lisans bildirimleri, ön kapı ses uyarısı, Scene Health Check'e kayıt bayrağı çakışma kontrolü.
 - Yayından önce: Company Name (`DefaultCompany`) ve Android paket adı değiştirilmeli; Steamworks.NET + AppID bekliyor.
+- Bu tur: dokunmatik "Eşyalar" ve "Tekrar dinle" düğmeleri, envanter ipucu, ana menü parlaklığı, etkileşim önbelleği, tek örnek zorlaması ve Android paket kimliği. Ayrıntı: `Docs/Design/Inceleme_Raporu.md` (bölüm 3: senin tarafında kalanlar).
