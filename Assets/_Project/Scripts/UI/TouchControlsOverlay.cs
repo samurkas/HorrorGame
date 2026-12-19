@@ -27,6 +27,8 @@ public class TouchControlsOverlay : MonoBehaviour
     private TMP_Text _crouchLabel;
     private bool _crouchToggled;
     private bool _hasPrompt;
+    private GameObject _replayButtonGo;
+    private InterrogationSystem _interrogation;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void RegisterSceneHook()
@@ -81,6 +83,10 @@ public class TouchControlsOverlay : MonoBehaviour
     private void Update()
     {
         if (_root == null || _input == null) return;
+        // Replay lives outside _root, which is hidden while the interrogation locks gameplay.
+        bool quizOpen = _interrogation != null && _interrogation.IsActive;
+        if (_replayButtonGo != null && _replayButtonGo.activeSelf != quizOpen) _replayButtonGo.SetActive(quizOpen);
+
         bool gameplay = _input.GameplayEnabled;
         if (_root.activeSelf != gameplay) _root.SetActive(gameplay);
         if (!gameplay) return;
@@ -160,8 +166,17 @@ public class TouchControlsOverlay : MonoBehaviour
         CreateTouchButton(_root.transform, "BtnJournal", "#touch.journal", new Vector2(1f, 1f), new Vector2(-190f, -55f), new Vector2(115f, 52f),
             () => _input.TriggerTouchJournal(), out _);
 
+        CreateTouchButton(_root.transform, "BtnInventory", "#touch.inventory", new Vector2(1f, 1f), new Vector2(-315f, -55f), new Vector2(115f, 52f),
+            () => _input.TriggerTouchInventory(), out _);
+
         CreateTouchButton(_root.transform, "BtnPause", "#touch.pause", new Vector2(1f, 1f), new Vector2(-65f, -55f), new Vector2(95f, 52f),
             () => _input.TriggerTouchCancel(), out _);
+
+        // On the canvas, not under _root (see Update). Hidden until an interrogation is open.
+        _interrogation = FindAnyObjectByType<InterrogationSystem>();
+        _replayButtonGo = CreateTouchButton(canvas.transform, "BtnReplay", "#touch.replay", new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(240f, 56f),
+            () => _input.TriggerTouchReplay(), out _);
+        _replayButtonGo.SetActive(false);
     }
 
     private void ToggleCrouch()

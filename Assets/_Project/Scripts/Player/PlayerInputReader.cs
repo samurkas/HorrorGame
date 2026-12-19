@@ -278,6 +278,18 @@ public class PlayerInputReader : MonoBehaviour
         JournalPressed?.Invoke();
     }
 
+    public void TriggerTouchInventory()
+    {
+        SetActiveDevice(InputDeviceKind.Touch);
+        if (GameplayEnabled) InventoryPressed?.Invoke();
+    }
+
+    public void TriggerTouchReplay()
+    {
+        SetActiveDevice(InputDeviceKind.Touch);
+        UiReplayPressed?.Invoke();
+    }
+
     public void TriggerTouchCancel()
     {
         SetActiveDevice(InputDeviceKind.Touch);
