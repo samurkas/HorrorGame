@@ -232,7 +232,8 @@ public class ClockDialUI : MonoBehaviour, IInteractable
             _minuteHand.localRotation = Quaternion.Euler(0f, 0f, mAngle);
         }
         if (_digitalReadout != null)
-            _digitalReadout.text = $"{_hour:00}:{_minute:00}";
+            // Analog dial: hour index 0 is the 12 o'clock position, so read it as 12, not 00.
+            _digitalReadout.text = $"{(_hour == 0 ? 12 : _hour):00}:{_minute:00}";
     }
 
     private void Reveal()

@@ -53,6 +53,7 @@ public class HideSpot : MonoBehaviour, IInteractable
     private Flashlight _flashlight;
     private HandsRig _hands;
     private HudMessages _hud;
+    private Transform _camRoot;
 
     private Vector3 _savedWorldPos;
     private Quaternion _savedWorldRot;
@@ -115,6 +116,7 @@ public class HideSpot : MonoBehaviour, IInteractable
         _flashlight = _fpc.GetComponentInChildren<Flashlight>(true);
         _hands = _fpc.GetComponent<HandsRig>();
         _hud = FindAnyObjectByType<HudMessages>();
+        _camRoot = _fpc.transform.Find("CameraRoot"); // cached: Update() peeks with it every frame
 
         _savedWorldPos = _fpc.transform.position;
         _savedWorldRot = _fpc.transform.rotation;
@@ -169,8 +171,7 @@ public class HideSpot : MonoBehaviour, IInteractable
         {
             _fpc.transform.position = exitWorld;
             _fpc.transform.rotation = _savedWorldRot;
-            Transform camRoot = _fpc.transform.Find("CameraRoot");
-            if (camRoot != null) camRoot.localRotation = Quaternion.identity;
+            if (_camRoot != null) _camRoot.localRotation = Quaternion.identity;
         }
         if (_look != null) _look.ResetPitch();
         if (_hands != null) _hands.SetFearSource("breath_hold", 0f);
@@ -222,9 +223,8 @@ public class HideSpot : MonoBehaviour, IInteractable
             Vector2 look = _input.LookDeltaRaw;
             _peekYaw = Mathf.Clamp(_peekYaw + look.x * 0.65f, -34f, 34f);
             _peekPitch = Mathf.Clamp(_peekPitch - look.y * 0.65f, -22f, 22f);
-            Transform camRoot = _fpc != null ? _fpc.transform.Find("CameraRoot") : null;
-            if (camRoot != null)
-                camRoot.localRotation = Quaternion.Euler(_peekPitch, _peekYaw, 0f);
+            if (_camRoot != null)
+                _camRoot.localRotation = Quaternion.Euler(_peekPitch, _peekYaw, 0f);
         }
 
         // Exit on E or Gamepad East (Escape is handled cleanly by PlayerInputReader's Cancel callback -> ExitHide)

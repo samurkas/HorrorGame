@@ -51,8 +51,9 @@ public class Door : MonoBehaviour, IInteractable
             _audio.rolloffMode = AudioRolloffMode.Linear;
             _audio.minDistance = 1.5f;
             _audio.maxDistance = 18f;
-            AudioRouting.Route(_audio, AudioRouting.Bus.Sfx);
         }
+        // Route inspector-assigned sources too, or they would ignore the SFX volume slider.
+        AudioRouting.Route(_audio, AudioRouting.Bus.Sfx);
     }
 
     private void Start()
