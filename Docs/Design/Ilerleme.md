@@ -253,3 +253,8 @@ Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Pla
 - **Oda yankısı:** 6 `AudioReverbZone` (oturma, mutfak, koridor, yatak, kiler, dede odası). Menü: Zemheri/Build/Room Reverb Zones.
 - **Işık:** `LightingBuilder` (Zemheri/Build/Baked Lighting + Light Probes): dış mekân kabuğu lightmap'e, PorchLight ve Barn_Lamp baked, 48 light probe. İç mekân kabuğu probe + gerçek zamanlı ışık kullanır: baked ortam ışığı kapalı evi simsiyah yapıyordu. Pencere ışıkları, ocak, lambalar ve fener gerçek zamanlı kaldı (titreşiyor/kodla sürülüyor).
 - **Altyazı:** tüm seslendirilmiş satırların EN/TR altyazısı var (telefon, kapı sesi, kaset, sorgu metni ekranda).
+
+## Tam inceleme ve hata düzeltmeleri (2026-12-19)
+- Ayrıntılı rapor: `Docs/Design/Inceleme_Raporu.md` (14 düzeltme commit'i, kalan riskler, elle test listesi).
+- Öne çıkanlar: Alt-Tab'da duraklatma, gamepad düzeni (Start = duraklat, LB = envanter) ve cihaza göre ipucu metinleri, bozuk kayıttan `.bak` ile kurtarma, kan öksürüğünün parlaklığı bozmaması, NIGHT_* başarımları, lisans bildirimleri, ön kapı ses uyarısı, Scene Health Check'e kayıt bayrağı çakışma kontrolü.
+- Yayından önce: Company Name (`DefaultCompany`) ve Android paket adı değiştirilmeli; Steamworks.NET + AppID bekliyor.
