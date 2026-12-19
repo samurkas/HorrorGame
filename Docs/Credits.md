@@ -73,7 +73,9 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 ## Original models (made in Blender for this project)
 | Asset | Path | License |
 |---|---|---|
-| Karakoncolos creature, first-person hands | Assets/_Project/Models/ (Karakoncolos.fbx, Hand_R.fbx, Hand_L.fbx) | Original work, no third-party content |
+| Retro flashlight (Flashlight_Retro.fbx) | Assets/_Project/Models/ — built from scratch by `Tools/Blender/build_fps_hands.py` | Original work, no third-party content |
+| Karakoncolos creature (Karakoncolos.fbx) — **not used in the scene at the moment**; the in-game creature is the OpenGameArt monster above | Assets/_Project/Models/ | Original work, no third-party content |
+| First-person hands (Hand_R.fbx, Hand_L.fbx) | Assets/_Project/Models/ — `Tools/Blender/build_fps_hands.py` | **Not original:** derived from the WebXR generic hand meshes (MIT, © 2019 Amazon; see the table above), posed and given a winter sleeve in Blender. The MIT notice ships with the game in `Assets/StreamingAssets/ThirdPartyNotices.txt` |
 
 ## AI-generated voice: cassette tapes (Dede / Hüsrev)
 | Asset | Path | Source |
@@ -82,5 +84,16 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | baby_cry.mp3 (sound effect) | Assets/_Project/Audio/SFX/baby_cry.mp3 | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-13 while the paid plan was active |
 | phone_ring.mp3 (sound effect) | Assets/_Project/Audio/SFX/phone_ring.mp3 | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-13 while the paid plan was active |
 | N11_UNKNOWN_01/02.mp3 (breathing on the line, comb scraping) | Assets/_Project/Audio/Voice/tr/ | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-13 while the paid plan was active |
-| door_open.mp3, door_close.mp3, door_locked.mp3, house_creak.mp3, wind_loop.mp3, stove_loop.mp3 (sound effects) | Assets/_Project/Audio/SFX/ | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-14 while the paid plan was active |
+| door_open.mp3, door_close.mp3, door_locked.mp3, house_creak.mp3, floor_creak.mp3, wind_loop.mp3, stove_loop.mp3 (sound effects) | Assets/_Project/Audio/SFX/ | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-14 while the paid plan was active |
 | step_wood_1-5.mp3, step_snow_1-3.mp3 (footsteps) | Assets/_Project/Audio/SFX/ | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-14 while the paid plan was active |
+
+## Procedurally synthesized sound effects (code, no third-party or AI-model audio)
+Made with NumPy by the scripts in `Tools/AudioSynth/` (fixed random seeds, so re-running them rebuilds the same files). No recordings, samples or generative-AI audio models are involved.
+
+| Asset | Path | Script |
+|---|---|---|
+| monster_pass_whoosh, monster_breath_close, monster_sting_dark, blood_cough_1/2, blood_splat_floor, step_stone_1-3, mirror_crack, funeral_wind_shovel (.wav) | Assets/_Project/Audio/SFX/ | Tools/AudioSynth/generate_horror_sfx.py |
+| candle_puff, door_knock_wood, door_knock_angry, door_handle_rattle, clock_tick, clock_gong, tape_motor_click, tape_hiss_loop, well_echo_eerie, breath_hold_gasp, attic_comb_drag, dawn_wind_calm (.wav) | Assets/_Project/Audio/SFX/ | Tools/AudioSynth/generate_phase1_5_sfx.py |
+
+## Notices shipped with the game
+`Assets/StreamingAssets/ThirdPartyNotices.txt` (copied into every build) holds the full MIT (WebXR hand) and SIL OFL 1.1 (Inter font) texts; the in-game credits (`credits.body`) point to it. Cormorant Garamond (`Zemheri_Cormorant_SDF.asset`) is not referenced by any scene or TMP setting, so it is not in builds; add its OFL.txt to the notices file if it is ever used.

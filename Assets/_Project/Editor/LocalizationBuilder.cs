@@ -47,7 +47,12 @@ public static class LocalizationBuilder
         EditorUtility.SetDirty(coll.SharedData);
         EditorUtility.SetDirty(tEn);
         EditorUtility.SetDirty(tTr);
-        AssetDatabase.SaveAssets();
+        // Save only the localization assets: AssetDatabase.SaveAssets() would also write every other
+        // asset that happens to be dirty in the open Editor (it once flushed half-validated materials).
+        AssetDatabase.SaveAssetIfDirty(coll);
+        AssetDatabase.SaveAssetIfDirty(coll.SharedData);
+        AssetDatabase.SaveAssetIfDirty(tEn);
+        AssetDatabase.SaveAssetIfDirty(tTr);
         Debug.Log("[Localization] Table '" + Loc.Table + "' updated with " + count + " keys.");
     }
 

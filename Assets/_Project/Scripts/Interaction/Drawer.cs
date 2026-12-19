@@ -68,7 +68,9 @@ public class Drawer : MonoBehaviour, IInteractable
         {
             // GetPrompt runs every frame while the drawer is looked at: find the inventory once.
             if (_inventory == null) _inventory = FindAnyObjectByType<Inventory>();
-            if (_inventory != null && _inventory.Has(_requiredKey)) return "#ui.unlock";
+            // Same wording as Door ("#ui.unlock" never existed in the string table and showed as a raw key).
+            if (_inventory != null && _inventory.Has(_requiredKey))
+                return Loc.T("#ui.unlock_with") + " (" + Loc.T(_requiredKey.DisplayName) + ")";
         }
         return _lockedPrompt;
     }
