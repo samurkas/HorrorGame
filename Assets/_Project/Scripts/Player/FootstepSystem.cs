@@ -76,7 +76,9 @@ public class FootstepSystem : MonoBehaviour
 
     private void Update()
     {
-        if (!_cc.isGrounded) return;
+        // A disabled CharacterController keeps reporting its last isGrounded value, so check that the
+        // player can actually move (not hidden in a wardrobe, not teleporting) before playing a step.
+        if (!_controller.enabled || !_cc.enabled || !_cc.isGrounded) return;
         float speed = _controller.CurrentSpeed;
         if (speed < 0.3f) return;
         _walked += speed * Time.deltaTime;

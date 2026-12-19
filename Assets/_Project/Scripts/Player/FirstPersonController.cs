@@ -63,7 +63,15 @@ public class FirstPersonController : MonoBehaviour
     }
 
     private void OnEnable() => GameSettings.SettingsChanged += ApplySettings;
-    private void OnDisable() => GameSettings.SettingsChanged -= ApplySettings;
+
+    private void OnDisable()
+    {
+        GameSettings.SettingsChanged -= ApplySettings;
+        // Hiding spots disable this component mid-stride: without a reset, systems that read CurrentSpeed
+        // (footsteps, hallucinations) would keep seeing the last walking speed while the player is hidden.
+        _horizontalVelocity = Vector3.zero;
+        _verticalVelocity = 0f;
+    }
 
     private void ApplySettings()
     {
