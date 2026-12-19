@@ -18,7 +18,7 @@ public static class GameSettings
     private const string VoiceVolumeKey = "zemheri_vol_voice";
     private const string AmbienceVolumeKey = "zemheri_vol_ambience";
     private const string SensitivityKey = "zemheri_sensitivity";
-    private const string LocaleKey = "zemheri_locale";             // "en" or "tr"
+    public const string LocaleKey = "zemheri_locale";              // "en" or "tr" (public: editor tools set it)
     private const string VoiceModeKey = "zemheri_voice_mode";      // "tr" or "match"
     private const string SubtitlesKey = "zemheri_subtitles";       // 0 = off (default in TR), 1 = on
     private const string InvertYKey = "zemheri_invert_y";

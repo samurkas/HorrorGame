@@ -26,6 +26,16 @@ public static class PlaythroughAuditRunner
     private const string SessionKey = "Zemheri_PlaythroughAudit_Active";
     private const string LogPath = "Logs/PlaythroughAudit.log";
 
+    // The audit plays a fresh game, so it parks the developer's own save and settings first and puts
+    // them back afterwards. SessionState survives domain reloads, so an interrupted run still restores.
+    private const string RestorePendingKey = "Zemheri_PlaythroughAudit_RestorePending";
+    private const string HadSaveKey = "Zemheri_PlaythroughAudit_HadSave";
+    private const string HadLocaleKey = "Zemheri_PlaythroughAudit_HadLocale";
+    private const string LocaleValueKey = "Zemheri_PlaythroughAudit_Locale";
+    private const string VSyncValueKey = "Zemheri_PlaythroughAudit_VSync";
+    private const string FpsLimitValueKey = "Zemheri_PlaythroughAudit_FpsLimit";
+    private static string BackupPath => Path.Combine(Application.persistentDataPath, "save.audit-backup.json");
+
     private static IEnumerator _flow;
     private static float _waitUntilRealtime;
     private static bool _hooked;
@@ -39,12 +49,30 @@ public static class PlaythroughAuditRunner
     static PlaythroughAuditRunner()
     {
         if (SessionState.GetBool(SessionKey, false))
-            AttachLoop();
+        {
+            // Reloaded while entering play mode (domain reload on): keep driving. Reloaded in edit mode
+            // (a script recompile mid-run): the run cannot resume, so end it instead of letting the stale
+            // flag take over the developer's next Play session or time out 150 s later.
+            if (EditorApplication.isPlayingOrWillChangePlaymode) AttachLoop();
+            else EditorApplication.delayCall += AbortInterruptedRun;
+        }
+        else if (SessionState.GetBool(RestorePendingKey, false))
+        {
+            EditorApplication.delayCall += RestoreWhenInEditMode;
+        }
     }
 
     [MenuItem("Zemheri/Debug/Run Full Playthrough Audit")]
     public static void Run()
     {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            Debug.LogWarning("[PlaythroughAudit] Stop Play mode first.");
+            return;
+        }
+        // OpenScene(Single) below would silently throw away unsaved scene edits.
+        if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
         Report.Clear();
         Failures.Clear();
         RuntimeErrors.Clear();
@@ -57,8 +85,13 @@ public static class PlaythroughAuditRunner
         Log("=== ZEMHERI AUTOMATED END-TO-END PLAYTHROUGH AUDIT ===");
         Log("Timestamp: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
 
+        // A pending restore means the last run never put the real save back: do that first, or the
+        // backup taken below would overwrite it with the previous audit's progress.
+        if (SessionState.GetBool(RestorePendingKey, false)) RestorePlayerState();
+        BackupPlayerState();
+
         SaveSystem.NewGame();
-        PlayerPrefs.SetString("zemheri_lang", "tr");
+        PlayerPrefs.SetString(GameSettings.LocaleKey, "tr"); // was "zemheri_lang", a key nothing reads
         PlayerPrefs.Save();
 
         EditorSceneManager.OpenScene("Assets/_Project/Scenes/MainMenu.unity", OpenSceneMode.Single);
@@ -107,7 +140,17 @@ public static class PlaythroughAuditRunner
             return;
         }
 
-        if (!EditorApplication.isPlaying) return;
+        if (!EditorApplication.isPlaying)
+        {
+            // Play mode was stopped by hand after the flow began: report it now instead of idling
+            // until the 150 s timeout.
+            if (_startedFlow && !EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Fail("ABORTED", "Play mode stopped before the audit finished.");
+                Finish();
+            }
+            return;
+        }
 
         if (!_startedFlow)
         {
@@ -816,9 +859,103 @@ public static class PlaythroughAuditRunner
         File.WriteAllText(LogPath, Report.ToString(), Encoding.UTF8);
         Debug.Log("[PlaythroughAudit] Report written to " + LogPath + " (Failures=" + Failures.Count + ", RuntimeErrors=" + RuntimeErrors.Count + ")");
 
-        SaveSystem.NewGame();
-        EditorApplication.ExitPlaymode();
         if (Application.isBatchMode)
+        {
+            RestorePlayerState();
             EditorApplication.Exit(Failures.Count == 0 && RuntimeErrors.Count == 0 ? 0 : 1);
+            return;
+        }
+        if (EditorApplication.isPlaying)
+        {
+            // Restore only after play mode has fully ended: the game can still write save.json while
+            // it shuts down, which would land on top of the restored file.
+            EditorApplication.playModeStateChanged -= RestoreAfterPlayMode;
+            EditorApplication.playModeStateChanged += RestoreAfterPlayMode;
+            EditorApplication.ExitPlaymode();
+        }
+        else
+        {
+            RestorePlayerState();
+        }
+    }
+
+    private static void BackupPlayerState()
+    {
+        string save = SaveSystem.SavePath;
+        bool hadSave = File.Exists(save);
+        if (hadSave) File.Copy(save, BackupPath, true);
+        SessionState.SetBool(HadSaveKey, hadSave);
+
+        bool hadLocale = PlayerPrefs.HasKey(GameSettings.LocaleKey);
+        SessionState.SetBool(HadLocaleKey, hadLocale);
+        SessionState.SetString(LocaleValueKey, hadLocale ? PlayerPrefs.GetString(GameSettings.LocaleKey) : string.Empty);
+        // The audit flips these while it checks the "Unlimited FPS" option.
+        SessionState.SetBool(VSyncValueKey, GameSettings.VSync);
+        SessionState.SetInt(FpsLimitValueKey, GameSettings.FpsLimit);
+
+        SessionState.SetBool(RestorePendingKey, true);
+        Log("Backed up the developer's save (" + (hadSave ? "save.json" : "none") + ") and settings; they are restored when the audit ends.");
+    }
+
+    private static void RestorePlayerState()
+    {
+        if (!SessionState.GetBool(RestorePendingKey, false)) return;
+        try
+        {
+            string save = SaveSystem.SavePath;
+            string backup = BackupPath;
+            if (SessionState.GetBool(HadSaveKey, false))
+            {
+                if (File.Exists(backup)) File.Copy(backup, save, true);
+            }
+            else if (File.Exists(save))
+            {
+                File.Delete(save); // there was no save before the audit: drop the one it created
+            }
+            if (File.Exists(backup)) File.Delete(backup);
+            SaveSystem.ReloadFromDisk();
+
+            if (SessionState.GetBool(HadLocaleKey, false))
+                PlayerPrefs.SetString(GameSettings.LocaleKey, SessionState.GetString(LocaleValueKey, "en"));
+            else
+                PlayerPrefs.DeleteKey(GameSettings.LocaleKey);
+            GameSettings.VSync = SessionState.GetBool(VSyncValueKey, true);
+            GameSettings.FpsLimit = SessionState.GetInt(FpsLimitValueKey, 0);
+            PlayerPrefs.Save();
+
+            SessionState.EraseBool(RestorePendingKey);
+            Debug.Log("[PlaythroughAudit] Restored the developer's save and settings.");
+        }
+        catch (Exception e)
+        {
+            // Keep the pending flag and the backup file so a later attempt (or a manual copy) can still recover.
+            Debug.LogError("[PlaythroughAudit] Could not restore the save from " + BackupPath + ": " + e.Message);
+        }
+    }
+
+    private static void RestoreAfterPlayMode(PlayModeStateChange change)
+    {
+        if (change != PlayModeStateChange.EnteredEditMode) return;
+        EditorApplication.playModeStateChanged -= RestoreAfterPlayMode;
+        RestorePlayerState();
+    }
+
+    private static void RestoreWhenInEditMode()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorApplication.playModeStateChanged -= RestoreAfterPlayMode;
+            EditorApplication.playModeStateChanged += RestoreAfterPlayMode;
+            return;
+        }
+        RestorePlayerState();
+    }
+
+    private static void AbortInterruptedRun()
+    {
+        if (!SessionState.GetBool(SessionKey, false) || EditorApplication.isPlayingOrWillChangePlaymode) return;
+        SessionState.SetBool(SessionKey, false);
+        Debug.LogWarning("[PlaythroughAudit] An earlier audit run was cut short by a domain reload; it was stopped and your save restored.");
+        RestorePlayerState();
     }
 }

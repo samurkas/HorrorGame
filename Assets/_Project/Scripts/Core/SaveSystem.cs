@@ -50,6 +50,12 @@ public static class SaveSystem
         _cardSet = null;
     }
 
+    /// <summary>
+    /// Drops the in-memory copy so the next read loads save.json again. For editor tools that swap the
+    /// file underneath the game (the playthrough audit restores the developer's own save this way).
+    /// </summary>
+    public static void ReloadFromDisk() => ResetDomain();
+
     public static int NightIndex
     {
         get { EnsureLoaded(); return _data.NightIndex; }
