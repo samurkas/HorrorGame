@@ -242,6 +242,11 @@ public class PhoneSystem : MonoBehaviour, IInteractable
                 if (_voiceSource != null) _voiceSource.Stop();
                 _state = PhoneState.Idle;
                 _current = null;
+                // The 1985 flashback cut the line mid-call. Its beat flag is already set, so without a
+                // redial the call (and its story content) would be lost for good: ring again afterwards.
+                if (NightEvents.IsRunning && call != _checkCall && !string.IsNullOrEmpty(call.DoneFlag)
+                    && !GameFlags.Has(call.DoneFlag) && _pendingRedials.Add(call))
+                    StartCoroutine(RingWhenFree(call, 0, 6f));
                 yield break;
             }
             PhoneLine line = call.Lines[i];

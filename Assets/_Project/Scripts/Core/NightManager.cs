@@ -31,6 +31,7 @@ public class NightManager : MonoBehaviour
     private PhoneSystem _phone;
     private DoorVoiceSystem _doorVoice;
     private InterrogationSystem _interrogation;
+    private HouseMutationDirector _houseMutation;
     private PlayerInputReader _input;
     private Transform _player;
     private Door _frontDoor;
@@ -59,6 +60,7 @@ public class NightManager : MonoBehaviour
         _phone = FindAnyObjectByType<PhoneSystem>();
         _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
         _interrogation = FindAnyObjectByType<InterrogationSystem>();
+        _houseMutation = FindAnyObjectByType<HouseMutationDirector>();
         _input = FindAnyObjectByType<PlayerInputReader>();
         FirstPersonController fpc = FindAnyObjectByType<FirstPersonController>();
         if (fpc != null) _player = fpc.transform;
@@ -73,7 +75,6 @@ public class NightManager : MonoBehaviour
         }
 
         _gatedObjects = FindObjectsByType<NightOnly>(FindObjectsInactive.Include);
-        RefreshGatedObjects();
 
         _act = ComputeActFromFlags();
         _displayProgress = ActToProgress(_act);
@@ -84,6 +85,7 @@ public class NightManager : MonoBehaviour
         SteamService.SetRichPresence(Loc.T("#chapter.title") + " - " + Loc.T("#chapter.subtitle"));
         NightEvents.PublishNightLoaded(_night);
         NightEvents.PublishActChanged(_act);
+        RefreshGatedObjects();   // after the act is published: NightOnly maps legacy night ranges onto acts
         UpdateObjectiveLead();
         StartCoroutine(Intro());
     }
@@ -97,6 +99,7 @@ public class NightManager : MonoBehaviour
     {
         NightEvents.PublishGameplayEnabled(false);
         if (_hud != null) _hud.SetFade(1f);
+        RestoreLastingStoryEffects();   // while the screen is still black, so restored lights never flash on
 
         bool playedIntro = false;
         if (_introCinematic != null && _introCinematic.ShouldPlay())
@@ -120,6 +123,7 @@ public class NightManager : MonoBehaviour
         _clock = 0f;
         _running = true;
         NightEvents.PublishNightStarted(_night);
+        RestoreLastingStoryEffects();   // ScareDirector.Begin() just reset its state: register the cut lights again
         UpdateObjectiveLead();
 
         // Immediate narrative hook: Mother calls on the corridor landline 10 seconds in (if not already answered).
@@ -163,7 +167,8 @@ public class NightManager : MonoBehaviour
 
         bool busy = (_doorVoice != null && _doorVoice.EncounterActive)
             || (_phone != null && _phone.Busy)
-            || (_interrogation != null && _interrogation.IsActive);
+            || (_interrogation != null && _interrogation.IsActive)
+            || HuntActive;
 
         // --- ACT 1 BEAT: After opening Pantry OR solving Mirror (1401), Mother's mimicked voice knocks on Door_Front ---
         if (!busy && !GameFlags.Has("beat_door_mother")
@@ -233,8 +238,11 @@ public class NightManager : MonoBehaviour
             if (_director != null) _director.FireById("N07_WINDOW");
         }
 
+        // Figure_Behind is shared with the behind-you director: firing while it is in use (or while the
+        // player hides) would make AppearBehind bail out silently and the one-shot beat would be lost.
         if (!busy && !GameFlags.Has("beat_behind_scare")
-            && GameFlags.Has("cellar_box_open"))
+            && GameFlags.Has("cellar_box_open")
+            && (_director == null || !_director.FigureBusy))
         {
             GameFlags.Set("beat_behind_scare");
             if (_director != null) _director.FireById("N07_BEHIND");
@@ -264,7 +272,8 @@ public class NightManager : MonoBehaviour
             if (_phone != null && _phone.State == PhoneState.Ringing) _phone.CancelRinging();
             bool climaxBlocked = (_doorVoice != null && _doorVoice.EncounterActive)
                 || (_phone != null && _phone.State == PhoneState.Talking)
-                || (_interrogation != null && _interrogation.IsActive);
+                || (_interrogation != null && _interrogation.IsActive)
+                || HuntActive;
             if (!climaxBlocked)
             {
                 _finaleDoorOpening = true;
@@ -352,7 +361,8 @@ public class NightManager : MonoBehaviour
         yield return new WaitForSeconds(delay);
         while (NightEvents.IsRunning && ((_doorVoice != null && _doorVoice.EncounterActive)
             || (_interrogation != null && _interrogation.IsActive)
-            || Flashback1985Director.IsRunning))
+            || Flashback1985Director.IsRunning
+            || HuntActive))
             yield return new WaitForSeconds(1f);
         if (NightEvents.IsRunning && _phone != null) _phone.Ring(call);
     }
@@ -363,9 +373,22 @@ public class NightManager : MonoBehaviour
         yield return new WaitForSeconds(delay);
         while (NightEvents.IsRunning && ((_phone != null && _phone.Busy)
             || (_interrogation != null && _interrogation.IsActive)
-            || Flashback1985Director.IsRunning))
+            || Flashback1985Director.IsRunning
+            || HuntActive))
             yield return new WaitForSeconds(1f);
         if (NightEvents.IsRunning && _doorVoice != null) _doorVoice.Begin(voice);
+    }
+
+    /// <summary>The indoor hunt needs the player's full attention: calls and door voices wait for it to end.</summary>
+    private bool HuntActive => _houseMutation != null && _houseMutation.IsHunting;
+
+    /// <summary>
+    /// A death retry reloads the scene and restores the flags saved at the start of the act, but one-shot
+    /// story events do not replay. Re-apply what must stay changed (the kitchen power cut), silently.
+    /// </summary>
+    private void RestoreLastingStoryEffects()
+    {
+        if (_director != null && GameFlags.Has("beat_power_cut")) _director.RestoreLastingEffects("N07_POWER");
     }
 
     private IEnumerator OpenFinaleDoorRoutine()

@@ -178,6 +178,45 @@ public class ScareDirector : MonoBehaviour
             if (_events[i] != null && _events[i].Id == id) Fire(_events[i]);
     }
 
+    /// <summary>
+    /// True while one of the shared creature figures is in use (indoor hunt, behind-you encounter,
+    /// 1985 flashback) or the player is hiding. Scripted beats that place a figure should wait for this.
+    /// </summary>
+    public bool FigureBusy => IsFigureBusy();
+
+    /// <summary>
+    /// Re-applies the lasting result of an event that already played before the scene was reloaded
+    /// (a death retry restores flags, not the scene): its permanent LightsOut actions run silently,
+    /// with no sound or subtitle, and the event is marked as fired so it cannot replay.
+    /// Safe to call more than once.
+    /// </summary>
+    public void RestoreLastingEffects(string id)
+    {
+        // Before the night starts (screen still black) Begin() has not loaded the event list yet.
+        IReadOnlyList<ScareEventData> events = _events.Count > 0 ? _events
+            : (NightEvents.CurrentNight != null ? NightEvents.CurrentNight.Events : null);
+        if (events == null) return;
+        for (int i = 0; i < events.Count; i++)
+        {
+            ScareEventData e = events[i];
+            if (e == null || e.Id != id) continue;
+            _fired.Add(e.Id);
+            for (int k = 0; k < e.Actions.Count; k++)
+            {
+                ScareAction a = e.Actions[k];
+                if (a.Type != ScareActionType.LightsOut || a.Duration > 0f) continue;
+                if (string.IsNullOrEmpty(a.AnchorId) || !_lightGroupMap.TryGetValue(a.AnchorId, out LightGroup group) || group.Lights == null) continue;
+                for (int l = 0; l < group.Lights.Length; l++)
+                {
+                    Light light = group.Lights[l];
+                    if (light == null) continue;
+                    SetLightOut(light, true);
+                    _permanentlyCutLights.Add(light);
+                }
+            }
+        }
+    }
+
     public void Fire(ScareEventData e)
     {
         if (e == null) return;
