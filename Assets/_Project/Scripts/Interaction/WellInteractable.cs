@@ -3,12 +3,14 @@ using UnityEngine;
 
 /// <summary>
 /// Interactive snowy exterior well (Yard_Well):
-/// Leaning over the dark frozen shaft triggers an eerie cavern echo of the player's own breath,
-/// reveals a glimpse of red wool frozen on the dark ice below, and in Act 2+ flashes two pale
-/// sunken eyes staring straight up from the bottom of the well!
+/// Leaning over the dark frozen shaft triggers an eerie cavern echo of the player's own breath.
+/// The first time (per act snapshot) two pale sunken eyes flash up from the bottom, matching the case
+/// file entry it unlocks; later looks only bring back the echo, so the scare is not cheapened by repeats.
 /// </summary>
 public class WellInteractable : MonoBehaviour, IInteractable
 {
+    private const string EyesSeenFlag = "well_eyes_seen";
+
     [SerializeField] private AudioClip _echoClip;
     [SerializeField] private AudioClip _stingClip;
 
@@ -71,13 +73,23 @@ public class WellInteractable : MonoBehaviour, IInteractable
         _activeHands = hands;
         ColdSystem cold = FindAnyObjectByType<ColdSystem>();
 
+        bool firstLook = !GameFlags.Has(EyesSeenFlag);
         if (_echoClip != null) AudioRouting.PlayOneShotAt(_echoClip, transform.position + Vector3.up * 0.8f, AudioRouting.Bus.Sfx, 0.92f);
         if (hud != null) hud.ShowSystemMessage("#sys.well_echo", 4.6f, true);
-        if (td != null) td.AddFright(0.32f);
+        if (td != null) td.AddFright(firstLook ? 0.32f : 0.12f);
+
+        if (!firstLook)
+        {
+            yield return new WaitForSeconds(2.5f);
+            _activeHands = null;
+            _busy = false;
+            yield break;
+        }
 
         yield return new WaitForSeconds(1.25f);
 
         // Chilling flash of two pale eyes staring up from the bottom of the frozen well!
+        GameFlags.Set(EyesSeenFlag);
         if (_wellEyes != null) _wellEyes.SetActive(true);
         if (_stingClip != null) AudioRouting.PlayOneShotAt(_stingClip, transform.position + Vector3.up * 0.6f, AudioRouting.Bus.Sfx, 0.72f);
         if (hands != null) hands.SetFearSource("well_eyes", 0.75f);

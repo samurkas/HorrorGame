@@ -35,6 +35,7 @@ public class Drawer : MonoBehaviour, IInteractable
     private AudioSource _audio;
     private AudioClip _creak;
     private AudioClip _thump;
+    private Inventory _inventory;
 
     public bool IsOpen => _open;
 
@@ -65,8 +66,9 @@ public class Drawer : MonoBehaviour, IInteractable
         if (!_locked) return _open ? _closePrompt : _openPrompt;
         if (_requiredKey != null)
         {
-            Inventory inv = FindAnyObjectByType<Inventory>();
-            if (inv != null && inv.Has(_requiredKey)) return "#ui.unlock";
+            // GetPrompt runs every frame while the drawer is looked at: find the inventory once.
+            if (_inventory == null) _inventory = FindAnyObjectByType<Inventory>();
+            if (_inventory != null && _inventory.Has(_requiredKey)) return "#ui.unlock";
         }
         return _lockedPrompt;
     }
