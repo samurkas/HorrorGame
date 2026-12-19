@@ -85,6 +85,7 @@ public class NightManager : MonoBehaviour
         SteamService.SetRichPresence(Loc.T("#chapter.title") + " - " + Loc.T("#chapter.subtitle"));
         NightEvents.PublishNightLoaded(_night);
         NightEvents.PublishActChanged(_act);
+        UnlockActAchievements(_act);   // also grants earlier acts for saves made before Steam was in
         RefreshGatedObjects();   // after the act is published: NightOnly maps legacy night ranges onto acts
         UpdateObjectiveLead();
         StartCoroutine(Intro());
@@ -162,6 +163,7 @@ public class NightManager : MonoBehaviour
             SaveSystem.SetNightIndex(_act - 1);
             GameFlags.SnapshotNightStart();
             NightEvents.PublishActChanged(_act);
+            UnlockActAchievements(_act);
             PlaytestLog.Write("act_advance", _act, _clock);
         }
 
@@ -302,6 +304,17 @@ public class NightManager : MonoBehaviour
         bool hasFrom = GameFlags.Has("clue_from") || GameFlags.Has("photo_complete");
         bool hasTo = GameFlags.Has("clue_to");
         return hasName && hasFrom && hasTo;
+    }
+
+    // The Steam achievement ids keep the five-night names (Docs/Design/Steam_Sayfasi.md). In single-chapter
+    // mode each of those nights is one act (same mapping as NightOnly.NightToAct), so surviving night N means
+    // reaching the following act. Without this the four NIGHT_* achievements could never be earned.
+    private static readonly string[] ActSurvivedAchievements = { "NIGHT_1", "NIGHT_3", "NIGHT_7", "NIGHT_11" };
+
+    private static void UnlockActAchievements(int act)
+    {
+        for (int i = 0; i < ActSurvivedAchievements.Length && i < act - 1; i++)
+            SteamService.Unlock(ActSurvivedAchievements[i]);
     }
 
     private int ComputeActFromFlags()

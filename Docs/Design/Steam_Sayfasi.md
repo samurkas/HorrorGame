@@ -36,7 +36,7 @@ Horror, Psychological Horror, Atmospheric, First-Person, Singleplayer, Folklore,
 ## Başarımlar (Steamworks ID'leri)
 | ID | Koşul |
 |---|---|
-| `NIGHT_1`, `NIGHT_3`, `NIGHT_7`, `NIGHT_11` | İlgili geceyi atlatmak |
+| `NIGHT_1`, `NIGHT_3`, `NIGHT_7`, `NIGHT_11` | İlgili geceyi atlatmak — tek bölüm modunda: 2./3./4./5. perdeye ulaşmak (ID'ler aynı kalır; Steamworks'teki görünen adları "Perde I–IV atlatıldı" gibi güncellenebilir) |
 | `ENDING_GOOD` | İyi son ("Hüsrev") |
 | `ENDING_DENIZ` | Kötü son ("Deniz") |
 | `ENDING_YUSUF` | Gizli döngü sonu ("Yusuf") |
