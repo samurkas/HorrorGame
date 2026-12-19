@@ -35,12 +35,21 @@ public class DoorVoiceSystem : MonoBehaviour
         // Use a dedicated AudioSource for Voice so ScareDirector's Door_Front SFX source never races on AudioRouting bus.
         if (_voiceSource != null && _voiceSource.GetComponent<Door>() == null)
         {
-            AudioSource dedicated = _voiceSource.gameObject.AddComponent<AudioSource>();
+            // A new AudioSource starts with playOnAwake on. On this anchor (an SFX source plus the
+            // behind-the-door low-pass filter) Unity then tries to play it without a clip and logs
+            // "Only custom filters can be played" on every load. Adding it while the anchor is inactive
+            // lets playOnAwake be switched off first. Only for a plain anchor: toggling an object that
+            // carries scripts would run their OnDisable/OnEnable.
+            GameObject host = _voiceSource.gameObject;
+            bool toggle = host.activeSelf && host.GetComponent<MonoBehaviour>() == null;
+            if (toggle) host.SetActive(false);
+            AudioSource dedicated = host.AddComponent<AudioSource>();
             dedicated.playOnAwake = false;
             dedicated.spatialBlend = _voiceSource.spatialBlend;
             dedicated.minDistance = _voiceSource.minDistance;
             dedicated.maxDistance = _voiceSource.maxDistance;
             dedicated.rolloffMode = _voiceSource.rolloffMode;
+            if (toggle) host.SetActive(true);
             _voiceSource = dedicated;
         }
         AudioRouting.Route(_voiceSource, AudioRouting.Bus.Voice);
