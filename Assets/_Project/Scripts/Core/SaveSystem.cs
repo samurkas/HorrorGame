@@ -41,6 +41,12 @@ public static class SaveSystem
 
     public static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
 
+    /// <summary>
+    /// The save as it was before the last write (File.Replace keeps it). Read only when save.json exists
+    /// but cannot be parsed, so a deleted save is never brought back.
+    /// </summary>
+    public static string BackupPath => SavePath + ".bak";
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetDomain()
     {
@@ -236,25 +242,52 @@ public static class SaveSystem
         bool loadedFromDisk = false;
         if (File.Exists(path))
         {
-            try
+            if (TryRead(path, out SaveData parsed))
             {
-                string json = File.ReadAllText(path);
-                SaveData parsed = JsonUtility.FromJson<SaveData>(json);
-                if (parsed != null)
+                _data = parsed;
+                loadedFromDisk = true;
+            }
+            else
+            {
+                // Without this a damaged save.json silently became a new game, and the next write replaced
+                // it, taking the endings archive and collected cards with it. Keep the damaged file for
+                // manual recovery and fall back to the copy from before the last write.
+                TryCopy(path, path + ".corrupt");
+                if (File.Exists(BackupPath) && TryRead(BackupPath, out parsed))
                 {
                     _data = parsed;
-                    EnsureListsNonNull(_data);
                     loadedFromDisk = true;
+                    Debug.LogWarning("[SaveSystem] save.json could not be read; loaded the previous save from save.json.bak.");
                 }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[SaveSystem] Could not read save.json, falling back cleanly: " + e.Message);
             }
         }
 
         if (!loadedFromDisk) MigrateFromLegacyPlayerPrefs();
         RebuildSets();
+    }
+
+    private static bool TryRead(string file, out SaveData data)
+    {
+        data = null;
+        try
+        {
+            data = JsonUtility.FromJson<SaveData>(File.ReadAllText(file));
+            if (data == null) return false;
+            EnsureListsNonNull(data);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[SaveSystem] Could not read " + Path.GetFileName(file) + ": " + e.Message);
+            data = null;
+            return false;
+        }
+    }
+
+    private static void TryCopy(string from, string to)
+    {
+        try { File.Copy(from, to, true); }
+        catch (Exception e) { Debug.LogWarning("[SaveSystem] Could not keep a copy of the damaged save: " + e.Message); }
     }
 
     private static void EnsureListsNonNull(SaveData d)
@@ -315,7 +348,7 @@ public static class SaveSystem
             File.WriteAllText(tmp, json);
 
             if (File.Exists(path))
-                File.Replace(tmp, path, null);
+                File.Replace(tmp, path, BackupPath);   // the previous save becomes save.json.bak
             else
                 File.Move(tmp, path);
         }

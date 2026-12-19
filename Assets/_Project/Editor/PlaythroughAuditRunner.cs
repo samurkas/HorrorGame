@@ -908,9 +908,11 @@ public static class PlaythroughAuditRunner
             {
                 if (File.Exists(backup)) File.Copy(backup, save, true);
             }
-            else if (File.Exists(save))
+            else
             {
-                File.Delete(save); // there was no save before the audit: drop the one it created
+                // There was no save before the audit: drop the one it created, and its .bak.
+                if (File.Exists(save)) File.Delete(save);
+                if (File.Exists(SaveSystem.BackupPath)) File.Delete(SaveSystem.BackupPath);
             }
             if (File.Exists(backup)) File.Delete(backup);
             SaveSystem.ReloadFromDisk();
