@@ -11,6 +11,7 @@ using UnityEngine;
 /// 3. ScareEventData anchor / door / lightGroup ID validation against ScareDirector.
 /// 4. RequiredFlags and CaseJournalUI.CaseEntry.Flag reachability check.
 /// 5. #localization key verification against Assets/_Project/Localization/Strings.txt.
+/// 6. Doors, drawers and pickups whose save flags (built from the GameObject name) collide.
 /// Run via: Zemheri/Tools/Scene Health Check.
 /// </summary>
 public static class SceneHealthCheck
@@ -31,11 +32,51 @@ public static class SceneHealthCheck
         CheckScareDirectorReferences(problems);
         CheckFlagReachability(problems);
         CheckLocalizationKeys(problems);
+        CheckNameDerivedFlags(problems);
 
         if (problems.Count == 0)
             Debug.Log("[Zemheri] Scene health check: OK (0 problems).");
         else
             Debug.LogWarning("[Zemheri] Scene health check found " + problems.Count + " problem(s):\n- " + string.Join("\n- ", problems));
+    }
+
+    // Door, Drawer and PickupItem save their state under a flag made from the GameObject name
+    // ("unlocked_<name>", "unlocked_drawer_<name>", "picked_<name>"). A duplicated object that keeps the
+    // same name would share the flag: picking up one copy would remove the other after a reload, and
+    // unlocking one door would unlock its twin. The flags are read from the components themselves so
+    // this check follows any change to how they are built.
+    private static void CheckNameDerivedFlags(List<string> problems)
+    {
+        var owners = new Dictionary<string, string>();
+        void Register(string flag, Component c)
+        {
+            if (string.IsNullOrEmpty(flag)) return;
+            string who = c.GetType().Name + " '" + GetPath(c.transform) + "'";
+            if (owners.TryGetValue(flag, out string first))
+                problems.Add("Save flag '" + flag + "' is shared by " + first + " and " + who + ": give one of them a unique name");
+            else
+                owners[flag] = who;
+        }
+
+        const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+        System.Reflection.PropertyInfo drawerFlag = typeof(Drawer).GetProperty("UnlockFlag", Any);
+        System.Reflection.PropertyInfo pickupFlag = typeof(PickupItem).GetProperty("TakenFlag", Any);
+        if (drawerFlag == null || pickupFlag == null)
+        {
+            problems.Add("SceneHealthCheck: Drawer.UnlockFlag or PickupItem.TakenFlag was renamed; update CheckNameDerivedFlags");
+            return;
+        }
+
+        foreach (Door d in UnityEngine.Object.FindObjectsByType<Door>(FindObjectsInactive.Include)) Register(d.UnlockFlag, d);
+        foreach (Drawer d in UnityEngine.Object.FindObjectsByType<Drawer>(FindObjectsInactive.Include)) Register(drawerFlag.GetValue(d) as string, d);
+        foreach (PickupItem p in UnityEngine.Object.FindObjectsByType<PickupItem>(FindObjectsInactive.Include)) Register(pickupFlag.GetValue(p) as string, p);
+    }
+
+    private static string GetPath(Transform t)
+    {
+        string path = t.name;
+        for (Transform p = t.parent; p != null; p = p.parent) path = p.name + "/" + path;
+        return path;
     }
 
     private static void CheckSingletonsAndSceneObjects(List<string> problems)
