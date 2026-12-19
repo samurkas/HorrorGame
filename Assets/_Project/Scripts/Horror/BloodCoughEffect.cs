@@ -333,16 +333,21 @@ public class BloodCoughEffect : MonoBehaviour
         _bloodVolume.priority = 10f;
         _bloodVolume.weight = 0f;
 
+        // Add<T>(false): only the parameters set with Override() below take part in the blend.
+        // Add<T>(true) would also override every other field with its neutral default, so at full
+        // weight the cough pulled the house grade's exposure (+0.26 EV plus the player's Brightness
+        // setting) and contrast back to zero, making the screen go dark and flat for players who had
+        // raised Brightness.
         _bloodProfile = ScriptableObject.CreateInstance<VolumeProfile>();
-        var vig = _bloodProfile.Add<Vignette>(true);
+        var vig = _bloodProfile.Add<Vignette>(false);
         vig.color.Override(new Color(0.24f, 0.015f, 0.015f, 1f));
         vig.intensity.Override(0.46f);
         vig.smoothness.Override(0.55f);
 
-        var ca = _bloodProfile.Add<ChromaticAberration>(true);
+        var ca = _bloodProfile.Add<ChromaticAberration>(false);
         ca.intensity.Override(0.48f);
 
-        var caAdj = _bloodProfile.Add<ColorAdjustments>(true);
+        var caAdj = _bloodProfile.Add<ColorAdjustments>(false);
         caAdj.saturation.Override(-28f);
         caAdj.colorFilter.Override(new Color(1.0f, 0.84f, 0.82f, 1f));
 

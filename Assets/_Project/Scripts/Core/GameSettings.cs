@@ -241,16 +241,18 @@ public static class GameSettings
         for (int i = 0; i < volumes.Length; i++)
         {
             Volume vol = volumes[i];
-            if (vol == null || !vol.isGlobal || vol.profile == null) continue;
+            // Only the scene's authored grading volumes (asset profile). Effect volumes built at runtime
+            // (e.g. BloodCoughEffect) leave exposure alone and inherit it, so they must not get an
+            // exposure override of their own or they would pull the grade's base EV toward zero.
+            if (vol == null || !vol.isGlobal || vol.sharedProfile == null || vol.profile == null) continue;
             float baseEv = 0f;
-            if (vol.sharedProfile != null
-                && vol.sharedProfile.TryGet(out ColorAdjustments sharedCa)
+            if (vol.sharedProfile.TryGet(out ColorAdjustments sharedCa)
                 && sharedCa.postExposure.overrideState)
             {
                 baseEv = sharedCa.postExposure.value;
             }
             if (!vol.profile.TryGet(out ColorAdjustments ca))
-                ca = vol.profile.Add<ColorAdjustments>(true);
+                ca = vol.profile.Add<ColorAdjustments>(false);   // false: override exposure only, not contrast/saturation
             ca.postExposure.overrideState = true;
             ca.postExposure.value = baseEv + ev;
         }
