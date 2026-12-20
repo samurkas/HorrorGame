@@ -636,3 +636,19 @@ firstrun.body | ZEMHERİ is a horror game. It contains flickering lights, sudden
 firstrun.flash | Reduce flashing / flicker | Titremeyi ve yanıp sönmeyi azalt
 firstrun.note | Adjust brightness until you can just make out the room. All of this is also in Settings. | Odayı zar zor seçene kadar parlaklığı ayarla. Hepsi Ayarlar'da da var.
 firstrun.continue | Continue | Devam
+# ---- Acts: banner names and opening lines (story nights 1, 3, 7, 11, 12) ----
+act.1.name | The Funeral Night | Cenaze Gecesi
+act.1.line | Keep the stove burning. Whoever calls, do not open the door. | Ocağı yanık tut. Kim çağırırsa çağırsın, kapıyı açma.
+act.2.name | The Combs | Taraklar
+act.2.line | The pantry is open. Grandfather counted something in here for forty winters. | Kiler açıldı. Dede burada kırk kış boyunca bir şey saymış.
+act.3.name | Kuymak | Kuymak
+act.3.line | The lines are dead and the power is gone. Grandfather's room keeps the year. | Hatlar kesildi, elektrik gitti. Dedenin odası o yılı saklıyor.
+act.4.name | Yusuf | Yusuf
+act.4.line | The barn is open. Something has waited under its floor since 1985. | Ahır açıldı. Döşemesinin altında 1985'ten beri bir şey bekliyor.
+act.5.name | The Questioning | Sorgu
+act.5.line | You know the truth now. Something is coming to the front door. | Artık gerçeği biliyorsun. Ön kapıya bir şey geliyor.
+hud.new_objective | New objective | Yeni hedef
+ui.read_case_journal | Read the case journal | Dava defterini oku
+ui.journal_at_phone | The case journal lies on the little table by the corridor phone. | Dava defteri koridorda, telefonun yanındaki sehpada.
+ui.journal_updated_station | New lead written in the case journal (corridor, by the phone) | Dava defterine yeni not düştün (koridor, telefonun yanı)
+lock.clock_early | The clock's hands will not move. Not yet. | Saatin kolları kıpırdamıyor. Henüz değil.

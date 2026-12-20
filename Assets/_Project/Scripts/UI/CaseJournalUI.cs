@@ -92,7 +92,11 @@ public class CaseJournalUI : MonoBehaviour
         {
             _pollTimer = 0.5f;
             int count = CountKnown();
-            if (_known >= 0 && count > _known && _hud != null) _hud.ShowSubtitle("#ui.journal_updated", 3.5f);
+            if (_known >= 0 && count > _known)
+            {
+                if (_hud != null) _hud.ShowSubtitle(OpenAnywhere ? "#ui.journal_updated" : "#ui.journal_updated_station", 3.5f);
+                if (CaseJournalStation.Instance != null) CaseJournalStation.Instance.MarkUnread();
+            }
             _known = count;
         }
     }
@@ -111,10 +115,18 @@ public class CaseJournalUI : MonoBehaviour
         return n;
     }
 
+    /// <summary>
+    /// False (the default when a <see cref="CaseJournalStation"/> exists): the journal is read at its table by
+    /// the corridor phone, and the journal button only closes it or reminds the player where it is.
+    /// </summary>
+    private static bool OpenAnywhere => CaseJournalStation.Instance == null;
+
     private void OnJournalToggle()
     {
-        if (_open) Close();
-        else if (_input.GameplayEnabled) Open();
+        if (_open) { Close(); return; }
+        if (!_input.GameplayEnabled) return;
+        if (OpenAnywhere) Open();
+        else if (_hud != null) _hud.ShowSystemMessage("#ui.journal_at_phone", 3.5f);
     }
 
     private void OnNavigate(Vector2Int dir)

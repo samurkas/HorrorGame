@@ -15,6 +15,9 @@ public class ClockDialUI : MonoBehaviour, IInteractable
     private const string LockOwner = "clock_dial";
 
     [SerializeField] private string _solvedFlag = "clock_solved";
+    [SerializeField, Tooltip("The clock is an act 3 (Gece 7) puzzle; before that its hands will not move, so knowing the hour early cannot skip the house ahead.")]
+    private int _minAct = 3;
+    [SerializeField] private string _earlyMessage = "#lock.clock_early";
     [SerializeField] private GameObject[] _reveal;
     [SerializeField] private AudioClip _tickLoopClip;
     [SerializeField] private AudioClip _gongClip;
@@ -117,6 +120,11 @@ public class ClockDialUI : MonoBehaviour, IInteractable
     public void Interact(PlayerInteractor interactor)
     {
         if (GameFlags.Has(_solvedFlag) || _open) return;
+        if (NightEvents.CurrentAct < _minAct)
+        {
+            if (_hud != null) _hud.ShowSystemMessage(_earlyMessage, 3.5f);
+            return;
+        }
         EnsureInputSubscribed();
         EnsureUi();
         if (_panel == null) return;

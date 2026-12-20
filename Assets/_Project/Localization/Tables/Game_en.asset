@@ -2357,6 +2357,66 @@ MonoBehaviour:
     m_Localized: Continue
     m_Metadata:
       m_Items: []
+  - m_Id: 2437675721154560
+    m_Localized: The Funeral Night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012160
+    m_Localized: Keep the stove burning. Whoever calls, do not open the door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012161
+    m_Localized: The Combs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012162
+    m_Localized: The pantry is open. Grandfather counted something in here for forty winters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012163
+    m_Localized: Kuymak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012164
+    m_Localized: The lines are dead and the power is gone. Grandfather's room keeps the year.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012165
+    m_Localized: Yusuf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012166
+    m_Localized: The barn is open. Something has waited under its floor since 1985.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012167
+    m_Localized: The Questioning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012168
+    m_Localized: You know the truth now. Something is coming to the front door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012169
+    m_Localized: New objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012170
+    m_Localized: Read the case journal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012171
+    m_Localized: The case journal lies on the little table by the corridor phone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012172
+    m_Localized: New lead written in the case journal (corridor, by the phone)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012173
+    m_Localized: The clock's hands will not move. Not yet.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -61,7 +61,9 @@ Oyundaki temel kurallar gerçek Anadolu/Karadeniz **Karakoncolos** inanışları
 
 ---
 
-## Oyuncunun Amacı — Dava Defteri (`J`)
+## Oyuncunun Amacı — Dava Defteri
+
+Dava Defteri evin içinde bir yerdir: koridorda, sabit telefonun yanındaki küçük sehpada açık duran deri kaplı defter. Oyuncu onu okumak için oraya yürür; `J` yalnızca defterin nerede olduğunu hatırlatır. Yeni bir iz yazıldığında defterin üstündeki sıcak ışık hafifçe nabız gibi atar.
 
 Oyunun çekirdek gizemi Dava Defteri'nde üç soru etrafında toplanır:
 1. **Dedem kırk yıl neden saklandı?** (Gece 1–3)
@@ -82,6 +84,9 @@ Oyun aynı evde, zemherinin **12 gecelik döngüsünün seçilmiş 5 kırılma g
 Cenaze akşamüstü biter; köylüler Deniz'in kalma ısrarı üzerine hava kararmadan iner ve tipi Kardere yolunu kapatır. Deniz içeri girip ocağı yakar; annesinin İstanbul'dan son uyarısı (`N01_MOTHER_04`) kulağında yankılanır. Mutfak masasında dedenin defteri beklerken kilitli ön kapıya üç yavaş tıklama duyulur. *(Kural veya sandık/ayna şifreleri sinematikte ifşa edilmez; oyuncu bunları Gece 1'de defterden öğrenir.)* Ayrıntı: `Docs/Design/Gizem_ve_Giris.md`.
 
 ### Geceler (Bölümler)
+
+Her bölüm başında ekranın üstünde bir **bölüm bandı** belirir ("Bölüm 2 · Taraklar" ve tek satırlık giriş cümlesi); hedef değişince kısa bir "Yeni hedef" bandı çıkar. Bölüm adları: **1 Cenaze Gecesi · 2 Taraklar · 3 Kuymak · 4 Yusuf · 5 Sorgu**. Giriş cümleleri `Strings.txt` içindeki `act.N.line` anahtarlarındadır. Bir bölümün bulmacası o bölüm gelmeden çözülemez: duvar saati 3. bölümden önce kıpırdamaz ("Saatin kolları kıpırdamıyor. Henüz değil.").
+
 1. **Gece 1 — Cenaze sonrası.** Ev tanıtımı: ocak yakma, fener, sabit telefon (anne araması + kapı sesi sonrası doğrulama araması), Mutfak'ta Defter 1 ve çekmecede Kiler Anahtarı. Kiler'de ilk **bebek ağlaması** (`N01_BABY`) ve duvar sürtünmesi. Gece yarısı kapı çalar: **annenin sesi** (ilk insan sesi taklidi). *Öğrenilen kural:* Kapıyı açma, cevap verme.
    - *Gizem katmanı:* Takvim yaprağı (`14 Ocak 1985`) → Koridordaki **Çatlak Ayna (`1401`)** açılır; notta 14 Ocak gecesi aynanın çatladığı ve bodrum kasası ipucu yer alır (Yusuf'un sırrı henüz ifşa edilmez). Odun Defteri ve Gülsüm Nine'nin zarfı ilk soruları başlatır.
 2. **Gece 3 — Tarak.** Muhtar sabit hattan arar: yol kapalı, kepçe en erken öbür gün gelir; defteri oku, tarakları kilitle, kapıyı açma. Tavan arasında/damda demir sürtünmesi, bebek ağlaması, ilk kısa pencere görünmesi. Evdeki **4 sağlam demir tarağı** (Kiler, Yatak Odası, Ahır ×2) bulup mutfaktaki sandığa kilitleme. Avlu kuyusunda Hüsrev'in notu ve karda ilk ayak izleri.

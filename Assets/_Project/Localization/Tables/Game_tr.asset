@@ -2290,6 +2290,66 @@ MonoBehaviour:
     m_Localized: Devam
     m_Metadata:
       m_Items: []
+  - m_Id: 2437675721154560
+    m_Localized: Cenaze Gecesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012160
+    m_Localized: "Oca\u011F\u0131 yan\u0131k tut. Kim \xE7a\u011F\u0131r\u0131rsa \xE7a\u011F\u0131rs\u0131n, kap\u0131y\u0131 a\xE7ma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012161
+    m_Localized: Taraklar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012162
+    m_Localized: "Kiler a\xE7\u0131ld\u0131. Dede burada k\u0131rk k\u0131\u015F boyunca bir \u015Fey saym\u0131\u015F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012163
+    m_Localized: Kuymak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012164
+    m_Localized: "Hatlar kesildi, elektrik gitti. Dedenin odas\u0131 o y\u0131l\u0131 sakl\u0131yor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012165
+    m_Localized: Yusuf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012166
+    m_Localized: "Ah\u0131r a\xE7\u0131ld\u0131. D\xF6\u015Femesinin alt\u0131nda 1985'ten beri bir \u015Fey bekliyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012167
+    m_Localized: Sorgu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012168
+    m_Localized: "Art\u0131k ger\xE7e\u011Fi biliyorsun. \xD6n kap\u0131ya bir \u015Fey geliyor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012169
+    m_Localized: Yeni hedef
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012170
+    m_Localized: Dava defterini oku
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012171
+    m_Localized: "Dava defteri koridorda, telefonun yan\u0131ndaki sehpada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012172
+    m_Localized: "Dava defterine yeni not d\xFC\u015Ft\xFCn (koridor, telefonun yan\u0131)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012173
+    m_Localized: "Saatin kollar\u0131 k\u0131p\u0131rdam\u0131yor. Hen\xFCz de\u011Fil."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

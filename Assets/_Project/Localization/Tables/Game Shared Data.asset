@@ -2287,6 +2287,66 @@ MonoBehaviour:
     m_Key: firstrun.continue
     m_Metadata:
       m_Items: []
+  - m_Id: 2437675721154560
+    m_Key: act.1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012160
+    m_Key: act.1.line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012161
+    m_Key: act.2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012162
+    m_Key: act.2.line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012163
+    m_Key: act.3.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012164
+    m_Key: act.3.line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012165
+    m_Key: act.4.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012166
+    m_Key: act.4.line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012167
+    m_Key: act.5.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012168
+    m_Key: act.5.line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012169
+    m_Key: hud.new_objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012170
+    m_Key: ui.read_case_journal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012171
+    m_Key: ui.journal_at_phone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012172
+    m_Key: ui.journal_updated_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2437675826012173
+    m_Key: lock.clock_early
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

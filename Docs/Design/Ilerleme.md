@@ -266,3 +266,12 @@ Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Pla
 - **İlk açılış ekranı:** `FirstRunNotice` — "Başlamadan Önce": içerik uyarısı (titreyen ışık, ani ses, kan), dil, titremeyi azaltma ve parlaklık. Yalnız kaydı olmayan oyuncuya bir kez görünür. İlk dil artık sistem diline uyar (Türkçe Windows → Türkçe).
 - **Testler:** `Zemheri/Debug/Self Test Toggle Input` (12 kontrol, hepsi geçti), tam oynanış denetimi 0 hata, yerelleştirme anahtarları TR+EN çözülüyor. Denetim ilk açılış ekranını kendi park edip geri yükler.
 - **Bilerek yapılmayanlar:** tuş yeniden atama (ipucu/glif metinleri sabit yazılı olduğu için büyük iş), `com.unity.ai.inference` paketini kaldırmak (editör araçlarını bozabilir).
+
+## Oyun testi geri bildirimi 1 (2026-12-20)
+- **Kan öksürüğü:** Yalnız el: el ağza gider, öksürük, avuçta kan; birkaç saniye sonra el iner, kan yarım dakikada kurur. Ekran kaplaması, kamera sarsıntısı, yavaşlama, yerdeki kan ve yazı kaldırıldı. En az 90 sn arayla.
+- **Ayak sesleri:** %40 daha sessiz. Bodrum ve ahırda yapay taş tıkırtısı yerine gerçek adım sesi, alçak geçiren filtre ve daha kalın perdeyle (toprak/taş üstünde boğuk). Bodrum yankısı "Cave" yerine kısa, sönümlü oda.
+- **Daha az ses, ara ara sessizlik:** Ortam olayları ve "arkanda biri" geçişleri seyrekleşti; %45 ihtimalle 25–45 sn'lik **sessizlik** penceresi (rüzgâr ve uğultu kısılır). Kalp atışı ve ekran bozulması artık yalnız gerçek korku anında; 3. bölümden sonra sürekli çalmıyor.
+- **Bölüm geçişleri:** Her bölüm başında üstte bölüm bandı, hedef değişince "Yeni hedef" bandı; sol üstteki hedef kutusu büyüdü ve bölüm adını gösteriyor.
+- **Sıra kırılması:** Duvar saati (3. bölüm) 1. bölümden çözülüp oyunu 3. bölüme atlatıyordu; artık 3. bölümden önce kilitli. Diğer kilitler zaten anahtar zinciriyle sıralı.
+- **Dava defteri yerinde:** Koridorda telefonun sağındaki sehpada (`Zemheri/Build/Case Journal Station`). `J` artık defterin yerini hatırlatır; yeni iz yazılınca defterin ışığı nabız atar.
+- **Testler:** Tam oynanış denetimi 0 hata; bölüm bandı, saat kilidi ve defter istasyonu Play modda doğrulandı.
