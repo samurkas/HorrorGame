@@ -3,8 +3,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
-/// Builds the distant grave digger seen through the living-room (south) window: a primitive silhouette with a
-/// shovel, an open pit with a mound of earth and a lantern on the snow, about 18 m out past the yard fence.
+/// Builds the distant grave digger seen through the living-room (south) window: a skinned, animated villager with
+/// a pickaxe, an open pit with a mound of earth and a lantern on the snow, about 18 m out past the yard fence.
 /// World units, top level of the scene. Safe to run again: the old one is replaced.
 /// </summary>
 public static class GraveDiggerBuilder
@@ -59,38 +59,20 @@ public static class GraveDiggerBuilder
         light.shadows = LightShadows.None;
         light.lightmapBakeType = LightmapBakeType.Realtime;
 
-        // ---- the figure: faces +x (profile from the house), digging into the pit in front of it
+        // ---- the figure: a skinned villager (Quaternius base man, CC0) in a dark coat and kalpak, facing +x
+        // (profile from the house), breaking the frozen ground of the pit in front of it with a pickaxe.
         GameObject figure = new GameObject("Figure");
         figure.transform.SetParent(root.transform, false);
-        figure.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
-
-        Prim(PrimitiveType.Capsule, "Leg_L", figure.transform, new Vector3(-0.11f, 0.44f, 0.05f), new Vector3(-8f, 0f, 0f), new Vector3(0.17f, 0.45f, 0.17f), cloth);
-        Prim(PrimitiveType.Capsule, "Leg_R", figure.transform, new Vector3(0.11f, 0.44f, -0.08f), new Vector3(10f, 0f, 0f), new Vector3(0.17f, 0.45f, 0.17f), cloth);
-
-        Transform hips = Pivot("Hips", figure.transform, new Vector3(0f, 0.86f, 0f));
-        Prim(PrimitiveType.Capsule, "Torso", hips, new Vector3(0f, 0.34f, 0f), Vector3.zero, new Vector3(0.46f, 0.38f, 0.3f), cloth);
-        // Long coat skirt so the silhouette reads as a villager, not a mannequin.
-        Prim(PrimitiveType.Cylinder, "CoatSkirt", hips, new Vector3(0f, -0.05f, 0f), Vector3.zero, new Vector3(0.44f, 0.2f, 0.34f), cloth);
-
-        Transform head = Pivot("Head", hips, new Vector3(0f, 0.7f, 0.02f));
-        Prim(PrimitiveType.Sphere, "Skull", head, new Vector3(0f, 0.11f, 0f), Vector3.zero, new Vector3(0.2f, 0.23f, 0.21f), cloth);
-        Prim(PrimitiveType.Cylinder, "Kalpak", head, new Vector3(0f, 0.25f, 0f), Vector3.zero, new Vector3(0.22f, 0.07f, 0.22f), cloth);
-
-        Transform arms = Pivot("Arms", hips, new Vector3(0f, 0.6f, 0.04f));
-        Prim(PrimitiveType.Capsule, "Arm_L", arms, new Vector3(-0.2f, -0.17f, 0.17f), new Vector3(55f, 0f, 0f), new Vector3(0.11f, 0.27f, 0.11f), cloth);
-        Prim(PrimitiveType.Capsule, "Arm_R", arms, new Vector3(0.2f, -0.17f, 0.17f), new Vector3(55f, 0f, 0f), new Vector3(0.11f, 0.27f, 0.11f), cloth);
-        // Shovel held in both hands, pointing forward-down into the pit.
-        Transform shovel = Pivot("Shovel", arms, new Vector3(0f, -0.33f, 0.36f));
-        shovel.localRotation = Quaternion.Euler(40f, 0f, 0f);
-        Prim(PrimitiveType.Cylinder, "Handle", shovel, new Vector3(0f, 0f, 0.45f), new Vector3(90f, 0f, 0f), new Vector3(0.035f, 0.62f, 0.035f), cloth);
-        Prim(PrimitiveType.Cube, "Blade", shovel, new Vector3(0f, 0f, 1.12f), Vector3.zero, new Vector3(0.22f, 0.02f, 0.28f), iron);
+        // Facing +x into the pit, turned a little toward the house: a half profile from the window.
+        figure.transform.localRotation = Quaternion.Euler(0f, 70f, 0f);
+        Rig rig = BuildMan(figure.transform, cloth, iron);
 
         Transform lookTarget = Pivot("LookTarget", figure.transform, new Vector3(0f, 1.15f, 0f));
 
-        // Clods of earth thrown off the shovel to the side.
+        // Chips of frozen earth knocked up where the blade bites (moved to the blade tip on each stroke).
         GameObject dirtGo = new GameObject("DirtToss");
         dirtGo.transform.SetParent(figure.transform, false);
-        dirtGo.transform.localPosition = new Vector3(0.55f, 1.05f, 0.65f);
+        dirtGo.transform.localPosition = new Vector3(0f, 0.1f, 0.7f);
         ParticleSystem ps = dirtGo.AddComponent<ParticleSystem>();
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var main = ps.main;
@@ -98,7 +80,7 @@ public static class GraveDiggerBuilder
         main.loop = false;
         main.duration = 1f;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.1f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(1.6f, 2.8f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 2.4f);
         main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.12f);
         main.startColor = new Color(0.09f, 0.07f, 0.055f, 1f);
         main.gravityModifier = 1.2f;
@@ -110,7 +92,8 @@ public static class GraveDiggerBuilder
         shape.shapeType = ParticleSystemShapeType.Cone;
         shape.angle = 18f;
         shape.radius = 0.05f;
-        dirtGo.transform.localRotation = Quaternion.Euler(-55f, 70f, 0f);
+        dirtGo.transform.localRotation = Quaternion.Euler(-80f, 0f, 0f);
+        shape.angle = 35f;
         var renderer = dirtGo.GetComponent<ParticleSystemRenderer>();
         renderer.sharedMaterial = ParticleMat();
 
@@ -118,14 +101,25 @@ public static class GraveDiggerBuilder
         foreach (Collider c in root.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
         // The baked occlusion data still treats this wall as solid, so seen from inside the house the digger
         // would be culled as hidden behind it. It is a handful of primitives: never occlusion-cull it.
-        foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true)) r.allowOcclusionWhenDynamic = false;
+        foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+        {
+            r.allowOcclusionWhenDynamic = false;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
 
         WindowGraveDigger digger = root.AddComponent<WindowGraveDigger>();
         SerializedObject so = new SerializedObject(digger);
         so.FindProperty("_figure").objectReferenceValue = figure.transform;
-        so.FindProperty("_hips").objectReferenceValue = hips;
-        so.FindProperty("_arms").objectReferenceValue = arms;
-        so.FindProperty("_head").objectReferenceValue = head;
+        so.FindProperty("_animator").objectReferenceValue = rig.Animator;
+        so.FindProperty("_spine1").objectReferenceValue = rig.Bone("spine_01");
+        so.FindProperty("_spine2").objectReferenceValue = rig.Bone("spine_02");
+        so.FindProperty("_neck").objectReferenceValue = rig.Bone("neck_01");
+        so.FindProperty("_head").objectReferenceValue = rig.Bone("Head");
+        so.FindProperty("_handL").objectReferenceValue = rig.Bone("hand_l");
+        so.FindProperty("_handR").objectReferenceValue = rig.Bone("hand_r");
+        so.FindProperty("_tool").objectReferenceValue = rig.Tool;
+        so.FindProperty("_toolTip").objectReferenceValue = rig.ToolTip;
+        so.FindProperty("_eyeGlints").objectReferenceValue = rig.EyeGlints;
         so.FindProperty("_lookTarget").objectReferenceValue = lookTarget;
         so.FindProperty("_dirt").objectReferenceValue = ps;
         so.FindProperty("_lantern").objectReferenceValue = light;
@@ -219,6 +213,251 @@ public static class GraveDiggerBuilder
         }
         Object.DestroyImmediate(wall);
         return true;
+    }
+
+    // ------------------------------------------------------------------ the man
+
+    private const string CharPath = "Assets/ThirdParty/Quaternius/UniversalBaseCharacters/Superhero_Male_FullBody.fbx";
+    private const string BodyTex = "Assets/ThirdParty/Quaternius/UniversalBaseCharacters/Textures/T_Superhero_Male_Dark.png";
+    private const string Ual1 = "Assets/ThirdParty/Quaternius/UniversalAnimationLibrary/UAL1_Standard.fbx";
+    private const string Ual2 = "Assets/ThirdParty/Quaternius/UniversalAnimationLibrary/UAL2_Standard.fbx";
+    private const string AnimDir = "Assets/_Project/Animation/";
+
+    private sealed class Rig
+    {
+        public Animator Animator;
+        public Transform Tool;
+        public Transform ToolTip;
+        public GameObject EyeGlints;
+        public readonly System.Collections.Generic.Dictionary<string, Transform> Bones =
+            new System.Collections.Generic.Dictionary<string, Transform>();
+        public Transform Bone(string name) { Transform t; return Bones.TryGetValue(name, out t) ? t : null; }
+    }
+
+    /// <summary>
+    /// The CC0 base man (Quaternius Universal Base Characters) under <paramref name="holder"/>, turned so the
+    /// holder's forward is the way he faces, dressed by hand: the skin texture darkened to read as an old coat
+    /// at night, a coat skirt and a kalpak on the bones, a pickaxe (placed every frame by WindowGraveDigger)
+    /// and two tiny lantern glints for eyes. Driven by an Animator with clips from the CC0 Universal
+    /// Animation Library: Dig (a chop, bent into the ground at runtime), Rest (stooping to clear the pit),
+    /// Stand (still, watching).
+    /// </summary>
+    private static Rig BuildMan(Transform holder, Material cloth, Material iron)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CharPath);
+        if (prefab == null) throw new System.Exception("[Zemheri] Missing " + CharPath);
+        GameObject man = (GameObject)Object.Instantiate(prefab, holder, false);
+        man.name = "Man";
+        man.transform.localPosition = Vector3.zero;
+        man.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);   // the model faces -Z
+        man.transform.localScale = Vector3.one * 0.94f;                 // a little smaller than the superhero base
+
+        Rig rig = new Rig();
+        foreach (Transform t in man.GetComponentsInChildren<Transform>(true)) rig.Bones[t.name] = t;
+
+        // Weathered skin: only the face and hands still show once the coat is on.
+        Material body = Mat("GraveDigger_Body", new Color(0.42f, 0.37f, 0.34f), 0.1f);
+        body.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(BodyTex));
+        EditorUtility.SetDirty(body);
+        Bounds eyes = new Bounds();
+        bool haveEyes = false;
+        foreach (SkinnedMeshRenderer smr in man.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            if (smr.name == "Eyes") { eyes = smr.bounds; haveEyes = true; }
+            if (smr.name == "Eyes" || smr.name == "Eyebrows") { smr.enabled = false; continue; }
+            smr.sharedMaterial = body;
+            smr.updateWhenOffscreen = false;
+        }
+
+        // Clothes: a coat and trousers grown out of the body itself (see ClothShell), skinned to the same bones so
+        // they bend with every swing; a kalpak on the head bone, placed in the bind pose in world space.
+        foreach (SkinnedMeshRenderer smr in man.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            if (smr.name != "SuperHero_Male") continue;
+            GameObject coatGo = new GameObject("Coat");
+            coatGo.transform.SetParent(smr.transform.parent, false);
+            coatGo.transform.localPosition = smr.transform.localPosition;
+            coatGo.transform.localRotation = smr.transform.localRotation;
+            coatGo.transform.localScale = smr.transform.localScale;
+            SkinnedMeshRenderer coat = coatGo.AddComponent<SkinnedMeshRenderer>();
+            coat.sharedMesh = ClothShell(smr.sharedMesh, smr.bones);
+            coat.bones = smr.bones;
+            coat.rootBone = smr.rootBone;
+            coat.sharedMaterial = Mat("GraveDigger_Coat", new Color(0.05f, 0.043f, 0.038f), 0.04f);
+            coat.localBounds = smr.localBounds;
+            coat.updateWhenOffscreen = false;
+        }
+        Vector3 fwd = holder.forward, up = holder.up;
+        Transform head = rig.Bone("Head");
+        if (head != null)
+        {
+            GameObject kalpak = Prim(PrimitiveType.Cylinder, "Kalpak", holder, Vector3.zero, Vector3.zero, new Vector3(0.2f, 0.045f, 0.21f), cloth);
+            kalpak.transform.position = head.position + up * 0.235f * 0.94f - fwd * 0.012f;
+            kalpak.transform.rotation = Quaternion.LookRotation(fwd, up);
+            kalpak.transform.SetParent(head, true);
+
+            // Two pin-points of lantern light in the eyes, switched on only while it stares at the house.
+            Material glint = Mat("GraveDigger_EyeGlint", new Color(0.9f, 0.75f, 0.5f), 0.9f);
+            glint.EnableKeyword("_EMISSION");
+            glint.SetColor("_EmissionColor", new Color(1f, 0.72f, 0.4f) * 6f);
+            glint.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(glint);
+            GameObject glints = new GameObject("EyeGlints");
+            glints.transform.SetParent(holder, false);
+            Vector3 c = haveEyes ? eyes.center : head.position + up * 0.09f;
+            glints.transform.position = c + fwd * 0.035f;
+            glints.transform.rotation = Quaternion.LookRotation(fwd, up);
+            Prim(PrimitiveType.Sphere, "L", glints.transform, new Vector3(-0.032f, 0f, 0f), Vector3.zero, Vector3.one * 0.018f, glint);
+            Prim(PrimitiveType.Sphere, "R", glints.transform, new Vector3(0.032f, 0f, 0f), Vector3.zero, Vector3.one * 0.018f, glint);
+            glints.transform.SetParent(head, true);
+            glints.SetActive(false);
+            rig.EyeGlints = glints;
+        }
+
+        // Pickaxe (kazma): pivot at the grip, handle up +Y, the double head across +Z at the far end.
+        Transform tool = Pivot("Pickaxe", holder, Vector3.zero);
+        const float length = 0.95f;
+        Prim(PrimitiveType.Cylinder, "Handle", tool, new Vector3(0f, length * 0.5f - 0.03f, 0f), Vector3.zero, new Vector3(0.038f, length * 0.5f + 0.03f, 0.038f), cloth);
+        Prim(PrimitiveType.Cube, "Head", tool, new Vector3(0f, length, 0f), Vector3.zero, new Vector3(0.045f, 0.055f, 0.36f), iron);
+        Prim(PrimitiveType.Cube, "Pick", tool, new Vector3(0f, length - 0.015f, 0.27f), new Vector3(-12f, 0f, 0f), new Vector3(0.03f, 0.035f, 0.22f), iron);
+        Prim(PrimitiveType.Cube, "Adze", tool, new Vector3(0f, length - 0.015f, -0.25f), new Vector3(12f, 0f, 0f), new Vector3(0.05f, 0.02f, 0.18f), iron);
+        rig.Tool = tool;
+        rig.ToolTip = Pivot("Tip", tool, new Vector3(0f, length, 0.36f));
+
+        // Animator: clips copied out of the library FBX into project .anim assets with the right loop settings
+        // (the ThirdParty import settings are left untouched).
+        Animator animator = man.GetComponent<Animator>();
+        if (animator == null) animator = man.AddComponent<Animator>();
+        animator.applyRootMotion = false;
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        animator.runtimeAnimatorController = Controller();
+        rig.Animator = animator;
+        return rig;
+    }
+
+    /// <summary>
+    /// A second skin over the body for clothes: every vertex weighted mostly to the torso, arms or legs is pushed
+    /// out along its normal (a loose coat over the chest and thighs, tighter trousers and boots below the knee),
+    /// head, neck and hands are left out. Same bone weights and bind poses, so it deforms exactly with the body.
+    /// </summary>
+    private static Mesh ClothShell(Mesh src, Transform[] bones)
+    {
+        const string path = "Assets/_Project/Models/GraveDigger_Clothes.asset";
+        float[] push = new float[bones.Length];
+        for (int i = 0; i < bones.Length; i++)
+        {
+            string n = bones[i] != null ? bones[i].name : "";
+            if (n == "Head" || n.StartsWith("neck") || n.StartsWith("hand") || n.Contains("thumb") || n.Contains("index") ||
+                n.Contains("middle") || n.Contains("ring") || n.Contains("pinky")) push[i] = -1f;     // bare
+            else if (n.StartsWith("thigh") || n == "pelvis") push[i] = 0.045f;                     // coat skirt
+            else if (n.StartsWith("calf")) push[i] = 0.018f;                                       // trousers
+            else if (n.StartsWith("foot") || n.StartsWith("ball")) push[i] = 0.014f;               // boots
+            else if (n.StartsWith("lowerarm")) push[i] = 0.02f;                                    // sleeves
+            else push[i] = 0.032f;                                                                 // coat body
+        }
+
+        Vector3[] v = src.vertices;
+        Vector3[] nrm = src.normals;
+        BoneWeight[] bw = src.boneWeights;
+        bool[] keep = new bool[v.Length];
+        for (int i = 0; i < v.Length; i++)
+        {
+            BoneWeight w = bw[i];
+            int dom = w.boneIndex0;
+            float best = w.weight0;
+            if (w.weight1 > best) { best = w.weight1; dom = w.boneIndex1; }
+            if (w.weight2 > best) { best = w.weight2; dom = w.boneIndex2; }
+            if (w.weight3 > best) { dom = w.boneIndex3; }
+            // Blend the push by weight so neighbouring regions meet without a step.
+            float p = 0f, sum = 0f;
+            AddPush(push, w.boneIndex0, w.weight0, ref p, ref sum);
+            AddPush(push, w.boneIndex1, w.weight1, ref p, ref sum);
+            AddPush(push, w.boneIndex2, w.weight2, ref p, ref sum);
+            AddPush(push, w.boneIndex3, w.weight3, ref p, ref sum);
+            keep[i] = push[dom] >= 0f;
+            if (sum > 0f) v[i] += nrm[i] * (p / sum);
+        }
+
+        Mesh m = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        bool create = m == null;
+        if (create) m = new Mesh();
+        m.Clear();
+        m.name = "GraveDigger_Clothes";
+        m.vertices = v;
+        m.normals = nrm;
+        m.uv = src.uv;
+        m.boneWeights = bw;
+        m.bindposes = src.bindposes;
+        var tris = new System.Collections.Generic.List<int>();
+        for (int sm = 0; sm < src.subMeshCount; sm++)
+        {
+            int[] t = src.GetTriangles(sm);
+            for (int i = 0; i + 2 < t.Length; i += 3)
+                if (keep[t[i]] && keep[t[i + 1]] && keep[t[i + 2]]) { tris.Add(t[i]); tris.Add(t[i + 1]); tris.Add(t[i + 2]); }
+        }
+        m.SetTriangles(tris, 0);
+        m.RecalculateBounds();
+        if (create)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/_Project/Models")) AssetDatabase.CreateFolder("Assets/_Project", "Models");
+            AssetDatabase.CreateAsset(m, path);
+        }
+        else EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    private static void AddPush(float[] push, int bone, float weight, ref float p, ref float sum)
+    {
+        if (weight <= 0f || bone < 0 || bone >= push.Length) return;
+        p += Mathf.Max(0f, push[bone]) * weight;
+        sum += weight;
+    }
+
+    private static UnityEditor.Animations.AnimatorController Controller()
+    {
+        if (!AssetDatabase.IsValidFolder("Assets/_Project/Animation")) AssetDatabase.CreateFolder("Assets/_Project", "Animation");
+        AnimationClip dig = CopyClip(Ual2, "TreeChopping_Loop", "GraveDigger_Dig", true);
+        AnimationClip rest = CopyClip(Ual2, "Farm_Harvest", "GraveDigger_Rest", false);
+        AnimationClip stand = CopyClip(Ual1, "Idle_Loop", "GraveDigger_Stand", true);
+
+        string path = AnimDir + "GraveDigger.controller";
+        AssetDatabase.DeleteAsset(path);
+        var ctrl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(path);
+        var sm = ctrl.layers[0].stateMachine;
+        var sDig = sm.AddState("Dig");
+        sDig.motion = dig;
+        sDig.speed = 0.45f;          // a heavy, tired swing: about 2.2 s a stroke
+        var sRest = sm.AddState("Rest");
+        sRest.motion = rest;
+        sRest.speed = 0.7f;
+        var sStand = sm.AddState("Stand");
+        sStand.motion = stand;
+        sStand.speed = 0.6f;
+        sm.defaultState = sDig;
+        EditorUtility.SetDirty(ctrl);
+        AssetDatabase.SaveAssets();
+        return ctrl;
+    }
+
+    private static AnimationClip CopyClip(string fbx, string contains, string name, bool loop)
+    {
+        AnimationClip src = null;
+        foreach (Object o in AssetDatabase.LoadAllAssetsAtPath(fbx))
+        {
+            AnimationClip c = o as AnimationClip;
+            if (c != null && !c.name.StartsWith("__preview") && c.name.Contains(contains)) { src = c; break; }
+        }
+        if (src == null) throw new System.Exception("[Zemheri] Clip " + contains + " not found in " + fbx);
+        string path = AnimDir + name + ".anim";
+        AssetDatabase.DeleteAsset(path);
+        AnimationClip copy = new AnimationClip { name = name, frameRate = src.frameRate };
+        foreach (EditorCurveBinding b in AnimationUtility.GetCurveBindings(src))
+            AnimationUtility.SetEditorCurve(copy, b, AnimationUtility.GetEditorCurve(src, b));
+        AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(src);
+        settings.loopTime = loop;
+        AnimationUtility.SetAnimationClipSettings(copy, settings);
+        AssetDatabase.CreateAsset(copy, path);
+        return copy;
     }
 
     private static GameObject Prim(PrimitiveType type, string name, Transform parent, Vector3 pos, Vector3 euler, Vector3 scale, Material mat)

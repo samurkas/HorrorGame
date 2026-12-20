@@ -8,6 +8,8 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | Worn Plaster Wall (2K PBR) | https://polyhaven.com/a/worn_plaster_wall | CC0 | Assets/ThirdParty/PolyHaven/worn_plaster_wall/ | Hayır |
 | Dark Wood (2K PBR) | https://polyhaven.com/a/dark_wood | CC0 | Assets/ThirdParty/PolyHaven/dark_wood/ | Hayır |
 | 3D Horror Game Monster (Idle/Run FBX + 4K texture, HorrorGameMaker.com / City Building Game Art) | https://opengameart.org/content/3d-horror-game-monster | CC0 (atıf zorunlu değil; teşekkür: HorrorGameMaker.com) | Assets/ThirdParty/OpenGameArt/HorrorMonster/ | Hayır |
+| Universal Base Characters [Standard] — Superhero_Male_FullBody + dokular (Quaternius) | https://quaternius.com/packs/universalbasecharacters.html | CC0 | Assets/ThirdParty/Quaternius/UniversalBaseCharacters/ | Hayır |
+| Universal Animation Library 1 & 2 [Standard] (Quaternius; pencere mezar kazıcısının kazma/eğilme/duruş klipleri) | https://quaternius.com/packs/universalanimationlibrary2.html | CC0 | Assets/ThirdParty/Quaternius/UniversalAnimationLibrary/ | Hayır |
 | Kan, iz, tırnak, ritüel, çocuk çizimi ve yırtık sayfa dekal dokuları | Claude tarafından kodla üretildi (GoreDecorBuilder) | Proje içi, üçüncü taraf lisansı yok | Assets/_Project/Textures/Decals/ | Hayır (prosedürel) |
 | Wood Table Worn (2K PBR) | https://polyhaven.com/a/wood_table_worn | CC0 | Assets/ThirdParty/PolyHaven/wood_table_worn/ | Hayır |
 | Weathered Planks (2K PBR) | https://polyhaven.com/a/weathered_planks | CC0 | Assets/ThirdParty/PolyHaven/weathered_planks/ | Hayır |
