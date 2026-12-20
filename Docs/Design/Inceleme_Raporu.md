@@ -27,6 +27,7 @@ hatalar düzeltildi, her biri Unity'de derlenip Play modunda doğrulandı ve ayr
 | `f2c1b0e` | Ana menüde parlaklık ayarı hiçbir şey yapmıyordu | Menüye kendi pozlama hacmi eklendi |
 | `90c0794` | Etkileşim aramasında her karede `GetComponentInParent` (proje kuralına aykırı) | Sonuç collider başına önbelleğe alındı |
 | `09c9465` | İki kopya aynı `save.json`'a yazabilirdi; Android paket kimliği şablon değeriydi | Tek örnek zorlandı; Android kimliği `com.zemheri.game` (geçici) |
+| `412c707` | Ultra kalitede TAA seçiliyordu ama URP asset'inde MSAA açıktı; URP TAA'yı iptal edip build günlüğüne her saniye uyarı basıyordu | MSAA açıksa Ultra, SMAA (High) kullanıyor; build günlüğünde TAA uyarısı kalmadı |
 
 ## 2. Düzeltilmesi gerekmeyenler / yanlış alarmlar
 
@@ -83,3 +84,10 @@ Gerçek bir telefon ya da tablette test edilmedi: "Tekrar dinle" düğmesinin ye
 10. İlk eşya alındığında envanter ipucu bir kez çıkmalı.
 11. Steam bağlanınca Bölüm 2'de NIGHT_1 açılmalı.
 12. Editörde bir kez kendiliğinden açılmış bir duraklatma menüsü gördüm; tekrar üretemedim. Oyunda birkaç kez oynarken bu tekrar ederse haber ver.
+
+## 6. Son build doğrulaması (2026-12-20)
+
+- `Zemheri.exe` (Windows64, DX11, 362 MB) yeniden derlendi: 0 hata, 85 uyarı. 35 sn çalıştırıldı, günlükte hata/istisna yok, ~139 FPS.
+- Otomatik uçtan uca oynanış denetimi (ana menü → 5 perde → son sorgu → "Hüsrev — Mühürlü Vasiyet" sonu): 0 hata, 0 çalışma zamanı istisnası.
+- Sorgu/son metinlerindeki 31 yerelleştirme anahtarı TR + EN dolu; Scene Health Check: OK (0 sorun).
+- Build yan etkileri (dinamik font atlası sıfırlanması, Addressables durum dosyası, bazı malzeme sürüm farkları) commit'e alınmadı, geri döndürüldü.
