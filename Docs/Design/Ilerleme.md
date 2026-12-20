@@ -274,4 +274,6 @@ Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Pla
 - **Bölüm geçişleri:** Her bölüm başında üstte bölüm bandı, hedef değişince "Yeni hedef" bandı; sol üstteki hedef kutusu büyüdü ve bölüm adını gösteriyor.
 - **Sıra kırılması:** Duvar saati (3. bölüm) 1. bölümden çözülüp oyunu 3. bölüme atlatıyordu; artık 3. bölümden önce kilitli. Diğer kilitler zaten anahtar zinciriyle sıralı.
 - **Dava defteri yerinde:** Koridorda telefonun sağındaki sehpada (`Zemheri/Build/Case Journal Station`). `J` artık defterin yerini hatırlatır; yeni iz yazılınca defterin ışığı nabız atar.
-- **Testler:** Tam oynanış denetimi 0 hata; bölüm bandı, saat kilidi ve defter istasyonu Play modda doğrulandı.
+- **Cep çarkı:** Tab / I / LB ile açılan halka: taşınan her eşya, adedi ve açıklaması. Fare, ok tuşları, çubuk veya dokunmayla seçilir; oyun durmaz, yalnız oyuncu yerinde kalır. Alt şerit sadece yeni eşya alınca görünür.
+- **Penceredeki mezar kazıcı:** Oturma odasının güney penceresi artık gerçek bir açıklık (duvar `Wall_X0_0` dört parçaya bölündü, cam berrak `Window_Glass_Clear`, occlusion yeniden pişirildi). Dışarıda ~16 m ötede fenerin ışığında kazan bir siluet; ~6 sn bakınca durup eve döner, bakış çekilince yok olur. `Zemheri/Build/Window Grave Digger`.
+- **Testler:** Tam oynanış denetimi 0 hata, sahne sağlık kontrolü 0 sorun; bölüm bandı, saat kilidi, defter istasyonu, cep çarkı ve mezar kazıcı (kaz → dur/dön → kaybol) Play modda doğrulandı.
