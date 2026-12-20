@@ -2366,6 +2366,22 @@ MonoBehaviour:
     m_Localized: "Okumak i\xE7in e\u015Fyaya dokun  \xB7  kapatmak i\xE7in ortaya dokun"
     m_Metadata:
       m_Items: []
+  - m_Id: 2540658702147584
+    m_Localized: Televizyon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2540658748284928
+    m_Localized: Kapat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2540658748284929
+    m_Localized: "Fi\u015Fi duvardan \xE7ekilmi\u015F, yerde duruyor. Dedem bunu hi\xE7 a\xE7mazd\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2541254565945344
+    m_Localized: "O g\xF6z... nerede g\xF6rsem tan\u0131r\u0131m. Annemin g\xF6z\xFC."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

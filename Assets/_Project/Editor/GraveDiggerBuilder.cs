@@ -65,7 +65,7 @@ public static class GraveDiggerBuilder
         figure.transform.SetParent(root.transform, false);
         // Facing +x into the pit, turned a little toward the house: a half profile from the window.
         figure.transform.localRotation = Quaternion.Euler(0f, 70f, 0f);
-        Rig rig = BuildMan(figure.transform, cloth, iron);
+        Rig rig = BuildMan(Controller(), figure.transform, cloth, iron);
 
         Transform lookTarget = Pivot("LookTarget", figure.transform, new Vector3(0f, 1.15f, 0f));
 
@@ -223,6 +223,25 @@ public static class GraveDiggerBuilder
     private const string Ual2 = "Assets/ThirdParty/Quaternius/UniversalAnimationLibrary/UAL2_Standard.fbx";
     private const string AnimDir = "Assets/_Project/Animation/";
 
+    /// <summary>
+    /// The same dressed villager without the pickaxe or eye glints, for other scenes (the television's 1985 set).
+    /// Returns his Animator, already given <paramref name="controller"/>.
+    /// </summary>
+    public static Animator BuildVillager(Transform holder, RuntimeAnimatorController controller, float scale)
+    {
+        Material cloth = Mat("GraveDigger_Cloth", new Color(0.025f, 0.023f, 0.025f), 0.08f);
+        Material iron = Mat("GraveDigger_Iron", new Color(0.09f, 0.09f, 0.1f), 0.45f);
+        Rig rig = BuildMan(controller, holder, cloth, iron);
+        if (rig.Tool != null) Object.DestroyImmediate(rig.Tool.gameObject);
+        if (rig.EyeGlints != null) Object.DestroyImmediate(rig.EyeGlints);
+        rig.Animator.transform.localScale *= scale / 0.94f;
+        return rig.Animator;
+    }
+
+    /// <summary>Copies a clip out of the CC0 animation library into Assets/_Project/Animation.</summary>
+    public static AnimationClip LibraryClip(bool secondPack, string contains, string name, bool loop) =>
+        CopyClip(secondPack ? Ual2 : Ual1, contains, name, loop);
+
     private sealed class Rig
     {
         public Animator Animator;
@@ -242,7 +261,7 @@ public static class GraveDiggerBuilder
     /// Animation Library: Dig (a chop, bent into the ground at runtime), Rest (stooping to clear the pit),
     /// Stand (still, watching).
     /// </summary>
-    private static Rig BuildMan(Transform holder, Material cloth, Material iron)
+    private static Rig BuildMan(RuntimeAnimatorController controller, Transform holder, Material cloth, Material iron)
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CharPath);
         if (prefab == null) throw new System.Exception("[Zemheri] Missing " + CharPath);
@@ -330,7 +349,7 @@ public static class GraveDiggerBuilder
         if (animator == null) animator = man.AddComponent<Animator>();
         animator.applyRootMotion = false;
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        animator.runtimeAnimatorController = Controller();
+        animator.runtimeAnimatorController = controller;
         rig.Animator = animator;
         return rig;
     }

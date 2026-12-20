@@ -63,6 +63,8 @@ public class RoomLightBudget : MonoBehaviour
             if (l.GetComponentInParent<Flashlight>() != null) continue;
             if (l.GetComponentInParent<HandsRig>() != null || l.name == "HandFill") continue;
             if (l.GetComponentInParent<Stove>() != null) continue;
+            // The television's glow and its hidden 1985 set are switched by their own scripts, and the set is far away by design.
+            if (l.GetComponentInParent<HauntedTelevision>() != null || l.GetComponentInParent<TVFeedDirector>() != null) continue;
             if (l.bakingOutput.lightmapBakeType == LightmapBakeType.Baked) continue;
 
             // On mobile, strip realtime shadows from secondary room lights to avoid GPU stalls.

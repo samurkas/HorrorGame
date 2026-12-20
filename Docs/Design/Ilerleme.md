@@ -277,3 +277,11 @@ Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Pla
 - **Cep çarkı:** Tab / I / LB ile açılan halka: taşınan her eşya, adedi ve açıklaması. Fare, ok tuşları, çubuk veya dokunmayla seçilir; oyun durmaz, yalnız oyuncu yerinde kalır. Alt şerit sadece yeni eşya alınca görünür.
 - **Penceredeki mezar kazıcı:** Oturma odasının güney penceresi artık gerçek bir açıklık (duvar `Wall_X0_0` dört parçaya bölündü, cam berrak `Window_Glass_Clear`, occlusion yeniden pişirildi). Dışarıda ~16 m ötede fenerin ışığında kazan bir siluet; ~6 sn bakınca durup eve döner, bakış çekilince yok olur. `Zemheri/Build/Window Grave Digger`.
 - **Testler:** Tam oynanış denetimi 0 hata, sahne sağlık kontrolü 0 sorun; bölüm bandı, saat kilidi, defter istasyonu, cep çarkı ve mezar kazıcı (kaz → dur/dön → kaybol) Play modda doğrulandı.
+
+## Oyun testi geri bildirimi 2 (2026-12-20)
+- **Mezar kazıcı gerçek model:** Quaternius CC0 köylü (deri kaplama palto/pantolon kabuğu, kalpak, kazma) + UAL animasyonları; kazma vuruşunda öne eğilir, bakılınca önce başı döner. `Zemheri/Build/Window Grave Digger`.
+- **Karakoncolos daha korkunç:** Keçeleşmiş kıl kabukları (5 katman), uzun tırnaklar, fenerde kızıl parlayan gözler, bozuk film gibi takılan hareket, baş seğirmesi, sarkan çene (`MonsterPresence`). `Zemheri/Build/Monster Figures (flesh creature)`.
+- **Kapıda ölüm:** Sese kapıyı açınca kart hemen gelmiyor: kapı içeri savrulur, tipi dolar, O eşikte durur, atılır, Deniz yere yığılır, O üstüne eğilir, kararma, sonra "Kapı" kartı (`DoorDeathSequence`, `Zemheri/Build/Door Death Sequence`). "Hareketi azalt" ayarında sarsıntı yumuşar.
+- **Dedenin televizyonu:** Oturma odası doğu duvarı; fişi çekik olduğu hâlde kendiliğinden açılır ve 14 Ocak 1985 gecesini bölüm bölüm gösterir (haritanın çok altındaki gizli sette, 14 fps elle çizilen kamera + `Zemheri/CRTScreen` tüp shader'ı). `HauntedTelevision`, `TVFeedDirector`, `Zemheri/Build/Living Room Television`. `RoomLightBudget` TV ışıklarına dokunmuyor.
+- **Aynadaki göz:** Çatlak aynaya ~5 sn bakınca annenin gözü açılır (prosedürel `Zemheri/MirrorEye` shader'ı, `MirrorEye`, `Zemheri/Build/Mirror Eye`).
+- **Testler:** Tam oynanış denetimi 0 hata / 0 çalışma zamanı hatası, sahne sağlık kontrolü 0 sorun; kapı ölümü, TV bölümleri (2, 3, 4) ve ayna gözü Play modda doğrulandı.

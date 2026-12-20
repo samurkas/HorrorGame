@@ -527,6 +527,10 @@ item.barn_key.desc | A cold iron key wrapped in red wool. | Kırmızı yün ipe 
 item.crowbar | Iron Crowbar | Demir Levye
 item.crowbar.desc | Heavy enough to pry nailed planks apart. | Çivili tahtaları sökecek kadar ağır bir demir levye.
 ui.unlock_with | Unlock | Kilidi aç
+ui.tv_look | Television | Televizyon
+ui.tv_off | Switch off | Kapat
+tv.unplugged | Its plug lies on the floor, pulled out of the wall. Grandfather never switched it on. | Fişi duvardan çekilmiş, yerde duruyor. Dedem bunu hiç açmazdı.
+mirror.eye_thought | That eye... I would know it anywhere. It's my mother's. | O göz... nerede görsem tanırım. Annemin gözü.
 ui.door_unlocked | Door unlocked | Kapının kilidi açıldı
 ui.need_key_prefix | Locked — requires: | Kilitli — gereken:
 ui.unlock_btn | UNLOCK | AÇ

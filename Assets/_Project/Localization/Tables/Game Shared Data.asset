@@ -2363,6 +2363,22 @@ MonoBehaviour:
     m_Key: ui.inv_wheel_hint.touch
     m_Metadata:
       m_Items: []
+  - m_Id: 2540658702147584
+    m_Key: ui.tv_look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2540658748284928
+    m_Key: ui.tv_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2540658748284929
+    m_Key: tv.unplugged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2541254565945344
+    m_Key: mirror.eye_thought
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -2433,6 +2433,22 @@ MonoBehaviour:
     m_Localized: "Tap an item to read it  \xB7  tap the middle to close"
     m_Metadata:
       m_Items: []
+  - m_Id: 2540658702147584
+    m_Localized: Television
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2540658748284928
+    m_Localized: Switch off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2540658748284929
+    m_Localized: Its plug lies on the floor, pulled out of the wall. Grandfather never switched it on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2541254565945344
+    m_Localized: That eye... I would know it anywhere. It's my mother's.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
