@@ -224,7 +224,19 @@ public static class GameSettings
         }
         else if (tier.Equals("Ultra", StringComparison.OrdinalIgnoreCase))
         {
-            data.antialiasing = AntialiasingMode.TemporalAntiAliasing;
+            // URP disables TAA (and logs a warning every frame) while MSAA is on, and the Ultra asset
+            // ships with MSAA. Use SMAA on top of it in that case so the camera setting is really honoured.
+            var urpAsset = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            bool msaaOn = urpAsset != null && urpAsset.msaaSampleCount > 1;
+            if (msaaOn)
+            {
+                data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+                data.antialiasingQuality = AntialiasingQuality.High;
+            }
+            else
+            {
+                data.antialiasing = AntialiasingMode.TemporalAntiAliasing;
+            }
         }
         else
         {
