@@ -99,6 +99,7 @@ public class DoorVoiceSystem : MonoBehaviour
         AudioClip kClip = _knockClip != null ? _knockClip : ProceduralAudio.Knock(_data.KnockCount, 0.42f);
         if (_voiceSource != null && kClip != null) AudioRouting.PlayOneShotAt(kClip, _voiceSource.transform.position, AudioRouting.Bus.Sfx, 1f, 1.5f, 32f);
         if (_door != null) _door.Rattle(0.65f);
+        HapticsService.Knocks(_data.KnockCount, 0.42f, 0.45f);
         yield return new WaitForSeconds(_data.KnockCount * 0.42f + 1.6f);
         if (!NightEvents.IsRunning || _state != State.Calling) { CancelSilent(); yield break; }
 
@@ -164,6 +165,7 @@ public class DoorVoiceSystem : MonoBehaviour
 
         AudioClip angry = _angryKnockClip != null ? _angryKnockClip : ProceduralAudio.Knock(angryKnocks, knockInterval);
         _voiceSource.PlayOneShot(angry);
+        HapticsService.Knocks(angryKnocks, knockInterval, 0.9f);
         if (_door != null) _door.Rattle(1.55f);
         if (_hands != null) _hands.SetFearSource("door_voice", _data.FearOnAnswer);
         Stove stove = FindAnyObjectByType<Stove>();

@@ -65,6 +65,14 @@ public class PlayerInputReader : MonoBehaviour
     private bool _touchSprint;
     private bool _touchCrouch;
 
+    // "Toggle instead of hold" accessibility options (cached from GameSettings).
+    private bool _toggleSprint;
+    private bool _toggleCrouch;
+    private bool _sprintToggled;
+    private bool _crouchToggled;
+    private int _sprintToggleFrame = -1;
+    private int _crouchToggleFrame = -1;
+
     /// <summary>True when no system or UI overlay currently holds a gameplay lock.</summary>
     public bool GameplayEnabled
     {
@@ -93,6 +101,10 @@ public class PlayerInputReader : MonoBehaviour
     {
         _sensitivity = GameSettings.Sensitivity;
         _invertY = GameSettings.InvertY;
+        _toggleSprint = GameSettings.ToggleSprint;
+        _toggleCrouch = GameSettings.ToggleCrouch;
+        if (!_toggleSprint) _sprintToggled = false;
+        if (!_toggleCrouch) _crouchToggled = false;
     }
 
     /// <summary>
@@ -184,8 +196,39 @@ public class PlayerInputReader : MonoBehaviour
     /// <summary>Move stick/keys ignoring the gameplay lock (menu-style navigation).</summary>
     public Vector2 MoveRaw => _move != null ? _move.ReadValue<Vector2>() : Vector2.zero;
 
-    public bool SprintHeld => GameplayEnabled && ((_sprint != null && _sprint.IsPressed()) || _touchSprint);
-    public bool CrouchHeld => GameplayEnabled && ((_crouch != null && _crouch.IsPressed()) || _touchCrouch);
+    public bool SprintHeld
+    {
+        get
+        {
+            if (!GameplayEnabled) return false;
+            if (!_toggleSprint) return (_sprint != null && _sprint.IsPressed()) || _touchSprint;
+
+            ApplyToggle(_sprint, ref _sprintToggled, ref _sprintToggleFrame);
+            // Toggled running ends as soon as the player stops pushing forward, like most first-person games.
+            if (_sprintToggled && Move.y <= 0.1f) _sprintToggled = false;
+            return _sprintToggled || _touchSprint;
+        }
+    }
+
+    public bool CrouchHeld
+    {
+        get
+        {
+            if (!GameplayEnabled) return false;
+            if (!_toggleCrouch) return (_crouch != null && _crouch.IsPressed()) || _touchCrouch;
+
+            ApplyToggle(_crouch, ref _crouchToggled, ref _crouchToggleFrame);
+            return _crouchToggled || _touchCrouch;
+        }
+    }
+
+    /// <summary>Flips <paramref name="state"/> once per frame when <paramref name="action"/> was pressed this frame.</summary>
+    private static void ApplyToggle(InputAction action, ref bool state, ref int frame)
+    {
+        if (frame == Time.frameCount) return;
+        frame = Time.frameCount;
+        if (action != null && action.WasPressedThisFrame()) state = !state;
+    }
 
     /// <summary>Look delta in degrees for this frame (mouse, gamepad, or touch already normalized).</summary>
     public Vector2 LookDelta => GameplayEnabled ? ReadLookDeltaUnchecked() : Vector2.zero;
@@ -419,6 +462,7 @@ public class PlayerInputReader : MonoBehaviour
         _uiReplay.performed += OnUiReplay;
 
         NightEvents.GameplayEnabledChanged += OnGameplayEnabledChanged;
+        GameSettings.SettingsChanged += ReloadSettings;
         _actions.FindActionMap("Player", true).Enable();
         _uiMap.Enable();
 
@@ -447,6 +491,7 @@ public class PlayerInputReader : MonoBehaviour
         _uiSubmit.performed -= OnUiSubmit;
         _uiBackspace.performed -= OnUiBackspace;
         _uiReplay.performed -= OnUiReplay;
+        GameSettings.SettingsChanged -= ReloadSettings;
 
         NightEvents.GameplayEnabledChanged -= OnGameplayEnabledChanged;
         _actions.FindActionMap("Player", true).Disable();

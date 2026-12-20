@@ -2227,6 +2227,46 @@ MonoBehaviour:
     m_Key: touch.replay
     m_Metadata:
       m_Items: []
+  - m_Id: 2322572971597824
+    m_Key: settings.reduced_flashing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844032
+    m_Key: settings.crouch_mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844033
+    m_Key: settings.sprint_mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844034
+    m_Key: settings.mode_hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844035
+    m_Key: settings.mode_toggle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844036
+    m_Key: settings.subtitle_size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844037
+    m_Key: settings.size_normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844038
+    m_Key: settings.size_large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844039
+    m_Key: settings.size_xlarge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844040
+    m_Key: settings.haptics
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

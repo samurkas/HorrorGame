@@ -195,6 +195,20 @@ public class SettingsPanel : MonoBehaviour
         AddToggleRow(contentRt, font, "#settings.reduced_motion",
             () => Loc.T(GameSettings.ReducedMotion ? "#settings.on" : "#settings.off"),
             () => { GameSettings.ReducedMotion = !GameSettings.ReducedMotion; RefreshAllLabels(); });
+        AddToggleRow(contentRt, font, "#settings.reduced_flashing",
+            () => Loc.T(GameSettings.ReducedFlashing ? "#settings.on" : "#settings.off"),
+            () => { GameSettings.ReducedFlashing = !GameSettings.ReducedFlashing; RefreshAllLabels(); });
+        AddToggleRow(contentRt, font, "#settings.subtitle_size", FormatSubtitleSize,
+            () => { GameSettings.SubtitleSize = (GameSettings.SubtitleSize + 1) % 3; RefreshAllLabels(); });
+        AddToggleRow(contentRt, font, "#settings.crouch_mode",
+            () => Loc.T(GameSettings.ToggleCrouch ? "#settings.mode_toggle" : "#settings.mode_hold"),
+            () => { GameSettings.ToggleCrouch = !GameSettings.ToggleCrouch; RefreshAllLabels(); });
+        AddToggleRow(contentRt, font, "#settings.sprint_mode",
+            () => Loc.T(GameSettings.ToggleSprint ? "#settings.mode_toggle" : "#settings.mode_hold"),
+            () => { GameSettings.ToggleSprint = !GameSettings.ToggleSprint; RefreshAllLabels(); });
+        AddToggleRow(contentRt, font, "#settings.haptics",
+            () => Loc.T(GameSettings.Haptics ? "#settings.on" : "#settings.off"),
+            () => { GameSettings.Haptics = !GameSettings.Haptics; if (GameSettings.Haptics) HapticsService.Pulse(0.4f, 0.4f, 0.2f); RefreshAllLabels(); });
 
         if (!Application.isMobilePlatform)
         {
@@ -271,6 +285,16 @@ public class SettingsPanel : MonoBehaviour
             case "pc": return Loc.T("#settings.quality_high");
             case "ultra": return Loc.T("#settings.quality_ultra");
             default: return raw;
+        }
+    }
+
+    private static string FormatSubtitleSize()
+    {
+        switch (GameSettings.SubtitleSize)
+        {
+            case 2: return Loc.T("#settings.size_xlarge");
+            case 1: return Loc.T("#settings.size_large");
+            default: return Loc.T("#settings.size_normal");
         }
     }
 

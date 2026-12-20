@@ -126,17 +126,21 @@ public class Flashlight : MonoBehaviour
     {
         if (!_on || _light == null) return;
         _warmUp = Mathf.MoveTowards(_warmUp, 1f, Time.deltaTime / 0.16f);
+        // Photosensitivity setting: slower, shallower flicker and no near-blackout dips.
+        bool calm = GameSettings.ReducedFlashing;
         float scare = Mathf.Clamp01(FlickerIntensity);
         float cold = Mathf.Clamp01(ColdFlicker);
         float amount = Mathf.Clamp01(_idleFlicker + scare + cold * 0.45f);
-        float noise = Mathf.PerlinNoise(_seed, Time.time * _flickerSpeed);
-        float fastNoise = Mathf.PerlinNoise(_seed + 37.2f, Time.time * (_flickerSpeed * 2.8f));
+        if (calm) amount *= 0.35f;
+        float speedScale = calm ? 0.4f : 1f;
+        float noise = Mathf.PerlinNoise(_seed, Time.time * _flickerSpeed * speedScale);
+        float fastNoise = Mathf.PerlinNoise(_seed + 37.2f, Time.time * (_flickerSpeed * 2.8f) * speedScale);
 
         // Terrifying split-second bulb blackouts happen ONLY during supernatural scares; cold alone never blinds the player
         float dip;
-        if (scare > 0.60f && fastNoise < 0.24f)
+        if (!calm && scare > 0.60f && fastNoise < 0.24f)
             dip = 0.04f;
-        else if (scare > 0.35f && noise < 0.26f)
+        else if (!calm && scare > 0.35f && noise < 0.26f)
             dip = 0.24f;
         else
         {

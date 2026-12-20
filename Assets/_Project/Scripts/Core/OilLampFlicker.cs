@@ -66,16 +66,18 @@ public class OilLampFlicker : MonoBehaviour
         if (_tension != null && _tension.Tension > _tensionThreshold)
             tensionFactor = Mathf.InverseLerp(_tensionThreshold, 1f, _tension.Tension);
 
-        float speed = _speed * (1f + tensionFactor * _highTensionSpeedBoost);
+        // Photosensitivity setting: a slower, shallower flame and no sharp draft dips.
+        bool calm = GameSettings.ReducedFlashing;
+        float speed = _speed * (1f + tensionFactor * _highTensionSpeedBoost) * (calm ? 0.45f : 1f);
         _phase += Time.deltaTime * speed;
 
         float n = Mathf.PerlinNoise(_seed, _phase) * 0.7f + Mathf.PerlinNoise(_seed + 19.3f, _phase * 2.1f) * 0.3f;
         float delta = (n - 0.5f) * 2f;
-        float amp = _intensityAmplitude + tensionFactor * _highTensionExtraAmplitude;
+        float amp = (_intensityAmplitude + tensionFactor * _highTensionExtraAmplitude) * (calm ? 0.35f : 1f);
 
         // Under high tension (> 0.65), occasional sharp dip gives an unsettling draft-in-the-room feel.
         float dip = 1f;
-        if (tensionFactor > 0.45f)
+        if (!calm && tensionFactor > 0.45f)
         {
             float spike = Mathf.PerlinNoise(_seed + 53.7f, _phase * 3.7f);
             if (spike < 0.16f) dip = Mathf.Lerp(1f, 0.25f, tensionFactor);

@@ -20,6 +20,36 @@ public class HudMessages : MonoBehaviour
     private IntroCinematicPlayer _intro;
     private string _activeSubtitleText = string.Empty;
 
+    private const float BaseSubtitleMin = 18f;
+    private const float BaseSubtitleMax = 27f;
+    private RectTransform _subtitleRect;
+    private RectTransform _subtitleBgRect;
+    private float _subtitleBaseHeight;
+    private float _subtitleBgBaseHeight;
+    private float _subtitleBgBaseY;
+
+    private void OnEnable() => GameSettings.SettingsChanged += ApplySubtitleSize;
+    private void OnDisable() => GameSettings.SettingsChanged -= ApplySubtitleSize;
+
+    /// <summary>Applies the player's subtitle size step to the font range and the text/background boxes.</summary>
+    private void ApplySubtitleSize()
+    {
+        if (_subtitle == null) return;
+        float scale = GameSettings.SubtitleScale;
+        _subtitle.fontSizeMin = BaseSubtitleMin * scale;
+        _subtitle.fontSizeMax = BaseSubtitleMax * scale;
+        if (_subtitleRect != null)
+            _subtitleRect.sizeDelta = new Vector2(_subtitleRect.sizeDelta.x, _subtitleBaseHeight * scale);
+        if (_subtitleBgRect != null)
+        {
+            // Grow the dark backdrop upwards with the text so large subtitles stay readable over bright scenes.
+            _subtitleBgRect.sizeDelta = new Vector2(_subtitleBgRect.sizeDelta.x, _subtitleBgBaseHeight * scale);
+            _subtitleBgRect.anchoredPosition = new Vector2(
+                _subtitleBgRect.anchoredPosition.x,
+                _subtitleBgBaseY + (scale - 1f) * _subtitleBaseHeight * 0.5f);
+        }
+    }
+
     private void Awake()
     {
         _input = FindAnyObjectByType<PlayerInputReader>();
@@ -27,10 +57,22 @@ public class HudMessages : MonoBehaviour
         if (_subtitle != null)
         {
             _subtitle.enableAutoSizing = true;
-            _subtitle.fontSizeMin = 18f;
-            _subtitle.fontSizeMax = 27f;
+            _subtitle.fontSizeMin = BaseSubtitleMin;
+            _subtitle.fontSizeMax = BaseSubtitleMax;
             _subtitle.textWrappingMode = TextWrappingModes.Normal;
+            _subtitleRect = _subtitle.rectTransform;
+            _subtitleBaseHeight = _subtitleRect.sizeDelta.y;
         }
+        if (_subtitleBackground != null)
+        {
+            _subtitleBgRect = _subtitleBackground.GetComponent<RectTransform>();
+            if (_subtitleBgRect != null)
+            {
+                _subtitleBgBaseHeight = _subtitleBgRect.sizeDelta.y;
+                _subtitleBgBaseY = _subtitleBgRect.anchoredPosition.y;
+            }
+        }
+        ApplySubtitleSize();
         if (_cardBody != null)
         {
             _cardBody.enableAutoSizing = true;

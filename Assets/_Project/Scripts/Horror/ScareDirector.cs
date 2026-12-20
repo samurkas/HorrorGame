@@ -227,6 +227,7 @@ public class ScareDirector : MonoBehaviour
         {
             if (_jumpScareBudget <= 0) return;
             _jumpScareBudget--;
+            HapticsService.Pulse(1f, 0.8f, 0.4f);
         }
         _fired.Add(e.Id);
         EventFired?.Invoke(e);

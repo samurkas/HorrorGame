@@ -621,3 +621,13 @@ menu.archive | KARDERE ARCHIVE | KARDERE ARŞİVİ
 archive.endings | UNLOCKED ENDINGS | AÇILAN SONLAR
 archive.cards | VILLAGE LORE CARDS | KÖY KARTLARI
 archive.locked | Not yet discovered | Henüz keşfedilmedi
+settings.reduced_flashing | Reduce Flashing / Flicker | Titreme ve Yanıp Sönmeyi Azalt
+settings.crouch_mode | Crouch | Çömelme
+settings.sprint_mode | Sprint | Koşma
+settings.mode_hold | Hold | Basılı Tut
+settings.mode_toggle | Toggle | Aç / Kapat
+settings.subtitle_size | Subtitle Size | Altyazı Boyutu
+settings.size_normal | Normal | Normal
+settings.size_large | Large | Büyük
+settings.size_xlarge | Extra Large | Çok Büyük
+settings.haptics | Gamepad Vibration | Gamepad Titreşimi

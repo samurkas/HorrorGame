@@ -2297,6 +2297,46 @@ MonoBehaviour:
     m_Localized: Hear again
     m_Metadata:
       m_Items: []
+  - m_Id: 2322572971597824
+    m_Localized: Reduce Flashing / Flicker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844032
+    m_Localized: Crouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844033
+    m_Localized: Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844034
+    m_Localized: Hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844035
+    m_Localized: Toggle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844036
+    m_Localized: Subtitle Size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844037
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844038
+    m_Localized: Large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844039
+    m_Localized: Extra Large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844040
+    m_Localized: Gamepad Vibration
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

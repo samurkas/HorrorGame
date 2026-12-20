@@ -23,6 +23,11 @@ public static class GameSettings
     private const string SubtitlesKey = "zemheri_subtitles";       // 0 = off (default in TR), 1 = on
     private const string InvertYKey = "zemheri_invert_y";
     private const string ReducedMotionKey = "zemheri_reduced_motion";
+    private const string ReducedFlashingKey = "zemheri_reduced_flashing";
+    private const string ToggleCrouchKey = "zemheri_toggle_crouch";
+    private const string ToggleSprintKey = "zemheri_toggle_sprint";
+    private const string SubtitleSizeKey = "zemheri_subtitle_size";
+    private const string HapticsKey = "zemheri_haptics";
     private const string FovKey = "zemheri_fov";
     private const string BrightnessKey = "zemheri_brightness";
     private const string VSyncKey = "zemheri_vsync";
@@ -35,7 +40,11 @@ public static class GameSettings
     public static event Action SettingsChanged;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetDomain() => SettingsChanged = null;
+    private static void ResetDomain()
+    {
+        SettingsChanged = null;
+        _reducedFlashingCache = -1;
+    }
 
     public static float Volume
     {
@@ -102,6 +111,64 @@ public static class GameSettings
     {
         get => PlayerPrefs.GetInt(ReducedMotionKey, 0) == 1;
         set { PlayerPrefs.SetInt(ReducedMotionKey, value ? 1 : 0); Notify(); }
+    }
+
+    // Read every frame by lights and the flashlight, so the PlayerPrefs value is cached.
+    private static int _reducedFlashingCache = -1;
+
+    /// <summary>
+    /// Photosensitivity accessibility: softens lamp/flashlight flicker and removes the hard blackout dips.
+    /// Independent of <see cref="ReducedMotion"/> (head bob / hand shake).
+    /// </summary>
+    public static bool ReducedFlashing
+    {
+        get
+        {
+            if (_reducedFlashingCache < 0) _reducedFlashingCache = PlayerPrefs.GetInt(ReducedFlashingKey, 0);
+            return _reducedFlashingCache == 1;
+        }
+        set
+        {
+            _reducedFlashingCache = value ? 1 : 0;
+            PlayerPrefs.SetInt(ReducedFlashingKey, _reducedFlashingCache);
+            Notify();
+        }
+    }
+
+    /// <summary>When true, one press of Crouch toggles crouching instead of requiring the key to be held.</summary>
+    public static bool ToggleCrouch
+    {
+        get => PlayerPrefs.GetInt(ToggleCrouchKey, 0) == 1;
+        set { PlayerPrefs.SetInt(ToggleCrouchKey, value ? 1 : 0); Notify(); }
+    }
+
+    /// <summary>When true, one press of Sprint toggles running (it stops when you stop moving forward).</summary>
+    public static bool ToggleSprint
+    {
+        get => PlayerPrefs.GetInt(ToggleSprintKey, 0) == 1;
+        set { PlayerPrefs.SetInt(ToggleSprintKey, value ? 1 : 0); Notify(); }
+    }
+
+    /// <summary>Subtitle size step: 0 = normal, 1 = large, 2 = extra large.</summary>
+    public static int SubtitleSize
+    {
+        get => Mathf.Clamp(PlayerPrefs.GetInt(SubtitleSizeKey, 0), 0, 2);
+        set { PlayerPrefs.SetInt(SubtitleSizeKey, Mathf.Clamp(value, 0, 2)); Notify(); }
+    }
+
+    /// <summary>Font scale for the current <see cref="SubtitleSize"/> step.</summary>
+    public static float SubtitleScale => SubtitleSize == 2 ? 1.6f : SubtitleSize == 1 ? 1.3f : 1f;
+
+    /// <summary>Gamepad rumble for heartbeat, knocks and scares (default on; no effect without a gamepad).</summary>
+    public static bool Haptics
+    {
+        get => PlayerPrefs.GetInt(HapticsKey, 1) == 1;
+        set
+        {
+            PlayerPrefs.SetInt(HapticsKey, value ? 1 : 0);
+            if (!value) HapticsService.Stop();
+            Notify();
+        }
     }
 
     /// <summary>Vertical field of view in degrees (60..95).</summary>

@@ -255,6 +255,7 @@ public class TensionDirector : MonoBehaviour
         if (_heartTimer > 0f) return;
         float k = Mathf.InverseLerp(_heartbeatStart, 1f, _tension);
         _heart.PlayOneShot(_heartClip, Mathf.Lerp(0.15f, 0.8f, k));
+        HapticsService.Heartbeat(Mathf.Lerp(0.25f, 1f, k));
         _heartTimer = Mathf.Lerp(1.25f, 0.5f, k);
     }
 }

@@ -2230,6 +2230,46 @@ MonoBehaviour:
     m_Localized: Tekrar dinle
     m_Metadata:
       m_Items: []
+  - m_Id: 2322572971597824
+    m_Localized: "Titreme ve Yan\u0131p S\xF6nmeyi Azalt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844032
+    m_Localized: "\xC7\xF6melme"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844033
+    m_Localized: "Ko\u015Fma"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844034
+    m_Localized: "Bas\u0131l\u0131 Tut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844035
+    m_Localized: "A\xE7 / Kapat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844036
+    m_Localized: "Altyaz\u0131 Boyutu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844037
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844038
+    m_Localized: "B\xFCy\xFCk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844039
+    m_Localized: "\xC7ok B\xFCy\xFCk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2322573084844040
+    m_Localized: "Gamepad Titre\u015Fimi"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
