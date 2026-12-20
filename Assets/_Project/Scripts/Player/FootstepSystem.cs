@@ -3,7 +3,9 @@ using UnityEngine;
 /// <summary>
 /// Plays footsteps based on distance walked. Surface comes from ColdSystem (outdoors = snow),
 /// elevation (cellar = stone), downward surface inspection (barn/dirt vs stone vs snow), and wood
-/// inside the house. Real recordings can be assigned per surface; otherwise cached procedural clips play.
+/// inside the house. Stone (cellar) and dirt (barn) reuse the real wood recordings, pitched down and
+/// played through a low-pass filter, unless clips of their own are assigned: a dull, close step on packed
+/// earth instead of a synthetic click.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
 public class FootstepSystem : MonoBehaviour
@@ -12,18 +14,20 @@ public class FootstepSystem : MonoBehaviour
     [SerializeField] private ColdSystem _cold;
     [SerializeField] private AudioSource _source;
     [SerializeField] private float _strideMeters = 1.35f;
-    [SerializeField] private float _crouchVolume = 0.35f;
-    [SerializeField] private float _walkVolume = 0.7f;
-    [SerializeField] private float _sprintVolume = 1.0f;
+    [SerializeField] private float _crouchVolume = 0.2f;
+    [SerializeField] private float _walkVolume = 0.42f;
+    [SerializeField] private float _sprintVolume = 0.6f;
     [SerializeField, Tooltip("Optional real clips; empty = procedural placeholder.")] private AudioClip[] _wood;
-    [SerializeField] private AudioClip[] _stone;
-    [SerializeField] private AudioClip[] _dirt;
+    [SerializeField, Tooltip("Optional; empty = muffled, pitched-down wood steps.")] private AudioClip[] _stone;
+    [SerializeField, Tooltip("Optional; empty = muffled, pitched-down wood steps.")] private AudioClip[] _dirt;
     [SerializeField] private AudioClip[] _snow;
     [SerializeField, Tooltip("Rare extra creak on wooden floors.")] private AudioClip _floorCreak;
     [SerializeField, Range(0f, 0.3f)] private float _creakChance = 0.07f;
 
     private CharacterController _cc;
     private AudioClip[][] _clips;
+    private AudioSource _muffled;
+    private AudioLowPassFilter _muffledFilter;
     private float _walked;
     private int _last = -1;
 
@@ -32,13 +36,26 @@ public class FootstepSystem : MonoBehaviour
         _cc = GetComponent<CharacterController>();
         if (_cold == null) _cold = GetComponent<ColdSystem>();
         AudioRouting.Route(_source, AudioRouting.Bus.Sfx);
+        AudioClip[] wood = Build(_wood, FootstepSurface.Wood);
+        bool realWood = _wood != null && _wood.Length > 0;
         _clips = new[]
         {
-            Build(_wood, FootstepSurface.Wood),
-            Build(_stone, FootstepSurface.Stone),
-            Build(_dirt, FootstepSurface.Dirt),
+            wood,
+            _stone != null && _stone.Length > 0 ? _stone : (realWood ? wood : Build(null, FootstepSurface.Stone)),
+            _dirt != null && _dirt.Length > 0 ? _dirt : (realWood ? wood : Build(null, FootstepSurface.Dirt)),
             Build(_snow, FootstepSurface.Snow),
         };
+
+        // Second source with a low-pass filter for the earth/stone floors (the filter would dull every step
+        // if it sat on the main source).
+        GameObject go = new GameObject("FootstepsMuffled");
+        go.transform.SetParent(transform, false);
+        _muffled = go.AddComponent<AudioSource>();
+        _muffled.playOnAwake = false;
+        _muffled.spatialBlend = 0f;
+        _muffled.volume = _source != null ? _source.volume : 1f;
+        _muffledFilter = go.AddComponent<AudioLowPassFilter>();
+        AudioRouting.Route(_muffled, AudioRouting.Bus.Sfx);
     }
 
     private static AudioClip[] Build(AudioClip[] real, FootstepSurface surface)
@@ -92,6 +109,17 @@ public class FootstepSystem : MonoBehaviour
         if (i == _last) i = (i + 1) % set.Length;
         _last = i;
         float vol = _controller.IsCrouching ? _crouchVolume : (speed > 3f ? _sprintVolume : _walkVolume);
+        bool usesOwnClips = (surface == FootstepSurface.Stone && _stone != null && _stone.Length > 0)
+            || (surface == FootstepSurface.Dirt && _dirt != null && _dirt.Length > 0);
+        if ((surface == FootstepSurface.Stone || surface == FootstepSurface.Dirt) && !usesOwnClips)
+        {
+            // Packed earth in the cellar is duller and lower than the barn floor.
+            bool cellar = surface == FootstepSurface.Stone;
+            _muffledFilter.cutoffFrequency = cellar ? 900f : 1500f;
+            _muffled.pitch = cellar ? Random.Range(0.78f, 0.86f) : Random.Range(0.85f, 0.93f);
+            _muffled.PlayOneShot(set[i], vol * (cellar ? 0.6f : 0.75f));
+            return;
+        }
         _source.pitch = Random.Range(0.92f, 1.08f);
         _source.PlayOneShot(set[i], vol);
         if (_floorCreak != null && surface == FootstepSurface.Wood && Random.value < _creakChance)

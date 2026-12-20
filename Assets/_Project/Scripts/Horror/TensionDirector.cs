@@ -9,6 +9,8 @@ using UnityEngine.Rendering.Universal;
 /// pressure, a player already on edge gets room to breathe. Story events (door voices, the interrogation,
 /// scheduled scares) are never touched; it only adds small pool events and a heartbeat.
 /// Cycle: Build (calm time accumulates) -> Peak (something just played) -> Relax (nothing from the pool).
+/// After a relax phase the house sometimes falls into a hush: a stretch of near silence with no pool events,
+/// a softer drone and no heartbeat, so the sounds that follow land harder.
 /// </summary>
 public class TensionDirector : MonoBehaviour
 {
@@ -26,13 +28,19 @@ public class TensionDirector : MonoBehaviour
 
     [Header("Pacing")]
     [Tooltip("Typical calm seconds before an ambient event at medium tension and pace 1.")]
-    [SerializeField] private float _baseInterval = 18f;
+    [SerializeField] private float _baseInterval = 32f;
     [SerializeField] private float _peakSeconds = 4.5f;
-    [SerializeField] private float _relaxSeconds = 9.5f;
+    [SerializeField] private float _relaxSeconds = 18f;
+
+    [Header("Silence")]
+    [SerializeField, Range(0f, 1f), Tooltip("Chance that a relax phase is followed by a hush.")]
+    private float _hushChance = 0.45f;
+    [SerializeField] private Vector2 _hushSeconds = new Vector2(25f, 45f);
     [SerializeField] private float _frightDecayPerSecond = 0.032f;
 
     [Header("Heartbeat")]
-    [SerializeField] private float _heartbeatStart = 0.35f;
+    [SerializeField, Tooltip("Acute tension (without the act's baseline) at which the heartbeat starts.")]
+    private float _heartbeatStart = 0.4f;
     [Tooltip("Optional real heartbeat SFX; falls back to cached procedural heartbeat.")]
     [SerializeField] private AudioClip _heartbeatClip;
 
@@ -47,6 +55,8 @@ public class TensionDirector : MonoBehaviour
     private AudioClip _heartClip;
     private ScareEventData _poolPick;
     private float _fright;
+    private float _acute;
+    private float _hushUntil;
     private float _calm;
     private float _phaseTimer;
     private float _nextAt;
@@ -58,6 +68,15 @@ public class TensionDirector : MonoBehaviour
 
     /// <summary>0 (relaxed) .. 1 (terrified).</summary>
     public float Tension => _tension;
+
+    /// <summary>
+    /// Tension from what is happening right now (cold, darkness, a voice at the door, recent scares),
+    /// without the slowly rising baseline of the act. Drives the heartbeat and screen distortion.
+    /// </summary>
+    public float AcuteTension => _acute;
+
+    /// <summary>True during a deliberate stretch of near silence (ambience reads this).</summary>
+    public bool IsHush => Time.time < _hushUntil;
 
     /// <summary>Other systems (the outdoor creature) add a burst of fright that fades over time.</summary>
     public void AddFright(float amount) => _fright = Mathf.Clamp01(_fright + amount);
@@ -99,6 +118,7 @@ public class TensionDirector : MonoBehaviour
 
     private void OnEventFired(ScareEventData e)
     {
+        _hushUntil = 0f;   // something happened: the silence is over
         _fright = Mathf.Clamp01(_fright + e.Fright);
         _phase = Phase.Peak;
         _phaseTimer = 0f;
@@ -140,10 +160,16 @@ public class TensionDirector : MonoBehaviour
                 if (_phaseTimer >= _peakSeconds) { _phase = Phase.Relax; _phaseTimer = 0f; }
                 break;
             case Phase.Relax:
-                if (_phaseTimer >= _relaxSeconds) { _phase = Phase.Build; _phaseTimer = 0f; ScheduleNext(); }
+                if (_phaseTimer >= _relaxSeconds)
+                {
+                    _phase = Phase.Build;
+                    _phaseTimer = 0f;
+                    ScheduleNext();
+                    if (Random.value < _hushChance) _hushUntil = Time.time + Random.Range(_hushSeconds.x, _hushSeconds.y);
+                }
                 break;
             default:
-                if (Quiet()) _calm += Time.deltaTime;
+                if (Quiet() && !IsHush) _calm += Time.deltaTime;
                 if (_calm >= _nextAt) TryPlayPoolEvent();
                 break;
         }
@@ -189,7 +215,7 @@ public class TensionDirector : MonoBehaviour
     private void ScheduleNext()
     {
         NightData night = NightEvents.CurrentNight;
-        float actPace = 0.85f + (NightEvents.CurrentAct - 1) * 0.22f;
+        float actPace = 0.85f + (NightEvents.CurrentAct - 1) * 0.1f;
         float basePace = night != null && night.TensionPace > 0f ? Mathf.Max(night.TensionPace, actPace) : actPace;
         float pace = Mathf.Max(0.2f, basePace + ConsequencePaceBonus());
         _nextAt = _baseInterval / pace * Mathf.Lerp(0.65f, 1.15f, _tension) * Random.Range(0.75f, 1.2f);
@@ -230,30 +256,36 @@ public class TensionDirector : MonoBehaviour
     {
         NightData night = NightEvents.CurrentNight;
         float storm = Mathf.Lerp(night.StormStart, night.StormEnd, NightEvents.NightProgress);
-        float t = 0.25f * _cold.Coldness
+        float acute = 0.25f * _cold.Coldness
                 + (_stove != null && !_stove.IsLit ? 0.2f : 0f)
                 + (_cold.IsOutdoors ? 0.25f : 0f)
                 + (_flashlight != null && !_flashlight.IsOn ? 0.08f : 0f)
                 + 0.15f * storm
                 + (_doorVoice != null && _doorVoice.EncounterActive ? 0.35f : 0f)
                 + 0.3f * (1f - _cold.Health)
-                + ConsequenceTensionFloor()
                 + _fright;
-        _tension = Mathf.Lerp(_tension, Mathf.Clamp01(t), 1f - Mathf.Exp(-0.8f * Time.deltaTime));
-        if (_hands != null) _hands.TensionTremble = Mathf.Max(0f, _tension - 0.55f) * 0.35f;
+        float t = acute + ConsequenceTensionFloor();
+        float k = 1f - Mathf.Exp(-0.8f * Time.deltaTime);
+        _tension = Mathf.Lerp(_tension, Mathf.Clamp01(t), k);
+        _acute = Mathf.Lerp(_acute, Mathf.Clamp01(acute), k);
+        if (_hands != null) _hands.TensionTremble = Mathf.Max(0f, _acute - 0.45f) * 0.35f;
         if (_chromatic != null)
         {
-            float spike = Mathf.Clamp01(Mathf.Max(_fright * 0.90f, Mathf.InverseLerp(0.60f, 1f, _tension)));
+            // Acute, not total: the act baseline alone used to keep the screen permanently distorted late on.
+            float spike = Mathf.Clamp01(Mathf.Max(_fright * 0.90f, Mathf.InverseLerp(0.55f, 1f, _acute)));
             _chromatic.intensity.value = Mathf.Lerp(_baseChromatic, 0.38f, spike);
         }
     }
 
     private void UpdateHeartbeat()
     {
-        if (_tension < _heartbeatStart || !_input.GameplayEnabled) return;
+        // Only when something is actually frightening now; the act baseline (0.62 in act 4) used to keep it
+        // beating non-stop from the middle of the game on.
+        if (_acute < _heartbeatStart || !_input.GameplayEnabled) return;
+        if (IsHush && _acute < 0.7f) return;
         _heartTimer -= Time.deltaTime;
         if (_heartTimer > 0f) return;
-        float k = Mathf.InverseLerp(_heartbeatStart, 1f, _tension);
+        float k = Mathf.InverseLerp(_heartbeatStart, 1f, _acute);
         _heart.PlayOneShot(_heartClip, Mathf.Lerp(0.15f, 0.8f, k));
         HapticsService.Heartbeat(Mathf.Lerp(0.25f, 1f, k));
         _heartTimer = Mathf.Lerp(1.25f, 0.5f, k);

@@ -101,6 +101,8 @@ public class AmbientAudio : MonoBehaviour
         // Mute house wind during New Game Intro cinematic (IntroCinematicPlayer plays its own wind track).
         float windTarget = introPlaying ? 0f : Mathf.Lerp(_minVolume, _maxVolume, Mathf.Clamp01(Storm)) * (outdoors ? 1.35f : 0.78f);
         if (ducking) windTarget *= 0.12f;
+        bool hush = _tension != null && _tension.IsHush && !outdoors;
+        if (hush) windTarget *= 0.55f;
         _volume = Mathf.MoveTowards(_volume, windTarget, (introPlaying || ducking ? 3.0f : _smoothing) * Time.deltaTime);
         _source.volume = Mathf.Clamp01(_volume) * bus;
 
@@ -114,8 +116,9 @@ public class AmbientAudio : MonoBehaviour
         {
             float tension = _tension != null ? _tension.Tension : 0.2f;
             bool darkBonus = (_stove != null && !_stove.IsLit) || (_cold != null && _cold.transform.position.y < -1.1f);
-            float droneTarget = introPlaying ? 0f : Mathf.Lerp(0.08f, 0.42f, tension) + (darkBonus ? 0.14f : 0f);
+            float droneTarget = introPlaying ? 0f : Mathf.Lerp(0.05f, 0.28f, tension) + (darkBonus ? 0.08f : 0f);
             if (ducking) droneTarget *= 0.18f;
+            if (hush) droneTarget *= 0.3f;
             _droneVolume = Mathf.MoveTowards(_droneVolume, droneTarget, 0.5f * Time.deltaTime);
             _droneSource.volume = Mathf.Clamp01(_droneVolume) * bus;
         }

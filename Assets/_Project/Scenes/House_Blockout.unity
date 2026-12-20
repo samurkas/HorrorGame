@@ -6496,7 +6496,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -19548,7 +19548,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -19849,7 +19849,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 323442454}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.05213681, y: 0.08703629, z: 0.0045613796, w: 0.9948294}
+  m_LocalRotation: {x: 0.052136898, y: -0.08703628, z: -0.004561387, w: -0.9948294}
   m_LocalPosition: {x: -0.23, y: -0.24, z: 0.34}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -31241,7 +31241,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -66915,18 +66915,18 @@ AudioReverbZone:
   m_Enabled: 1
   m_MinDistance: 2.5
   m_MaxDistance: 4.8
-  m_ReverbPreset: 9
-  m_Room: -1000
-  m_RoomHF: 0
-  m_DecayTime: 2.91
-  m_DecayHFRatio: 1.3
-  m_Reflections: -602
-  m_ReflectionsDelay: 0.015
-  m_Reverb: -302
-  m_ReverbDelay: 0.022
+  m_ReverbPreset: 27
+  m_Room: -1300
+  m_RoomHF: -900
+  m_DecayTime: 0.85
+  m_DecayHFRatio: 0.5
+  m_Reflections: -1400
+  m_ReflectionsDelay: 0.01
+  m_Reverb: -800
+  m_ReverbDelay: 0.02
   m_HFReference: 5000
-  m_Diffusion: 100
-  m_Density: 100
+  m_Diffusion: 80
+  m_Density: 90
   m_LFReference: 250
   m_RoomLF: 0
 --- !u!1 &1093653283
@@ -86229,8 +86229,8 @@ MonoBehaviour:
   _creakClip: {fileID: 8300000, guid: d1af070cbfc39904a8f0f3c321ddb4e4, type: 3}
   _scrapeClip: {fileID: 8300000, guid: 885d52e7f21adf146bed61e802121d27, type: 3}
   _initialGraceSeconds: 28
-  _minIntervalSeconds: 40
-  _maxIntervalSeconds: 74
+  _minIntervalSeconds: 75
+  _maxIntervalSeconds: 130
   _mirrorCooldownSeconds: 120
 --- !u!114 &1372555254
 MonoBehaviour:
@@ -86292,11 +86292,13 @@ MonoBehaviour:
   _doorVoice: {fileID: 1372555249}
   _phone: {fileID: 1747217564}
   _input: {fileID: 1686324054}
-  _baseInterval: 18
+  _baseInterval: 32
   _peakSeconds: 4.5
-  _relaxSeconds: 9.5
+  _relaxSeconds: 18
+  _hushChance: 0.45
+  _hushSeconds: {x: 25, y: 45}
   _frightDecayPerSecond: 0.032
-  _heartbeatStart: 0.35
+  _heartbeatStart: 0.4
   _heartbeatClip: {fileID: 0}
   _tension: 0
   _phase: 0
@@ -102935,6 +102937,10 @@ MonoBehaviour:
   _trembleFrequency: 14
   _trembleMoveMeters: 0.003
   _trembleDegrees: 0.5
+  _palmPosePosition: {x: -0.05, y: -0.15, z: 0.3}
+  _palmPoseEuler: {x: -50, y: 10, z: -15}
+  _mouthPosePosition: {x: -0.03, y: -0.07, z: 0.14}
+  _mouthPoseEuler: {x: -75, y: 20, z: -10}
 --- !u!114 &1686324053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -103040,8 +103046,9 @@ MonoBehaviour:
   _coughClips:
   - {fileID: 8300000, guid: fc926134b64fcb34ba987a6af745963d, type: 3}
   - {fileID: 8300000, guid: a66b5f8e2b7449d41bbc24ad8adde5a2, type: 3}
-  _splatClip: {fileID: 8300000, guid: d7697c0132a22804c852e8189b50664a, type: 3}
-  _minCooldownSeconds: 42
+  _coughVolume: 0.55
+  _minCooldownSeconds: 90
+  _bloodHoldSeconds: 25
 --- !u!114 &1686324058
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -103075,19 +103082,16 @@ MonoBehaviour:
   _cold: {fileID: 0}
   _source: {fileID: 404237227}
   _strideMeters: 1.35
-  _crouchVolume: 0.35
-  _walkVolume: 0.7
-  _sprintVolume: 1
+  _crouchVolume: 0.2
+  _walkVolume: 0.42
+  _sprintVolume: 0.6
   _wood:
   - {fileID: 8300000, guid: 7f59b70c424b6be43a7f3aefce89939a, type: 3}
   - {fileID: 8300000, guid: 606f725523a4eb940909185853f58533, type: 3}
   - {fileID: 8300000, guid: c6f00a8ffe819df408b071645e9d6bad, type: 3}
   - {fileID: 8300000, guid: fefeb335303d36e458c0536a88feba65, type: 3}
   - {fileID: 8300000, guid: 738ccea96a1468349bf8d2f13f8bd888, type: 3}
-  _stone:
-  - {fileID: 8300000, guid: 0f1b058be59b96d4f86ee94f90015f54, type: 3}
-  - {fileID: 8300000, guid: f6458ec6ab16b634e81ad721ac8d2ab9, type: 3}
-  - {fileID: 8300000, guid: 4bb48217301b98440b8de5044463c08a, type: 3}
+  _stone: []
   _dirt: []
   _snow:
   - {fileID: 8300000, guid: 3d5ef6444c8d9db44b1d030f7537f02e, type: 3}
@@ -108471,7 +108475,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4292601579
   m_fontColor: {r: 0.92, g: 0.9, b: 0.86, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -108484,7 +108488,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2

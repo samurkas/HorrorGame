@@ -35,7 +35,6 @@ public static class AudioFixBuilder
         FootstepSystem steps = UnityEngine.Object.FindAnyObjectByType<FootstepSystem>();
         AudioClip[] woodSteps = LoadSet("step_wood_", 5, ".mp3");
         AudioClip[] snowSteps = LoadSet("step_snow_", 3, ".mp3");
-        AudioClip[] stoneSteps = LoadSet("step_stone_", 3, ".wav");
         AudioClip floorCreak = Load("floor_creak.mp3");
         AudioClip houseCreak = Load("house_creak.mp3");
         AudioClip passWhoosh = Load("monster_pass_whoosh.wav");
@@ -44,14 +43,14 @@ public static class AudioFixBuilder
         AudioClip realBreath = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/tr/N11_UNKNOWN_01.mp3");
         AudioClip realScrape = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/tr/N11_UNKNOWN_02.mp3");
         AudioClip[] bloodCoughs = LoadSet("blood_cough_", 2, ".wav");
-        AudioClip bloodSplat = Load("blood_splat_floor.wav");
 
         if (steps != null)
         {
             HouseBlockoutBuilder.SetArray(steps, "_wood", woodSteps);
             HouseBlockoutBuilder.SetArray(steps, "_snow", snowSteps);
-            HouseBlockoutBuilder.SetArray(steps, "_stone", stoneSteps.Length > 0 ? stoneSteps : woodSteps);
-            // Leave _dirt empty so FootstepSystem uses procedural dirt footsteps in the Barn instead of loud snow crunch!
+            // Stone (cellar) and dirt (barn) stay empty: FootstepSystem plays the wood recordings pitched down
+            // through a low-pass filter. The synthesized step_stone_*.wav clicks sounded fake and too loud.
+            HouseBlockoutBuilder.SetArray(steps, "_stone", new AudioClip[0]);
             HouseBlockoutBuilder.SetArray(steps, "_dirt", new AudioClip[0]);
             HouseBlockoutBuilder.SetProp(steps, "_floorCreak", floorCreak);
         }
@@ -105,7 +104,6 @@ public static class AudioFixBuilder
         if (coughFx != null)
         {
             HouseBlockoutBuilder.SetArray(coughFx, "_coughClips", bloodCoughs);
-            HouseBlockoutBuilder.SetProp(coughFx, "_splatClip", bloodSplat);
         }
 
         TutorialHints hints = Object.FindAnyObjectByType<TutorialHints>();

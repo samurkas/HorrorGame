@@ -29,6 +29,14 @@ public class HandsRig : MonoBehaviour
     [SerializeField] private float _trembleMoveMeters = 0.003f;
     [SerializeField] private float _trembleDegrees = 0.5f;
 
+    [Header("Palm pose (blood cough)")]
+    [SerializeField, Tooltip("Left hand held up in front of the camera, palm facing the player.")]
+    private Vector3 _palmPosePosition = new Vector3(-0.05f, -0.15f, 0.30f);
+    [SerializeField] private Vector3 _palmPoseEuler = new Vector3(-50f, 10f, -15f);
+    [SerializeField, Tooltip("Left hand pressed against the mouth (mostly out of view).")]
+    private Vector3 _mouthPosePosition = new Vector3(-0.03f, -0.07f, 0.14f);
+    [SerializeField] private Vector3 _mouthPoseEuler = new Vector3(-75f, 20f, -10f);
+
     /// <summary>Tremble 0..1 from cold (written by ColdSystem every frame).</summary>
     public float Tremble { get; set; }
 
@@ -61,9 +69,19 @@ public class HandsRig : MonoBehaviour
     /// <summary>Small constant tremble 0..1 from overall tension (written by TensionDirector).</summary>
     public float TensionTremble { get; set; }
 
+    /// <summary>0 = normal, 1 = left hand at the mouth (cough).</summary>
+    public float MouthPose { get; set; }
+
+    /// <summary>0 = normal, 1 = left hand held up, palm toward the player (looking at the blood).</summary>
+    public float PalmPose { get; set; }
+
+    /// <summary>The left hand transform, so effects can attach marks to it.</summary>
+    public Transform LeftHand => _handL;
+
     private Transform _handR, _handL;
     private Renderer[] _rendR, _rendL;
     private Vector3 _baseR, _baseL;
+    private Quaternion _baseRotL;
     private float _revealR, _revealL, _showTimer;
 
     /// <summary>Brings both hands into view for a moment (picking up, opening, reading).</summary>
@@ -87,7 +105,7 @@ public class HandsRig : MonoBehaviour
         _handR = _hands.Find("Hand_R");
         _handL = _hands.Find("Hand_L");
         if (_handR != null) { _rendR = _handR.GetComponentsInChildren<Renderer>(true); _baseR = _handR.localPosition; }
-        if (_handL != null) { _rendL = _handL.GetComponentsInChildren<Renderer>(true); _baseL = _handL.localPosition; }
+        if (_handL != null) { _rendL = _handL.GetComponentsInChildren<Renderer>(true); _baseL = _handL.localPosition; _baseRotL = _handL.localRotation; }
     }
 
     private void LateUpdate()
@@ -132,9 +150,31 @@ public class HandsRig : MonoBehaviour
     {
         _showTimer = Mathf.Max(0f, _showTimer - dt);
         bool right = _showTimer > 0f || (_flashlight != null && _flashlight.IsOn);
-        bool left = _showTimer > 0f;
+        float pose = Mathf.Max(MouthPose, PalmPose);
+        bool left = _showTimer > 0f || pose > 0.001f;
         Reveal(_handR, _rendR, _baseR, ref _revealR, right, dt);
         Reveal(_handL, _rendL, _baseL, ref _revealL, left, dt);
+        ApplyLeftPose();
+    }
+
+    // Blends the left hand from its rest pose to the mouth / palm-up poses used by the blood cough.
+    private void ApplyLeftPose()
+    {
+        if (_handL == null) return;
+        float mouth = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(MouthPose));
+        float palm = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(PalmPose));
+        if (mouth <= 0.001f && palm <= 0.001f)
+        {
+            _handL.localRotation = _baseRotL;
+            return;
+        }
+        // Layered blend: rest -> palm pose, then the mouth pose on top (it wins while coughing).
+        Vector3 pos = Vector3.Lerp(_handL.localPosition, _palmPosePosition, palm);
+        pos = Vector3.Lerp(pos, _mouthPosePosition, mouth);
+        Quaternion rot = Quaternion.Slerp(_baseRotL, Quaternion.Euler(_palmPoseEuler), palm);
+        rot = Quaternion.Slerp(rot, Quaternion.Euler(_mouthPoseEuler), mouth);
+        _handL.localPosition = pos;
+        _handL.localRotation = rot;
     }
 
     private void Reveal(Transform hand, Renderer[] rends, Vector3 basePos, ref float reveal, bool show, float dt)

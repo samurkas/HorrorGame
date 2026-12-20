@@ -302,7 +302,6 @@ public static class Phase6Builder
             AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/blood_cough_1.wav"),
             AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/blood_cough_2.wav"),
         });
-        P(cough, "_splatClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/blood_splat_floor.wav"));
     }
 
     private static void BuildLivingHouseAndFlashback(GameObject horror)

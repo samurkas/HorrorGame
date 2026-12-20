@@ -42,8 +42,8 @@ public class BehindYouDirector : MonoBehaviour
     [Header("Pacing")]
     [Tooltip("Minimum seconds of gameplay before the first behind-you / peeker encounter can occur.")]
     [SerializeField] private float _initialGraceSeconds = 28f;
-    [SerializeField] private float _minIntervalSeconds = 40f;
-    [SerializeField] private float _maxIntervalSeconds = 74f;
+    [SerializeField] private float _minIntervalSeconds = 75f;
+    [SerializeField] private float _maxIntervalSeconds = 130f;
     [SerializeField] private float _mirrorCooldownSeconds = 120f;
 
     private struct PeekSpot
