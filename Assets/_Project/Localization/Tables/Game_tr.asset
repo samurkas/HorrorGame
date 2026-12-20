@@ -2211,7 +2211,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2188707695157248
-    m_Localized: "Buldu\u011Fun e\u015Fyalar cebine girer. Tab ya da I ile a\xE7"
+    m_Localized: "Buldu\u011Fun e\u015Fyalar cebine girer. Tab ya da I cep \xE7ark\u0131n\u0131 a\xE7ar"
     m_Metadata:
       m_Items: []
   - m_Id: 2188707841957888
@@ -2348,6 +2348,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2437675826012173
     m_Localized: "Saatin kollar\u0131 k\u0131p\u0131rdam\u0131yor. Hen\xFCz de\u011Fil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2441838198775808
+    m_Localized: "Hen\xFCz bir \u015Fey ta\u015F\u0131m\u0131yorsun. Ald\u0131\u011F\u0131n anahtar, tarak ve yiyecekler burada g\xF6r\xFCn\xFCr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2441838282661888
+    m_Localized: "Okumak i\xE7in e\u015Fyaya y\xF6nel  \xB7  Kapatmak i\xE7in Tab / Esc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2441838282661889
+    m_Localized: "\xC7ubuk: e\u015Fya se\xE7  \xB7  LB / Y: kapat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2441838282661890
+    m_Localized: "Okumak i\xE7in e\u015Fyaya dokun  \xB7  kapatmak i\xE7in ortaya dokun"
     m_Metadata:
       m_Items: []
   references:

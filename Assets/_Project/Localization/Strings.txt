@@ -381,7 +381,7 @@ tut.wood.touch | The stove is dying. Pick up wood (one piece lies near the front
 tut.door | Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with R | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden R ile cevap ver
 tut.door.pad | Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with RB / R1 | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden RB / R1 ile cevap ver
 tut.door.touch | Someone is at the door. NEVER open it. Stay silent, or tap Answer to reply from where you stand | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden Cevap Ver'e dokunarak cevap ver
-tut.inventory | Items you find go into your pockets. Open them with Tab or I | Bulduğun eşyalar cebine girer. Tab ya da I ile aç
+tut.inventory | Items you find go into your pockets. Tab or I opens the pocket wheel | Bulduğun eşyalar cebine girer. Tab ya da I cep çarkını açar
 tut.inventory.pad | Items you find go into your pockets. Open them with LB | Bulduğun eşyalar cebine girer. LB ile aç
 tut.inventory.touch | Items you find go into your pockets. Tap Items to open them | Bulduğun eşyalar cebine girer. Açmak için Eşyalar'a dokun
 # ---- Night pacing, stove dawn, stalker ----
@@ -652,3 +652,7 @@ ui.read_case_journal | Read the case journal | Dava defterini oku
 ui.journal_at_phone | The case journal lies on the little table by the corridor phone. | Dava defteri koridorda, telefonun yanındaki sehpada.
 ui.journal_updated_station | New lead written in the case journal (corridor, by the phone) | Dava defterine yeni not düştün (koridor, telefonun yanı)
 lock.clock_early | The clock's hands will not move. Not yet. | Saatin kolları kıpırdamıyor. Henüz değil.
+ui.inv_empty_desc | You carry nothing yet. Keys, combs and food you pick up show here. | Henüz bir şey taşımıyorsun. Aldığın anahtar, tarak ve yiyecekler burada görünür.
+ui.inv_wheel_hint | Point at an item to read it  ·  Tab / Esc to close | Okumak için eşyaya yönel  ·  Kapatmak için Tab / Esc
+ui.inv_wheel_hint.pad | Stick: choose an item  ·  LB / Y: close | Çubuk: eşya seç  ·  LB / Y: kapat
+ui.inv_wheel_hint.touch | Tap an item to read it  ·  tap the middle to close | Okumak için eşyaya dokun  ·  kapatmak için ortaya dokun

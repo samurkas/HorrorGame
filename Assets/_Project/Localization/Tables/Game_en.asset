@@ -2278,7 +2278,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2188707695157248
-    m_Localized: Items you find go into your pockets. Open them with Tab or I
+    m_Localized: Items you find go into your pockets. Tab or I opens the pocket wheel
     m_Metadata:
       m_Items: []
   - m_Id: 2188707841957888
@@ -2415,6 +2415,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2437675826012173
     m_Localized: The clock's hands will not move. Not yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2441838198775808
+    m_Localized: You carry nothing yet. Keys, combs and food you pick up show here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2441838282661888
+    m_Localized: "Point at an item to read it  \xB7  Tab / Esc to close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2441838282661889
+    m_Localized: "Stick: choose an item  \xB7  LB / Y: close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2441838282661890
+    m_Localized: "Tap an item to read it  \xB7  tap the middle to close"
     m_Metadata:
       m_Items: []
   references:

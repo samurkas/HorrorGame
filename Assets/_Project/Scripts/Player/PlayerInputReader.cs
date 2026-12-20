@@ -324,8 +324,11 @@ public class PlayerInputReader : MonoBehaviour
     public void TriggerTouchInventory()
     {
         SetActiveDevice(InputDeviceKind.Touch);
-        if (GameplayEnabled) InventoryPressed?.Invoke();
+        if (GameplayEnabled || IsTopLock(InventoryWheelUI.LockOwner)) InventoryPressed?.Invoke();
     }
+
+    /// <summary>True when <paramref name="owner"/> is the topmost lock, so its own toggle button can close it.</summary>
+    private bool IsTopLock(string owner) => _lockStack.Count > 0 && _lockStack[_lockStack.Count - 1].Owner == owner;
 
     public void TriggerTouchReplay()
     {
@@ -546,7 +549,7 @@ public class PlayerInputReader : MonoBehaviour
     private void OnAnswer(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (GameplayEnabled) AnswerPressed?.Invoke(); }
     private void OnFlashlight(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (GameplayEnabled) FlashlightPressed?.Invoke(); }
     private void OnJournal(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); JournalPressed?.Invoke(); }
-    private void OnInventory(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (GameplayEnabled) InventoryPressed?.Invoke(); }
+    private void OnInventory(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (GameplayEnabled || IsTopLock(InventoryWheelUI.LockOwner)) InventoryPressed?.Invoke(); }
     private void OnNavUp(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.up); }
     private void OnNavDown(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.down); }
     private void OnNavLeft(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.left); }

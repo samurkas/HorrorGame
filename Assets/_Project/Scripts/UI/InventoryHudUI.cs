@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Minimal, auto-fading inventory strip in the lower-left HUD corner. Appears briefly whenever an item
-/// is added or used, or on demand via the Inventory action (Tab / I / D-pad Down). Auto-builds its
-/// subtle Canvas overlay at runtime so no scene edits are required.
+/// is added or used; the Inventory button opens the full <see cref="InventoryWheelUI"/> instead.
+/// Auto-builds its subtle Canvas overlay at runtime so no scene edits are required.
 /// </summary>
 public class InventoryHudUI : MonoBehaviour
 {
@@ -23,6 +23,7 @@ public class InventoryHudUI : MonoBehaviour
         if (inventory == null) return;
         if (inventory.GetComponent<InventoryHudUI>() != null) return;
         inventory.gameObject.AddComponent<InventoryHudUI>();
+        InventoryWheelUI.AttachTo(inventory);
     }
 
     private void Awake()
@@ -39,7 +40,6 @@ public class InventoryHudUI : MonoBehaviour
             _inventory.ItemAdded += OnInventoryChanged;
             _inventory.ItemRemoved += OnInventoryChanged;
         }
-        if (_input != null) _input.InventoryPressed += OnInventoryToggle;
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
     }
 
@@ -50,21 +50,12 @@ public class InventoryHudUI : MonoBehaviour
             _inventory.ItemAdded -= OnInventoryChanged;
             _inventory.ItemRemoved -= OnInventoryChanged;
         }
-        if (_input != null) _input.InventoryPressed -= OnInventoryToggle;
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
     }
 
     private void OnLocaleChanged(UnityEngine.Localization.Locale _) => RefreshText();
 
     private void OnInventoryChanged(ItemData _) => Reveal(4.5f);
-
-    private void OnInventoryToggle()
-    {
-        if (Time.unscaledTime < _showUntil - 0.5f)
-            _showUntil = 0f;
-        else
-            Reveal(5.5f);
-    }
 
     private void Reveal(float seconds)
     {

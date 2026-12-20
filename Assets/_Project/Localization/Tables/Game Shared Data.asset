@@ -2347,6 +2347,22 @@ MonoBehaviour:
     m_Key: lock.clock_early
     m_Metadata:
       m_Items: []
+  - m_Id: 2441838198775808
+    m_Key: ui.inv_empty_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2441838282661888
+    m_Key: ui.inv_wheel_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2441838282661889
+    m_Key: ui.inv_wheel_hint.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2441838282661890
+    m_Key: ui.inv_wheel_hint.touch
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
