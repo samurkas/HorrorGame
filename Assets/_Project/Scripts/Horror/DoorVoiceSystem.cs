@@ -17,6 +17,8 @@ public class DoorVoiceSystem : MonoBehaviour
     [SerializeField] private ScareDirector _director;
     [SerializeField] private EndingController _ending;
     [SerializeField] private HandsRig _hands;
+    [SerializeField, Tooltip("Plays the door-opened death before the ending card. Found in the scene if left empty.")]
+    private DoorDeathSequence _death;
     [Header("Organic Audio")]
     [SerializeField] private AudioClip _knockClip;
     [SerializeField] private AudioClip _angryKnockClip;
@@ -194,7 +196,10 @@ public class DoorVoiceSystem : MonoBehaviour
         _state = State.Resolved;
         NightEvents.SetDoorEncounterState(false, true);
         SteamService.Unlock("ENDING_DOOR");
-        _ending.Trigger(_data.EndingTitle, _data.EndingBody);
+        string title = _data.EndingTitle, body = _data.EndingBody;
+        if (_death == null) _death = FindAnyObjectByType<DoorDeathSequence>();
+        if (_death != null) _death.Play(door, () => _ending.Trigger(title, body));
+        else _ending.Trigger(title, body);
     }
 
     private void Resolve()

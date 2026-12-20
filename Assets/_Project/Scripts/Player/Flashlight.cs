@@ -59,6 +59,9 @@ public class Flashlight : MonoBehaviour
 
     public bool IsOn => _on;
 
+    /// <summary>The beam itself (for things that react to being lit, like eyes catching the light).</summary>
+    public Light Beam => _light;
+
     private void Awake()
     {
         _seed = Random.value * 100f;

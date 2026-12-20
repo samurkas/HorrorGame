@@ -108,6 +108,18 @@ public class Door : MonoBehaviour, IInteractable
         Play(_open ? _openClip : _closeClip);
     }
 
+    /// <summary>
+    /// Torn open from the other side: lock ignored, the leaf flung to its stop much faster than a hand opens it.
+    /// </summary>
+    public void ForceOpen(float violence = 4f)
+    {
+        _locked = false;
+        _rattleUntil = 0f;
+        if (!_open) Play(_openClip);
+        _open = true;
+        _angleVelocity = Mathf.Sign(_openAngle) * _speed * Mathf.Max(1f, violence);
+    }
+
     public void Unlock()
     {
         _locked = false;

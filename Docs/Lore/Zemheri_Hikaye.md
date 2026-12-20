@@ -58,6 +58,7 @@ Oyundaki temel kurallar gerçek Anadolu/Karadeniz **Karakoncolos** inanışları
 - **Anne — Elif:** Hüsrev'in kızı, İstanbul'da yaşar. Çocukluk ziyaretindeki bebek ağlaması yüzünden kışın köye bir daha gelmemiş, ancak olayı bastırdığı için Gece 1'deki telefonda bile açıkça konuşamayıp *"Ve o evde... neyse"* diye yarım bırakır. Gece 3'ten sonra çığ köy hatlarını kopardığı için bir daha Deniz'e ulaşamaz.
 - **Gülsüm Nine, Muhtar ve İmam:** Köyün yaşlıları evin "kendi havası olduğunu" bilir. İmam eve girmez, Gülsüm Nine hava kararmadan zarfı bırakıp iner, Muhtar Gece 3'te sabit hattan arayıp tarakları kilitlemesini ve kapıyı açmamasını tembihler. Deniz'in kalmakta ısrar etmesi ve tipinin aniden bastırması yüzünden onu alamadan inmişlerdir.
 - **Karakoncolos:** Yıllar önce bu evde ilk taklit ettiği ses **bebek ağlamasıdır**; Deniz'in kapısında kullandığı ilk insan sesi ise **annesinin sesidir**. Gece 7'de dedenin sesiyle *"Kırk yıldır dışarıdayım"* demesi, taklidin maskesinin düştüğü kasıtlı bir kaymadır (kırk yıl içeride kalan Hüsrev'di, dışarıda olan Yusuf/Karakoncolos'tur).
+  - *Görünüş:* İnanıştaki gibi **uzun boylu, kıllı ve uzun tırnaklı**: keçeleşmiş kara kıllarla kaplı, sıska, ön kapıdan ancak eğilerek geçecek boyda bir gövde; yüzü kılsız, dişleri açıkta. Gözleri karanlıkta iki sönük köz gibidir; fener ışığı üstüne gelince hayvan gözü gibi **kızıl** parlar. Kıpırtısı bozuk bir film şeridi gibidir: bir an donar, sonra fazla hızlı devam eder; başı arada seğirir, çenesi bir çenenin açılabileceğinden fazla sarkar.
 
 ---
 
@@ -122,7 +123,7 @@ Her bölüm başında ekranın üstünde bir **bölüm bandı** belirir ("Bölü
 | **Kötü Son — "Tarak"** | 1. soru doğru ("Hüsrev"), 2. veya 3. soruda yanlış cevap | Ad doğru ama gerisi eksik; demir yün tarağı bir kez vurur, ocak söner. |
 | **Kötü Son — "Deniz"** | 1. soruda kendi adını ("Deniz") vermek | Anında son: Deniz kaybolur; ertesi kış biri karın içinde bir kapıda durup senin sesinle çağırır. |
 | **Gizli Döngü Sonu — "Yusuf"** *(+ Gizem/vasiyetle "Yusuf — Karın İçine")* | 1. soruda "Yusuf" adını tekrar vermek | Anında son: Kardeşin adını bir kez daha verirsin; kırk yıllık döngü başa sarar (tüm sırrı bilerek verdiysen *"Bir kardeş eve döner; bir başkası tipiye yürür"* varyantı açılır). |
-| **Kötü Son — "Kapı"** | Herhangi bir gece ön kapıyı tanıdık sese açmak | Anında son: Sevdiğin bir sese kapıyı açtın; kış kendi kendine içeri girdi. |
+| **Kötü Son — "Kapı"** | Herhangi bir gece ön kapıyı tanıdık sese açmak | Kapı dışarıdan içeri savrulur, tipi içeri dolar; Karakoncolos eşikte bir nefes fazla durur, sonra üstüne atılır. Deniz yere yığılır, O üstüne eğilir, ekran kararır. Kart: Sevdiğin bir sese kapıyı açtın; kış kendi kendine içeri girdi. |
 | **Kötü Son — "Donma"** | Evde ocak sönüp donmak veya avluda canın tükenmesi | Anında son: Ocak söndü / soğuk seni sabahtan önce aldı. |
 
 ---
