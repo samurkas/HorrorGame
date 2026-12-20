@@ -34,6 +34,7 @@ public static class PlaythroughAuditRunner
     private const string LocaleValueKey = "Zemheri_PlaythroughAudit_Locale";
     private const string VSyncValueKey = "Zemheri_PlaythroughAudit_VSync";
     private const string FpsLimitValueKey = "Zemheri_PlaythroughAudit_FpsLimit";
+    private const string FirstRunValueKey = "Zemheri_PlaythroughAudit_FirstRun";
     private static string BackupPath => Path.Combine(Application.persistentDataPath, "save.audit-backup.json");
 
     private static IEnumerator _flow;
@@ -892,6 +893,9 @@ public static class PlaythroughAuditRunner
         // The audit flips these while it checks the "Unlimited FPS" option.
         SessionState.SetBool(VSyncValueKey, GameSettings.VSync);
         SessionState.SetInt(FpsLimitValueKey, GameSettings.FpsLimit);
+        // The audit starts from the main menu: keep the one-time "Before you begin" overlay out of its way.
+        SessionState.SetInt(FirstRunValueKey, PlayerPrefs.HasKey(GameSettings.FirstRunDoneKey) ? PlayerPrefs.GetInt(GameSettings.FirstRunDoneKey) : -1);
+        GameSettings.FirstRunDone = true;
 
         SessionState.SetBool(RestorePendingKey, true);
         Log("Backed up the developer's save (" + (hadSave ? "save.json" : "none") + ") and settings; they are restored when the audit ends.");
@@ -923,6 +927,9 @@ public static class PlaythroughAuditRunner
                 PlayerPrefs.DeleteKey(GameSettings.LocaleKey);
             GameSettings.VSync = SessionState.GetBool(VSyncValueKey, true);
             GameSettings.FpsLimit = SessionState.GetInt(FpsLimitValueKey, 0);
+            int firstRun = SessionState.GetInt(FirstRunValueKey, -1);
+            if (firstRun < 0) PlayerPrefs.DeleteKey(GameSettings.FirstRunDoneKey);
+            else PlayerPrefs.SetInt(GameSettings.FirstRunDoneKey, firstRun);
             PlayerPrefs.Save();
 
             SessionState.EraseBool(RestorePendingKey);

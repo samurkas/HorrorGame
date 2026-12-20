@@ -28,6 +28,7 @@ public static class GameSettings
     private const string ToggleSprintKey = "zemheri_toggle_sprint";
     private const string SubtitleSizeKey = "zemheri_subtitle_size";
     private const string HapticsKey = "zemheri_haptics";
+    public const string FirstRunDoneKey = "zemheri_first_run_done";
     private const string FovKey = "zemheri_fov";
     private const string BrightnessKey = "zemheri_brightness";
     private const string VSyncKey = "zemheri_vsync";
@@ -79,7 +80,8 @@ public static class GameSettings
 
     public static string Language
     {
-        get => PlayerPrefs.GetString(LocaleKey, "en");
+        // First launch follows the system language (Turkish PCs start in Turkish); any saved choice wins.
+        get => PlayerPrefs.GetString(LocaleKey, Application.systemLanguage == SystemLanguage.Turkish ? "tr" : "en");
         set { PlayerPrefs.SetString(LocaleKey, value); ApplyLanguage(); Notify(); }
     }
 
@@ -169,6 +171,13 @@ public static class GameSettings
             if (!value) HapticsService.Stop();
             Notify();
         }
+    }
+
+    /// <summary>True once the player confirmed the one-time "Before you begin" screen (or already had a save).</summary>
+    public static bool FirstRunDone
+    {
+        get => PlayerPrefs.GetInt(FirstRunDoneKey, 0) == 1;
+        set { PlayerPrefs.SetInt(FirstRunDoneKey, value ? 1 : 0); }
     }
 
     /// <summary>Vertical field of view in degrees (60..95).</summary>

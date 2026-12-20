@@ -631,3 +631,8 @@ settings.size_normal | Normal | Normal
 settings.size_large | Large | Büyük
 settings.size_xlarge | Extra Large | Çok Büyük
 settings.haptics | Gamepad Vibration | Gamepad Titreşimi
+firstrun.title | Before you begin | Başlamadan Önce
+firstrun.body | ZEMHERİ is a horror game. It contains flickering lights, sudden loud sounds, blood and frightening imagery.\n\nIt plays best in a dark room with headphones. Take breaks whenever you need to. | ZEMHERİ bir korku oyunudur. Titreyen ışıklar, ani yüksek sesler, kan ve korkutucu görüntüler içerir.\n\nKaranlık bir odada ve kulaklıkla oynandığında en iyisidir. İhtiyaç duydukça ara ver.
+firstrun.flash | Reduce flashing / flicker | Titremeyi ve yanıp sönmeyi azalt
+firstrun.note | Adjust brightness until you can just make out the room. All of this is also in Settings. | Odayı zar zor seçene kadar parlaklığı ayarla. Hepsi Ayarlar'da da var.
+firstrun.continue | Continue | Devam

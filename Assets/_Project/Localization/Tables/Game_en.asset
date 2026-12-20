@@ -2337,6 +2337,26 @@ MonoBehaviour:
     m_Localized: Gamepad Vibration
     m_Metadata:
       m_Items: []
+  - m_Id: 2324696468021248
+    m_Localized: Before you begin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130112
+    m_Localized: "ZEMHER\u0130 is a horror game. It contains flickering lights, sudden loud sounds, blood and frightening imagery.\n\nIt plays best in a dark room with headphones. Take breaks whenever you need to."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130113
+    m_Localized: Reduce flashing / flicker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130114
+    m_Localized: Adjust brightness until you can just make out the room. All of this is also in Settings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130115
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

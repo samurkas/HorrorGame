@@ -68,6 +68,8 @@ public class MainMenuController : MonoBehaviour
         GameSettings.Apply();
         MainMenuAtmosphere.EnsureInScene();
         ShowMain();
+        // While the one-time notice is up the menu buttons are hidden, then restored.
+        FirstRunNotice.ShowIfNeeded(() => { if (_mainPanel != null) _mainPanel.SetActive(false); }, ShowMain);
     }
 
     private void OnDestroy()

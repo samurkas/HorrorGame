@@ -2270,6 +2270,26 @@ MonoBehaviour:
     m_Localized: "Gamepad Titre\u015Fimi"
     m_Metadata:
       m_Items: []
+  - m_Id: 2324696468021248
+    m_Localized: "Ba\u015Flamadan \xD6nce"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130112
+    m_Localized: "ZEMHER\u0130 bir korku oyunudur. Titreyen \u0131\u015F\u0131klar, ani y\xFCksek sesler, kan ve korkutucu g\xF6r\xFCnt\xFCler i\xE7erir.\n\nKaranl\u0131k bir odada ve kulakl\u0131kla oynand\u0131\u011F\u0131nda en iyisidir. \u0130htiya\xE7 duyduk\xE7a ara ver."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130113
+    m_Localized: "Titremeyi ve yan\u0131p s\xF6nmeyi azalt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130114
+    m_Localized: "Oday\u0131 zar zor se\xE7ene kadar parlakl\u0131\u011F\u0131 ayarla. Hepsi Ayarlar'da da var."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130115
+    m_Localized: Devam
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -259,3 +259,10 @@ Plan: `Docs/Design/Plan_Gerilim_Telefon.md`. Derleme hatasız, Unity MCP ile Pla
 - Öne çıkanlar: Alt-Tab'da duraklatma, gamepad düzeni (Start = duraklat, LB = envanter) ve cihaza göre ipucu metinleri, bozuk kayıttan `.bak` ile kurtarma, kan öksürüğünün parlaklığı bozmaması, NIGHT_* başarımları, lisans bildirimleri, ön kapı ses uyarısı, Scene Health Check'e kayıt bayrağı çakışma kontrolü.
 - Yayından önce: Company Name (`DefaultCompany`) ve Android paket adı değiştirilmeli; Steamworks.NET + AppID bekliyor.
 - Bu tur: dokunmatik "Eşyalar" ve "Tekrar dinle" düğmeleri, envanter ipucu, ana menü parlaklığı, etkileşim önbelleği, tek örnek zorlaması ve Android paket kimliği. Ayrıntı: `Docs/Design/Inceleme_Raporu.md` (bölüm 3: senin tarafında kalanlar).
+
+## Erişilebilirlik ve ilk açılış (2026-12-20)
+- **Ayarlar (yeni):** "Titremeyi azalt" (el feneri ve gaz lambası titremesi yumuşar, ani kararma yok), çömelme/koşma için **bas-tut ya da aç-kapa**, altyazı boyutu (normal / büyük / çok büyük) ve gamepad titreşimi. Hepsi `GameSettings` içinde, TR+EN yerelleştirilmiş.
+- **Titreşim:** `HapticsService` — kalp atışı, kapı vuruşları ve jump scare'de gamepad motorları; yalnız gamepad aktifken, oyun duraklayınca kesilir. Ayarlardan kapatılabilir.
+- **İlk açılış ekranı:** `FirstRunNotice` — "Başlamadan Önce": içerik uyarısı (titreyen ışık, ani ses, kan), dil, titremeyi azaltma ve parlaklık. Yalnız kaydı olmayan oyuncuya bir kez görünür. İlk dil artık sistem diline uyar (Türkçe Windows → Türkçe).
+- **Testler:** `Zemheri/Debug/Self Test Toggle Input` (12 kontrol, hepsi geçti), tam oynanış denetimi 0 hata, yerelleştirme anahtarları TR+EN çözülüyor. Denetim ilk açılış ekranını kendi park edip geri yükler.
+- **Bilerek yapılmayanlar:** tuş yeniden atama (ipucu/glif metinleri sabit yazılı olduğu için büyük iş), `com.unity.ai.inference` paketini kaldırmak (editör araçlarını bozabilir).

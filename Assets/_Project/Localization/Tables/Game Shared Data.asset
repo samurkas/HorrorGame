@@ -2267,6 +2267,26 @@ MonoBehaviour:
     m_Key: settings.haptics
     m_Metadata:
       m_Items: []
+  - m_Id: 2324696468021248
+    m_Key: firstrun.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130112
+    m_Key: firstrun.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130113
+    m_Key: firstrun.flash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130114
+    m_Key: firstrun.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2324696535130115
+    m_Key: firstrun.continue
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
