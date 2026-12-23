@@ -3,15 +3,16 @@
 Her repliğin bir ID'si vardır (`N<gece>_<KONUM>_<KARAKTER>_<sıra>`). Üretilen sesler
 `Assets/_Project/Audio/Voice/<dil>/<ID>.mp3` olarak tutulur (ör. `tr/N01_DOOR_MOTHER_01.mp3`; ham yedekler gerekirse `.wav`).
 Metinler oyunda `DoorVoiceData` / not asset'lerinden ve `Assets/_Project/Localization/Strings.txt` tablosundan okunur.
-Durum: **v1.0** (`Docs/Lore/Zemheri_Hikaye.md` v1.0 ile hizalı; yeni repliklerde önce burası güncellenir, sonra seslendirilir).
+Durum: **v2.0** (`Docs/Lore/Zemheri_Hikaye.md` v2.0 ile hizalı; hikâyenin anlamı v2.0'da değişti, v1 geçmiş kayıtları aşağıda korunmaktadır. Yeni repliklerde önce burası güncellenir, sonra seslendirilir).
 
 ## Ses kimlikleri (ElevenLabs)
 
 | Karakter | Voice | voice_id | Not |
 |---|---|---|---|
-| Anne | Zemheri - Anne (Voice Design, 3 önizlemeden 1. seçildi; dinlenmeden kaydedildi, beğenilmezse yeniden tasarlanır) | 6aPWuEzqMuo2yGu0TqKS | Sıcak, yorgun, endişeli; yetişkin kadın. Kapı arkasından gelen "taklit" hissi için Unity'de Audio Mixer efektleri (low-pass, hafif reverb) |
-| Dede (Hüsrev) | Zemheri - Dede (Voice Design, 3 önizlemeden 1. seçildi) | `iZRtELwCeARaViBN9yS1` | Yaşlı, çatlak, boğuk; kapı arkasından |
+| Anne | Zemheri - Anne (Voice Design, 3 önizlemeden 1. seçildi; dinlenmeden kaydedildi, beğenilmezse yeniden tasarlanır) | `6aPWuEzqMuo2yGu0TqKS` | Sıcak, yorgun, endişeli; yetişkin kadın. Kapı arkasından gelen "taklit" hissi için Unity'de Audio Mixer efektleri (low-pass, hafif reverb) |
+| Dede (Hüsrev / v2.0'da gerçekte Yusuf) | Zemheri - Dede (Voice Design, 3 önizlemeden 1. seçildi) | `iZRtELwCeARaViBN9yS1` | Yaşlı, çatlak, boğuk; kapı arkasından ve kasetlerde |
 | Karakoncolos | Zemheri - Karakoncolos (Voice Design, 3 önizlemeden 1. seçildi) | `JtGRvrr1ZYUJcI2n0XbC` | Derin, kuru, sabırlı; insan dışı |
+| Muhtar | Zemheri - Muhtar (Voice Design) | `YHb6hJAXV0V0OhWg9UQu` | Yaşlı, yorgun, temkinli köy muhtarı; telefon hattından |
 
 ## Gece 1 — Kapıdaki anne sesi (`DoorVoice_Mother_N01`)
 
@@ -49,8 +50,9 @@ Doğru davranış: açma, cevap verme. Metinler cinsiyet belirtmez.
 | Tarih | Ne | Model | Kredi |
 |---|---|---|---|
 | 2026-12-13 | Voice Design (3 önizleme) + N01_DOOR_MOTHER_01..03 (TR, 1 take) | eleven_ttv_v3 / eleven_v4 | ~54 kredi (konuşma) + tasarım |
+| 2026-12-24 | Mevcut 23 konuşmalı TR repliğin EN karşılıkları (`Voice/en/`) + 11 yeni v2.0 repliği (`tr` + `en`, her biri 1 take; `END_MOTHER_01` iki dilde aynı dosya) + 12 yeni SFX seti (34 dosya, `Audio/SFX/`) | `eleven_v4` / `eleven_text_to_sound_v3` | Ücretli plan aktif |
 
-Not: Sesler şimdilik mp3 olarak Assets/_Project/Audio/Voice/tr/ altında. İngilizce (en/) sesler henüz üretilmedi; altyazı Türkçe klip varken Türkçe gösterilir.
+Not: Sesler şimdilik mp3 olarak Assets/_Project/Audio/Voice/tr/ altında. İngilizce (en/) sesler henüz üretilmedi; altyazı Türkçe klip varken Türkçe gösterilir. *(24 Aralık 2026 güncellemesi: konuşmalı 23 Türkçe repliğin tamamı ve yeni v2.0 replikleri için `Assets/_Project/Audio/Voice/en/` üretildi; ayrıntılar aşağıdaki "v2.0 replikleri (24 Aralık 2026)" bölümünde.)*
 
 ## Gece 7 — Kapıdaki dede (`DoorVoice_Grandfather_N07`)
 
@@ -70,21 +72,23 @@ Not: Sesler şimdilik mp3 olarak Assets/_Project/Audio/Voice/tr/ altında. İngi
 | `N12_QUESTION_KARAKONCOLOS_02` | Nereden geliyorsun? | Where do you come from? |
 | `N12_QUESTION_KARAKONCOLOS_03` | Nereye gidiyorsun? | Where are you going? |
 
-Doğru cevaplar (ipucu bayrağı gerektirir): Hüsrev (`clue_name` — dedenin son sayfası, `1985` sandığı + 3 kaset [Kaset 3 borcun Hüsrev'in adında olduğunu söyler] veya mühürlü vasiyet `read_last_will`) · "O gecenin karından" (`clue_from` — eski fotoğraf veya 4 parçalı fotoğraf [4. parça arkasında yarım cümle]) · "Yusuf'u eve getirmeye" (`clue_to` — köy kayıt defteri veya `03:00` saati + kuyu notu [kuyu notu Yusuf'u eve getirme yeminini içerir]).
-Bodrum kasasından (`4085`) çıkan mühürlü vasiyet (`read_last_will`) ve kiler kutusundan (`0740`) çıkan Yusuf künyesi (`read_yusuf_tag`) okunmuşsa ilgili sorularda ek doğru cevap seçenekleri açılır; `N12_KARAKONCOLOS_WILL_ACK` ve "Hüsrev — Mühürlü Vasiyet" sonu **ikisi birden** (`read_last_will && read_yusuf_tag`) okunduğunda tetiklenir. Vasiyet okunmamışsa oyun mevcut üç cevapla yine bitirilebilir.
-"Deniz" ve "Yusuf" anında son; 2./3. soruda yanlış cevap = "Tarak" sonu.
+> **v1, artık kullanılmıyor (eski doğru cevaplar ve vasiyet/künye akışı):** Aşağıdaki doğru cevaplar ve mühürlü vasiyet / Yusuf künyesi dalları v1 kurgusuna aittir, v2.0'da artık kullanılmıyor (v2.0 final cevapları: *"Bir adım yok."* / *"Kardan."* / *"Kara."*; bkz. `Docs/Lore/Zemheri_Hikaye.md` v2.0 ve aşağıdaki **v2.0 replikleri** bölümü).
+>
+> Doğru cevaplar *(v1, artık kullanılmıyor)* (ipucu bayrağı gerektirir): Hüsrev (`clue_name` — dedenin son sayfası, `1985` sandığı + 3 kaset [Kaset 3 borcun Hüsrev'in adında olduğunu söyler] veya mühürlü vasiyet `read_last_will`) · "O gecenin karından" (`clue_from` — eski fotoğraf veya 4 parçalı fotoğraf [4. parça arkasında yarım cümle]) · "Yusuf'u eve getirmeye" (`clue_to` — köy kayıt defteri veya `03:00` saati + kuyu notu [kuyu notu Yusuf'u eve getirme yeminini içerir]).
+> Bodrum kasasından (`4085`) çıkan mühürlü vasiyet (`read_last_will`) ve kiler kutusundan (`0740`) çıkan Yusuf künyesi (`read_yusuf_tag`) okunmuşsa ilgili sorularda ek doğru cevap seçenekleri açılır *(v1, artık kullanılmıyor)*; `N12_KARAKONCOLOS_WILL_ACK` ve "Hüsrev — Mühürlü Vasiyet" sonu **ikisi birden** (`read_last_will && read_yusuf_tag`) okunduğunda tetiklenir. Vasiyet okunmamışsa oyun mevcut üç cevapla yine bitirilebilir.
+> "Deniz" ve "Yusuf" anında son; 2./3. soruda yanlış cevap = "Tarak" sonu *(v1, artık kullanılmıyor)*.
 
-### Gece 12 — Gizem / Vasiyet Tepkileri (yalnızca metin; ses üretilmez)
+### Gece 12 — Gizem / Vasiyet Tepkileri (yalnızca metin; ses üretilmez — v1, artık kullanılmıyor)
 
-> Not: Aşağıdaki replikler için ElevenLabs sesi üretilmemiştir. Ses dosyası olmadığından oyun içi mevcut altyazı kuralı (`LocalizedAudio.ShouldShowVoiceSubtitle`, sesi olmayan replik her zaman yazılı) geçerlidir.
+> Not (**v1, artık kullanılmıyor**): Aşağıdaki replikler v1 dönemine aittir ve v2.0'da artık kullanılmıyor (yerlerini aşağıdaki `N12_REACT_*` sesli replikleri almıştır). Bu replikler için ElevenLabs sesi üretilmemiştir. Ses dosyası olmadığından oyun içi mevcut altyazı kuralı (`LocalizedAudio.ShouldShowVoiceSubtitle`, sesi olmayan replik her zaman yazılı) geçerlidir.
 
-| ID | Strings.txt Anahtarı | TR | EN |
-|---|---|---|---|
-| `N12_KARAKONCOLOS_MYSTERY_ACK` | `karakoncolos.mystery_ack` | Onun sesini dinledin, kardaki izi birleştirdin... Öyleyse doğru cevap ver. | You listened to his voice and pieced together the snow... Then answer me truly. |
-| `N12_KARAKONCOLOS_WILL_ACK` | `voice.N12_KARAKONCOLOS_WILL_ACK` | Bodrumdaki mührü kırdın, pirinç künyeyi buldun... Öyleyse doğru adı söyle. | You broke the seal in the cellar and found the brass tag... Speak the name, then. |
-| `N12_REACT_KARAKONCOLOS_WILL` | `voice.N12_REACT_KARAKONCOLOS_WILL` | ...O mühür kırk kış toprağın altındaydı. Yine de onun adını taşıyorsun. | ...That seal was buried forty winters deep. Yet you carry his name. |
-| `N12_REACT_KARAKONCOLOS_TAG` | `voice.N12_REACT_KARAKONCOLOS_TAG` | ...Yedinci tarak. Ayna çatladı, gerisini kar sakladı. | ...The seventh comb. The glass split, and the snow kept the rest. |
-| `N12_REACT_KARAKONCOLOS_EPITAPH` | `voice.N12_REACT_KARAKONCOLOS_EPITAPH` | ...Tepede boş bir taş. Öyleyse kışın burada alacağı kalmadı. | ...An empty stone on the hill. Then the winter has nothing left to claim here. |
+| ID | Strings.txt Anahtarı | TR | EN | Durum |
+|---|---|---|---|---|
+| `N12_KARAKONCOLOS_MYSTERY_ACK` | `karakoncolos.mystery_ack` | Onun sesini dinledin, kardaki izi birleştirdin... Öyleyse doğru cevap ver. | You listened to his voice and pieced together the snow... Then answer me truly. | v1, artık kullanılmıyor |
+| `N12_KARAKONCOLOS_WILL_ACK` | `voice.N12_KARAKONCOLOS_WILL_ACK` | Bodrumdaki mührü kırdın, pirinç künyeyi buldun... Öyleyse doğru adı söyle. | You broke the seal in the cellar and found the brass tag... Speak the name, then. | v1, artık kullanılmıyor |
+| `N12_REACT_KARAKONCOLOS_WILL` | `voice.N12_REACT_KARAKONCOLOS_WILL` | ...O mühür kırk kış toprağın altındaydı. Yine de onun adını taşıyorsun. | ...That seal was buried forty winters deep. Yet you carry his name. | v1, artık kullanılmıyor |
+| `N12_REACT_KARAKONCOLOS_TAG` | `voice.N12_REACT_KARAKONCOLOS_TAG` | ...Yedinci tarak. Ayna çatladı, gerisini kar sakladı. | ...The seventh comb. The glass split, and the snow kept the rest. | v1, artık kullanılmıyor |
+| `N12_REACT_KARAKONCOLOS_EPITAPH` | `voice.N12_REACT_KARAKONCOLOS_EPITAPH` | ...Tepede boş bir taş. Öyleyse kışın burada alacağı kalmadı. | ...An empty stone on the hill. Then the winter has nothing left to claim here. | v1, artık kullanılmıyor |
 
 ## Üretim kaydı (devam)
 
@@ -122,3 +126,50 @@ Ses kimlikleri: Anne (`6aPWuEzqMuo2yGu0TqKS`), Dede/Muhtar için yeni ses tasar�
 ## Ses efektleri (ElevenLabs Sound Effects, eleven_text_to_sound_v3, ~25 kredi)
 - `Audio/SFX/phone_ring.mp3`: eski ahizeli telefon zili (6 sn). Sabit telefon bunu çalar; yoksa kodla üretilen zile döner.
 - `Voice/tr/N11_UNKNOWN_01.mp3`: telefonda yavaş, nemli, insan olmayan nefes. `N11_UNKNOWN_02.mp3`: uzaktan yün üstünde demir tarak sürtmesi.
+
+## v2.0 replikleri (24 Aralık 2026)
+
+`Docs/Lore/Zemheri_Hikaye.md` v2.0 ile ev, aile adları, folklor ve bulmaca kodları korunmuş, ancak **hikâyenin anlamı değişmiştir** (1985'te ağabeyinin adını verip onun yerine geçen kişinin Yusuf olduğu ve oynadığımız Deniz'in 2010 kışında kapıya gelen varlık olduğu kurgusuna geçilmiş; Gece 12 final cevapları ve tepkileri yenilenmiştir).
+
+### Yeni replikler tablosu (`Assets/_Project/Audio/Voice/tr/` ve `en/`)
+
+| ID | Konuşan | TR | EN | Ses |
+|---|---|---|---|---|
+| `TAPE_04` | Dede | Şimdi doğrusunu söylüyorum. O gece adımı sordu. Hüsrev dedim. Hüsrev abimdi. Sabah eve vardığımda yengem boynuma sarıldı, bana Hüsrev dedi. Muhtar Hüsrev dedi. Bütün köy Hüsrev dedi. Bir tek ayna demedi. Benim adım Yusuf. | Now I will say it right. That night it asked my name. I said Hüsrev. Hüsrev was my brother. When I reached the house at dawn, his wife threw her arms around me and called me Hüsrev. The headman called me Hüsrev. The whole village did. Only the mirror would not. My name is Yusuf. | Zemheri - Dede (`iZRtELwCeARaViBN9yS1`, `tr` + `en`) |
+| `TAPE_05` | Dede | O kış kızım çocuğu getirdi. Gece ateş geçti. Uyandım, kapı açıktı, yatak boştu. Sabaha karşı kapı vuruldu. Çocuk karşımda duruyordu. Üstündeki kar erimiyordu. Adını sordum. Deniz, dedi. Biliyordum. Yine de içeri aldım. | That winter my girl brought the child. In the night the fire died. I woke; the door was open and the bed was empty. Before dawn, someone knocked. The child was standing there. The snow on its shoulders was not melting. I asked its name. Deniz, it said. I knew. I let it in anyway. | Zemheri - Dede (`iZRtELwCeARaViBN9yS1`, `tr` + `en`) |
+| `FB_GRANDFATHER_01` | Dede | Gel içeri. Gel... Adın ne senin? | Come inside. Come... What is your name? | Zemheri - Dede (`iZRtELwCeARaViBN9yS1`, `tr` + `en`) |
+| `N11_MOTHER_01` | Anne | Deniz? Hat bir gelip bir gidiyor... Dinle beni. O geceden sonra ellerin hiç ısınmadı. | Deniz? The line keeps dropping... Listen to me. After that night, your hands never got warm. | Zemheri - Anne (`6aPWuEzqMuo2yGu0TqKS`, `tr` + `en`) |
+| `N11_MOTHER_02` | Anne | On beş yıl bekledim ısınsın diye. Seni yine de sevdim. Bunu bil. | I waited fifteen years for them to. I loved you anyway. I need you to know that. | Zemheri - Anne (`6aPWuEzqMuo2yGu0TqKS`, `tr` + `en`) |
+| `END_MOTHER_01` | Anne | ...Deniz? | ...Deniz? | Zemheri - Anne (`6aPWuEzqMuo2yGu0TqKS`, `tr` ve `en` aynı dosya) |
+| `N12_REACT_DENIZ` | Karakoncolos | O ad dolu. | That name is taken. | Zemheri - Karakoncolos (`JtGRvrr1ZYUJcI2n0XbC`, `tr` + `en`) |
+| `N12_REACT_HUSREV` | Karakoncolos | Kırk kış bekledi, bunu duymak için. | Forty winters he waited to hear it. | Zemheri - Karakoncolos (`JtGRvrr1ZYUJcI2n0XbC`, `tr` + `en`) |
+| `N12_REACT_YUSUF` | Karakoncolos | Onu bugün gömdünüz. | You buried that one today. | Zemheri - Karakoncolos (`JtGRvrr1ZYUJcI2n0XbC`, `tr` + `en`) |
+| `N12_REACT_NONAME` | Karakoncolos | Hatırladın. | You remember. | Zemheri - Karakoncolos (`JtGRvrr1ZYUJcI2n0XbC`, `tr` + `en`) |
+| `N12_REACT_KARA` | Karakoncolos | Eve dön. | Come home. | Zemheri - Karakoncolos (`JtGRvrr1ZYUJcI2n0XbC`, `tr` + `en`) |
+| `CHILD_01` | Çocuk | Sen üşümüyor musun? | Aren't you cold? | Ses yok (yalnızca yazılı) |
+| `CHILD_02` | Çocuk | Dede önce kışları sayardı. Sonra o yılı. | Grandpa counted the winters first. Then the year. | Ses yok (yalnızca yazılı) |
+| `CHILD_03` | Çocuk | Orası benim yatağımdı. | That was my bed. | Ses yok (yalnızca yazılı) |
+| `CHILD_04` | Çocuk | Benim adım Deniz. | My name is Deniz. | Ses yok (yalnızca yazılı) |
+| `CHILD_05` | Çocuk | Anne? Ben Deniz. Üşüdüm. | Mom? It's Deniz. I'm cold. | Ses yok (yalnızca yazılı) |
+
+> **Çocuk replikleri (`CHILD_01..CHILD_05`) hakkında açık not:** `CHILD_01..CHILD_05` repliklerinin kasıtlı olarak sesi yoktur. ElevenLabs güvenlik gerekçeleriyle çocuk sesi tasarlamayı reddettiği için çocuk oyunda yalnızca yazılı satırlarla konuşur.
+
+### Mevcut 23 Türkçe repliğin İngilizce (`Assets/_Project/Audio/Voice/en/`) sürümleri
+
+`Docs/Design/EN_Ses_Listesi.md` listesindeki konuşmalı **23** Türkçe repliğin tamamı için İngilizce ses dosyaları üretilmiştir (`eleven_v4`, her biri 1 take):
+- **Anne (`6aPWuEzqMuo2yGu0TqKS`, 11 replik):** `N01_CHECK_01`, `N01_CHECK_03`, `N01_DOOR_MOTHER_01`, `N01_DOOR_MOTHER_02`, `N01_DOOR_MOTHER_03`, `N01_MOTHER_01`, `N01_MOTHER_03`, `N01_MOTHER_04`, `N07_FAKE_01`, `N07_FAKE_02`, `N07_FAKE_03`
+- **Muhtar (`YHb6hJAXV0V0OhWg9UQu`, 3 replik):** `N03_MUHTAR_01`, `N03_MUHTAR_02`, `N03_MUHTAR_03`
+- **Dede (`iZRtELwCeARaViBN9yS1`, 6 replik):** `N07_DOOR_GRANDFATHER_01`, `N07_DOOR_GRANDFATHER_02`, `N07_DOOR_GRANDFATHER_03`, `TAPE_01`, `TAPE_02`, `TAPE_03`
+- **Karakoncolos (`JtGRvrr1ZYUJcI2n0XbC`, 3 replik):** `N12_QUESTION_KARAKONCOLOS_01`, `N12_QUESTION_KARAKONCOLOS_02`, `N12_QUESTION_KARAKONCOLOS_03`
+- **İstisna:** `N11_UNKNOWN_01` ve `N11_UNKNOWN_02` konuşma değil ses efektidir (nefes ve tarak sürtmesi); İngilizce sürümleri yoktur.
+
+### Yeni ses efektleri (`Assets/_Project/Audio/SFX/`, `eleven_text_to_sound_v3`)
+
+Klasördeki mevcut numaralı varyantlar (`_1.._4`, eksik numaralar üretilmeyen/elenen varyantlardır):
+`child_run_wood_1/2/3/4.mp3`, `child_hum_1/2.mp3` (uzaktan müzik kutusu), `nail_tap_glass_2/3/4.mp3`, `cloth_drag_1/2/4.mp3`, `wood_knock_inside_1/2.mp3`, `breath_shiver_old_2/3/4.mp3`, `bone_crack_1/2/4.mp3`, `heavy_thud_above_1/2/3/4.mp3`, `whisper_many_1/2/3.mp3`, `cloth_fall_1/2.mp3`, `claws_ceiling_1/3/4.mp3`, `stones_fall_2/4.mp3`.
+
+### Üretim kaydı (24 Aralık 2026)
+
+| Tarih | Ne | Model | Plan / Not |
+|---|---|---|---|
+| 2026-12-24 | 23 mevcut konuşmalı repliğin EN sesleri (`Voice/en/`) + 11 yeni v2.0 repliği (`Voice/tr/` ve `Voice/en/`, her biri 1 take; `END_MOTHER_01` iki dilde aynı dosya; `CHILD_01..05` seslendirilmedi) + 12 yeni SFX grubu (34 dosya, `Audio/SFX/`) | `eleven_v4` (konuşma) / `eleven_text_to_sound_v3` (SFX) | ElevenLabs ücretli plan aktif |
