@@ -45,7 +45,7 @@ public static class Phase5Builder
     {
         Object.DestroyImmediate(GameObject.Find("Exterior"));
         GameObject root = new GameObject("Exterior");
-        Material snow = HouseBlockoutBuilder.MatTex("Exterior_Snow", "snow_02", 30f, new Color(0.28f, 0.32f, 0.42f), 0.10f);
+        Material snow = HouseBlockoutBuilder.MatTex("Exterior_Snow", "snow_02", 30f, new Color(0.70f, 0.74f, 0.82f), 0.10f);
         Material spruce = HouseBlockoutBuilder.Mat("Exterior_Spruce", new Color(0.015f, 0.022f, 0.024f), 0.04f);
         spruce.enableInstancing = true;
         EditorUtility.SetDirty(spruce);

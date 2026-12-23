@@ -231,7 +231,8 @@ public static partial class PlayerAndPropsBuilder
         Material stoveM = HouseBlockoutBuilder.LoadMat("Blockout_Stove");
         Material glass = HouseBlockoutBuilder.Mat("Window_Glass", new Color(0.02f, 0.03f, 0.05f), 0.9f);
         glass.EnableKeyword("_EMISSION");
-        glass.SetColor("_EmissionColor", new Color(0.05f, 0.09f, 0.17f));
+        glass.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;   // "black" would switch the keyword off again
+        glass.SetColor("_EmissionColor", new Color(0.10f, 0.16f, 0.30f));
         Material redRug = HouseBlockoutBuilder.Mat("Rug_Red", new Color(0.34f, 0.07f, 0.06f), 0.05f);
         Material creamRug = HouseBlockoutBuilder.Mat("Rug_Cream", new Color(0.55f, 0.46f, 0.32f), 0.05f);
         Material darkRug = HouseBlockoutBuilder.Mat("Rug_Dark", new Color(0.16f, 0.07f, 0.09f), 0.05f);
@@ -242,6 +243,7 @@ public static partial class PlayerAndPropsBuilder
         copper.SetFloat("_Metallic", 0.85f);
         Material lampGlow = HouseBlockoutBuilder.Mat("Lamp_Glow", new Color(1f, 0.65f, 0.3f), 0.5f);
         lampGlow.EnableKeyword("_EMISSION");
+        lampGlow.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
         lampGlow.SetColor("_EmissionColor", new Color(2.2f, 1.1f, 0.4f));
 
         GameObject decor = new GameObject("Decor");
@@ -327,8 +329,8 @@ public static partial class PlayerAndPropsBuilder
     {
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogDensity = 0.024f;
-        RenderSettings.fogColor = new Color(0.014f, 0.016f, 0.024f);
+        RenderSettings.fogDensity = 0.022f;
+        RenderSettings.fogColor = new Color(0.020f, 0.027f, 0.043f);
 
         string dir = "Assets/_Project/Settings";
         if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/_Project", "Settings");
@@ -338,17 +340,20 @@ public static partial class PlayerAndPropsBuilder
         AssetDatabase.CreateAsset(profile, path);
 
         Vignette vig = profile.Add<Vignette>(true);
-        vig.intensity.Override(0.34f); vig.smoothness.Override(0.52f);
+        vig.intensity.Override(0.31f); vig.smoothness.Override(0.52f);
         FilmGrain grain = profile.Add<FilmGrain>(true);
         grain.type.Override(FilmGrainLookup.Thin1); grain.intensity.Override(0.20f);
         ColorAdjustments ca = profile.Add<ColorAdjustments>(true);
-        ca.postExposure.Override(0.26f); ca.contrast.Override(11f); ca.saturation.Override(-14f);
-        ca.colorFilter.Override(new Color(0.93f, 0.96f, 1.0f));
+        ca.postExposure.Override(0.8f); ca.contrast.Override(2f); ca.saturation.Override(-12f);
+        ca.colorFilter.Override(new Color(0.97f, 0.985f, 1.0f));
+        // Cold in the dark, warm where something burns.
+        SplitToning split = profile.Add<SplitToning>(true);
+        split.shadows.Override(new Color(0.42f, 0.50f, 0.60f)); split.highlights.Override(new Color(0.56f, 0.50f, 0.43f)); split.balance.Override(-12f);
         LiftGammaGain lgg = profile.Add<LiftGammaGain>(true);
         lgg.lift.Override(new Vector4(0.98f, 0.99f, 1.02f, 0.0f));
         lgg.gamma.Override(new Vector4(1.0f, 1.0f, 1.0f, 0.0f));
         Bloom bloom = profile.Add<Bloom>(true);
-        bloom.threshold.Override(1.05f); bloom.intensity.Override(0.35f); bloom.scatter.Override(0.62f);
+        bloom.threshold.Override(0.95f); bloom.intensity.Override(0.5f); bloom.scatter.Override(0.68f);
         ChromaticAberration chroma = profile.Add<ChromaticAberration>(true);
         chroma.intensity.Override(0.03f);
         Tonemapping tone = profile.Add<Tonemapping>(true);

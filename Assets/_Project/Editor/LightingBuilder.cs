@@ -48,6 +48,7 @@ public static class LightingBuilder
                 }
                 // All static architectural geometry (interior + exterior) receives lightmaps with baked AO.
                 r.receiveGI = ReceiveGI.Lightmaps;
+                r.scaleInLightmap = rootName == "Exterior" || rootName == "Roof" ? 0.35f : 1f;   // seen from afar, in the dark
             }
         }
 
@@ -60,12 +61,13 @@ public static class LightingBuilder
                 l.lightmapBakeType = LightmapBakeType.Mixed;
                 continue;
             }
-            bool steady = System.Array.IndexOf(BakedLights, l.name) >= 0;
+            bool steady = System.Array.IndexOf(BakedLights, l.name) >= 0 || l.name.StartsWith("Baked_");
             l.lightmapBakeType = steady ? LightmapBakeType.Baked : LightmapBakeType.Realtime;
             if (steady) baked++;
 
             bool isHero = l.GetComponentInParent<Stove>() != null
                 || l.GetComponentInParent<Flashlight>() != null
+                || l.name == "Moon_Patch"
                 || System.Array.IndexOf(ShadowHeroLights, l.name) >= 0;
             if (!steady && !isHero && l.shadows != LightShadows.None)
             {
@@ -129,7 +131,7 @@ public static class LightingBuilder
             ls = new LightingSettings { name = "ZemheriLighting" };
             AssetDatabase.CreateAsset(ls, "Assets/_Project/Settings/ZemheriLighting.lighting");
         }
-        ls.lightmapper = LightingSettings.Lightmapper.ProgressiveCPU;
+        ls.lightmapper = SystemInfo.graphicsMemorySize >= 4096 ? LightingSettings.Lightmapper.ProgressiveGPU : LightingSettings.Lightmapper.ProgressiveCPU;
         ls.bakedGI = true; ls.realtimeGI = false;
         ls.mixedBakeMode = MixedLightingMode.Shadowmask;
         ls.lightmapResolution = 16f; ls.lightmapMaxSize = 1024;

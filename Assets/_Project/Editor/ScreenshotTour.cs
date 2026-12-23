@@ -185,7 +185,7 @@ public static class ScreenshotTour
             new Room("cellar", new[] { "Reverb_Cellar" }, Vector3.zero, new Vector2(3f, 2.5f), "Cellar_Floor", -2.7f, Vector3.right),
             new Room("attic", new[] { "Attic_IndoorVolume", "Reverb_Attic" }, Vector3.zero, new Vector2(3.2f, 1.55f), "Attic_Floor", 2.84f, Vector3.right),
             // The yard has no room object: stand 4 unscaled metres west of the yard door and look at the house, then away from it.
-            new Room("yard", new[] { "Door_Yard" }, new Vector3(-4f, 0f, 0.5f), new Vector2(3f, 3f), "Ground", 0f, Vector3.right),
+            new Room("yard", new[] { "Door_Yard" }, new Vector3(-4f, 0f, 0.5f), new Vector2(3f, 3f), "Snow_W", 0f, Vector3.right),
         };
     }
 

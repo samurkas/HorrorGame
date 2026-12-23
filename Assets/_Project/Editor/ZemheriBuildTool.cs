@@ -68,6 +68,7 @@ namespace Zemheri.Editor
             Step("Finale", FinaleBuilder.Build);
             Step("English voices", VoiceBinder.Run);
             Step("Materials", PbrMaterialFixer.Run);
+            Step("Look", LookBuilder.Build);
         }
 
         // One broken builder must not leave the rest of the scene unbuilt, and slow ones should be easy to spot.
@@ -83,6 +84,23 @@ namespace Zemheri.Editor
             {
                 Debug.LogError("[Build step] " + name + " FAILED: " + e);
             }
+        }
+
+        /// <summary>Bakes the light in the background, saves, then photographs every room (see ScreenshotTour).</summary>
+        [MenuItem("Zemheri/Debug/Bake Light And Photograph Rooms")]
+        public static void BakeAndTour()
+        {
+            double started = EditorApplication.timeSinceStartup;
+            Action done = null;
+            done = () =>
+            {
+                Lightmapping.bakeCompleted -= done;
+                EditorSceneManager.SaveOpenScenes();
+                Debug.Log("[NIGHT] bake done " + (EditorApplication.timeSinceStartup - started).ToString("0") + " s");
+                Debug.Log("[NIGHT] tour " + ScreenshotTour.Run());
+            };
+            Lightmapping.bakeCompleted += done;
+            LightingBuilder.Build();
         }
 
         [MenuItem("Zemheri/Rebuild All + Build Windows (.exe)")]

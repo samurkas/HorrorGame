@@ -11,8 +11,8 @@ public class AtmosphereZoneController : MonoBehaviour
     [SerializeField] private float _indoorFogDensity = 0.020f;
     [SerializeField] private float _outdoorFogDensity = 0.046f;
     [SerializeField] private float _fogLerpSpeed = 0.9f;
-    [SerializeField] private Color _indoorFogColor = new Color(0.014f, 0.016f, 0.024f);
-    [SerializeField] private Color _outdoorFogColor = new Color(0.012f, 0.018f, 0.032f);
+    [SerializeField] private Color _indoorFogColor = new Color(0.020f, 0.027f, 0.043f);
+    [SerializeField] private Color _outdoorFogColor = new Color(0.030f, 0.042f, 0.070f);
 
     [Header("Window Frost (per act)")]
     [SerializeField] private Material _windowGlassMaterial;

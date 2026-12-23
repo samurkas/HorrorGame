@@ -61,7 +61,8 @@ public static class IntroPrologueBuilder
         HouseBlockoutBuilder.Box("Grave_Post", new Vector3(-0.95f, 0.68f, 0.95f), new Vector3(0.08f, 1.38f, 0.08f), wood, graveRoot.transform);
         GameObject gGlass = HouseBlockoutBuilder.Box("Grave_LanternGlass", new Vector3(-0.95f, 1.38f, 0.95f), new Vector3(0.14f, 0.20f, 0.14f), lanternGlow, graveRoot.transform);
         Object.DestroyImmediate(gGlass.GetComponent<Collider>());
-        PlayerAndPropsBuilder.PointLight("Grave_LanternLight", graveRoot.transform, new Vector3(-0.95f, 1.42f, 0.95f), new Color(1f, 0.62f, 0.24f), 2.1f, 5.8f, LightShadows.None, true);
+        PlayerAndPropsBuilder.PointLight("Grave_LanternLight", graveRoot.transform, new Vector3(-0.95f, 1.42f, 0.95f), new Color(1f, 0.62f, 0.24f), 2.1f, 5.8f, LightShadows.None, true)
+            .transform.localPosition = new Vector3(-0.95f, 1.42f, 0.95f);   // PointLight takes a world position, the grave has its own
 
         // The empty unmarked stone beside it (2.1m north, tilted in the snow)
         GameObject emptyStone = HouseBlockoutBuilder.Box("Grave_Yusuf_Empty", new Vector3(0.15f, 0.50f, 2.35f), new Vector3(0.48f, 0.96f, 0.12f), stoneMat, graveRoot.transform);
