@@ -188,6 +188,18 @@ Tools/                   # Asset indirme betikleri vb. (Unity dışı)
 - Her anlamlı adımdan sonra commit at (mesajlar İngilizce, kısa) ve uygun yerlerde `git push`.
 - Bir aşama bitince bu dosyadaki yol haritasını güncelle.
 
+## İş dağıtımı (subagent'lar)
+
+Ana oturum (Opus) işi böler, sonucu denetler ve commit atar. Agent'lar `.claude/agents/` altındadır:
+
+- `haiku-scout`: salt okunur arama ve özet.
+- `sonnet-coder`: C# yazımı. Terminali yok, commit atamaz.
+- `gemini-neon` (zor analiz, büyük kod) ve `gemini-carbon` (toplu, tekrarlı iş): `agy` ile çalışır.
+
+Kurallar: Her agent'a sahip olduğu dosyalar açıkça yazılır, iki agent aynı dosyaya dokunmaz. Unity Editor'ü,
+derlemeyi, testi ve git'i yalnızca ana oturum kullanır. Agent'ın "bitti" demesi kanıt değildir: `git diff` okunur,
+Console ve Play mode kontrol edilir. Küçük işler dağıtılmaz.
+
 ## Atmosfer ve teknik notlar
 
 - URP post-processing: vignette, film grain, color grading (soğuk mavi gece / sıcak turuncu
