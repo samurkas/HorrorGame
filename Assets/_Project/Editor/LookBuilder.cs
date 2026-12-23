@@ -114,6 +114,8 @@ public static class LookBuilder
         SetStove();
         SetMoon();
         SetTones();
+        GameObject oldShafts = GameObject.Find("WindowShafts");   // flat gradient cards from an earlier version
+        if (oldShafts != null) oldShafts.SetActive(false);
         Texture2D cookie = WindowCookie();
         Material shaft = ShaftMaterial();
         foreach (Pane p in Panes) BuildPane(root, p, cookie, shaft);

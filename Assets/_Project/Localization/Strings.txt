@@ -395,7 +395,6 @@ settings.voice_language | Voices | Sesler
 settings.voice_tr_sub | Turkish Voice + Subtitles | Türkçe Ses + Altyazı
 settings.voice_match | Match Text Language (TR fallback) | Metin Dili (Yedek TR)
 # ---- Door consequences, cassettes & mystery finale ----
-sys.door_remembers | It remembers your voice from earlier. | Sesini daha önceden hatırlıyor.
 ui.replay_tapes | Replay tapes | Kasetleri tekrar çal
 karakoncolos.mystery_ack | You heard his tapes and put the pieces together... Then answer me truly. | Sesini dinledin, parçaları birleştirdin... Öyleyse doğru söyle.
 end.good_true.title | Brother | Ağabey
@@ -735,3 +734,8 @@ settings.voice_auto | Auto | Otomatik
 settings.voice_tr | Türkçe | Türkçe
 settings.voice_en | English | English
 touch.mirror | Mirror | Ayna
+
+
+touch.hold_breath | Hold breath | Nefesini tut
+ui.hide_controls.touch | Keep the button pressed to hold your breath | Nefesini tutmak için düğmeyi basılı tut
+ui.hide_controls.pad | [A / ×] Hold Breath  •  [B] Exit | [A / ×] Nefesini Tut  •  [B] Çık

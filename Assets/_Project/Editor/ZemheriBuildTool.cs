@@ -60,6 +60,7 @@ namespace Zemheri.Editor
             Step("Monster figures", MonsterBuilder.ReplaceFigures);
             Step("Television", TelevisionBuilder.Build);
             Step("Mirror eye", MirrorEyeBuilder.Build);
+            Step("Window openings", WindowBuilder.Build);
             Step("Grave digger", GraveDiggerBuilder.Build);
             Step("Door death", DoorDeathBuilder.Build);
             Step("Journal station", JournalStationBuilder.Build);
