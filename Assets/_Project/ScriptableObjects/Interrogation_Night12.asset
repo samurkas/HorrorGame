@@ -13,43 +13,68 @@ MonoBehaviour:
   m_Name: Interrogation_Night12
   m_EditorClassIdentifier: Assembly-CSharp::InterrogationData
   _speakerKey: '#speaker.karakoncolos'
-  _mysteryAckKey: '#karakoncolos.mystery_ack'
-  _willAckKey: '#voice.N12_KARAKONCOLOS_WILL_ACK'
-  _willRequiredFlag: read_last_will
   _questions:
   - PromptKey: '#karakoncolos.q1'
     Voice: {fileID: 8300000, guid: 29a865ccdcb43334b851c88fed610738, type: 3}
     LocalizedVoice:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: f2ed2e336287c5a438ce6a326e2897fd, type: 3}
     Options:
     - TextKey: '#answer.q1.deniz'
       Outcome: 2
       RequiredFlag: 
       HideWhenLocked: 0
       FlagOnChoose: 
-      ReactionLineKey: 
+      ReactionLineKey: '#voice.N12_REACT_DENIZ'
+      ReactionVoice:
+        Clip: {fileID: 8300000, guid: f34121ff27283744ea3d713189a0abcd, type: 3}
+        Localized:
+          _overrides:
+          - LocaleCode: en
+            Clip: {fileID: 8300000, guid: d61ce46abf58499498d8697cebb217a1, type: 3}
+    - TextKey: '#answer.q1.husrev'
+      Outcome: 4
+      RequiredFlag: 
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: '#voice.N12_REACT_HUSREV'
+      ReactionVoice:
+        Clip: {fileID: 8300000, guid: 1cb4b1825b8c1dc43bdb10ee01f45e25, type: 3}
+        Localized:
+          _overrides:
+          - LocaleCode: en
+            Clip: {fileID: 8300000, guid: 29215cdfbe05d4a43a21f667c6de9e06, type: 3}
     - TextKey: '#answer.q1.yusuf'
       Outcome: 3
       RequiredFlag: 
       HideWhenLocked: 0
       FlagOnChoose: 
-      ReactionLineKey: 
-    - TextKey: '#answer.q1.husrev'
+      ReactionLineKey: '#voice.N12_REACT_YUSUF'
+      ReactionVoice:
+        Clip: {fileID: 8300000, guid: 2a0170c8e9a29224f89dce4225a931ea, type: 3}
+        Localized:
+          _overrides:
+          - LocaleCode: en
+            Clip: {fileID: 8300000, guid: d5735796a2803844996e8675b504317a, type: 3}
+    - TextKey: '#answer.q1.noname'
       Outcome: 1
-      RequiredFlag: clue_name
+      RequiredFlag: read_rule_five
       HideWhenLocked: 0
       FlagOnChoose: 
-      ReactionLineKey: 
-    - TextKey: '#answer.q1.husrev_will'
-      Outcome: 1
-      RequiredFlag: read_last_will
-      HideWhenLocked: 1
-      FlagOnChoose: answered_with_will
-      ReactionLineKey: '#voice.N12_REACT_KARAKONCOLOS_WILL'
+      ReactionLineKey: '#voice.N12_REACT_NONAME'
+      ReactionVoice:
+        Clip: {fileID: 8300000, guid: 34dc2a72bdbcdfb4a9ba29ebdd3f532e, type: 3}
+        Localized:
+          _overrides:
+          - LocaleCode: en
+            Clip: {fileID: 8300000, guid: d3042334f360c7a4a8414d685f9005bd, type: 3}
   - PromptKey: '#karakoncolos.q2'
     Voice: {fileID: 8300000, guid: 0624892691fa2b9488e3debc8b5f4588, type: 3}
     LocalizedVoice:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: b2a0a043a7cb33c438e39d2b258e24c7, type: 3}
     Options:
     - TextKey: '#answer.q2.istanbul'
       Outcome: 0
@@ -57,28 +82,36 @@ MonoBehaviour:
       HideWhenLocked: 0
       FlagOnChoose: 
       ReactionLineKey: 
-    - TextKey: '#answer.q2.snow'
-      Outcome: 1
-      RequiredFlag: clue_from
-      HideWhenLocked: 0
-      FlagOnChoose: 
-      ReactionLineKey: 
+      ReactionVoice:
+        Clip: {fileID: 0}
+        Localized:
+          _overrides: []
     - TextKey: '#answer.q2.house'
       Outcome: 0
       RequiredFlag: 
       HideWhenLocked: 0
       FlagOnChoose: 
       ReactionLineKey: 
-    - TextKey: '#answer.q2.mirror_tag'
+      ReactionVoice:
+        Clip: {fileID: 0}
+        Localized:
+          _overrides: []
+    - TextKey: '#answer.q2.fromsnow'
       Outcome: 1
-      RequiredFlag: read_yusuf_tag
-      HideWhenLocked: 1
-      FlagOnChoose: answered_with_yusuf_tag
-      ReactionLineKey: '#voice.N12_REACT_KARAKONCOLOS_TAG'
+      RequiredFlag: first_memory_seen
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: 
+      ReactionVoice:
+        Clip: {fileID: 0}
+        Localized:
+          _overrides: []
   - PromptKey: '#karakoncolos.q3'
     Voice: {fileID: 8300000, guid: c8bbec9247a03094eb6c928bb43de6c6, type: 3}
     LocalizedVoice:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 00ca693630b762d47b4b9ef4f0e074a2, type: 3}
     Options:
     - TextKey: '#answer.q3.stove'
       Outcome: 0
@@ -86,42 +119,44 @@ MonoBehaviour:
       HideWhenLocked: 0
       FlagOnChoose: 
       ReactionLineKey: 
-    - TextKey: '#answer.q3.home'
-      Outcome: 1
-      RequiredFlag: clue_to
-      HideWhenLocked: 0
-      FlagOnChoose: 
-      ReactionLineKey: 
+      ReactionVoice:
+        Clip: {fileID: 0}
+        Localized:
+          _overrides: []
     - TextKey: '#answer.q3.nowhere'
       Outcome: 0
       RequiredFlag: 
       HideWhenLocked: 0
       FlagOnChoose: 
       ReactionLineKey: 
-    - TextKey: '#answer.q3.stone_epitaph'
+      ReactionVoice:
+        Clip: {fileID: 0}
+        Localized:
+          _overrides: []
+    - TextKey: '#answer.q3.kara'
       Outcome: 1
-      RequiredFlag: read_last_will
-      HideWhenLocked: 1
-      FlagOnChoose: answered_with_epitaph
-      ReactionLineKey: '#voice.N12_REACT_KARAKONCOLOS_EPITAPH'
-  _good:
-    TitleKey: '#end.good.title'
-    BodyKey: '#end.good.body'
-  _goodTrue:
-    TitleKey: '#end.good_true.title'
-    BodyKey: '#end.good_true.body'
-  _goodWill:
-    TitleKey: '#end.good_will.title'
-    BodyKey: '#end.good_will.body'
-  _self:
-    TitleKey: '#end.deniz.title'
-    BodyKey: '#end.deniz.body'
+      RequiredFlag: read_rule_five
+      HideWhenLocked: 0
+      FlagOnChoose: 
+      ReactionLineKey: '#voice.N12_REACT_KARA'
+      ReactionVoice:
+        Clip: {fileID: 8300000, guid: f3033e9e7ef6e4046a37274c5dc03aab, type: 3}
+        Localized:
+          _overrides:
+          - LocaleCode: en
+            Clip: {fileID: 8300000, guid: 9fff614f577557847be63550fee63b51, type: 3}
+  _kara:
+    TitleKey: '#end.kara.title'
+    BodyKey: '#end.kara.body'
+  _stay:
+    TitleKey: '#end.stay.title'
+    BodyKey: '#end.stay.body'
   _brother:
-    TitleKey: '#end.yusuf.title'
-    BodyKey: '#end.yusuf.body'
-  _brotherTruth:
-    TitleKey: '#end.yusuf_truth.title'
-    BodyKey: '#end.yusuf_truth.body'
+    TitleKey: '#end.brother.title'
+    BodyKey: '#end.brother.body'
   _comb:
     TitleKey: '#end.comb.title'
     BodyKey: '#end.comb.body'
+  _yusuf:
+    TitleKey: '#end.yusuf.title'
+    BodyKey: '#end.yusuf.body'

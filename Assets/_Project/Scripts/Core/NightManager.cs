@@ -3,15 +3,20 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Unified Single-Chapter Story & Pacing Director.
-/// Runs the entire ZEMHERI experience as ONE continuous, uninterrupted night (23:00 -> 03:00)
-/// with 5 organically escalating Acts driven by the player's detective discoveries, locked rooms,
-/// puzzle deductions, and survival actions — no artificial timers, no dawn-wait skips, and no scene reloads.
+/// Unified Single-Chapter Story &amp; Pacing Director.
+/// Runs the entire ZEMHERI experience as ONE continuous, uninterrupted night (23:00 -> 03:00).
+/// Each of the five acts is one of Grandfather's rules, and the player enters the next act by breaking it:
+/// pantry (2), Grandfather's room (3), barn (4), the first memory (5). No scene reloads, no dawn wait.
 /// </summary>
 public class NightManager : MonoBehaviour
 {
     public const string NightIndexKey = SaveSystem.NightIndexKey;
     public static bool SingleChapterMode => true;
+
+    private const string FirstMemoryFlag = "first_memory_seen";
+    private const string StoveOutFlag = "beat_stove_out";
+    private const string FrozenEntersFlag = "beat_frozen_enters";
+    private const float MemoryStallLimit = 45f;
 
     [SerializeField] private List<NightData> _nights = new List<NightData>();
     [SerializeField] private HudMessages _hud;
@@ -23,15 +28,19 @@ public class NightManager : MonoBehaviour
     [SerializeField] private PhoneCallData _callMuhtar;
     [SerializeField] private PhoneCallData _callFakeMother;
     [SerializeField] private PhoneCallData _callUnknown;
+    [SerializeField] private PhoneCallData _callMotherLast;
     [SerializeField] private DoorVoiceData _doorMother;
     [SerializeField] private DoorVoiceData _doorGrandfather;
+    [SerializeField] private AudioClip _candlePuff;
 
     private NightData _night;
     private ScareDirector _director;
     private PhoneSystem _phone;
     private DoorVoiceSystem _doorVoice;
     private InterrogationSystem _interrogation;
-    private HouseMutationDirector _houseMutation;
+    private EncounterDirector _encounters;
+    private HuntDirector _hunt;
+    private Stove _stove;
     private PlayerInputReader _input;
     private Transform _player;
     private Door _frontDoor;
@@ -41,8 +50,12 @@ public class NightManager : MonoBehaviour
     private float _displayProgress;
     private float _targetProgress;
     private float _pollTimer;
+    private float _frozenHuntAt = -1f;
+    private float _memoryStall;
     private int _act = 1;
     private bool _running;
+    private bool _stoveOutPending;
+    private bool _grandfatherVoicePending;
     private bool _finaleTriggered;
     private bool _finaleDoorOpening;
     private bool _finaleDoorOpened;
@@ -60,7 +73,9 @@ public class NightManager : MonoBehaviour
         _phone = FindAnyObjectByType<PhoneSystem>();
         _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
         _interrogation = FindAnyObjectByType<InterrogationSystem>();
-        _houseMutation = FindAnyObjectByType<HouseMutationDirector>();
+        _encounters = FindAnyObjectByType<EncounterDirector>();
+        _hunt = FindAnyObjectByType<HuntDirector>();
+        _stove = FindAnyObjectByType<Stove>();
         _input = FindAnyObjectByType<PlayerInputReader>();
         FirstPersonController fpc = FindAnyObjectByType<FirstPersonController>();
         if (fpc != null) _player = fpc.transform;
@@ -167,30 +182,56 @@ public class NightManager : MonoBehaviour
             PlaytestLog.Write("act_advance", _act, _clock);
         }
 
-        bool busy = (_doorVoice != null && _doorVoice.EncounterActive)
-            || (_phone != null && _phone.Busy)
-            || (_interrogation != null && _interrogation.IsActive)
-            || HuntActive;
+        // The finale is evaluated on its own, so no story beat below can ever hold it back.
+        WatchFirstMemory();
+        EvaluateFinale();
+        EvaluateBeats();
+    }
 
-        // --- ACT 1 BEAT: After opening Pantry OR solving Mirror (1401), Mother's mimicked voice knocks on Door_Front ---
-        if (!busy && !GameFlags.Has("beat_door_mother")
-            && (GameFlags.Has("unlocked_Door_Pantry") || GameFlags.Has("mirror_cache_open")))
+    private bool StoryBusy => (_doorVoice != null && _doorVoice.EncounterActive)
+        || (_phone != null && _phone.Busy)
+        || (_interrogation != null && _interrogation.IsActive)
+        || Flashback1985Director.IsRunning
+        || HuntActive;
+
+    private bool PlayerIsFree => _input == null || _input.GameplayEnabled || HideSpot.IsPlayerHidden;
+
+    private void EvaluateBeats()
+    {
+        // --- ACT 1 -> 2: the pantry is open, so somebody blows the stove out (rule one) ---
+        if (!_stoveOutPending && !GameFlags.Has(StoveOutFlag) && GameFlags.Has("unlocked_Door_Pantry"))
+            StartCoroutine(BlowOutStoveRoutine());
+
+        bool busy = StoryBusy;
+        UpdateFrozenEntry(busy);
+        if (!busy) EvaluateStoryBeats();
+        EvaluateRitualRewards();
+    }
+
+    // One beat per poll at most for the big ones (each returns), so two voices never start on the same tick.
+    private void EvaluateStoryBeats()
+    {
+        // --- ACT 1 BEAT: Mother's mimicked voice knocks on Door_Front, after her phone call ---
+        bool motherCalled = _callMother != null
+            && (GameFlags.Has(_callMother.DoneFlag) || GameFlags.Has("missed_" + _callMother.Id));
+        bool stoveRelit = GameFlags.Has(StoveOutFlag) && !_stoveOutPending && _stove != null && _stove.IsLit;
+        if (!GameFlags.Has("beat_door_mother")
+            && ((motherCalled && GameFlags.Has("note_Note_Journal_01")) || GameFlags.Has("mirror_cache_open") || stoveRelit))
         {
             GameFlags.Set("beat_door_mother");
-            StartCoroutine(FireDoorVoiceAfterDelay(_doorMother, 4f));
+            StartCoroutine(FireDoorVoiceAfterDelay(_doorMother, Random.Range(8f, 20f)));
             return;
         }
 
-        // --- ACT 1/2 BEAT: Baby cry from behind Pantry/Walls after reading Notebook 1 or entering Pantry ---
-        if (!busy && !GameFlags.Has("beat_baby_cry_1")
-            && GameFlags.Has("unlocked_Door_Pantry") && _clock > 35f)
+        // --- ACT 2 BEAT: Baby cry from behind Pantry/Walls once the stove has been dealt with ---
+        if (!GameFlags.Has("beat_baby_cry_1") && GameFlags.Has(StoveOutFlag) && !_stoveOutPending && _clock > 35f)
         {
             GameFlags.Set("beat_baby_cry_1");
             if (_director != null) _director.FireById("N01_BABY");
         }
 
         // --- ACT 2 BEAT: Muhtar warning call after solving Pantry Strongbox (0740) or reading Wall Marks ---
-        if (!busy && !GameFlags.Has("beat_call_muhtar") && !GameFlags.Has("call_muhtar_3")
+        if (_callMuhtar != null && !GameFlags.Has("beat_call_muhtar") && !GameFlags.Has("call_muhtar_3")
             && (GameFlags.Has("pantry_box_open") || GameFlags.Has("note_Note_WallMarks"))
             && GameFlags.Has("beat_door_mother"))
         {
@@ -199,7 +240,7 @@ public class NightManager : MonoBehaviour
         }
 
         // --- ACT 3 BEAT: Power surge + Kitchen light dies when unlocking Grandfather's Room ---
-        if (!busy && !GameFlags.Has("beat_power_cut") && GameFlags.Has("unlocked_Door_Grandfather"))
+        if (!GameFlags.Has("beat_power_cut") && GameFlags.Has("unlocked_Door_Grandfather"))
         {
             GameFlags.Set("beat_power_cut");
             if (_director != null) _director.FireById("N07_POWER");
@@ -207,24 +248,31 @@ public class NightManager : MonoBehaviour
         }
 
         // --- ACT 3 BEAT: Fake Mother phone call (when lines are dead!) after opening Chest (1985) or Clock (0300) ---
-        if (!busy && !GameFlags.Has("beat_call_fake") && !GameFlags.Has("call_fake_7")
+        if (_callFakeMother != null && !GameFlags.Has("beat_call_fake") && !GameFlags.Has("call_fake_7")
             && (GameFlags.Has("chest_open") || GameFlags.Has("clock_solved")))
         {
             StartCoroutine(DelayedCall("beat_call_fake", _callFakeMother, 5f));
             return;
         }
 
-        // --- ACT 3 BEAT: Grandfather's voice at Door_Front after Fake Call or cooking Kuymak ---
-        if (!busy && !GameFlags.Has("beat_door_grandfather")
-            && (GameFlags.Has("call_fake_7") || GameFlags.Has("kuymak_left") || (GameFlags.Has("chest_open") && GameFlags.Has("clock_solved"))))
+        // --- ACT 3 BEAT: the sheet is off the mirror, and Grandfather's voice is at Door_Front ---
+        if (!GameFlags.Has("beat_door_grandfather") && GameFlags.Has("mirror_uncovered"))
         {
             GameFlags.Set("beat_door_grandfather");
-            StartCoroutine(FireDoorVoiceAfterDelay(_doorGrandfather, 6f));
+            StartCoroutine(GrandfatherVoiceRoutine());
+            return;
+        }
+
+        // --- ACT 4 BEAT: the real Mother's last call, once the barn is open ---
+        if (_callMotherLast != null && !GameFlags.Has("beat_call_mother_last") && !GameFlags.Has("call_mother_11")
+            && GameFlags.Has("unlocked_Door_Barn") && !GameFlags.Has(FirstMemoryFlag))
+        {
+            StartCoroutine(DelayedCall("beat_call_mother_last", _callMotherLast, 5f));
             return;
         }
 
         // --- ACT 4 BEAT: Barn door slams & eerie breathing/comb call once Cellar is pried open ---
-        if (!busy && !GameFlags.Has("beat_cellar_scare") && GameFlags.Has("cellar_opened"))
+        if (!GameFlags.Has("beat_cellar_scare") && GameFlags.Has("cellar_opened"))
         {
             GameFlags.Set("beat_cellar_scare");
             if (_director != null) _director.FireById("N11_TRAPDOOR");
@@ -233,7 +281,7 @@ public class NightManager : MonoBehaviour
         }
 
         // --- ACT 4 BEAT: Window apparition + Behind scare as truth pieces come together ---
-        if (!busy && !GameFlags.Has("beat_apparition_window")
+        if (!GameFlags.Has("beat_apparition_window")
             && GameFlags.Has("cellar_opened") && (GameFlags.Has("clue_from") || GameFlags.Has("clue_to")))
         {
             GameFlags.Set("beat_apparition_window");
@@ -242,15 +290,18 @@ public class NightManager : MonoBehaviour
 
         // Figure_Behind is shared with the behind-you director: firing while it is in use (or while the
         // player hides) would make AppearBehind bail out silently and the one-shot beat would be lost.
-        if (!busy && !GameFlags.Has("beat_behind_scare")
+        if (!GameFlags.Has("beat_behind_scare")
             && GameFlags.Has("cellar_box_open")
             && (_director == null || !_director.FigureBusy))
         {
             GameFlags.Set("beat_behind_scare");
             if (_director != null) _director.FireById("N07_BEHIND");
         }
+    }
 
-        // --- PROTECTIVE RITUAL REWARDS: Make Combs & Kuymak genuinely impact the house & finale! ---
+    // --- PROTECTIVE RITUAL REWARDS: Make Combs & Kuymak genuinely impact the house ---
+    private void EvaluateRitualRewards()
+    {
         if (!GameFlags.Has("house_warded_combs") && GameFlags.Has("combs_locked"))
         {
             GameFlags.Set("house_warded_combs");
@@ -263,12 +314,85 @@ public class NightManager : MonoBehaviour
             if (cold != null) cold.Comfort(0.35f);
             if (_hud != null) _hud.ShowSystemMessage("#sys.kuymak_ward", 5.0f, true);
         }
+    }
 
-        // --- ACT 5 CLIMAX: Once the player has uncovered the Cellar truth (and broken the 7th seal in the stove if holding the relic),
-        // open the Front Door and summon Karakoncolos when the player returns to the Living Room! ---
-        bool truthUncovered = HasFinalTruth();
-        bool holdingUnburnedRelic = GameFlags.Has("picked_Pickup_SeventhComb") && !GameFlags.Has("seventh_seal_broken");
-        if (truthUncovered && !holdingUnburnedRelic && !_finaleDoorOpening && !_finaleDoorOpened && !Flashback1985Director.IsRunning)
+    // A draught takes the fire: a short wait after the pantry opens, never over a story scene or a modal.
+    private IEnumerator BlowOutStoveRoutine()
+    {
+        _stoveOutPending = true;
+        yield return new WaitForSeconds(Random.Range(2f, 4f));
+        while (NightEvents.IsRunning && (StoryBusy || !PlayerIsFree))
+            yield return new WaitForSeconds(0.5f);
+
+        if (NightEvents.IsRunning)
+        {
+            GameFlags.Set(StoveOutFlag);
+            if (_stove != null)
+            {
+                AudioRouting.PlayOneShotAt(_candlePuff, _stove.transform.position, AudioRouting.Bus.Sfx, 1f);
+                float burn = _stove.BurnMultiplier;
+                _stove.DrainFuel(1f);             // DrainFuel stops at a last faint ember...
+                _stove.BurnMultiplier = 400f;     // ...which the same draught takes within a moment
+                float until = Time.time + 1f;
+                while (_stove.Fuel > 0f && Time.time < until) yield return null;
+                _stove.BurnMultiplier = burn;
+            }
+            if (_encounters != null) _encounters.Force("StoveSitter");
+        }
+        _stoveOutPending = false;
+    }
+
+    private IEnumerator GrandfatherVoiceRoutine()
+    {
+        _grandfatherVoicePending = true;
+        yield return FireDoorVoiceAfterDelay(_doorGrandfather, 9f);
+        while (NightEvents.IsRunning && _doorVoice != null && _doorVoice.EncounterActive)
+            yield return new WaitForSeconds(0.5f);
+        _grandfatherVoicePending = false;
+    }
+
+    // Once the voice at the door has gone, the real Hüsrev comes in. Also picks up after a reload.
+    private void UpdateFrozenEntry(bool busy)
+    {
+        if (_grandfatherVoicePending || GameFlags.Has(FrozenEntersFlag) || !GameFlags.Has("beat_door_grandfather")) return;
+        if (GameFlags.Has(FirstMemoryFlag)) return;
+        if (_frozenHuntAt < 0f)
+        {
+            _frozenHuntAt = _clock + Random.Range(20f, 40f);
+            return;
+        }
+        if (_clock < _frozenHuntAt || busy || _hunt == null || !PlayerIsFree || !PlayerOnMainFloor()) return;
+        GameFlags.Set(FrozenEntersFlag);
+        _hunt.StartHunt(EncounterActorId.Frozen, HouseRoom.Corridor);
+    }
+
+    // The memory is played by Flashback1985Director. If it was cut short (quit, reload) the night must still end.
+    private void WatchFirstMemory()
+    {
+        if (!GameFlags.Has("picked_Pickup_Mitten") || GameFlags.Has(FirstMemoryFlag)
+            || Flashback1985Director.IsRunning || (_input != null && !_input.GameplayEnabled)
+            || (_doorVoice != null && _doorVoice.EncounterActive)
+            || (_phone != null && _phone.State == PhoneState.Talking))
+        {
+            _memoryStall = 0f;
+            return;
+        }
+        _memoryStall += 0.45f;
+        if (_memoryStall >= MemoryStallLimit) GameFlags.Set(FirstMemoryFlag);
+    }
+
+    private bool PlayerOnMainFloor()
+    {
+        if (_player == null) return false;
+        HouseRoom room = HouseMap.RoomAt(_player.position);
+        return room != HouseRoom.None && room != HouseRoom.Yard && room != HouseRoom.Cellar && room != HouseRoom.Attic;
+    }
+
+    private void EvaluateFinale()
+    {
+        // --- ACT 5 CLIMAX: after the first memory, back on the main floor, the front door opens by itself ---
+        if (!_finaleDoorOpening && !_finaleDoorOpened && GameFlags.Has(FirstMemoryFlag)
+            && !Flashback1985Director.IsRunning && PlayerOnMainFloor())
         {
             // Never let an unanswered ringing landline stall the Act 5 front-door climax.
             if (_phone != null && _phone.State == PhoneState.Ringing) _phone.CancelRinging();
@@ -289,21 +413,12 @@ public class NightManager : MonoBehaviour
             && !Flashback1985Director.IsRunning && (_input == null || _input.GameplayEnabled))
         {
             float distToFront = Vector3.Distance(_player.position, _frontDoor.transform.position);
-            if (distToFront < 4.5f && _player.position.y > -0.5f)
+            if (distToFront < 4.5f && _player.position.y > -0.5f && HouseMap.RoomAt(_player.position) == HouseRoom.Living)
             {
                 _finaleTriggered = true;
                 if (_interrogation != null) _interrogation.Begin();
             }
         }
-    }
-
-    private bool HasFinalTruth()
-    {
-        if (GameFlags.Has("seventh_seal_broken")) return true;
-        bool hasName = GameFlags.Has("clue_name") || GameFlags.Has("read_last_will") || GameFlags.Has("note_Note_LastWill") || GameFlags.Has("tapes_played");
-        bool hasFrom = GameFlags.Has("clue_from") || GameFlags.Has("photo_complete");
-        bool hasTo = GameFlags.Has("clue_to");
-        return hasName && hasFrom && hasTo;
     }
 
     // The Steam achievement ids keep the five-night names (Docs/Design/Steam_Sayfasi.md). In single-chapter
@@ -319,10 +434,10 @@ public class NightManager : MonoBehaviour
 
     private int ComputeActFromFlags()
     {
-        if (HasFinalTruth()) return 5;
-        if (GameFlags.Has("cellar_opened") || GameFlags.Has("unlocked_Door_Barn")) return 4;
-        if (GameFlags.Has("unlocked_Door_Grandfather") || GameFlags.Has("chest_open") || GameFlags.Has("clock_solved")) return 3;
-        if (GameFlags.Has("unlocked_Door_Pantry") || GameFlags.Has("pantry_box_open")) return 2;
+        if (GameFlags.Has(FirstMemoryFlag)) return 5;
+        if (GameFlags.Has("unlocked_Door_Barn")) return 4;
+        if (GameFlags.Has("unlocked_Door_Grandfather")) return 3;
+        if (GameFlags.Has("unlocked_Door_Pantry")) return 2;
         return 1;
     }
 
@@ -343,15 +458,26 @@ public class NightManager : MonoBehaviour
     {
         string key;
         if (_finaleDoorOpened) key = "#lead.finale";
-        else if (GameFlags.Has("picked_Pickup_SeventhComb") && !GameFlags.Has("seventh_seal_broken")) key = "#lead.burn_relic";
-        else if (HasFinalTruth()) key = "#lead.return_front";
-        else if (GameFlags.Has("cellar_opened")) key = "#lead.cellar_truth";
+        else if (GameFlags.Has(FirstMemoryFlag)) key = "#lead.return_front";
         else if (GameFlags.Has("unlocked_Door_Barn"))
-            key = GameFlags.Has("clock_solved") ? "#lead.pry_cellar" : "#lead.solve_clock";
+        {
+            if (!GameFlags.Has("cellar_opened"))
+                key = GameFlags.Has("clock_solved") ? "#lead.pry_cellar" : "#lead.solve_clock";
+            else if (!GameFlags.Has("talked_to_child") && GameFlags.Has("child_asked"))
+                key = "#lead.answer_child";
+            else key = "#lead.cellar_truth";
+        }
         else if (GameFlags.Has("unlocked_Door_Grandfather"))
-            key = !GameFlags.Has("chest_open") ? "#lead.grandfather_chest" : "#lead.solve_clock";
+        {
+            if (!GameFlags.Has("mirror_uncovered"))
+                key = GameFlags.Has("chest_open") ? "#lead.uncover_mirror" : "#lead.grandfather_chest";
+            else key = GameFlags.Has("clock_solved") ? "#lead.pry_cellar" : "#lead.solve_clock";
+        }
         else if (GameFlags.Has("unlocked_Door_Pantry"))
-            key = !GameFlags.Has("pantry_box_open") ? "#lead.pantry_mystery" : "#lead.enter_grandfather";
+        {
+            if (GameFlags.Has("picked_Pickup_GrandfatherKey")) key = "#lead.enter_grandfather";
+            else key = GameFlags.Has("read_well_key") ? "#lead.fetch_well_key" : "#lead.pantry_mystery";
+        }
         else if (!GameFlags.Has("note_Note_Journal_01"))
             key = "#lead.read_journal";
         else
@@ -385,6 +511,7 @@ public class NightManager : MonoBehaviour
         if (voice == null) yield break;
         yield return new WaitForSeconds(delay);
         while (NightEvents.IsRunning && ((_phone != null && _phone.Busy)
+            || (_doorVoice != null && _doorVoice.EncounterActive)
             || (_interrogation != null && _interrogation.IsActive)
             || Flashback1985Director.IsRunning
             || HuntActive))
@@ -393,7 +520,7 @@ public class NightManager : MonoBehaviour
     }
 
     /// <summary>The indoor hunt needs the player's full attention: calls and door voices wait for it to end.</summary>
-    private bool HuntActive => _houseMutation != null && _houseMutation.IsHunting;
+    private static bool HuntActive => HuntDirector.IsHunting;
 
     /// <summary>
     /// A death retry reloads the scene and restores the flags saved at the start of the act, but one-shot

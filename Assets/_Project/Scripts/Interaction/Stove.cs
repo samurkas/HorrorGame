@@ -7,13 +7,11 @@ using UnityEngine;
 /// </summary>
 public class Stove : MonoBehaviour, IInteractable
 {
-    [Header("Fuel & Grand Ritual")]
+    [Header("Fuel")]
     [SerializeField, Range(0f, 1f)] private float _fuel = 0.82f;
     [SerializeField] private float _burnSecondsFromFull = 1400f;
     [SerializeField] private float _fuelPerWood = 0.38f;
     [SerializeField] private ItemData _woodItem;
-    [SerializeField] private ItemData _seventhCombItem;
-    [SerializeField] private AudioClip _ritualBurstClip;
 
     [Header("Light")]
     [SerializeField] private Light _light;
@@ -113,11 +111,6 @@ public class Stove : MonoBehaviour, IInteractable
 
     public string GetPrompt()
     {
-        if (_seventhCombItem != null && _inventory != null && _inventory.Has(_seventhCombItem) && !GameFlags.Has("seventh_seal_broken"))
-        {
-            if (IsLit) return "#ui.burn_seventh_comb";
-            return _inventory.Has(_woodItem) ? _addWoodPrompt : _needWoodPrompt;
-        }
         if (_fuel > 0.94f) return _fullPrompt;
         if (_inventory != null && !_inventory.Has(_woodItem)) return _needWoodPrompt;
         return _addWoodPrompt;
@@ -126,27 +119,6 @@ public class Stove : MonoBehaviour, IInteractable
     public void Interact(PlayerInteractor interactor)
     {
         Inventory inv = interactor != null ? interactor.Inventory : _inventory;
-        // Grand Final Mystery climax: burn Yusuf's 7th iron comb & red-wool seal inside the lit hearth!
-        if (_seventhCombItem != null && inv != null && inv.Has(_seventhCombItem) && !GameFlags.Has("seventh_seal_broken"))
-        {
-            if (IsLit && inv.Remove(_seventhCombItem))
-            {
-                GameFlags.Set("seventh_seal_broken");
-                GameFlags.Set("clue_name");
-                _fuel = 1f;
-                FuelChanged?.Invoke(_fuel);
-                _flare = 2.4f;
-                AudioClip burst = _ritualBurstClip != null ? _ritualBurstClip : ProceduralAudio.HorrorSting();
-                if (_crackle != null && burst != null) _crackle.PlayOneShot(burst, 1.0f);
-                HudMessages hud = FindAnyObjectByType<HudMessages>();
-                if (hud != null) hud.ShowSystemMessage("#sys.seventh_seal_burned", 5.5f, true);
-                TensionDirector td = FindAnyObjectByType<TensionDirector>();
-                if (td != null) td.AddFright(0.75f);
-                PlaytestLog.Write("seventh_seal_broken", NightEvents.CurrentAct, NightEvents.NightSeconds);
-                return;
-            }
-        }
-
         if (_fuel <= 0.94f && inv != null && inv.Remove(_woodItem))
         {
             _fuel = Mathf.Min(1f, _fuel + _fuelPerWood);

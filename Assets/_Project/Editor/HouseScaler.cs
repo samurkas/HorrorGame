@@ -17,17 +17,25 @@ public static class HouseScaler
         {
             case "Player": case "Main Camera": case "HUD": case "Global Volume":
             case "EventSystem": case "SnowFX": case RootName:
+            case "EncounterActors": case "HuntDirector": case "EncounterDirector": case "FinaleSet":
                 return true;
             default:
                 return false;
         }
     }
 
+    // Objects that stood beside HouseRoot when it was unwrapped (television, grave digger, roof...). They were placed in
+    // final world metres, so wrapping them again would scale them a second time.
+    private static readonly System.Collections.Generic.HashSet<GameObject> WorldSpace = new System.Collections.Generic.HashSet<GameObject>();
+
     /// <summary>Back to the original layout: children return to the scene root with their original coordinates.</summary>
     public static void Unflatten()
     {
         GameObject root = GameObject.Find(RootName);
         if (root == null) return;
+        WorldSpace.Clear();
+        foreach (GameObject g in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+            if (g != root) WorldSpace.Add(g);
         root.transform.localScale = Vector3.one;
         foreach (Light l in root.GetComponentsInChildren<Light>(true)) l.range /= Factor;
         while (root.transform.childCount > 0) root.transform.GetChild(0).SetParent(null, false);
@@ -42,10 +50,11 @@ public static class HouseScaler
         root.transform.localScale = Vector3.one * Factor;
         foreach (GameObject g in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
         {
-            if (IsKept(g.name)) continue;
+            if (IsKept(g.name) || WorldSpace.Contains(g)) continue;
             g.transform.SetParent(root.transform, false);
         }
         foreach (Light l in root.GetComponentsInChildren<Light>(true)) l.range *= Factor;
+        WorldSpace.Clear();
 
         if (!movePlayer) return;
         GameObject player = GameObject.Find("Player");

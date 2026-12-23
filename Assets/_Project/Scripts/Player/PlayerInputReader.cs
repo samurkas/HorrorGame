@@ -32,6 +32,7 @@ public class PlayerInputReader : MonoBehaviour
     private InputAction _flashlight;
     private InputAction _cancel;
     private InputAction _answer;
+    private InputAction _mirror;
 
     // Programmatic UI action map (keeps UI navigation inside Input System without editing .inputactions).
     private InputActionMap _uiMap;
@@ -64,6 +65,7 @@ public class PlayerInputReader : MonoBehaviour
     private int _touchLookLatchedFrame = -1;
     private bool _touchSprint;
     private bool _touchCrouch;
+    private bool _touchMirror;
 
     // "Toggle instead of hold" accessibility options (cached from GameSettings).
     private bool _toggleSprint;
@@ -126,6 +128,7 @@ public class PlayerInputReader : MonoBehaviour
         // Prevent stuck virtual touch stick when a modal or cutscene opens mid-drag.
         _touchMove = Vector2.zero;
         _touchSprint = false;
+        _touchMirror = false;
         UpdateCursorForLockState();
     }
 
@@ -151,7 +154,8 @@ public class PlayerInputReader : MonoBehaviour
             || owner == "intro_cinematic"
             || owner == "attic_ladder"
             || owner == "hide_spot"
-            || owner == "flashback_leadin";
+            || owner == "flashback_leadin"
+            || owner == "hunt_thrown";
     }
 
     private void UpdateCursorForLockState()
@@ -221,6 +225,9 @@ public class PlayerInputReader : MonoBehaviour
             return _crouchToggled || _touchCrouch;
         }
     }
+
+    /// <summary>The hand mirror button is held (right mouse, left trigger or the touch button).</summary>
+    public bool MirrorHeld => GameplayEnabled && ((_mirror != null && _mirror.IsPressed()) || _touchMirror);
 
     /// <summary>Flips <paramref name="state"/> once per frame when <paramref name="action"/> was pressed this frame.</summary>
     private static void ApplyToggle(InputAction action, ref bool state, ref int frame)
@@ -295,6 +302,12 @@ public class PlayerInputReader : MonoBehaviour
     {
         SetActiveDevice(InputDeviceKind.Touch);
         _touchCrouch = crouch;
+    }
+
+    public void SetTouchMirror(bool held)
+    {
+        SetActiveDevice(InputDeviceKind.Touch);
+        _touchMirror = held;
     }
 
     public void TriggerTouchInteract()
@@ -385,6 +398,7 @@ public class PlayerInputReader : MonoBehaviour
         _flashlight = map.FindAction("Flashlight", true);
         _cancel = map.FindAction("Cancel", true);
         _answer = map.FindAction("Answer", true);
+        _mirror = map.FindAction("Mirror", true);
 
         BuildUiActionMap();
     }
@@ -453,6 +467,7 @@ public class PlayerInputReader : MonoBehaviour
         _flashlight.performed += OnFlashlight;
         _cancel.performed += OnCancel;
         _answer.performed += OnAnswer;
+        _mirror.performed += OnAnalogInput;   // polled through MirrorHeld; this only tracks the device
 
         _uiJournal.performed += OnJournal;
         _uiInventory.performed += OnInventory;
@@ -484,6 +499,7 @@ public class PlayerInputReader : MonoBehaviour
         _flashlight.performed -= OnFlashlight;
         _cancel.performed -= OnCancel;
         _answer.performed -= OnAnswer;
+        _mirror.performed -= OnAnalogInput;
 
         _uiJournal.performed -= OnJournal;
         _uiInventory.performed -= OnInventory;

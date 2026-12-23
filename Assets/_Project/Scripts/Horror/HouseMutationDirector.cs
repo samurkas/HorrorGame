@@ -1,56 +1,35 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Dynamic "Living House" horror controller + Graduated Act 3-5 Lethal Indoor Hunt!
-/// 1) Mutates the house behind the player's back as Acts advance: wet snow footprints creeping inside from
-///    the front door, eerie charcoal/blood wall scratch writings ("ADINI SÖYLE", "YUSUF ÜŞÜYOR"), and
-///    random front-door latch rattling.
-/// 2) Implements the user-approved Graduated Difficulty curve:
-///    - Acts 1-2: Psychological horror, behind-you passes, blood-coughing (NO unfair early deaths).
-///    - Acts 3-5 (after power cut / cellar opening): Real lethal indoor hunts where Karakoncolos stalks the
-///      corridor — players must duck into a HideSpot (Wardrobe) and hold breath (Space) until it passes!
+/// The "living house": changes the house behind the player's back as the acts advance (wet snow footprints
+/// creeping in from the front door, scratch marks on the corridor walls) and tries the front door latch now and
+/// then. It writes nothing on screen. The indoor hunt itself lives in <see cref="HuntDirector"/>.
 /// </summary>
 public class HouseMutationDirector : MonoBehaviour
 {
-    [Header("Audio")]
-    [SerializeField] private AudioClip _huntStepClip;
-    [SerializeField] private AudioClip _huntBreathClip;
-    [SerializeField] private AudioClip _huntStingClip;
-    [SerializeField] private AudioClip _atticDragClip;
-
     private Transform _player;
     private Camera _cam;
     private PlayerInputReader _input;
-    private ColdSystem _cold;
     private TensionDirector _tension;
-    private AmbientAudio _ambient;
-    private HudMessages _hud;
-    private Flashlight _flashlight;
     private DoorVoiceSystem _doorVoice;
     private PhoneSystem _phone;
     private InterrogationSystem _interrogation;
-    private EndingController _ending;
     private BehindYouDirector _behind;
     private Door _frontDoor;
-    private Door _bedroomDoor;
-    private Transform _figureHunter;
 
     private readonly List<GameObject> _act2Mutations = new List<GameObject>();
     private readonly List<GameObject> _act3Mutations = new List<GameObject>();
     private readonly List<GameObject> _act4Mutations = new List<GameObject>();
     private readonly List<Object> _runtimeAssets = new List<Object>();
-    private readonly RaycastHit[] _losHits = new RaycastHit[24];
     private bool _act2Applied;
     private bool _act3Applied;
     private bool _act4Applied;
 
-    private float _nextHuntAt;
     private float _nextRattleAt;
-    private bool _hunting;
 
-    public bool IsHunting => _hunting;
+    /// <summary>Kept for the systems that wait while the house is being hunted.</summary>
+    public bool IsHunting => HuntDirector.IsHunting;
 
     private void Start()
     {
@@ -58,39 +37,21 @@ public class HouseMutationDirector : MonoBehaviour
         FirstPersonController fpc = FindAnyObjectByType<FirstPersonController>();
         if (fpc != null) _player = fpc.transform;
         _input = FindAnyObjectByType<PlayerInputReader>();
-        _cold = FindAnyObjectByType<ColdSystem>();
         _tension = FindAnyObjectByType<TensionDirector>();
-        _ambient = FindAnyObjectByType<AmbientAudio>();
-        _hud = FindAnyObjectByType<HudMessages>();
-        _flashlight = FindAnyObjectByType<Flashlight>();
         _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
         _phone = FindAnyObjectByType<PhoneSystem>();
         _interrogation = FindAnyObjectByType<InterrogationSystem>();
-        _ending = FindAnyObjectByType<EndingController>();
         _behind = FindAnyObjectByType<BehindYouDirector>();
 
         foreach (Door d in FindObjectsByType<Door>(FindObjectsInactive.Include))
-        {
             if (d.name == "Door_Front") _frontDoor = d;
-            else if (d.name == "Door_Bedroom") _bedroomDoor = d;
-        }
-
-        foreach (Transform t in Resources.FindObjectsOfTypeAll<Transform>())
-            if (t != null && t.name == "Figure_Behind" && t.gameObject.scene.IsValid()) { _figureHunter = t; break; }
 
         BuildRuntimeMutationProps();
-        _nextHuntAt = Time.time + 95f;
-        _nextRattleAt = Time.time + 58f;
-    }
-
-    private void OnDisable()
-    {
-        if (_hunting) EndHuntClean();
+        _nextRattleAt = Time.time + Random.Range(45f, 100f);
     }
 
     private void OnDestroy()
     {
-        if (_hunting) EndHuntClean();
         for (int i = 0; i < _runtimeAssets.Count; i++)
             if (_runtimeAssets[i] != null) Destroy(_runtimeAssets[i]);
         _runtimeAssets.Clear();
@@ -120,23 +81,14 @@ public class HouseMutationDirector : MonoBehaviour
         }
 
         // Occasional eerie rattle of the locked front door handle
-        if (!_hunting && Time.time >= _nextRattleAt && CanInterrupt())
+        if (!IsHunting && Time.time >= _nextRattleAt && CanInterrupt())
         {
-            _nextRattleAt = Time.time + Random.Range(68f, 125f);
+            _nextRattleAt = Time.time + Random.Range(55f, 160f);
             if (_frontDoor != null && !_frontDoor.IsOpen && act >= 2)
             {
-                _frontDoor.Rattle(1.35f);
+                _frontDoor.Rattle(Random.Range(0.6f, 1.5f));
                 if (_tension != null) _tension.AddFright(0.28f);
-                if (_hud != null && act == 2) _hud.ShowSystemMessage("#sys.door_rattle", 3.8f, true);
             }
-        }
-
-        // Graduated Difficulty: Real lethal indoor hunts begin in Acts 3-5 (never in Acts 1-2!)
-        if (act >= 3 && act <= 4 && !_hunting && Time.time >= _nextHuntAt && CanStartHunt())
-        {
-            float combSlow = GameFlags.Has("house_warded_combs") ? 1.30f : 1.0f;
-            _nextHuntAt = Time.time + Random.Range(82f, 125f) * combSlow;
-            StartCoroutine(IndoorHuntRoutine());
         }
     }
 
@@ -156,155 +108,7 @@ public class HouseMutationDirector : MonoBehaviour
         if (_phone != null && _phone.Busy) return false;
         if (_interrogation != null && _interrogation.IsActive) return false;
         if (_behind != null && _behind.EncounterActive) return false;
-        return true;
-    }
-
-    private bool CanStartHunt()
-    {
-        if (!CanInterrupt()) return false;
-        if (_figureHunter == null) return false;
-        if (_cold != null && _cold.IsOutdoors) return false;
-        if (_player.position.y < -0.8f || _player.position.y > 2.2f) return false;  // Don't trap player in cellar or unreachable attic
-        if (Flashback1985Director.IsRunning) return false;
-        return true;
-    }
-
-    private bool HasLineOfSight(Vector3 from, Vector3 to)
-    {
-        Vector3 delta = to - from;
-        float dist = delta.magnitude;
-        if (dist <= 0.1f) return true;
-        int count = Physics.RaycastNonAlloc(from, delta / dist, _losHits, dist, ~0, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < count; i++)
-        {
-            Collider col = _losHits[i].collider;
-            if (col == null) continue;
-            // Ignore player's own CharacterController and hunter's own colliders!
-            if (_player != null && (col.transform == _player || col.transform.IsChildOf(_player))) continue;
-            if (_figureHunter != null && (col.transform == _figureHunter || col.transform.IsChildOf(_figureHunter))) continue;
-            // If the player just gasped inside a wardrobe, allow hearing/locating through wardrobe slats
-            if (HideSpot.JustGaspedLoudly && HideSpot.ActiveSpot != null && col.transform.IsChildOf(HideSpot.ActiveSpot.transform)) continue;
-            return false;
-        }
-        return true;
-    }
-
-    private IEnumerator IndoorHuntRoutine()
-    {
-        _hunting = true;
-        if (_ambient != null) _ambient.DuckForScare(6f);
-        if (_tension != null) _tension.AddFright(0.65f);
-        if (_flashlight != null) _flashlight.SetFlickerSource("house_hunt", 0.65f);
-
-        // 5.5s fair atmospheric warning so player has time to run to the Bedroom Wardrobe & hold breath!
-        if (_atticDragClip != null)
-            AudioRouting.PlayOneShotAt(_atticDragClip, _player.position + Vector3.up * 2.2f, AudioRouting.Bus.Sfx, 0.85f);
-        if (_frontDoor != null) _frontDoor.Rattle(1.6f);
-        if (_hud != null) _hud.ShowSystemMessage("#sys.hunt_warning", 5.2f, true);
-
-        yield return new WaitForSeconds(5.2f);
-        if (!NightEvents.IsRunning || (_input != null && !_input.GameplayEnabled && !HideSpot.IsPlayerHidden))
-        {
-            EndHuntClean();
-            yield break;
-        }
-
-        // Karakoncolos prowls along the main corridor (scaled world space: X 10.5 -> 2.0 at Z=7.5)
-        Vector3[] patrol =
-        {
-            new Vector3(11.5f, 0f, 7.5f),
-            new Vector3(7.5f, 0f, 7.5f),
-            new Vector3(3.2f, 0f, 7.5f),
-            new Vector3(3.8f, 0f, 10.4f),  // peeks into Bedroom right past the Wardrobe!
-            new Vector3(3.2f, 0f, 7.5f),
-            new Vector3(8.5f, 0f, 7.5f),
-        };
-
-        _figureHunter.position = patrol[0];
-        _figureHunter.gameObject.SetActive(true);
-        float stepTimer = 0f;
-        float nextBreathAt = 0f;
-        float speed = 2.05f;
-        bool caught = false;
-
-        for (int wp = 1; wp < patrol.Length && NightEvents.IsRunning && !caught; wp++)
-        {
-            // Creak the Bedroom door open if closed as Karakoncolos enters to inspect the Wardrobe!
-            if (wp == 3 && _bedroomDoor != null && !_bedroomDoor.IsOpen && !_bedroomDoor.IsLocked)
-                _bedroomDoor.SetOpen(true);
-
-            Vector3 target = patrol[wp];
-            float wpTimer = 0f;
-            while (Vector3.Distance(_figureHunter.position, target) > 0.22f && NightEvents.IsRunning && wpTimer < 16f)
-            {
-                if (_input != null && !_input.GameplayEnabled && !HideSpot.IsPlayerHidden) { yield return null; continue; }
-                wpTimer += Time.deltaTime;
-
-                bool playerReachableFloor = _player.position.y > -0.8f && _player.position.y < 2.2f;
-                bool gasped = HideSpot.IsPlayerHidden && HideSpot.JustGaspedLoudly;
-                bool exposed = (!HideSpot.IsPlayerHidden || gasped) && playerReachableFloor;
-                float distToPlayer = Vector3.Distance(_figureHunter.position, _player.position);
-                bool hasLos = exposed && distToPlayer < 9.5f
-                    && (gasped || HasLineOfSight(_figureHunter.position + Vector3.up * 1.4f, _player.position + Vector3.up * 1.3f));
-
-                Vector3 moveTarget = hasLos ? new Vector3(_player.position.x, 0f, _player.position.z) : target;
-                Vector3 dir = moveTarget - _figureHunter.position; dir.y = 0f;
-                if (dir.sqrMagnitude > 0.01f)
-                {
-                    _figureHunter.position += dir.normalized * (hasLos ? speed * 1.45f : speed) * Time.deltaTime;
-                    _figureHunter.rotation = Quaternion.Slerp(_figureHunter.rotation, Quaternion.LookRotation(dir.normalized, Vector3.up), 6f * Time.deltaTime);
-                }
-
-                // Heavy prowling wood footsteps + eerie breath near hiding spot
-                stepTimer -= Time.deltaTime;
-                if (stepTimer <= 0f)
-                {
-                    stepTimer = hasLos ? 0.42f : 0.68f;
-                    AudioClip sc = _huntStepClip != null ? _huntStepClip : ProceduralAudio.Thump();
-                    AudioRouting.PlayOneShotAt(sc, _figureHunter.position + Vector3.up * 0.2f, AudioRouting.Bus.Sfx, 0.85f);
-                }
-
-                // Breath-hold tension moment right outside Wardrobe!
-                if (HideSpot.IsPlayerHidden && distToPlayer < 3.0f && !HideSpot.IsHoldingBreath && Time.time >= nextBreathAt)
-                {
-                    nextBreathAt = Time.time + 2.3f;
-                    if (_huntBreathClip != null)
-                        AudioRouting.PlayOneShotAt(_huntBreathClip, _figureHunter.position + Vector3.up * 1.5f, AudioRouting.Bus.Sfx, 0.90f);
-                }
-
-                // Caught check (Act 3-5 lethal!)
-                float catchDist = gasped ? 1.65f : 1.35f;
-                if (exposed && distToPlayer < catchDist)
-                {
-                    caught = true;
-                    break;
-                }
-                yield return null;
-            }
-        }
-
-        if (caught)
-        {
-            if (HideSpot.IsPlayerHidden) HideSpot.ForceExit();
-            AudioClip st = _huntStingClip != null ? _huntStingClip : ProceduralAudio.HorrorSting();
-            AudioRouting.PlayOneShotAt(st, _player.position + Vector3.up * 1.4f, AudioRouting.Bus.Sfx, 1.0f);
-            if (_flashlight != null) _flashlight.Suppress(2.5f);
-            yield return new WaitForSeconds(0.55f);
-            EndHuntClean();
-            if (_ending != null) _ending.Trigger("#end.hunted.title", "#end.hunted.body", false);
-            yield break;
-        }
-
-        EndHuntClean();
-        if (_hud != null) _hud.ShowSystemMessage("#sys.hunt_survived", 4.2f, true);
-        PlaytestLog.Write("indoor_hunt_survived", NightEvents.CurrentAct, NightEvents.NightSeconds, "hidden=" + HideSpot.IsPlayerHidden);
-    }
-
-    private void EndHuntClean()
-    {
-        if (_figureHunter != null) _figureHunter.gameObject.SetActive(false);
-        if (_flashlight != null) _flashlight.SetFlickerSource("house_hunt", 0f);
-        _hunting = false;
+        return !EncounterDirector.Busy;
     }
 
     // ---------- Runtime Living-House Decals (Footprints + Charcoal Wall Scratches) ----------

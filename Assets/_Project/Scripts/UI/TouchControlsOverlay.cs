@@ -10,6 +10,7 @@ using UnityEngine.UI;
 /// - Right-half swipe-to-look pad
 /// - Contextual Interact button (visible when a target prompt is active)
 /// - Contextual Answer Door button (visible only during door encounters)
+/// - Press-and-hold Mirror button (visible once the player owns the hand mirror)
 /// - Flashlight, Crouch (toggle), Journal, and Pause buttons inside a SafeArea container.
 /// Dormant on desktop unless <see cref="_forceEnableOnDesktop"/> is toggled for testing.
 /// </summary>
@@ -24,6 +25,7 @@ public class TouchControlsOverlay : MonoBehaviour
     private GameObject _interactButtonGo;
     private TMP_Text _interactLabel;
     private GameObject _answerButtonGo;
+    private GameObject _mirrorButtonGo;
     private TMP_Text _crouchLabel;
     private bool _crouchToggled;
     private bool _hasPrompt;
@@ -97,6 +99,10 @@ public class TouchControlsOverlay : MonoBehaviour
         bool doorActive = NightEvents.DoorEncounterActive;
         if (_answerButtonGo != null && _answerButtonGo.activeSelf != doorActive)
             _answerButtonGo.SetActive(doorActive);
+
+        bool mirrorOwned = HandMirror.Owned;
+        if (_mirrorButtonGo != null && _mirrorButtonGo.activeSelf != mirrorOwned)
+            _mirrorButtonGo.SetActive(mirrorOwned);
     }
 
     private void BuildTouchCanvas()
@@ -156,6 +162,12 @@ public class TouchControlsOverlay : MonoBehaviour
         _answerButtonGo = CreateTouchButton(_root.transform, "BtnAnswer", "#touch.answer", new Vector2(0.5f, 0f), new Vector2(0f, 250f), new Vector2(220f, 64f),
             () => _input.TriggerTouchAnswer(), out _);
         _answerButtonGo.SetActive(false);
+
+        // Press and hold, above the Use button; the same thumb can keep turning while it holds.
+        _mirrorButtonGo = CreateTouchButton(_root.transform, "BtnMirror", "#touch.mirror", new Vector2(1f, 0f), new Vector2(-140f, 345f), new Vector2(160f, 92f),
+            () => { }, out _);
+        _mirrorButtonGo.AddComponent<TouchMirrorHold>().Init(_input, _lookDegreesPerPixel);
+        _mirrorButtonGo.SetActive(false);
 
         CreateTouchButton(_root.transform, "BtnFlashlight", "#touch.flashlight", new Vector2(1f, 0f), new Vector2(-100f, 130f), new Vector2(124f, 60f),
             () => _input.TriggerTouchFlashlight(), out _);
@@ -259,6 +271,38 @@ public class TouchControlsOverlay : MonoBehaviour
         {
             if (_handle != null) _handle.anchoredPosition = Vector2.zero;
             if (_input != null) _input.SetTouchMove(Vector2.zero, false);
+        }
+    }
+
+    private class TouchMirrorHold : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    {
+        private PlayerInputReader _input;
+        private float _degPerPixel;
+        private bool _held;
+
+        public void Init(PlayerInputReader input, float degPerPixel)
+        {
+            _input = input;
+            _degPerPixel = degPerPixel;
+        }
+
+        public void OnPointerDown(PointerEventData eventData) => SetHeld(true);
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (_input != null) _input.AddTouchLook(eventData.delta * _degPerPixel);
+        }
+
+        public void OnPointerUp(PointerEventData eventData) => SetHeld(false);
+
+        // The overlay hides when a note or menu opens, and no pointer-up arrives then.
+        private void OnDisable() => SetHeld(false);
+
+        private void SetHeld(bool held)
+        {
+            if (held == _held || _input == null) return;
+            _held = held;
+            _input.SetTouchMirror(held);
         }
     }
 

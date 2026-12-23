@@ -2,10 +2,51 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Night 3, 7, 11, and 12 scare event timelines and grandfather door voice data for Phase3Builder.
+/// Night 3, 7, 11, and 12 scare event timelines, grandfather door voice data and the act 4 phone call for
+/// Phase3Builder.
 /// </summary>
 public static partial class Phase3Builder
 {
+    // Story beats NightManager drives that Phase6Builder (which wires the other calls) does not know about.
+    private static void WireStoryBeats()
+    {
+        NightManager nights = Object.FindAnyObjectByType<NightManager>();
+        if (nights == null) { Debug.LogError("[Zemheri] NightManager not found: build Phase 2 first."); return; }
+        P(nights, "_callMotherLast", BuildLastMotherCall());
+        P(nights, "_candlePuff", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/candle_puff.wav"));
+    }
+
+    /// <summary>Act 4: the real Mother's last call, once the barn is open.</summary>
+    private static PhoneCallData BuildLastMotherCall()
+    {
+        Phase2Builder.EnsureFolder(SoDir + "Calls");
+        PhoneCallData call = Phase2Builder.LoadOrCreate<PhoneCallData>(SoDir + "Calls/Call_Mother_N11.asset");
+        SerializedObject so = new SerializedObject(call);
+        so.FindProperty("_id").stringValue = "N11_MOTHER";
+        so.FindProperty("_caller").stringValue = "#speaker.mother";
+        so.FindProperty("_doneFlag").stringValue = "call_mother_11";
+        so.FindProperty("_isFake").boolValue = false;
+        so.FindProperty("_fearOnAnswer").floatValue = 0f;
+        so.FindProperty("_onAnswer").objectReferenceValue = null;
+        string[] ids = { "N11_MOTHER_01", "N11_MOTHER_02" };
+        float[] seconds = { 6f, 5.5f };   // used only while a voice file is missing
+        SerializedProperty lines = so.FindProperty("_lines");
+        lines.arraySize = ids.Length;
+        for (int i = 0; i < ids.Length; i++)
+        {
+            SerializedProperty l = lines.GetArrayElementAtIndex(i);
+            l.FindPropertyRelative("Id").stringValue = ids[i];
+            l.FindPropertyRelative("Text").stringValue = "#phone." + ids[i];
+            l.FindPropertyRelative("FallbackSeconds").floatValue = seconds[i];
+            l.FindPropertyRelative("PauseAfter").floatValue = 1.1f;
+            l.FindPropertyRelative("FromPlayer").boolValue = false;
+            l.FindPropertyRelative("Clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/tr/" + ids[i] + ".mp3");
+        }
+        so.ApplyModifiedProperties();
+        EditorUtility.SetDirty(call);
+        return call;
+    }
+
     private static DoorVoiceData BuildGrandfatherVoice()
     {
         DoorVoiceData v = Phase2Builder.LoadOrCreate<DoorVoiceData>(SoDir + "Voices/DoorVoice_Grandfather_N07.asset");

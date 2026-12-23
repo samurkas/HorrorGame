@@ -187,6 +187,7 @@ public static partial class Phase3Builder
 
         // ---------- Scare events + nights ----------
         BuildNights(grand);
+        WireStoryBeats();
 
         // ---------- Interrogation (night 12) ----------
         BuildInterrogation(horror, director);

@@ -7,6 +7,8 @@ using UnityEngine;
 /// BEHIND the player, around dark doorway corners, in the corridor mirror, and outside frosted windows.
 /// Escalates organically with Act, Tension, darkness (stove low/out), and player exploration without
 /// ever interrupting phone calls, door voices, note reading, code locks, or the finale interrogation.
+/// When the scene has an <see cref="EncounterDirector"/>, that decides what frightens the player and this
+/// director's own timers never run.
 /// </summary>
 public class BehindYouDirector : MonoBehaviour
 {
@@ -61,8 +63,8 @@ public class BehindYouDirector : MonoBehaviour
     private float _nextEncounterAt;
     private float _nextMirrorAt;
     private bool _busy;
+    private bool _replacedByEncounters;
     private int _behindCount;
-    private int _peekerCount;
     private int _mirrorCount;
 
     public bool EncounterActive => _busy;
@@ -95,6 +97,7 @@ public class BehindYouDirector : MonoBehaviour
         if (_hud == null) _hud = FindAnyObjectByType<HudMessages>();
         if (_bloodCough == null) _bloodCough = FindAnyObjectByType<BloodCoughEffect>();
         _houseMutation = FindAnyObjectByType<HouseMutationDirector>();
+        _replacedByEncounters = FindAnyObjectByType<EncounterDirector>(FindObjectsInactive.Include) != null;
 
         if (_mirrorTarget == null)
         {
@@ -191,6 +194,7 @@ public class BehindYouDirector : MonoBehaviour
 
     private void Update()
     {
+        if (_replacedByEncounters) return;
         if (_cam == null) _cam = Camera.main;
         if (!CanTrigger()) return;
 
@@ -393,8 +397,6 @@ public class BehindYouDirector : MonoBehaviour
 
         if (_hands != null) _hands.SetFearSource("behind_stalk", 0.52f);
         if (_tension != null) _tension.AddFright(0.32f);
-        if (_behindCount == 1 && _hud != null)
-            _hud.ShowSystemMessage("#sys.behind_breath", 3.6f, true);
 
         // Place Karakoncolos silently behind the player staring straight at their back
         _figureBehind.position = spawnPos;
@@ -519,9 +521,6 @@ public class BehindYouDirector : MonoBehaviour
             yield return new WaitForSeconds(0.55f);
             _flashlight.SetFlickerSource("behind_you", 0f);
         }
-
-        if (_behindCount <= 2 && _hud != null)
-            _hud.ShowSystemMessage("#sys.behind_gone", 4.0f, true);
     }
 
     private bool FindSpotBehindPlayer(float desiredDist, out Vector3 result)
@@ -607,7 +606,6 @@ public class BehindYouDirector : MonoBehaviour
     private IEnumerator DoorwayPeekerRoutine(PeekSpot spot)
     {
         _busy = true;
-        _peekerCount++;
 
         Quaternion baseRot = Quaternion.LookRotation(spot.FaceDir, Vector3.up);
         Quaternion leanRot = baseRot * Quaternion.Euler(0f, 0f, spot.LeanSign * 14f);
@@ -655,9 +653,6 @@ public class BehindYouDirector : MonoBehaviour
                 _figurePeeker.position = Vector3.Lerp(spot.PeekPos, spot.HiddenPos, k * k);
                 yield return null;
             }
-
-            if (_peekerCount == 1 && _hud != null)
-                _hud.ShowSystemMessage("#sys.peeker_seen", 4.0f, true);
         }
 
         _figurePeeker.gameObject.SetActive(false);
@@ -685,8 +680,6 @@ public class BehindYouDirector : MonoBehaviour
         yield return new WaitForSeconds(0.58f);
 
         _mirrorApparition.SetActive(false);
-        if (_mirrorCount == 1 && _hud != null)
-            _hud.ShowSystemMessage("#sys.mirror_glimpse", 4.2f, true);
 
         yield return new WaitForSeconds(0.65f);
         if (_flashlight != null) _flashlight.SetFlickerSource("behind_you", 0f);

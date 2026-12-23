@@ -3,235 +3,320 @@ using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 /// <summary>
-/// 40-second playable 1985 Flashback ("14 Ocak Gecesi — Tipinin İçi") triggered once right after
-/// the player lifts Yusuf's Seventh Comb in the cellar!
-/// Teleports the player temporarily into an isolated blinding snowfield memory from Hüsrev's POV,
-/// plays Hüsrev's real TAPE_02 confession & Karakoncolos's echoing "Adın ne?", then snaps Deniz back
-/// into the 2025 cellar gasping & coughing blood!
+/// The first memory, played once after the player takes the red mitten out of the cellar lockbox.
+/// The player is small, stands in deep snow at night and walks to one warm doorway. Something tall keeps
+/// pace behind and never attacks; small footprints lead away from the door. An old man with a lamp opens
+/// and asks a name. Nothing here can fail: walking forward is enough. The set is built far from the house
+/// by Zemheri/Build/Finale and kept inactive until now.
+/// The class keeps its old name because many systems yield on <see cref="IsRunning"/>.
 /// </summary>
 [NoAutoStaticsCleanup]
 public class Flashback1985Director : MonoBehaviour
 {
+    private const string TriggerFlag = "picked_Pickup_Mitten";
+    private const string DoneFlag = "first_memory_seen";
+
     public static bool IsRunning { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetDomain() => IsRunning = false;
 
-    [SerializeField] private AudioClip _tapeConfessionClip;
-    [SerializeField] private AudioClip _questionNameClip;
-    [SerializeField] private AudioClip _mirrorCrackClip;
+    [Header("Set (built by Zemheri/Build/Finale)")]
+    [SerializeField, Tooltip("Root of the memory set; its +Z points from the start to the door.")] private Transform _set;
+    [SerializeField] private Transform _doorHinge;
+    [SerializeField] private GameObject _doorCracks;
+    [SerializeField] private GameObject _grandfather;
+    [SerializeField] private Transform _watcher;
+    [SerializeField] private Transform _snow;
+    [SerializeField] private Light[] _lights;
+
+    [Header("Walk (set-local metres)")]
+    [SerializeField] private float _eyeHeight = 1f;
+    [SerializeField] private float _walkSpeed = 1.05f;
+    [SerializeField] private float _doorZ = 27.5f;
+    [SerializeField, Tooltip("The door opens this close to it.")] private float _openDistance = 3.4f;
+    [SerializeField] private float _doorAngle = -100f;
+    [SerializeField, Tooltip("A player who stands still is met anyway.")] private float _patienceSeconds = 60f;
+
+    [Header("Audio (all optional)")]
+    [SerializeField] private AudioClip _windClip;
+    [SerializeField] private AudioClip _doorClip;
     [SerializeField] private AudioClip _stingClip;
+    [SerializeField] private AudioClip[] _watcherSteps;
+    [SerializeField] private FinaleVoice _grandfatherVoice;
+
+    private FirstPersonController _player;
+    private CharacterController _cc;
+    private PlayerLook _look;
+    private PlayerInputReader _input;
+    private HudMessages _hud;
+    private PhoneSystem _phone;
+    private DoorVoiceSystem _doorVoice;
+    private Flashlight _flashlight;
 
     private bool _triggered;
-    private PlayerInputReader _activeInput;
+    private bool _inMemory;
+    private AudioSource _wind;
+    private AudioSource _voice;
+    private AudioSource _steps;
+    private float _stepDistance;
 
-    private void OnDisable()
+    // State to put back
+    private Vector3 _savedPosition;
+    private Quaternion _savedRotation;
+    private bool _savedFog;
+    private Color _savedFogColor;
+    private float _savedFogDensity;
+    private Color _savedSky;
+    private Color _savedEquator;
+    private Color _savedGround;
+    private bool _savedFlashlight;
+    private float _savedSpeed;
+
+    private void Start()
     {
-        if (_activeInput != null) { _activeInput.PopLock("flashback_leadin"); _activeInput = null; }
-        IsRunning = false;
+        _player = FindAnyObjectByType<FirstPersonController>();
+        if (_player != null)
+        {
+            _cc = _player.GetComponent<CharacterController>();
+            _look = _player.GetComponent<PlayerLook>();
+        }
+        _input = FindAnyObjectByType<PlayerInputReader>();
+        _hud = FindAnyObjectByType<HudMessages>();
+        _phone = FindAnyObjectByType<PhoneSystem>();
+        _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
+        _flashlight = FindAnyObjectByType<Flashlight>();
     }
 
-    private void OnDestroy()
+    private void OnDisable() => Abort();
+
+    private void OnDestroy() => Abort();
+
+    private void Abort()
     {
-        if (_activeInput != null) { _activeInput.PopLock("flashback_leadin"); _activeInput = null; }
+        if (_input != null) _input.PopLock("flashback_leadin");
+        if (_inMemory) Restore();
         IsRunning = false;
     }
 
     private void Update()
     {
         if (_triggered || IsRunning || !NightEvents.IsRunning) return;
-        if (GameFlags.Has("flashback_1985_seen")) { _triggered = true; return; }
-        if (GameFlags.Has("picked_Pickup_SeventhComb") && !HideSpot.IsPlayerHidden)
+        if (GameFlags.Has(DoneFlag)) { _triggered = true; return; }
+        if (!GameFlags.Has(TriggerFlag) || HideSpot.IsPlayerHidden) return;
+        // Let a note, a call or a voice at the door finish first.
+        if (_input != null && !_input.GameplayEnabled) return;
+        if (_phone != null && _phone.State == PhoneState.Talking) return;
+        if (_doorVoice != null && _doorVoice.EncounterActive) return;
+
+        _triggered = true;
+        if (_set == null || _player == null || _hud == null)
         {
-            _triggered = true;
-            StartCoroutine(FlashbackRoutine());
+            Debug.LogError("[Zemheri] The first memory is not wired (run Zemheri/Build/Finale). Skipping it so the story can go on.");
+            GameFlags.Set(DoneFlag);
+            return;
         }
+        StartCoroutine(MemoryRoutine());
     }
 
-    private IEnumerator FlashbackRoutine()
+    private IEnumerator MemoryRoutine()
     {
-        FirstPersonController fpc = FindAnyObjectByType<FirstPersonController>();
-        HudMessages hud = FindAnyObjectByType<HudMessages>();
-        ColdSystem cold = FindAnyObjectByType<ColdSystem>();
-        PlayerInputReader input = FindAnyObjectByType<PlayerInputReader>();
-        if (fpc == null || hud == null) yield break;
-
         IsRunning = true;
-        GameFlags.Set("flashback_1985_seen");
         EndingController.ForceCloseActiveModals();
-        _activeInput = input;
-        if (input != null) input.PushLock("flashback_leadin");
+        if (_input != null) _input.PushLock("flashback_leadin");
 
         yield return new WaitForSeconds(1.1f);
-        if (!NightEvents.IsRunning)
+        if (!NightEvents.IsRunning) { _triggered = false; Abort(); yield break; }
+
+        if (_stingClip != null) AudioRouting.PlayOneShotAt(_stingClip, _player.transform.position, AudioRouting.Bus.Sfx, 0.6f);
+        yield return _hud.FadeTo(1f, 1.2f);
+
+        Enter();
+        yield return _hud.FadeTo(0f, 1.8f);
+        if (_input != null) _input.PopLock("flashback_leadin");
+
+        // ---------- Walk ----------
+        float waited = 0f;
+        while (NightEvents.IsRunning && waited < _patienceSeconds)
         {
-            if (input != null) input.PopLock("flashback_leadin");
-            _activeInput = null;
-            IsRunning = false;
-            yield break;
-        }
-
-        // Save 2025 cellar state
-        Vector3 savedPos = fpc.transform.position;
-        Quaternion savedRot = fpc.transform.rotation;
-        Color savedFogCol = RenderSettings.fogColor;
-        float savedFogDens = RenderSettings.fogDensity;
-        Color savedSky = RenderSettings.ambientSkyColor;
-        float savedWarmth = cold != null ? cold.Warmth : 0.8f;
-
-        // Cold white-out memory transition
-        AudioClip st = _stingClip != null ? _stingClip : ProceduralAudio.HorrorSting();
-        AudioRouting.PlayOneShotAt(st, fpc.transform.position, AudioRouting.Bus.Sfx, 0.85f);
-        yield return hud.FadeTo(1f, 0.85f);
-
-        hud.SetCard("#fb.title", "#fb.subtitle");
-        yield return new WaitForSeconds(3.2f);
-        hud.SetCard(string.Empty, string.Empty);
-
-        // Build temporary isolated 1985 snowy memory props far out on the west snowfield (-26, 0, -24)
-        Vector3 memOrigin = new Vector3(-26f, 0.05f, -24f);
-        GameObject memSet = new GameObject("Flashback1985_TempSet");
-        memSet.transform.position = memOrigin;
-
-        // Faint warm flickering lantern 11m ahead to guide player forward through the blinding snowstorm
-        GameObject lanternLight = new GameObject("FB_Lantern");
-        lanternLight.transform.SetParent(memSet.transform, false);
-        lanternLight.transform.localPosition = new Vector3(0f, 1.3f, 11.5f);
-        Light ll = lanternLight.AddComponent<Light>();
-        ll.type = LightType.Point; ll.color = new Color(1f, 0.62f, 0.25f); ll.intensity = 3.2f; ll.range = 10f;
-
-        // Towering Karakoncolos silhouette waiting 14m ahead in the blizzard!
-        Transform figSrc = null;
-        foreach (Transform tr in Resources.FindObjectsOfTypeAll<Transform>())
-            if (tr != null && tr.name == "Figure_Stalker" && tr.gameObject.scene.IsValid()) { figSrc = tr; break; }
-        Vector3 savedFigPos = Vector3.zero;
-        bool savedFigActive = false;
-        if (figSrc != null)
-        {
-            savedFigPos = figSrc.position;
-            savedFigActive = figSrc.gameObject.activeSelf;
-            figSrc.position = memOrigin + new Vector3(0f, 0f, 14.5f);
-            figSrc.rotation = Quaternion.Euler(0f, 180f, 0f);
-            figSrc.gameObject.SetActive(true);
-        }
-
-        // Teleport player into the 1985 snowfield facing North toward the looming silhouette
-        CharacterController cc = fpc.GetComponent<CharacterController>();
-        if (cc != null) cc.enabled = false;
-        fpc.transform.position = memOrigin;
-        fpc.transform.rotation = Quaternion.identity;
-        PlayerLook look = fpc.GetComponent<PlayerLook>();
-        if (look != null) look.ResetPitch();
-        if (cc != null) cc.enabled = true;
-
-        // Blinding 1985 winter blizzard atmosphere
-        RenderSettings.fogColor = new Color(0.14f, 0.18f, 0.26f);
-        RenderSettings.fogDensity = 0.088f;
-        RenderSettings.ambientSkyColor = new Color(0.16f, 0.20f, 0.28f);
-
-        yield return hud.FadeTo(0f, 1.1f);
-        if (input != null) input.PopLock("flashback_leadin");
-        _activeInput = null;
-
-        // --- Playable 1985 Sequence (~32 seconds) ---
-        hud.ShowSystemMessage("#fb.line1", 5.5f, true);
-        float t = 0f;
-        bool playedTape = false;
-        bool playedQ1 = false;
-        bool playedYusufLine = false;
-
-        while (t < 31f && NightEvents.IsRunning)
-        {
-            t += Time.deltaTime;
-            // Keep player alive inside the memory (prevent outdoor cold death during flashback!)
-            if (cold != null && cold.Warmth < 0.7f) cold.Comfort(0.25f);
-
-            // Keep player bounded within memory snowfield
-            Vector3 offset = fpc.transform.position - memOrigin;
-            if (offset.magnitude > 16f)
-            {
-                Vector3 clamped = memOrigin + offset.normalized * 16f;
-                clamped.y = memOrigin.y;
-                if (cc != null) cc.enabled = false;
-                fpc.transform.position = clamped;
-                if (cc != null) cc.enabled = true;
-            }
-
-            // Slowly glide the towering shadow closer as memory reaches climax
-            if (figSrc != null)
-            {
-                float approach = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(8f, 28f, t));
-                Vector3 targetPos = fpc.transform.position + fpc.transform.forward * Mathf.Lerp(13.5f, 3.2f, approach);
-                targetPos.y = memOrigin.y;
-                figSrc.position = Vector3.Lerp(figSrc.position, targetPos, Time.deltaTime * 1.4f);
-                Vector3 lookP = fpc.transform.position - figSrc.position; lookP.y = 0f;
-                if (lookP.sqrMagnitude > 0.01f) figSrc.rotation = Quaternion.LookRotation(lookP.normalized, Vector3.up);
-            }
-
-            if (!playedTape && t >= 6.5f)
-            {
-                playedTape = true;
-                if (_tapeConfessionClip != null)
-                    AudioRouting.PlayOneShotAt(_tapeConfessionClip, fpc.transform.position, AudioRouting.Bus.Voice, 0.96f);
-                hud.ShowSystemMessage("#tape.2", 8.5f, true);
-            }
-
-            if (!playedQ1 && t >= 19.5f)
-            {
-                playedQ1 = true;
-                if (_questionNameClip != null)
-                    AudioRouting.PlayOneShotAt(_questionNameClip, figSrc != null ? figSrc.position + Vector3.up * 1.8f : fpc.transform.position + fpc.transform.forward * 4f, AudioRouting.Bus.Voice, 1.0f);
-                hud.ShowSystemMessage("#fb.question", 4.5f, true);
-            }
-
-            if (!playedYusufLine && t >= 25.5f)
-            {
-                playedYusufLine = true;
-                hud.ShowSystemMessage("#fb.yusuf_cry", 4.8f, true);
-                if (_mirrorCrackClip != null)
-                    AudioRouting.PlayOneShotAt(_mirrorCrackClip, fpc.transform.position, AudioRouting.Bus.Sfx, 1.0f);
-            }
-
+            waited += Time.deltaTime;
+            Hold(_input != null && _input.SprintHeld ? 0.28f : _walkSpeed / 2.1f);
+            if (_doorZ - _set.InverseTransformPoint(_player.transform.position).z <= _openDistance) break;
             yield return null;
         }
 
-        // Clean up temporary flashback set before deciding whether to fade back in
-        bool nightStillRunning = NightEvents.IsRunning;
-        if (nightStillRunning)
+        // ---------- The door ----------
+        if (NightEvents.IsRunning)
         {
-            AudioRouting.PlayOneShotAt(st, fpc.transform.position, AudioRouting.Bus.Sfx, 0.95f);
-            yield return hud.FadeTo(1f, 0.45f);
+            if (_doorCracks != null) _doorCracks.SetActive(false);
+            if (_grandfather != null) _grandfather.SetActive(true);
+            if (_doorClip != null && _doorHinge != null)
+                AudioRouting.PlayOneShotAt(_doorClip, _doorHinge.position + Vector3.up, AudioRouting.Bus.Sfx, 1f);
+            for (float t = 0f; t < 2.4f; t += Time.deltaTime)
+            {
+                Hold(0.15f);
+                if (_doorHinge != null)
+                    _doorHinge.localRotation = Quaternion.Euler(0f, _doorAngle * Mathf.SmoothStep(0f, 1f, t / 2.4f), 0f);
+                yield return null;
+            }
+            if (_doorHinge != null) _doorHinge.localRotation = Quaternion.Euler(0f, _doorAngle, 0f);
+            yield return HoldFor(1f);
+
+            string locale = string.Empty;
+            AudioClip clip = _grandfatherVoice != null ? _grandfatherVoice.Resolve(out locale) : null;
+            float seconds = clip != null ? clip.length : 4f;
+            if (clip != null)
+            {
+                _voice.transform.position = _grandfather != null
+                    ? _grandfather.transform.position + Vector3.up * 1.6f
+                    : _set.TransformPoint(0f, 1.6f, _doorZ);
+                _voice.PlayOneShot(clip);
+            }
+            _hud.ShowVoiceSubtitle("#voice.FB_GRANDFATHER_01", seconds, locale, clip != null);
+            yield return HoldFor(seconds + 1.4f);
+
+            // The answer. One line, no voice.
+            _hud.ShowSystemMessage("#voice.FB_ANSWER", 3.5f, true);
+            yield return HoldFor(3f);
         }
 
-        if (figSrc != null)
+        // ---------- Back to the cellar ----------
+        bool completed = NightEvents.IsRunning;
+        if (completed) yield return _hud.FadeTo(1f, 2f);
+        _hud.ClearSubtitle();
+        Restore();
+
+        // Never lift the black if an ending card took over in the middle of the memory.
+        if (completed && NightEvents.IsRunning)
         {
-            figSrc.position = savedFigPos;
-            figSrc.gameObject.SetActive(savedFigActive);
+            GameFlags.Set(DoneFlag);
+            PlaytestLog.Write("first_memory_completed", NightEvents.CurrentAct, NightEvents.NightSeconds);
+            yield return _hud.FadeTo(0f, 1.6f);
         }
-        if (memSet != null) Destroy(memSet);
-
-        if (cc != null) cc.enabled = false;
-        fpc.transform.position = savedPos;
-        fpc.transform.rotation = savedRot;
-        if (look != null) look.ResetPitch();
-        if (cc != null) cc.enabled = true;
-
-        RenderSettings.fogColor = savedFogCol;
-        RenderSettings.fogDensity = savedFogDens;
-        RenderSettings.ambientSkyColor = savedSky;
-        if (cold != null && cold.Warmth < savedWarmth) cold.Comfort(savedWarmth - cold.Warmth);
-
-        // Never fade back to transparent if an ending/death card took over mid-flashback!
-        if (nightStillRunning && NightEvents.IsRunning)
-            yield return hud.FadeTo(0f, 0.95f);
+        else
+        {
+            _triggered = false;   // cut short: play it again once the night is running
+        }
         IsRunning = false;
+    }
 
-        if (nightStillRunning && NightEvents.IsRunning)
+    private void Enter()
+    {
+        _inMemory = true;
+        Transform player = _player.transform;
+        _savedPosition = player.position;
+        _savedRotation = player.rotation;
+        _savedFog = RenderSettings.fog;
+        _savedFogColor = RenderSettings.fogColor;
+        _savedFogDensity = RenderSettings.fogDensity;
+        _savedSky = RenderSettings.ambientSkyColor;
+        _savedEquator = RenderSettings.ambientEquatorColor;
+        _savedGround = RenderSettings.ambientGroundColor;
+        _savedFlashlight = _flashlight != null && _flashlight.IsOn;
+        _savedSpeed = _player.SpeedMultiplier;
+
+        // Later house builds may have swept the set under the scaled HouseRoot; it is authored at scale 1.
+        if (_set.parent != null) _set.SetParent(null, false);
+        _set.localScale = Vector3.one;
+        _set.gameObject.SetActive(true);
+        if (_grandfather != null) _grandfather.SetActive(false);
+        if (_doorCracks != null) _doorCracks.SetActive(true);
+        if (_doorHinge != null) _doorHinge.localRotation = Quaternion.identity;
+        Physics.SyncTransforms();
+
+        if (_voice == null) _voice = FinaleAudio.CreateSource(transform, "MemoryVoice", AudioRouting.Bus.Voice, 1f, 1f);
+        if (_wind == null) _wind = FinaleAudio.CreateSource(transform, "MemoryWind", AudioRouting.Bus.Ambience, 0f, 0.55f);
+        _wind.clip = _windClip != null ? _windClip : ProceduralAudio.Wind();
+        _wind.loop = true;
+        _wind.Play();
+        if (_watcher != null && _steps == null)
         {
-            // Immediately trigger visceral blood cough as Deniz wakes from Hüsrev's nightmare clutching the 7th Comb!
-            BloodCoughEffect cough = FindAnyObjectByType<BloodCoughEffect>();
-            if (cough != null) cough.TriggerAfterPass(true, true);
-            PlaytestLog.Write("flashback_1985_completed", NightEvents.CurrentAct, NightEvents.NightSeconds);
+            _steps = FinaleAudio.CreateSource(_watcher, "MemoryWatcherSteps", AudioRouting.Bus.Sfx, 1f, 0.7f);
+            _steps.pitch = 0.55f;   // the same snow, under something much heavier
         }
+
+        if (_cc != null) _cc.enabled = false;
+        player.position = _set.TransformPoint(0f, 0.08f, 0f);
+        player.rotation = Quaternion.LookRotation(_set.forward, Vector3.up);
+        if (_cc != null) _cc.enabled = true;
+        if (_look != null) _look.ResetPitch();
+        if (_watcher != null) _watcher.localPosition = new Vector3(-6f, 0f, -4f);
+
+        RenderSettings.fog = true;
+        RenderSettings.fogColor = new Color(0.05f, 0.07f, 0.11f);
+        RenderSettings.fogDensity = 0.045f;
+        RenderSettings.ambientSkyColor = new Color(0.10f, 0.13f, 0.20f);
+        RenderSettings.ambientEquatorColor = new Color(0.07f, 0.09f, 0.14f);
+        RenderSettings.ambientGroundColor = new Color(0.05f, 0.06f, 0.09f);
+
+        Hold(_walkSpeed / 2.1f);
+    }
+
+    // Everything that has to be re-applied each frame of the memory, because other systems write it too.
+    private void Hold(float speedMultiplier)
+    {
+        float standingEye = (_cc != null ? _cc.height : 1.7f) - 0.12f;
+        _player.AdditiveCameraOffset = new Vector3(0f, Mathf.Min(0f, _eyeHeight - standingEye), 0f);
+        _player.SpeedMultiplier = speedMultiplier;
+        if (_flashlight != null && _flashlight.IsOn) _flashlight.SetOn(false);   // a small child carries no torch
+        if (_lights != null)
+        {
+            // RoomLightBudget culls by distance to the player and may have switched these off.
+            for (int i = 0; i < _lights.Length; i++)
+                if (_lights[i] != null) _lights[i].enabled = true;
+        }
+        Vector3 local = _set.InverseTransformPoint(_player.transform.position);
+        if (_snow != null) _snow.localPosition = local + Vector3.up * 3f;
+        MoveWatcher(local);
+    }
+
+    // It stays behind and to the side, matches the pace and never comes closer.
+    private void MoveWatcher(Vector3 playerLocal)
+    {
+        if (_watcher == null) return;
+        Vector3 target = new Vector3(Mathf.Min(-6f, playerLocal.x - 4.5f), 0f, playerLocal.z - 4f);
+        Vector3 before = _watcher.localPosition;
+        _watcher.localPosition = Vector3.MoveTowards(before, target, 1.8f * Time.deltaTime);
+        _stepDistance += (_watcher.localPosition - before).magnitude;
+        if (_stepDistance < 0.95f) return;
+        _stepDistance = 0f;
+        if (_steps == null || _watcherSteps == null || _watcherSteps.Length == 0) return;
+        AudioClip clip = _watcherSteps[Random.Range(0, _watcherSteps.Length)];
+        if (clip != null) _steps.PlayOneShot(clip);
+    }
+
+    private IEnumerator HoldFor(float seconds)
+    {
+        for (float t = 0f; t < seconds && NightEvents.IsRunning; t += Time.deltaTime)
+        {
+            Hold(0.15f);
+            yield return null;
+        }
+    }
+
+    private void Restore()
+    {
+        _inMemory = false;
+        if (_wind != null) _wind.Stop();
+        if (_voice != null) _voice.Stop();
+        if (_set != null) _set.gameObject.SetActive(false);
+
+        if (_player != null)
+        {
+            _player.AdditiveCameraOffset = Vector3.zero;
+            _player.SpeedMultiplier = _savedSpeed;
+            if (_cc != null) _cc.enabled = false;
+            _player.transform.SetPositionAndRotation(_savedPosition, _savedRotation);
+            if (_cc != null) _cc.enabled = true;
+        }
+        if (_look != null) _look.ResetPitch();
+        if (_flashlight != null) _flashlight.SetOn(_savedFlashlight);
+
+        RenderSettings.fog = _savedFog;
+        RenderSettings.fogColor = _savedFogColor;
+        RenderSettings.fogDensity = _savedFogDensity;
+        RenderSettings.ambientSkyColor = _savedSky;
+        RenderSettings.ambientEquatorColor = _savedEquator;
+        RenderSettings.ambientGroundColor = _savedGround;
     }
 }

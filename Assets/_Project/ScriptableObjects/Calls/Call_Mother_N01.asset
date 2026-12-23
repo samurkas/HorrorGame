@@ -19,7 +19,9 @@ MonoBehaviour:
     Text: '#phone.N01_MOTHER_01'
     Clip: {fileID: 8300000, guid: 9b40d965beb9a984981acc5ce058f202, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 0f7c2627fd621a949ac4314423875892, type: 3}
     FallbackSeconds: 3.8
     PauseAfter: 1.1
     FromPlayer: 0
@@ -35,7 +37,9 @@ MonoBehaviour:
     Text: '#phone.N01_MOTHER_03'
     Clip: {fileID: 8300000, guid: ce70b3eaffff08749a59a9a30696317a, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 8d5ce3dafcbf1a9459e6ba42752227a6, type: 3}
     FallbackSeconds: 5.2
     PauseAfter: 1.1
     FromPlayer: 0
@@ -43,7 +47,9 @@ MonoBehaviour:
     Text: '#phone.N01_MOTHER_04'
     Clip: {fileID: 8300000, guid: d6df4c6122b54dc4c9f124029356da44, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 8e8500bd8a9425a4680e1cf25bfa12c0, type: 3}
     FallbackSeconds: 4.6
     PauseAfter: 1.1
     FromPlayer: 0

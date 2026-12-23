@@ -16,13 +16,11 @@ public class ArchiveGalleryUI : MonoBehaviour
 {
     private static readonly string[] AllEndings =
     {
-        "#end.good_will.title",
-        "#end.good_true.title",
-        "#end.good.title",
-        "#end.yusuf_truth.title",
-        "#end.yusuf.title",
-        "#end.deniz.title",
+        "#end.kara.title",
+        "#end.brother.title",
+        "#end.stay.title",
         "#end.comb.title",
+        "#end.yusuf.title",
         "#end.door.title",
         "#end.hunted.title",
         "#end.frozen.title",

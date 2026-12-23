@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdcd0bd1633851f42928ff5b2047d27e, type: 3}
+  m_Name: Call_Mother_N11
+  m_EditorClassIdentifier: Assembly-CSharp::PhoneCallData
+  _id: N11_MOTHER
+  _caller: '#speaker.mother'
+  _lines:
+  - Id: N11_MOTHER_01
+    Text: '#phone.N11_MOTHER_01'
+    Clip: {fileID: 8300000, guid: 216fa40c08637404d8bb9bca50bb1b7d, type: 3}
+    LocalizedClip:
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 375aabce408964a4e88866bf05432128, type: 3}
+    FallbackSeconds: 6
+    PauseAfter: 1.1
+    FromPlayer: 0
+  - Id: N11_MOTHER_02
+    Text: '#phone.N11_MOTHER_02'
+    Clip: {fileID: 8300000, guid: 29e44c9b4dbe6634ca38a66eaf5522e3, type: 3}
+    LocalizedClip:
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: a7ffe1b4272d00c409fb5d4aae7f10b0, type: 3}
+    FallbackSeconds: 5.5
+    PauseAfter: 1.1
+    FromPlayer: 0
+  _ringSeconds: 25
+  _doneFlag: call_mother_11
+  _isFake: 0
+  _fearOnAnswer: 0
+  _fearSeconds: 25
+  _onAnswer: {fileID: 0}
+  _missedText: '#phone.missed'

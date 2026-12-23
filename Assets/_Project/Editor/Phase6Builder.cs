@@ -307,19 +307,12 @@ public static class Phase6Builder
     private static void BuildLivingHouseAndFlashback(GameObject horror)
     {
         HouseMutationDirector mut = horror.AddComponent<HouseMutationDirector>();
-        P(mut, "_huntStepClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/step_wood_1.mp3"));
-        P(mut, "_huntBreathClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/monster_breath_close.wav"));
-        P(mut, "_huntStingClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/monster_sting_dark.wav"));
-        P(mut, "_atticDragClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/attic_comb_drag.wav"));
 
         SanityHallucinationDirector sanity = horror.AddComponent<SanityHallucinationDirector>();
         P(sanity, "_woodStepClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/step_wood_2.mp3"));
         P(sanity, "_whisperBreathClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/monster_breath_close.wav"));
 
         Flashback1985Director fb = horror.AddComponent<Flashback1985Director>();
-        P(fb, "_tapeConfessionClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/tr/TAPE_02.mp3"));
-        P(fb, "_questionNameClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/tr/N12_QUESTION_KARAKONCOLOS_01.mp3"));
-        P(fb, "_mirrorCrackClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/mirror_crack.wav"));
         P(fb, "_stingClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/monster_sting_dark.wav"));
     }
 

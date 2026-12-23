@@ -19,7 +19,7 @@ public static class GameSettings
     private const string AmbienceVolumeKey = "zemheri_vol_ambience";
     private const string SensitivityKey = "zemheri_sensitivity";
     public const string LocaleKey = "zemheri_locale";              // "en" or "tr" (public: editor tools set it)
-    private const string VoiceModeKey = "zemheri_voice_mode";      // "tr" or "match"
+    private const string VoiceModeKey = "zemheri_voice_mode";      // "tr" or "en"; absent = follow the text language
     private const string SubtitlesKey = "zemheri_subtitles";       // 0 = off (default in TR), 1 = on
     private const string InvertYKey = "zemheri_invert_y";
     private const string ReducedMotionKey = "zemheri_reduced_motion";
@@ -85,11 +85,33 @@ public static class GameSettings
         set { PlayerPrefs.SetString(LocaleKey, value); ApplyLanguage(); Notify(); }
     }
 
-    /// <summary>Voice language policy: "tr" (Authentic Turkish + subtitles) or "match" (text language with TR fallback).</summary>
+    /// <summary>
+    /// Voice language choice: "tr" or "en" when the player picked one, otherwise "match" (Auto: follow the text
+    /// language, with Turkish as the fallback for lines that have no dub). Setting anything else clears the choice.
+    /// </summary>
     public static string VoiceMode
     {
-        get => PlayerPrefs.GetString(VoiceModeKey, LocalizedAudio.AuthenticTurkish);
-        set { PlayerPrefs.SetString(VoiceModeKey, string.IsNullOrEmpty(value) ? LocalizedAudio.AuthenticTurkish : value); Notify(); }
+        get
+        {
+            string saved = PlayerPrefs.GetString(VoiceModeKey, string.Empty);
+            return saved == "tr" || saved == "en" ? saved : LocalizedAudio.MatchTextLanguage;
+        }
+        set
+        {
+            if (value == "tr" || value == "en") PlayerPrefs.SetString(VoiceModeKey, value);
+            else PlayerPrefs.DeleteKey(VoiceModeKey);
+            Notify();
+        }
+    }
+
+    /// <summary>Locale code the voices should be played in ("tr" or "en"), with Auto resolved.</summary>
+    public static string VoiceLocale
+    {
+        get
+        {
+            string mode = VoiceMode;
+            return mode == LocalizedAudio.MatchTextLanguage ? Language : mode;
+        }
     }
 
     /// <summary>

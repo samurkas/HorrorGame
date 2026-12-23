@@ -163,6 +163,7 @@ public class CodeLockUI : MonoBehaviour
         string entered = string.Concat(_d[0], _d[1], _d[2], _d[3]);
         if (entered == _lock.Code)
         {
+            _wrong = 0;
             _lock.Solved();
             CloseInternal();
             if (_hud != null) _hud.ShowSubtitle("#ui.code_ok", 3.5f, true);
@@ -172,11 +173,19 @@ public class CodeLockUI : MonoBehaviour
             AudioClip thud = ProceduralAudio.Knock(1, 0.15f);
             if (thud != null) AudioRouting.PlayOneShotAt(thud, Camera.main != null ? Camera.main.transform.position : Vector3.zero, AudioRouting.Bus.Sfx, 0.6f);
             if (_hud != null) _hud.ShowSubtitle("#ui.code_wrong", 2.4f, true);
+            // Rattling a lock again and again carries through the whole house.
+            if (++_wrong >= 3)
+            {
+                _wrong = 0;
+                if (HuntDirector.Instance != null) HuntDirector.Instance.ReportNoise(_lock.transform.position, 1f);
+            }
             for (int i = 0; i < 4; i++) _d[i] = 0;
             _pos = 0;
             Draw();
         }
     }
+
+    private int _wrong;
 
     private void Draw()
     {

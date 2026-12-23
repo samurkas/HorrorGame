@@ -19,7 +19,9 @@ MonoBehaviour:
     Text: '#phone.N03_MUHTAR_01'
     Clip: {fileID: 8300000, guid: b410fb7a7e2fb4d4f869c6cf6cdb1c3a, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 4cd8e6fe73cd62c479028b556ad1137c, type: 3}
     FallbackSeconds: 5
     PauseAfter: 1.1
     FromPlayer: 0
@@ -27,7 +29,9 @@ MonoBehaviour:
     Text: '#phone.N03_MUHTAR_02'
     Clip: {fileID: 8300000, guid: 39e438fbbc23b8243b60571c4639eaf5, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 37c3fee13f91cb54fa45b217d255eb28, type: 3}
     FallbackSeconds: 6
     PauseAfter: 1.1
     FromPlayer: 0
@@ -35,7 +39,9 @@ MonoBehaviour:
     Text: '#phone.N03_MUHTAR_03'
     Clip: {fileID: 8300000, guid: c19c16cf62667a04d8f726537732db87, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: d77e0403c8fe598428b07ceb6a77b278, type: 3}
     FallbackSeconds: 4.4
     PauseAfter: 1.1
     FromPlayer: 0

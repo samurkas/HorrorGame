@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Unified, single-column scrollable PC settings menu (Audio, Sensitivity, Brightness, FOV, Language,
-/// Subtitles, Accessibility, Display Mode, Resolution, VSync/FPS, Quality).
+/// Voices, Subtitles, Accessibility, Display Mode, Resolution, VSync/FPS, Quality).
 /// Replaces legacy scattered static controls with a single framed ScrollRect + visible Scrollbar so
 /// labels, sliders, and buttons NEVER overlap on any resolution or aspect ratio.
 /// </summary>
@@ -188,6 +188,7 @@ public class SettingsPanel : MonoBehaviour
         AddSliderRow(contentRt, font, "#settings.fov", 60f, 95f, () => GameSettings.FieldOfView, v => GameSettings.FieldOfView = v, v => Mathf.RoundToInt(v) + "\u00B0");
 
         AddToggleRow(contentRt, font, "#settings.language", () => Loc.T("#settings.language_name"), ToggleLanguage);
+        AddToggleRow(contentRt, font, "#settings.voice_language", FormatVoiceLabel, CycleVoice);
         AddToggleRow(contentRt, font, "#settings.subtitles", FormatSubtitlesLabel, ToggleSubtitles, () => !LocalizedAudio.RequiresSubtitlesForTranslation);
         AddToggleRow(contentRt, font, "#settings.invert_y",
             () => Loc.T(GameSettings.InvertY ? "#settings.on" : "#settings.off"),
@@ -296,6 +297,28 @@ public class SettingsPanel : MonoBehaviour
             case 1: return Loc.T("#settings.size_large");
             default: return Loc.T("#settings.size_normal");
         }
+    }
+
+    private static string FormatVoiceLabel()
+    {
+        switch (GameSettings.VoiceMode)
+        {
+            case LocalizedAudio.AuthenticTurkish: return Loc.T("#settings.voice_tr");
+            case "en": return Loc.T("#settings.voice_en");
+            default: return Loc.T("#settings.voice_auto");
+        }
+    }
+
+    // Auto -> Turkish -> English -> Auto.
+    private void CycleVoice()
+    {
+        GameSettings.VoiceMode = GameSettings.VoiceMode switch
+        {
+            LocalizedAudio.MatchTextLanguage => LocalizedAudio.AuthenticTurkish,
+            LocalizedAudio.AuthenticTurkish => "en",
+            _ => LocalizedAudio.MatchTextLanguage
+        };
+        RefreshAllLabels();
     }
 
     private string FormatSubtitlesLabel()

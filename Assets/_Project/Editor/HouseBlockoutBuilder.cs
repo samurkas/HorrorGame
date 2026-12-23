@@ -41,7 +41,6 @@ public static partial class HouseBlockoutBuilder
         ItemData barnKey = MakeItem("Item_BarnKey", "#item.barn_key", "#item.barn_key.desc");
         MakeItem("Item_Crowbar", "#item.crowbar", "#item.crowbar.desc");
         MakeItem("Item_WoolComb", "#item.comb", "#item.comb.desc");
-        MakeItem("Item_SeventhComb", "#item.seventh_comb", "#item.seventh_comb.desc");
         AssetDatabase.SaveAssets();
 
         DestroyIfExists("Blockout");

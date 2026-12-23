@@ -37,6 +37,11 @@ public class HandsRig : MonoBehaviour
     private Vector3 _mouthPosePosition = new Vector3(-0.03f, -0.07f, 0.14f);
     [SerializeField] private Vector3 _mouthPoseEuler = new Vector3(-75f, 20f, -10f);
 
+    [Header("Mirror pose (hand mirror)")]
+    [SerializeField, Tooltip("Left hand gripping the mirror handle, left of the view centre. Rebuild the hand mirror after changing it.")]
+    private Vector3 _mirrorPosePosition = new Vector3(-0.12f, -0.17f, 0.30f);
+    [SerializeField] private Vector3 _mirrorPoseEuler = new Vector3(-75f, 15f, -10f);
+
     /// <summary>Tremble 0..1 from cold (written by ColdSystem every frame).</summary>
     public float Tremble { get; set; }
 
@@ -74,6 +79,12 @@ public class HandsRig : MonoBehaviour
 
     /// <summary>0 = normal, 1 = left hand held up, palm toward the player (looking at the blood).</summary>
     public float PalmPose { get; set; }
+
+    /// <summary>0 = normal, 1 = left hand holding up the hand mirror (written by HandMirror).</summary>
+    public float MirrorPose { get; set; }
+
+    /// <summary>0 = left hand out of view, 1 = fully in view.</summary>
+    public float LeftReveal => _revealL;
 
     /// <summary>The left hand transform, so effects can attach marks to it.</summary>
     public Transform LeftHand => _handL;
@@ -150,28 +161,31 @@ public class HandsRig : MonoBehaviour
     {
         _showTimer = Mathf.Max(0f, _showTimer - dt);
         bool right = _showTimer > 0f || (_flashlight != null && _flashlight.IsOn);
-        float pose = Mathf.Max(MouthPose, PalmPose);
+        float pose = Mathf.Max(MirrorPose, Mathf.Max(MouthPose, PalmPose));
         bool left = _showTimer > 0f || pose > 0.001f;
         Reveal(_handR, _rendR, _baseR, ref _revealR, right, dt);
         Reveal(_handL, _rendL, _baseL, ref _revealL, left, dt);
         ApplyLeftPose();
     }
 
-    // Blends the left hand from its rest pose to the mouth / palm-up poses used by the blood cough.
+    // Blends the left hand from its rest pose to the mirror pose and the mouth / palm-up poses of the blood cough.
     private void ApplyLeftPose()
     {
         if (_handL == null) return;
+        float mirror = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(MirrorPose));
         float mouth = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(MouthPose));
         float palm = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(PalmPose));
-        if (mouth <= 0.001f && palm <= 0.001f)
+        if (mirror <= 0.001f && mouth <= 0.001f && palm <= 0.001f)
         {
             _handL.localRotation = _baseRotL;
             return;
         }
-        // Layered blend: rest -> palm pose, then the mouth pose on top (it wins while coughing).
-        Vector3 pos = Vector3.Lerp(_handL.localPosition, _palmPosePosition, palm);
+        // Layered blend: rest -> mirror, then palm, then the mouth pose on top (it wins while coughing).
+        Vector3 pos = Vector3.Lerp(_handL.localPosition, _mirrorPosePosition, mirror);
+        pos = Vector3.Lerp(pos, _palmPosePosition, palm);
         pos = Vector3.Lerp(pos, _mouthPosePosition, mouth);
-        Quaternion rot = Quaternion.Slerp(_baseRotL, Quaternion.Euler(_palmPoseEuler), palm);
+        Quaternion rot = Quaternion.Slerp(_baseRotL, Quaternion.Euler(_mirrorPoseEuler), mirror);
+        rot = Quaternion.Slerp(rot, Quaternion.Euler(_palmPoseEuler), palm);
         rot = Quaternion.Slerp(rot, Quaternion.Euler(_mouthPoseEuler), mouth);
         _handL.localPosition = pos;
         _handL.localRotation = rot;

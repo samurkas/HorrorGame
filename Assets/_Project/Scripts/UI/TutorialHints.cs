@@ -47,6 +47,7 @@ public class TutorialHints : MonoBehaviour
         if (!_active || _input == null || !_input.GameplayEnabled || _hud == null) return;
         _playTime += Time.deltaTime;
 
+        UpdateMirrorHint();
         if (_playTime > 4f) Show("tut_move", "#tut.move");
         if (_playTime > 16f) Show("tut_flashlight", "#tut.flashlight");
         if (_playTime > 40f) Show("tut_interact", "#tut.interact");
@@ -60,6 +61,21 @@ public class TutorialHints : MonoBehaviour
         }
     }
 
+    // Update only runs while gameplay is enabled, so the rules note is never open at this point.
+    private void UpdateMirrorHint()
+    {
+        if (!HandMirror.Owned || GameFlags.Has(MirrorHintFlag)) return;
+        // Already found out on their own: nothing left to teach.
+        if (HandMirror.Instance != null && HandMirror.Instance.IsRaised) { GameFlags.Set(MirrorHintFlag); return; }
+
+        _mirrorOwnedTime += Time.deltaTime;
+        // Right after the rules have been read; a player who skips them still gets the hint a little later.
+        if (GameFlags.Has(RulesReadFlag) || _mirrorOwnedTime > 20f) Show(MirrorHintFlag, "#tut.mirror");
+    }
+
+    private const string MirrorHintFlag = "tut_mirror";
+    private const string RulesReadFlag = "note_Note_Journal_01";
+    private float _mirrorOwnedTime;
     private DoorVoiceSystem _doorVoice;
     private Inventory _inventory;
     private bool _inventoryHintPending;

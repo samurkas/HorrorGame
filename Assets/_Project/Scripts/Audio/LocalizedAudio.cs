@@ -54,10 +54,7 @@ public static class LocalizedAudio
     public const string MatchTextLanguage = "match";
 
     /// <summary>Effective locale code for voice playback ("tr" or the active UI text locale).</summary>
-    public static string ActiveVoiceLocale =>
-        string.Equals(GameSettings.VoiceMode, MatchTextLanguage, StringComparison.OrdinalIgnoreCase)
-            ? GameSettings.Language
-            : AuthenticTurkish;
+    public static string ActiveVoiceLocale => GameSettings.VoiceLocale;
 
     /// <summary>True when UI text is not Turkish, requiring English translation subtitles over authentic Turkish voice.</summary>
     public static bool RequiresSubtitlesForTranslation =>

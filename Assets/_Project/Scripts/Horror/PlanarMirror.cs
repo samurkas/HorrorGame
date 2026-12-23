@@ -60,6 +60,9 @@ public class PlanarMirror : MonoBehaviour
         _mirrorCam.allowHDR = true;
         _mirrorCam.clearFlags = CameraClearFlags.SolidColor;
         _mirrorCam.backgroundColor = new Color(0.01f, 0.012f, 0.018f, 1f);
+        // Things the main camera never draws still show in a mirror.
+        int mirrorOnly = LayerMask.NameToLayer(HandMirror.LayerName);
+        if (mirrorOnly >= 0) _mirrorCam.cullingMask |= 1 << mirrorOnly;
         // Hide the mirror's own glass from its reflection camera by pushing near plane past the surface
     }
 

@@ -4,7 +4,7 @@ using UnityEngine;
 /// The creature seen from the yard. A few seconds after the player steps outside, it appears far off in
 /// the dark and walks toward the house. Direct flashlight beams slow it at a distance, while letting it
 /// close in snuffs the light and deals a heavy cold/health shock. Leaving the front door open while
-/// retreating triggers a scratching warning at the threshold.
+/// retreating brings a scratching sound at the threshold. No on-screen text explains any of it.
 /// </summary>
 public class OutdoorStalker : MonoBehaviour
 {
@@ -42,7 +42,6 @@ public class OutdoorStalker : MonoBehaviour
     private bool _active;
     private float _outdoorTime;
     private float _cooldown;
-    private bool _firstSeen;
     private int _appearances;
     private Camera _cam;
     private AudioSource _sfx;
@@ -175,7 +174,6 @@ public class OutdoorStalker : MonoBehaviour
         _active = true;
         _appearances++;
         if (_tension != null) _tension.AddFright(0.25f);
-        if (!_firstSeen && _hud != null) { _firstSeen = true; _hud.ShowSubtitle("#sys.stalker", 5f); }
         PlaytestLog.Write("stalker_appeared", 0, Time.time, "dist=" + _spawnDistance.ToString("0"));
     }
 
@@ -237,7 +235,6 @@ public class OutdoorStalker : MonoBehaviour
         if (_cold != null) _cold.ApplyColdShock(_strikeWarmthLoss, _strikeHealthLoss);
         if (_tension != null) _tension.AddFright(0.55f);
         if (_sfx != null && _shockClip != null) _sfx.PlayOneShot(_shockClip, 0.9f);
-        if (_hud != null) _hud.ShowSubtitle("#sys.stalker_close", 5f, true);
         PlaytestLog.Write("stalker_strike", 0, Time.time);
         Vanish();
     }
@@ -248,7 +245,6 @@ public class OutdoorStalker : MonoBehaviour
         if (_sfx != null && _scratchClip != null) _sfx.PlayOneShot(_scratchClip, 0.85f);
         if (_cold != null) _cold.ApplyColdShock(0.10f, 0f);
         if (_tension != null) _tension.AddFright(0.3f);
-        if (_hud != null) _hud.ShowSubtitle("#sys.stalker_threshold", 5f, true);
         PlaytestLog.Write("stalker_open_door", 0, Time.time);
     }
 

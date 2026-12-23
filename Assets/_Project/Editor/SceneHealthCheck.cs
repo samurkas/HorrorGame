@@ -12,6 +12,8 @@ using UnityEngine;
 /// 4. RequiredFlags and CaseJournalUI.CaseEntry.Flag reachability check.
 /// 5. #localization key verification against Assets/_Project/Localization/Strings.txt.
 /// 6. Doors, drawers and pickups whose save flags (built from the GameObject name) collide.
+/// 7. Story wiring: the well key, the finale scenes, the hand mirror and the encounter library.
+/// 8. Voice lines without an English override (warning only).
 /// Run via: Zemheri/Tools/Scene Health Check.
 /// </summary>
 public static class SceneHealthCheck
@@ -33,11 +35,113 @@ public static class SceneHealthCheck
         CheckFlagReachability(problems);
         CheckLocalizationKeys(problems);
         CheckNameDerivedFlags(problems);
+        CheckStoryWiring(problems);
 
         if (problems.Count == 0)
             Debug.Log("[Zemheri] Scene health check: OK (0 problems).");
         else
             Debug.LogWarning("[Zemheri] Scene health check found " + problems.Count + " problem(s):\n- " + string.Join("\n- ", problems));
+
+        WarnMissingEnglishVoices();
+    }
+
+    private static void CheckStoryWiring(List<string> problems)
+    {
+        WellInteractable keyWell = null;
+        foreach (WellInteractable well in UnityEngine.Object.FindObjectsByType<WellInteractable>(FindObjectsInactive.Include))
+            if (well.name == "Well_Base") keyWell = well;
+        if (keyWell == null) problems.Add("Well_Base has no WellInteractable: grandfather's key cannot be obtained");
+        else RequireReferences(keyWell, problems, "_keyItem");
+
+        // Missing singletons are already reported by the count check.
+        Flashback1985Director memory = UnityEngine.Object.FindAnyObjectByType<Flashback1985Director>(FindObjectsInactive.Include);
+        if (memory != null) RequireReferences(memory, problems, "_set", "_doorHinge");
+
+        EndingEpilogue epilogue = UnityEngine.Object.FindAnyObjectByType<EndingEpilogue>(FindObjectsInactive.Include);
+        if (epilogue != null) RequireReferences(epilogue, problems, "_frontDoor", "_doorSpill", "_bowl", "_scratchLine");
+
+        InterrogationSystem interrogation = UnityEngine.Object.FindAnyObjectByType<InterrogationSystem>(FindObjectsInactive.Include);
+        if (interrogation != null) RequireReferences(interrogation, problems, "_data", "_ending");
+
+        FirstPersonController player = UnityEngine.Object.FindAnyObjectByType<FirstPersonController>(FindObjectsInactive.Include);
+        if (player == null || player.GetComponent<HandMirror>() == null)
+            problems.Add("The Player has no HandMirror component (run the hand mirror builder)");
+
+        EncounterDirector encounters = UnityEngine.Object.FindAnyObjectByType<EncounterDirector>(FindObjectsInactive.Include);
+        if (encounters == null || encounters.GetComponentsInChildren<Encounter>(true).Length == 0)
+            problems.Add("EncounterDirector is missing or has no encounters under it");
+    }
+
+    private static void RequireReferences(Component owner, List<string> problems, params string[] fields)
+    {
+        SerializedObject so = new SerializedObject(owner);
+        foreach (string field in fields)
+        {
+            SerializedProperty property = so.FindProperty(field);
+            if (property == null || property.objectReferenceValue == null)
+                problems.Add(owner.GetType().Name + " on '" + owner.name + "' has no " + field);
+        }
+    }
+
+    private static void WarnMissingEnglishVoices()
+    {
+        List<string> missing = new List<string>();
+        foreach (ScriptableObject asset in LoadAssets<ScriptableObject>())
+            CollectMissingEnglish(asset, asset.name, missing);
+        foreach (MonoBehaviour behaviour in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
+            if (behaviour != null) CollectMissingEnglish(behaviour, behaviour.name, missing);
+
+        if (missing.Count > 0)
+            Debug.LogWarning("[Zemheri] " + missing.Count + " voice line(s) have no 'en' override (warning only, run Zemheri/Build/Bind English Voices):\n- "
+                + string.Join("\n- ", missing));
+    }
+
+    private static void CollectMissingEnglish(UnityEngine.Object target, string owner, List<string> missing)
+    {
+        SerializedObject so = new SerializedObject(target);
+        List<string> paths = new List<string>();
+        SerializedProperty it = so.GetIterator();
+        while (it.Next(true))
+            if (it.propertyType == SerializedPropertyType.Generic && it.type == nameof(LocalizedVoiceClip)) paths.Add(it.propertyPath);
+
+        foreach (string path in paths)
+        {
+            if (!HasTurkishClip(so, path)) continue;   // nothing is spoken here
+            SerializedProperty overrides = so.FindProperty(path + "._overrides");
+            bool english = false;
+            for (int i = 0; overrides != null && i < overrides.arraySize; i++)
+            {
+                SerializedProperty entry = overrides.GetArrayElementAtIndex(i);
+                if (string.Equals(entry.FindPropertyRelative("LocaleCode").stringValue, "en", StringComparison.OrdinalIgnoreCase)
+                    && entry.FindPropertyRelative("Clip").objectReferenceValue != null) english = true;
+            }
+            if (!english) missing.Add(owner + "." + path);
+        }
+    }
+
+    // The source clip sits beside the LocalizedVoiceClip: in the same object, or at the same index of
+    // CassettePlayer's parallel array.
+    private static bool HasTurkishClip(SerializedObject so, string path)
+    {
+        const string ElementMark = ".Array.data[";
+        int array = path.LastIndexOf(ElementMark, StringComparison.Ordinal);
+        if (array >= 0 && path.IndexOf('.', array + ElementMark.Length) < 0)
+        {
+            SerializedProperty twin = so.FindProperty(path.Replace("_localizedClips", "_clips"));
+            return twin != null && twin.propertyType == SerializedPropertyType.ObjectReference && twin.objectReferenceValue != null;
+        }
+
+        int dot = path.LastIndexOf('.');
+        SerializedProperty it = dot >= 0 ? so.FindProperty(path.Substring(0, dot)) : so.GetIterator();
+        SerializedProperty end = dot >= 0 ? it.GetEndProperty() : null;
+        if (!it.Next(true)) return false;
+        do
+        {
+            if (end != null && SerializedProperty.EqualContents(it, end)) break;
+            if (it.propertyType == SerializedPropertyType.ObjectReference && it.objectReferenceValue is AudioClip) return true;
+        }
+        while (it.Next(false));
+        return false;
     }
 
     // Door, Drawer and PickupItem save their state under a flag made from the GameObject name
@@ -87,6 +191,7 @@ public static class SceneHealthCheck
             typeof(DoorVoiceSystem), typeof(ColdSystem), typeof(Stove), typeof(HudMessages), typeof(PlayerInputReader),
             typeof(AmbientAudio), typeof(EndingController), typeof(InterrogationSystem), typeof(PauseMenu),
             typeof(HouseMutationDirector), typeof(SanityHallucinationDirector), typeof(Flashback1985Director),
+            typeof(EndingEpilogue), typeof(EncounterDirector), typeof(HuntDirector),
         };
         foreach (Type t in singletons)
         {
@@ -215,6 +320,12 @@ public static class SceneHealthCheck
                     problems.Add("CaseJournalUI entry references unreachable flag '" + flag + "'");
             }
         }
+
+        foreach (InterrogationData idata in LoadAssets<InterrogationData>())
+            foreach (InterrogationQuestion q in idata.Questions)
+                foreach (InterrogationOption o in q.Options)
+                    if (!string.IsNullOrEmpty(o.RequiredFlag) && !producible.Contains(o.RequiredFlag))
+                        problems.Add("Interrogation answer " + o.TextKey + " requires unreachable flag '" + o.RequiredFlag + "'");
     }
 
     private static HashSet<string> CollectProducibleFlags()
@@ -262,8 +373,32 @@ public static class SceneHealthCheck
             if (!string.IsNullOrEmpty(f)) flags.Add(f);
         }
 
-        if (UnityEngine.Object.FindAnyObjectByType<WellInteractable>(FindObjectsInactive.Include) != null)
+        foreach (PickupItem p in UnityEngine.Object.FindObjectsByType<PickupItem>(FindObjectsInactive.Include))
+            flags.Add("picked_" + p.name);
+
+        foreach (WellInteractable well in UnityEngine.Object.FindObjectsByType<WellInteractable>(FindObjectsInactive.Include))
+        {
             flags.Add("inspected_well_shaft");
+            flags.Add("well_eyes_seen");
+            // The well hands out the key under the flag a pickup of that name would set.
+            if (new SerializedObject(well).FindProperty("_keyItem").objectReferenceValue != null)
+                flags.Add("picked_Pickup_GrandfatherKey");
+        }
+
+        if (UnityEngine.Object.FindAnyObjectByType<CoveredMirror>(FindObjectsInactive.Include) != null)
+            flags.Add(CoveredMirror.UncoveredFlag);
+
+        if (UnityEngine.Object.FindAnyObjectByType<CellarChild>(FindObjectsInactive.Include) != null)
+        {
+            flags.Add(CellarChild.TalkedFlag);
+            flags.Add("child_asked");
+        }
+
+        if (UnityEngine.Object.FindAnyObjectByType<NightManager>(FindObjectsInactive.Include) != null)
+        {
+            flags.Add("beat_stove_out");
+            flags.Add("beat_frozen_enters");
+        }
 
         if (UnityEngine.Object.FindAnyObjectByType<PhotoBoardUI>(FindObjectsInactive.Include) != null)
         {
@@ -275,11 +410,7 @@ public static class SceneHealthCheck
             flags.Add("entered_attic");
 
         if (UnityEngine.Object.FindAnyObjectByType<Flashback1985Director>(FindObjectsInactive.Include) != null)
-            flags.Add("flashback_1985_seen");
-
-        Stove stove = UnityEngine.Object.FindAnyObjectByType<Stove>(FindObjectsInactive.Include);
-        if (stove != null && new SerializedObject(stove).FindProperty("_seventhCombItem")?.objectReferenceValue != null)
-            flags.Add("seventh_seal_broken");
+            flags.Add("first_memory_seen");
 
         foreach (CassettePlayer cp in UnityEngine.Object.FindObjectsByType<CassettePlayer>(FindObjectsInactive.Include))
         {
@@ -349,6 +480,13 @@ public static class SceneHealthCheck
                 problems.Add("Missing localization key '" + value + "' referenced by " + owner);
         }
 
+        void VerifyEnding(InterrogationEndingText ending, string owner)
+        {
+            if (ending == null || string.IsNullOrEmpty(ending.TitleKey)) { problems.Add("Ending text missing: " + owner); return; }
+            Verify(ending.TitleKey, owner);
+            Verify(ending.BodyKey, owner);
+        }
+
         foreach (NightData n in LoadAssets<NightData>())
         {
             Verify(n.Title, n.name + ".Title");
@@ -414,15 +552,11 @@ public static class SceneHealthCheck
         foreach (InterrogationData idata in LoadAssets<InterrogationData>())
         {
             Verify(idata.SpeakerKey, idata.name + ".SpeakerKey");
-            Verify(idata.MysteryAckKey, idata.name + ".MysteryAckKey");
-            Verify(idata.WillAckKey, idata.name + ".WillAckKey");
-            if (idata.Good != null) { Verify(idata.Good.TitleKey, idata.name + ".Good"); Verify(idata.Good.BodyKey, idata.name + ".Good"); }
-            if (idata.GoodTrue != null) { Verify(idata.GoodTrue.TitleKey, idata.name + ".GoodTrue"); Verify(idata.GoodTrue.BodyKey, idata.name + ".GoodTrue"); }
-            if (idata.GoodWill != null) { Verify(idata.GoodWill.TitleKey, idata.name + ".GoodWill"); Verify(idata.GoodWill.BodyKey, idata.name + ".GoodWill"); }
-            if (idata.Self != null) { Verify(idata.Self.TitleKey, idata.name + ".Self"); Verify(idata.Self.BodyKey, idata.name + ".Self"); }
-            if (idata.Brother != null) { Verify(idata.Brother.TitleKey, idata.name + ".Brother"); Verify(idata.Brother.BodyKey, idata.name + ".Brother"); }
-            if (idata.BrotherTruth != null) { Verify(idata.BrotherTruth.TitleKey, idata.name + ".BrotherTruth"); Verify(idata.BrotherTruth.BodyKey, idata.name + ".BrotherTruth"); }
-            if (idata.Comb != null) { Verify(idata.Comb.TitleKey, idata.name + ".Comb"); Verify(idata.Comb.BodyKey, idata.name + ".Comb"); }
+            VerifyEnding(idata.Kara, idata.name + ".Kara");
+            VerifyEnding(idata.Stay, idata.name + ".Stay");
+            VerifyEnding(idata.Brother, idata.name + ".Brother");
+            VerifyEnding(idata.Comb, idata.name + ".Comb");
+            VerifyEnding(idata.Yusuf, idata.name + ".Yusuf");
             if (idata.Questions != null)
             {
                 foreach (InterrogationQuestion q in idata.Questions)

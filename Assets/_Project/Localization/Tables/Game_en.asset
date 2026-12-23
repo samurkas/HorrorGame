@@ -125,7 +125,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3089076248
-    m_Localized: The stove went out. The cold took you before the morning.
+    m_Localized: 'The stove went out and you waited for the cold to come.
+
+      It did not. It knew you.'
     m_Metadata:
       m_Items: []
   - m_Id: 3089076249
@@ -193,11 +195,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3089076264
-    m_Localized: Grandfather's Notebook - 1
+    m_Localized: Five Rules
     m_Metadata:
       m_Items: []
   - m_Id: 3089076265
-    m_Localized: "If you are reading this, I am gone and the winter has sealed the pass.\n\nTonight is the last debt of zemheri. Keep the stove burning \u2014 if the fire dies, this house stops being a shelter.\n\nIf someone calls your name from the front door \u2014 even in a voice you love \u2014 do not open it. Do not answer.\n\nLeave my secret in the open and it tracks it through the walls; I locked the truth behind rooms and numbers so only my blood can piece it together before three o'clock. The pantry key is in the kitchen drawer. Check the torn calendar on top of the kitchen cabinet and the cracked mirror in the corridor.\n\n- H\xFCsrev"
+    m_Localized: 'Deniz,
+
+
+      If you mean to spend one night in this house, know these.
+
+
+      1. The stove must not go out.
+
+      2. Do not open the door. Whoever calls.
+
+      3. Leave the covered mirror covered.
+
+      4. If you see a child in the house, do not speak to it. If it tells you its name, do not believe it.
+
+      5. (This line has been scraped off with a knife. The paper is worn almost through.)
+
+
+      The pantry key is in the drawer.
+
+      Drink your soup before it gets cold.'
     m_Metadata:
       m_Items: []
   - m_Id: 3089076266
@@ -409,7 +430,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118639
-    m_Localized: '...I said my brother''s name. "Yusuf," I said. I did not mean to. I never meant to.
+    m_Localized: '...I said my brother''s name. I did not mean to. I never meant to.
 
 
       (the page is torn here)'
@@ -442,7 +463,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118645
-    m_Localized: "If you are reading this you are my blood, and it is coming for you now.\n\nIt will ask your name. That night I gave my brother's, out of fear. For forty years I was too afraid to speak my own name and end it; I only stalled it at the threshold.\n\nIf you ever stand where I stood, the name to give is mine - H\xFCsrev. The debt is mine. Not yours, not his. I am sorry, child. I should have told you while I was alive."
+    m_Localized: "If you are reading this, it is coming for you now.\n\nIt will ask your name. That night I gave my brother's, out of fear. I have heard him outside every winter since.\n\nIf you can bear it, say H\xFCsrev. Say it out loud, at the door. He has waited long enough to hear it.\n\n(The last line was written, crossed out, and written again.)\nI should have been the one to say it."
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118646
@@ -450,7 +471,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118647
-    m_Localized: "A faded childhood photograph of two brothers in heavy coats at the edge of a snowfield. The road is behind them.\n\nOn the back, in H\xFCsrev's trembling pencil: \"After that night, we did not come from this house. We came out of the snow of that night.\""
+    m_Localized: 'A faded photograph of two brothers at the edge of a snowfield, one tall, one short. The tall one''s face has been scratched away with a nail.
+
+
+      On the back, in Grandfather''s pencil: "I am the one on the left. Everyone thinks I am the one on the right."'
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118648
@@ -458,7 +482,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118649
-    m_Localized: "16 January 1985. Yusuf, younger brother of H\xFCsrev. Reported lost in the zemheri storm. Not found. No grave was dug.\n\nIn the margin, in grandfather's hand: \"I will not rest until I bring my brother home \u2014 until his name is on his stone.\""
+    m_Localized: "16 January 1985. Yusuf, younger brother of H\xFCsrev. Lost in the storm. Not found. No grave was dug.\n\nIn the margin, in Grandfather's hand: \"This line is wrong. I never had the courage to correct it.\""
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118650
@@ -474,7 +498,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118653
-    m_Localized: Husrev.
+    m_Localized: "H\xFCsrev."
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118654
@@ -546,7 +570,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118669
-    m_Localized: 'You said the brother''s name again.
+    m_Localized: 'They buried that name today. The debt needs a new one.
 
       It is forty years ago, and the night begins.'
     m_Metadata:
@@ -556,9 +580,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118671
-    m_Localized: 'The name was right. The rest was not.
+    m_Localized: 'You knew the beginning, not the end.
 
-      Iron strikes once, and the stove goes out.'
+      Iron strikes once.'
     m_Metadata:
       m_Items: []
   - m_Id: 10940508508160
@@ -670,15 +694,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358529
-    m_Localized: WHY DID GRANDFATHER HIDE FOR FORTY YEARS?
+    m_Localized: WHAT WAS GRANDFATHER AFRAID OF?
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358530
-    m_Localized: WHAT HAPPENED TO YUSUF?
+    m_Localized: WHO CAME BACK IN 1985?
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358531
-    m_Localized: WHAT WILL IT ASK ME - AND WHAT MUST I ANSWER?
+    m_Localized: WHAT WILL IT ASK ME?
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358532
@@ -686,7 +710,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358533
-    m_Localized: "H\xFCsrev left rules in his notebook: keep the stove burning, never answer a voice at the door. He never told anyone why."
+    m_Localized: Five rules on the kitchen table, addressed to me. The fifth is scraped off. The soup is still hot. Grandfather has been dead for four days.
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358534
@@ -710,11 +734,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358539
-    m_Localized: "When it asked his name, H\xFCsrev said his brother's: \"Yusuf\". He says he never meant to."
+    m_Localized: When it asked his name, he gave his brother's. He says he never meant to.
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358540
-    m_Localized: "It took Yusuf before H\xFCsrev's eyes. The village says he froze, and H\xFCsrev let them say it."
+    m_Localized: It took his brother in front of his eyes. The village says Yusuf froze, and he let them say it.
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358541
@@ -722,23 +746,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358542
-    m_Localized: "Village register (16 January 1985 \u2014 two days after the doctor's report): Yusuf, lost in the zemheri, not found. No grave was dug."
+    m_Localized: 'The village register, 16 January 1985: Yusuf, lost, not found. Next to it, in Grandfather''s hand: "This line is wrong."'
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358543
-    m_Localized: 'A childhood photograph of two brothers at the edge of a snowfield. On the back: "We came out of the snow of that night."'
+    m_Localized: Two brothers in a photograph, the tall one's face scratched out. "I am the one on the left. Everyone thinks I am the one on the right."
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358544
-    m_Localized: "Its first question is the name. Grandfather's last page: the name to give is his own, H\xFCsrev. The debt is his."
+    m_Localized: "Its first question is the name. Grandfather wants me to say H\xFCsrev. He wrote it, crossed it out, and wrote it again."
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358545
-    m_Localized: '"Where do you come from?" The photograph''s back says it: out of the snow.'
+    m_Localized: '"Where do you come from?" I would say Istanbul. So why did he write "out of the snow" on the back?'
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358546
-    m_Localized: "\"Where are you going?\" The register's margin: H\xFCsrev will not rest until his brother is home."
+    m_Localized: '"Where are you going?" In the old tales one word is enough: kara. Black. It also means into the snow.'
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358547
@@ -874,7 +898,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617863
-    m_Localized: "14 January 1985.\n\nH\xFCsrev was brought in unharmed after a night in the storm. He will not say where his younger brother Yusuf is. The searchers found nothing: no tracks, no body."
+    m_Localized: "14 January 1985.\n\nH\xFCsrev was brought in unharmed after a night in the storm. When asked his name he was silent twice, then gave it.\n\nHeight: nine centimetres under his army record. Taken as an error of measurement.\n\nHe asked for the mirror in the room to be turned to the wall."
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617864
@@ -897,7 +921,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617867
-    m_Localized: Father, I will not bring Deniz to the village in winter again. The child woke crying last night for a baby that was not there. I tell myself it was only a nightmare, but I cannot bear that house in winter. Please, come to the city.
+    m_Localized: 'Father,
+
+
+      I will not bring Deniz to the village in winter again. The child has not felt the cold once since that night. Stands barefoot in the snow, laughing. The hands are always like ice. I tell myself children are like that.
+
+
+      I will ask you one thing, and you will tell me the truth. That morning, did you find Deniz outside? Or did someone knock?'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617868
@@ -924,10 +954,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617873
-    m_Localized: 'A pencil drawing of two brothers, and at a door a tall, dark, shaggy shadow-thing holding an iron-toothed comb.
+    m_Localized: 'A child''s drawing in red and black crayon. A house with a lit door. One child inside the house, one child outside in the snow. Both wear the same red scarf.
 
 
-      Under it, in a child''s hand: "It talks like a baby. That is how it gets you to the door."'
+      An arrow points to the one outside. Next to it, in crooked letters: "ME".'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617874
@@ -943,7 +973,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617877
-    m_Localized: 'Forty scratches in rows of ten. Under the last: "He is still out there. At night I hear him call me by my own name, in Yusuf''s voice."'
+    m_Localized: 'Forty scratches in rows of ten. Under the last one:
+
+
+      "He is still out there. At night he calls me by my own name. No one else alive does."'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617878
@@ -951,10 +984,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617879
-    m_Localized: 'The hill above the village, and an unmarked stone set aside for Yusuf.
+    m_Localized: 'The hill above the village, drawn by hand. Two graves side by side. One is marked with a cross in the margin, one with a question mark.
 
 
-      In the margin: "Empty. I could never bury him, and I could not bear to carve his name. The ground would not take it."'
+      "The stone stays blank. Whatever I carve on it would be a lie."'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617880
@@ -1037,7 +1070,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617899
-    m_Localized: 'Mother''s old letter: as a child I cried at night for a baby that was not there. The cry is not new to this house.'
+    m_Localized: 'Mother''s letter: "Has not felt the cold once since that night." She is writing about me. I do not remember any night.'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617900
@@ -1049,27 +1082,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617902
-    m_Localized: "The clock is stopped at three, the hour it comes. H\xFCsrev stopped time so it could not count the night."
+    m_Localized: The clock is stopped at three, the hour it comes. He stopped it so it could not count the night.
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617903
-    m_Localized: "I heard H\xFCsrev's own voice on the tapes: the storm, his brother's name, and his warning that the debt belongs to his name \u2014 H\xFCsrev."
+    m_Localized: 'Grandfather''s voice on the tapes: the storm, his brother''s name in his mouth, the walk home alone. He never once says his own name.'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617904
-    m_Localized: "The doctor's report, 14 January 1985: H\xFCsrev came back unharmed. No tracks, no body."
+    m_Localized: "The doctor, 14 January 1985: H\xFCsrev came back unharmed. Nine centimetres shorter."
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617905
-    m_Localized: 'A child''s drawing: the dark, shaggy figure at the door "talks like a baby. That is how it gets you to the door."'
+    m_Localized: 'A child''s drawing: one inside, one outside, the same red scarf. The arrow says ME, and it points outside. I think I drew it.'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617906
-    m_Localized: 'Forty scratches in the cellar: "At night I hear him call me by my own name, in Yusuf''s voice."'
+    m_Localized: 'Forty scratches: "At night he calls me by my own name. No one else alive does." Which name?'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617907
-    m_Localized: 'A hand-drawn map of the hill. The stone set aside for Yusuf is empty and unmarked: "The ground would not take it."'
+    m_Localized: 'A map of the hill. The second stone stays blank: "Whatever I carve on it would be a lie."'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617908
@@ -1157,7 +1190,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462034
-    m_Localized: "Three tapes in H\xFCsrev's own voice. The one thing he could not say to anyone's face."
+    m_Localized: Five tapes in Grandfather's voice. What he could not say to anyone's face.
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462035
@@ -1173,7 +1206,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462038
-    m_Localized: Stopped at three. It does not count the night, so the night cannot count him.
+    m_Localized: Stopped at three. As long as it does not strike, the night is not counted.
     m_Metadata:
       m_Items: []
   - m_Id: 59215719686144
@@ -1185,11 +1218,17 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 59215816155137
-    m_Localized: "Every winter I set a bucket by the well and never go out after the water freezes.\nOnce I called Yusuf's name down into it. The well answered, in my own voice. It will not fall silent until I go to bring Yusuf home.\n\nIf you must go out, be quick \u2014 keep the iron-shod yard door shut behind you. The cold takes the breath first, then the rest."
+    m_Localized: 'I leave a bucket by the well every winter and do not go near it once the water freezes.
+
+
+      Once I leaned over and called "Yusuf". The well said "Yes?" in my own voice.
+
+
+      If you must go out, be quick. The cold takes the breath first, then the rest.'
     m_Metadata:
       m_Items: []
   - m_Id: 59215816155138
-    m_Localized: "The well answers in the speaker's own voice. H\xFCsrev swore it would not fall silent until he went to bring Yusuf home."
+    m_Localized: He called "Yusuf" into the well, and the well said "Yes?" in his own voice.
     m_Metadata:
       m_Items: []
   - m_Id: 68390386393088
@@ -1353,7 +1392,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205700
-    m_Localized: Voice Audio
+    m_Localized: Voices
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205701
@@ -1531,7 +1570,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 362429392347136
-    m_Localized: Yusuf
+    m_Localized: 1985
     m_Metadata:
       m_Items: []
   - m_Id: 362429392347137
@@ -1547,11 +1586,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027712
-    m_Localized: "KARDERE \u2014 JANUARY, ZEMHERI"
+    m_Localized: KARDERE
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027713
-    m_Localized: "Grandfather H\xFCsrev's funeral ended at dusk in the falling snow.\nThe Imam prayed at the graveside but refused to cross the threshold of the old house."
+    m_Localized: 'The first thing I remember from childhood is snow.
+
+      Then this door.'
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027714
@@ -1563,11 +1604,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027716
-    m_Localized: A WARNING FROM ISTANBUL
+    m_Localized: THE LAST CAR
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027717
-    m_Localized: Mother's warning from Istanbul still lingers in my ears...
+    m_Localized: 'The headman gave me the key and would not come past the gate.
+
+      "One night," he said. "The road opens tomorrow."'
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027718
@@ -1637,7 +1680,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027734
-    m_Localized: "A tarnished brass tag tied with red wool, stamped \"YUSUF \u2014 7\", resting beside Grandfather's room key.\n\nOn the back, H\xFCsrev wrote: \"The comb-maker forged seven in the winter of 1984. Two broke over forty winters, four remain hidden in this house, and the seventh was lost in the snow with my brother Yusuf the night the mirror cracked. Unlock my room to learn what the storm took.\""
+    m_Localized: 'A tarnished brass tag on red wool, stamped "YUSUF - 7". The wool is worn thin, as if someone had carried it against their skin for years.
+
+
+      On the back: "Seven were forged. Two broke. Four are hidden in the house. The seventh stayed in the snow."'
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027735
@@ -1653,7 +1699,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027738
-    m_Localized: "Behind the cracked mirror: the glass split on 14 January when H\xFCsrev returned alone. The cellar lockbox opens with the winters counted and the last two digits of that year."
+    m_Localized: The mirror cracked the night he came home alone. The cellar box opens with the winters he counted and the last two digits of that year.
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027739
@@ -1661,11 +1707,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027740
-    m_Localized: 'Yusuf''s brass tag (#7) inside the pantry box: of seven forged in 1984, two broke, four stayed in the house, and the seventh was lost in the snow with Yusuf the night the mirror cracked.'
+    m_Localized: Yusuf's brass tag, worn thin, as if someone had carried it against their skin for forty years.
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027741
-    m_Localized: "H\xFCsrev's sealed will in the cellar lockbox: tonight, when the door unlatches, give his own name \u2014 H\xFCsrev \u2014 to close the debt of 1985."
+    m_Localized: 'The fifth rule: look for your breath in the mirror.'
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027742
@@ -1725,7 +1771,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 426029347758088
-    m_Localized: Grandfather's notebook waits on the kitchen table.
+    m_Localized: There is a paper on the kitchen table, between the two bowls.
     m_Metadata:
       m_Items: []
   - m_Id: 426029356146688
@@ -1765,19 +1811,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 426029356146697
-    m_Localized: The answer to the first question is hidden in the cellar or on the tapes.
+    m_Localized: He never says his own name on the tapes. There may be more tapes.
     m_Metadata:
       m_Items: []
   - m_Id: 426029356146698
-    m_Localized: The clue to the second question is on the back of an old photograph.
+    m_Localized: Someone in this house remembers more about me than I do.
     m_Metadata:
       m_Items: []
   - m_Id: 426029356146699
-    m_Localized: The clue to the third question is written in the margin of the village register.
+    m_Localized: The old tales have an answer for the third question.
     m_Metadata:
       m_Items: []
   - m_Id: 426029356146700
-    m_Localized: The cellar iron lockbox is sealed; the note behind the mirror whispers both halves of its code.
+    m_Localized: The cellar box is behind the loose stones. Someone down there knows how he counted.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193028866048
@@ -1785,7 +1831,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557824
-    m_Localized: One long night in Kardere
+    m_Localized: One night. Five rules.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557825
@@ -1797,7 +1843,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557827
-    m_Localized: A heavy brass key from the pantry strongbox.
+    m_Localized: A brass key, frozen to its string. It hung in the well.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557828
@@ -1805,7 +1851,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557829
-    m_Localized: A cold iron key wrapped in red wool.
+    m_Localized: A cold iron key. It was behind the mirror he never looked into.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557830
@@ -1869,43 +1915,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557845
-    m_Localized: "Read H\xFCsrev's notebook on the kitchen table and keep the stove burning."
+    m_Localized: Someone set the kitchen table for two. Read what lies between the bowls.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557846
-    m_Localized: Find the pantry key in the kitchen drawer; inspect the calendar and corridor mirror.
+    m_Localized: The pantry key is in the kitchen drawer.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557847
-    m_Localized: Search the pantry shelf and solve the iron strongbox to unlock Grandfather's room.
+    m_Localized: The iron box in the pantry wants four digits. Look at the shelf above it, and at the cracked mirror in the corridor.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557848
-    m_Localized: Unlock Grandfather's room at the east end of the corridor.
+    m_Localized: Unlock Grandfather's room, at the east end of the corridor.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557849
-    m_Localized: Deduce the year from the documents and open the coded chest in Grandfather's room.
+    m_Localized: The chest in Grandfather's room opens with a year.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557850
-    m_Localized: Check the wood ledger and stop the living room wall clock at the right hour.
+    m_Localized: The boards over the cellar are nailed down. Set the living-room clock to the hour it comes.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557851
-    m_Localized: Unlock the barn from the kitchen and pry open the nailed cellar trapdoor.
+    m_Localized: Unlock the barn from the kitchen and pry up the cellar boards.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557852
-    m_Localized: "Descend into the cellar, uncover Yusuf's fate, and break H\xFCsrev's iron lockbox."
+    m_Localized: Go down to the cellar.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557853
-    m_Localized: "You have the truth of 1985. Return to the living room \u2014 something approaches the front door."
+    m_Localized: Go back up. The front door is not locked any more.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557854
-    m_Localized: The front door stands unlatched. Step forward and face the one in the snow.
+    m_Localized: It is at the front door.
     m_Metadata:
       m_Items: []
   - m_Id: 1526607360548864
@@ -1925,11 +1971,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1687809487265792
-    m_Localized: THE UNMARKED STONE
+    m_Localized: JANUARY 2025
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208832
-    m_Localized: "Right beside Grandfather's fresh grave stands a second stone \u2014 empty and nameless for forty winters.\nThe villagers hurried down the mountain before dark, refusing even to whisper who it belongs to."
+    m_Localized: 'Today we buried my grandfather.
+
+      There were two graves. No one would tell me whose the other was.'
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208833
@@ -1991,22 +2039,22 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208847
-    m_Localized: I threw Yusuf's seventh iron comb into the roaring stove. The forty-year seal shattered in the flames; now only the final reckoning at the front door remains.
+    m_Localized: A red mitten, my name in Mother's stitching. I never lost a mitten here. I was told I never lost anything here.
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208848
-    m_Localized: Crack the cellar iron lockbox beside the rocking cradle (combine the forty winters scratched on the wall with the last two digits of that fateful year) to recover Yusuf's Seventh Comb and burn it in the stove.
+    m_Localized: 'The cellar box is behind the loose stones. Four digits: the winters he counted, then the end of that year.'
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208849
-    m_Localized: Yusuf's Winter Coat
+    m_Localized: A Child's Coat
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208850
-    m_Localized: 'A heavy child''s wool coat folded neatly in the damp cellar, frozen stiff at the hem.
+    m_Localized: 'A small coat, folded with great care. The hem is frozen stiff, though nothing else in the cellar is.
 
 
-      Tucked inside the pocket: a frayed strand of red wool and a single snapped iron tooth from the seventh comb.'
+      The zip is plastic. In 1985 no one in this village had a coat with a zip like that.'
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208851
@@ -2014,7 +2062,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208852
-    m_Localized: "Cold pale stone beside Grandfather's fresh grave. Not a single letter is carved into it.\n\nForty winters ago the ground remained empty \u2014 waiting for Yusuf's name to be spoken without fear."
+    m_Localized: 'A cold pale stone beside Grandfather''s fresh grave. Not a single letter on it.
+
+
+      The soil at its foot was dug this week.'
     m_Metadata:
       m_Items: []
   - m_Id: 1737877883969536
@@ -2046,11 +2097,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941062
-    m_Localized: CAUGHT IN THE DARK
+    m_Localized: In the Dark
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941063
-    m_Localized: Cold fingers pry the wood apart before you can draw another breath. The stove burns down to black ash, and the house waits for the next winter.
+    m_Localized: It did not need to look for you. It only had to wait until you breathed.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941064
@@ -2102,23 +2153,29 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941076
-    m_Localized: "\"14 January 1985 \u2014 Kardere.\n\nIf you find all four pieces, remember where it came from:\nBlack Sea. Deep snow. It has no hearth of its own.\n\n\u2014 H\xFCsrev\""
+    m_Localized: '"Kardere, winter of 1984.
+
+
+      The short one came home.
+
+
+      Only the picture still knows."'
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941077
-    m_Localized: 'Top-Left: Snowbound Black Sea coast & dark pines'
+    m_Localized: 'Top left: the snowfield above the village, dark pines'
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941078
-    m_Localized: "Top-Right: H\xFCsrev holding an oil lamp by the gate"
+    m_Localized: 'Top right: the tall brother, a lamp in his hand, his face scratched out'
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941079
-    m_Localized: 'Bottom-Left: Small child in a heavy wool coat (Yusuf)'
+    m_Localized: 'Bottom left: the short brother, looking straight at you'
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941080
-    m_Localized: 'Bottom-Right: Tall gaunt shadow behind the garden well'
+    m_Localized: 'Bottom right: something tall behind the well'
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941081
@@ -2154,7 +2211,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941089
-    m_Localized: "Two bent, rust-blackened iron wool combs lie tossed onto an old crate beneath the beams.\n\nScrawled in charcoal on the crate lid: \"Four locked in the chest. Two snapped in the attic when it tried to pry the roof planks. Only the seventh \u2014 wrapped in Yusuf's red wool \u2014 still holds the blood from 14 January.\""
+    m_Localized: 'Two bent, rust-black combs on an old crate.
+
+
+      In charcoal on the lid: "Four in the chest. Two broken here, the winter it tried to come in through the roof. The seventh never came home."'
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941090
@@ -2170,7 +2230,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941093
-    m_Localized: Step out into the snowy yard and lean over the stone well to look down into the frozen shaft.
+    m_Localized: The well in the yard holds more than water.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941094
@@ -2358,43 +2418,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2437675721154560
-    m_Localized: The Funeral Night
+    m_Localized: The Stove Must Not Go Out
     m_Metadata:
       m_Items: []
   - m_Id: 2437675826012160
-    m_Localized: Keep the stove burning. Whoever calls, do not open the door.
+    m_Localized: The first rule on the kitchen table.
     m_Metadata:
       m_Items: []
   - m_Id: 2437675826012161
-    m_Localized: The Combs
+    m_Localized: Do Not Open the Door
     m_Metadata:
       m_Items: []
   - m_Id: 2437675826012162
-    m_Localized: The pantry is open. Grandfather counted something in here for forty winters.
+    m_Localized: The second rule. The key you need is outside.
     m_Metadata:
       m_Items: []
   - m_Id: 2437675826012163
-    m_Localized: Kuymak
+    m_Localized: Leave the Mirror Covered
     m_Metadata:
       m_Items: []
   - m_Id: 2437675826012164
-    m_Localized: The lines are dead and the power is gone. Grandfather's room keeps the year.
+    m_Localized: The third rule. Only one mirror in this house is covered.
     m_Metadata:
       m_Items: []
   - m_Id: 2437675826012165
-    m_Localized: Yusuf
+    m_Localized: Do Not Speak to the Child
     m_Metadata:
       m_Items: []
   - m_Id: 2437675826012166
-    m_Localized: The barn is open. Something has waited under its floor since 1985.
+    m_Localized: The fourth rule. Something small is walking under the barn.
     m_Metadata:
       m_Items: []
   - m_Id: 2437675826012167
-    m_Localized: The Questioning
+    m_Localized: The Fifth Rule
     m_Metadata:
       m_Items: []
   - m_Id: 2437675826012168
-    m_Localized: You know the truth now. Something is coming to the front door.
+    m_Localized: The latch on the front door is lifting by itself.
     m_Metadata:
       m_Items: []
   - m_Id: 2437675826012169
@@ -2447,6 +2507,272 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2541254565945344
     m_Localized: That eye... I would know it anywhere. It's my mother's.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165148131328
+    m_Localized: Grandfather hung the key to his room in the well. The well is outside.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880064
+    m_Localized: There is a covered mirror in Grandfather's room. The third rule says to leave it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880065
+    m_Localized: Someone in the cellar asked you a question. It is still waiting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880066
+    m_Localized: Slip from the Strongbox
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880067
+    m_Localized: 'There is no key in the box. Only a slip:
+
+
+      "I hung the key to my room in the well, so that I would have to go outside for it. A man who has to go outside thinks twice.
+
+
+      Open the yard door once. Close it once. If there are two kinds of footprints out there, do not follow the small ones."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880068
+    m_Localized: Letter from the Chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880069
+    m_Localized: '"I kept every photograph of us in this chest and scratched out one face in each.
+
+
+      I covered the mirror in this room on 14 January 1985. I have dressed in the dark ever since.
+
+
+      The barn key is behind it. I put it where I would never look."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880070
+    m_Localized: A Strip of Paper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880071
+    m_Localized: 'A strip cut from the page on the kitchen table. The knife marks match.
+
+
+      "5. Look for your breath in the mirror. If the glass does not fog, it is not the one outside. It is you."
+
+
+      Under it, smaller: "Forgive me. You were so cold."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880072
+    m_Localized: A cassette behind the mirror. The label has been peeled off; two layers of glue, as if it had been renamed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880073
+    m_Localized: A cassette. The label says "January 2010. For Deniz, if Deniz ever asks."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880074
+    m_Localized: "\"Now I will say it right. That night it asked my name. I said H\xFCsrev. H\xFCsrev was my brother. When I reached the house at dawn, his wife threw her arms around me and called me H\xFCsrev. The headman called me H\xFCsrev. The whole village did. Only the mirror would not. My name is Yusuf.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880075
+    m_Localized: '"That winter my girl brought the child. In the night the fire died. I woke; the door was open and the bed was empty. Before dawn, someone knocked. The child was standing there. The snow on its shoulders was not melting. I asked its name. Deniz, it said. I knew. I let it in anyway."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880076
+    m_Localized: Grandfather's Shaving Mirror
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880077
+    m_Localized: It was lying face down on the table.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880078
+    m_Localized: Red Mitten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880079
+    m_Localized: "Small enough for a seven-year-old. Inside, in Mother's stitching: DEN\u0130Z."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880080
+    m_Localized: Pull off the sheet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880081
+    m_Localized: Pull up the string
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880082
+    m_Localized: '[R] Answer'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880083
+    m_Localized: '[RB / R1] Answer'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880084
+    m_Localized: Tap Answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880085
+    m_Localized: Hold the right mouse button to look behind you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880086
+    m_Localized: Hold LT / L2 to look behind you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880087
+    m_Localized: Hold Mirror to look behind you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880088
+    m_Localized: A child
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880089
+    m_Localized: Aren't you cold?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880090
+    m_Localized: Grandpa counted the winters first. Then the year.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880091
+    m_Localized: That was my bed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880092
+    m_Localized: My name is Deniz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880093
+    m_Localized: Mom? It's Deniz. I'm cold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880094
+    m_Localized: Come inside. Come... What is your name?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880095
+    m_Localized: "\u2014 Deniz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880096
+    m_Localized: ...Deniz?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880097
+    m_Localized: Deniz? The line keeps dropping... Listen to me. After that night, your hands never got warm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880098
+    m_Localized: I waited fifteen years for them to. I loved you anyway. I need you to know that.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880099
+    m_Localized: That name is taken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880100
+    m_Localized: Forty winters he waited to hear it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880101
+    m_Localized: You buried that one today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880102
+    m_Localized: You remember.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880103
+    m_Localized: Come home.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880104
+    m_Localized: I have no name.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880105
+    m_Localized: From the snow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880106
+    m_Localized: Kara.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880107
+    m_Localized: Kara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880108
+    m_Localized: 'You gave the name back to the one it belonged to.
+
+      In Istanbul a phone rings before dawn.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880109
+    m_Localized: Forty More Winters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880110
+    m_Localized: 'You kept the name. The child knocked three more times.
+
+      In the morning you cut the first line into the doorframe.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880111
+    m_Localized: Brother
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880112
+    m_Localized: "H\xFCsrev has his name again. He sits by his own stove and finishes his soup.\nSomeone small is still standing in the snow."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880113
+    m_Localized: HE SET TWO BOWLS EVERY NIGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880114
+    m_Localized: BEHIND YOU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880115
+    m_Localized: THIS BED HAD A CHILD IN IT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880116
+    m_Localized: FORTY WINTERS. ONE LIE.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880117
+    m_Localized: MY NAME IS YUSUF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880118
+    m_Localized: DO NOT TELL IT YOUR NAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880119
+    m_Localized: WHO KNOCKED?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880120
+    m_Localized: Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880121
+    m_Localized: "T\xFCrk\xE7e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880122
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3734165185880123
+    m_Localized: Mirror
     m_Metadata:
       m_Items: []
   references:

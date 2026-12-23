@@ -22,18 +22,10 @@ namespace Zemheri.Editor
             Debug.Log("[ZemheriBuildTool] === REBUILD ALL SCENES + LOCALIZATION + PBR ===");
             EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
 
-            LocalizationBuilder.Build();
-            Phase4Builder.BuildMainMenu();
+            Step("Localization", LocalizationBuilder.Build);
+            Step("Main menu", Phase4Builder.BuildMainMenu);
             EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
-
-            HouseBlockoutBuilder.Build();
-            PlayerAndPropsBuilder.Build();
-            GoreDecorBuilder.BuildStandalone();
-            RoofBuilder.Build();
-            RoomReverbBuilder.Build();
-            AudioFixBuilder.Build();
-            VisualFixBuilder.Build();
-            PbrMaterialFixer.Run();
+            BuildHouse();
 
             // Fix legacy Dust_Cellar double-scaled local offset if present in HouseRoot
             GameObject houseRoot = GameObject.Find("HouseRoot");
@@ -47,6 +39,50 @@ namespace Zemheri.Editor
             EditorSceneManager.SaveOpenScenes();
             AssetDatabase.SaveAssets();
             SceneHealthCheck.Run();
+        }
+
+        /// <summary>
+        /// Everything in the house scene, in the only order that works: the shell, the player (which destroys the
+        /// old one), what hangs on both, then the figures, and last whatever looks other objects up.
+        /// </summary>
+        [MenuItem("Zemheri/Rebuild House Scene Only")]
+        public static void BuildHouse()
+        {
+            Step("House", HouseBlockoutBuilder.Build);
+            Step("Player, props, systems", PlayerAndPropsBuilder.Build);
+            Step("Gore decor", GoreDecorBuilder.BuildStandalone);
+            Step("Hand mirror", HandMirrorBuilder.Build);
+            Step("Opening table", OpeningBuilder.Build);
+            Step("Roof", RoofBuilder.Build);
+            Step("Reverb", RoomReverbBuilder.Build);
+            Step("Audio fixes", AudioFixBuilder.Build);
+            Step("Wall detail", VisualFixBuilder.Build);
+            Step("Monster figures", MonsterBuilder.ReplaceFigures);
+            Step("Television", TelevisionBuilder.Build);
+            Step("Mirror eye", MirrorEyeBuilder.Build);
+            Step("Grave digger", GraveDiggerBuilder.Build);
+            Step("Door death", DoorDeathBuilder.Build);
+            Step("Journal station", JournalStationBuilder.Build);
+            Step("Encounter actors", ActorBuilder.Build);
+            Step("Encounters", EncounterBuilder.Build);
+            Step("Finale", FinaleBuilder.Build);
+            Step("English voices", VoiceBinder.Run);
+            Step("Materials", PbrMaterialFixer.Run);
+        }
+
+        // One broken builder must not leave the rest of the scene unbuilt, and slow ones should be easy to spot.
+        private static void Step(string name, Action build)
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                build();
+                Debug.Log("[Build step] " + name + ": " + watch.Elapsed.TotalSeconds.ToString("0.0") + " s");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[Build step] " + name + " FAILED: " + e);
+            }
         }
 
         [MenuItem("Zemheri/Rebuild All + Build Windows (.exe)")]

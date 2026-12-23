@@ -67,7 +67,6 @@ public class LadderInteractable : MonoBehaviour, IInteractable
             yield return new WaitForSeconds(0.6f);
             if (_atticDragClip != null)
                 AudioRouting.PlayOneShotAt(_atticDragClip, _destination.position + _destination.forward * 4.5f, AudioRouting.Bus.Sfx, 0.90f);
-            if (hud != null) hud.ShowSystemMessage("#sys.attic_enter", 4.8f, true);
             TensionDirector td = FindAnyObjectByType<TensionDirector>();
             if (td != null) td.AddFright(0.55f);
         }

@@ -18,21 +18,27 @@ MonoBehaviour:
   - Id: N07_DOOR_GRANDFATHER_01
     Clip: {fileID: 8300000, guid: 9493417c03fba1d4c9e0f296f4f6223f, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 83bd08f885b8da940a048171a98a31a5, type: 3}
     Text: '#voice.N07_DOOR_GRANDFATHER_01'
     FallbackSeconds: 3.6
     PauseAfter: 2.4
   - Id: N07_DOOR_GRANDFATHER_02
     Clip: {fileID: 8300000, guid: 08c390e64dc643747ada7f184443a050, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 521af08d4309796438ca4d42dc039a42, type: 3}
     Text: '#voice.N07_DOOR_GRANDFATHER_02'
     FallbackSeconds: 3.6
     PauseAfter: 2.4
   - Id: N07_DOOR_GRANDFATHER_03
     Clip: {fileID: 8300000, guid: 35d82e85824905a41917b628cbd67af1, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: b5d85c9f292b5304781d0e3e957d6732, type: 3}
     Text: '#voice.N07_DOOR_GRANDFATHER_03'
     FallbackSeconds: 3.6
     PauseAfter: 2.4

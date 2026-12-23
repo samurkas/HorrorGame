@@ -45,6 +45,7 @@ public class CodeLock : MonoBehaviour, IInteractable
         AudioClip clip = _unlockClip != null ? _unlockClip : ProceduralAudio.Creak();
         if (clip != null) AudioRouting.PlayOneShotAt(clip, transform.position, AudioRouting.Bus.Sfx, 0.85f);
         Reveal();
+        EncounterSignals.Raise(EncounterTrigger.LockSolved, transform.position);
     }
 
     private void Reveal()

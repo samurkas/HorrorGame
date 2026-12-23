@@ -6,21 +6,32 @@ using UnityEngine;
 /// Leaning over the dark frozen shaft triggers an eerie cavern echo of the player's own breath.
 /// The first time (per act snapshot) two pale sunken eyes flash up from the bottom, matching the case
 /// file entry it unlocks; later looks only bring back the echo, so the scare is not cheapened by repeats.
+/// Grandfather hung the key to his room here: once the slip from the strongbox has been read and the
+/// player has looked down once, the string can be pulled up.
 /// </summary>
 public class WellInteractable : MonoBehaviour, IInteractable
 {
     private const string EyesSeenFlag = "well_eyes_seen";
+    private const string KeyNoteFlag = "read_well_key";
+    // Same flag a PickupItem of this name would set, so objective leads and tools can read it.
+    private const string KeyTakenFlag = "picked_Pickup_GrandfatherKey";
 
     [SerializeField] private AudioClip _echoClip;
     [SerializeField] private AudioClip _stingClip;
+    [SerializeField] private ItemData _keyItem;
+    [SerializeField] private GameObject _hangingKey;
 
     private bool _busy;
     private GameObject _wellEyes;
     private Material _eyeMat;
     private HandsRig _activeHands;
 
+    private bool KeyWaiting => _keyItem != null && GameFlags.Has(KeyNoteFlag) && !GameFlags.Has(KeyTakenFlag);
+
     private void Start()
     {
+        if (_hangingKey != null) _hangingKey.SetActive(!GameFlags.Has(KeyTakenFlag));
+
         // Create two faint pale eyes staring straight up from the dark water surface of the frozen well shaft
         Shader sh = Shader.Find("Universal Render Pipeline/Unlit");
         if (sh == null) sh = Shader.Find("Unlit/Color");
@@ -55,12 +66,27 @@ public class WellInteractable : MonoBehaviour, IInteractable
         if (_eyeMat != null) Destroy(_eyeMat);
     }
 
-    public string GetPrompt() => _busy ? string.Empty : "#ui.well_inspect";
+    public string GetPrompt()
+    {
+        if (_busy) return string.Empty;
+        return KeyWaiting && GameFlags.Has(EyesSeenFlag) ? "#prompt.take_well_key" : "#ui.well_inspect";
+    }
 
     public void Interact(PlayerInteractor interactor)
     {
         if (_busy) return;
-        StartCoroutine(InspectRoutine());
+        // The first look down always comes before the key; after that the string can be pulled at once.
+        if (KeyWaiting && GameFlags.Has(EyesSeenFlag)) TakeKey(interactor);
+        else StartCoroutine(InspectRoutine());
+    }
+
+    private void TakeKey(PlayerInteractor interactor)
+    {
+        if (interactor == null || interactor.Inventory == null) return;
+        GameFlags.Set(KeyTakenFlag);
+        interactor.Inventory.Add(_keyItem);
+        if (_hangingKey != null) _hangingKey.SetActive(false);
+        AudioRouting.PlayOneShotAt(ProceduralAudio.Creak(), transform.position + Vector3.up, AudioRouting.Bus.Sfx, 0.5f);
     }
 
     private IEnumerator InspectRoutine()

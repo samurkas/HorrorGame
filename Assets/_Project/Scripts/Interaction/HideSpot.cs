@@ -7,9 +7,10 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Interactive hiding sanctuary (e.g., Bedroom Wardrobe or Pantry alcove) with Spacebar breath-holding.
-/// Stepping inside conceals the player from Act 3-5 indoor hunts, turns off the flashlight automatically,
-/// lets the player peek out through slatted doors, and tracks lung breath stamina. Running out of breath
-/// causes an audible gasp that can betray your hiding spot!
+/// Stepping inside conceals the player from the indoor hunts, turns off the flashlight automatically,
+/// lets the player peek out through slatted doors, and tracks lung breath stamina. The hiding only works while
+/// the breath is held when a hunter is close: otherwise HuntDirector walks up and calls <see cref="PullOpen"/>.
+/// Running out of breath causes an audible gasp that brings it over.
 /// </summary>
 [NoAutoStaticsCleanup]
 public class HideSpot : MonoBehaviour, IInteractable
@@ -52,7 +53,6 @@ public class HideSpot : MonoBehaviour, IInteractable
     private PlayerInputReader _input;
     private Flashlight _flashlight;
     private HandsRig _hands;
-    private HudMessages _hud;
     private Transform _camRoot;
 
     private Vector3 _savedWorldPos;
@@ -115,7 +115,6 @@ public class HideSpot : MonoBehaviour, IInteractable
         _input = _fpc.GetComponent<PlayerInputReader>();
         _flashlight = _fpc.GetComponentInChildren<Flashlight>(true);
         _hands = _fpc.GetComponent<HandsRig>();
-        _hud = FindAnyObjectByType<HudMessages>();
         _camRoot = _fpc.transform.Find("CameraRoot"); // cached: Update() peeks with it every frame
 
         _savedWorldPos = _fpc.transform.position;
@@ -188,6 +187,19 @@ public class HideSpot : MonoBehaviour, IInteractable
         PlaytestLog.Write("hide_exit", NightEvents.CurrentAct, NightEvents.NightSeconds, name);
     }
 
+    /// <summary>The floor point just outside the doors, where a hunter stands to listen or to open them.</summary>
+    public Vector3 FrontPoint => transform.TransformPoint(_exitLocalOffset);
+
+    /// <summary>The doors are torn open from outside and the player is dragged out.</summary>
+    public void PullOpen()
+    {
+        if (ActiveSpot != this) return;
+        AudioClip creak = _doorCreakClip != null ? _doorCreakClip : ProceduralAudio.Creak();
+        AudioRouting.PlayOneShotAt(creak, transform.position + Vector3.up, AudioRouting.Bus.Sfx, 1f);
+        AudioRouting.PlayOneShotAt(ProceduralAudio.Thump(), transform.position + Vector3.up, AudioRouting.Bus.Sfx, 1f);
+        ExitHide();
+    }
+
     public static void ForceExit()
     {
         if (ActiveSpot != null)
@@ -253,7 +265,6 @@ public class HideSpot : MonoBehaviour, IInteractable
                 IsHoldingBreath = false;
                 _gaspNoiseUntil = Time.time + 3.2f;
                 if (_gaspClip != null) AudioRouting.PlayOneShotAt(_gaspClip, transform.position + Vector3.up * 1.4f, AudioRouting.Bus.Sfx, 0.95f);
-                if (_hud != null) _hud.ShowSystemMessage("#sys.breath_gasp", 3.2f, true);
             }
         }
         else

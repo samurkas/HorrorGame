@@ -62,10 +62,6 @@ public static partial class Phase2Builder
         AudioSource crackle = stoveGo.AddComponent<AudioSource>();
         crackle.playOnAwake = false;
         P(stove, "_woodItem", wood);
-        ItemData seventhComb = AssetDatabase.LoadAssetAtPath<ItemData>(SoDir + "Items/Item_SeventhComb.asset");
-        if (seventhComb != null) P(stove, "_seventhCombItem", seventhComb);
-        AudioClip ritualBurst = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/monster_sting_dark.wav");
-        if (ritualBurst != null) P(stove, "_ritualBurstClip", ritualBurst);
         P(stove, "_light", GameObject.Find("Ocak_Light").GetComponent<Light>());
         P(stove, "_crackle", crackle);
         Transform emberTr = stoveGo.transform.Find("Stove_Embers");

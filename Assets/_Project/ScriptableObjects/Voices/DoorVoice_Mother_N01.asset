@@ -18,21 +18,27 @@ MonoBehaviour:
   - Id: N01_DOOR_MOTHER_01
     Clip: {fileID: 8300000, guid: f96f95347b23c6743b36c27bd96d942a, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: f29d41153a2817e48b2ea4bc9d0b557c, type: 3}
     Text: '#voice.N01_DOOR_MOTHER_01'
     FallbackSeconds: 3.6
     PauseAfter: 2.2
   - Id: N01_DOOR_MOTHER_02
     Clip: {fileID: 8300000, guid: b6b5b82ab82024d4490e32cedcdb1d83, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: d919f80db11728744800f29aaae11157, type: 3}
     Text: '#voice.N01_DOOR_MOTHER_02'
     FallbackSeconds: 3.6
     PauseAfter: 2.2
   - Id: N01_DOOR_MOTHER_03
     Clip: {fileID: 8300000, guid: 589ed5c02cf412d43a89b06ea34b7b3d, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: e803e6c0be94af1409ced03857405cc3, type: 3}
     Text: '#voice.N01_DOOR_MOTHER_03'
     FallbackSeconds: 3.6
     PauseAfter: 2.2

@@ -5,18 +5,20 @@ using UnityEngine;
 
 /// <summary>
 /// Builds the unified Single-Chapter mystery layer:
-/// - Case file UI (J) with spoiler-free hints for all 33 clues & 24 Village Cards
+/// - Case file UI (J) with spoiler-free hints for the clues & 24 Village Cards
 /// - All 5 deductive 4-digit CodeLocks:
 ///     1. Mirror_Cache (1401) in Corridor -> Note_MirrorSecret (cellar code riddle)
-///     2. Pantry_Strongbox (0740) in Pantry -> Item_GrandfatherKey, Note_YusufNameTag, PhotoPiece1
-///     3. Chest_North (1985) in Grandfather's Room -> Item_BarnKey, Tape2, PhotoPiece2, Drawing, Receipt
+///     2. Pantry_Strongbox (0740) in Pantry -> Note_WellKey, Note_YusufNameTag, PhotoPiece1
+///     3. Chest_North (1985) in Grandfather's Room -> Note_BehindMirror, Tape2, PhotoPiece2, Drawing, Receipt
 ///     4. WallClock (0300) in Living Room -> Item_Crowbar, Note_Hour, PhotoPiece4
-///     5. Cellar_Lockbox (4085) in Cellar -> Note_LastWill (read_last_will)
+///     5. Cellar_Lockbox (4085) in Cellar -> Tape5, Pickup_Mitten, Note_RuleFive (read_rule_five)
+/// - The item chain between them (MysteryBuilder.Story.cs): Grandfather's key at the yard well, the covered
+///   mirror with the barn key and Tape4, and the child in the cellar with the stones over the lockbox.
 /// - All clue documents (Note_Calendar1985, Note_WallMarks, Envelope, Ledger, Doctor, MotherLetter,
-///   PantryJars, Well, Scratches, GraveMap), 3 cassettes + TapeRecorder, and 4 photo pieces.
+///   PantryJars, Well, Scratches, GraveMap), 5 cassettes + TapeRecorder, and 4 photo pieces.
 /// Runs inside "Player, Props and HUD" via BuildUnscaled(), or standalone via menu (handles HouseScaler).
 /// </summary>
-public static class MysteryBuilder
+public static partial class MysteryBuilder
 {
     private const string ItemDir = "Assets/_Project/ScriptableObjects/Items/";
     private static void P(Object o, string prop, object v) => HouseBlockoutBuilder.SetProp(o, prop, v);
@@ -75,8 +77,8 @@ public static class MysteryBuilder
             new[] { "q3", "clue_name", "#case.c12", "#case.hint.clue_name" },
             new[] { "q3", "clue_from", "#case.c13", "#case.hint.clue_from" },
             new[] { "q3", "clue_to", "#case.c14", "#case.hint.clue_to" },
-            new[] { "q3", "note_Note_LastWill", "#case.c33", "#case.hint.cellar_box" },
-            new[] { "q3", "seventh_seal_broken", "#case.c34", "#case.hint.seventh_seal" },
+            new[] { "q3", "read_rule_five", "#case.c33", "#case.hint.cellar_box" },
+            new[] { "q3", "picked_Pickup_Mitten", "#case.c34", "#case.hint.seventh_seal" },
         };
     }
 
@@ -339,10 +341,13 @@ public static class MysteryBuilder
         GameObject graveMap = PaperExact("Doc_GraveMap", root.transform, new Vector3(7.35f, -1.89f, -1.74f), pSize, paper, -14f);
         MakeReadable(graveMap, Doc("GraveMap", "gravemap"), string.Empty, reader);
 
-        // --- Cassettes (Tape1 Bedroom Cabinet, Tape2 inside Chest_North 1985, Tape3 Cellar Crate_Yusuf) + Kitchen TapeRecorder ---
+        // --- Cassettes (Tape1 Bedroom Cabinet, Tape2 inside Chest_North 1985, Tape3 Cellar Crate_Yusuf,
+        //     Tape4 behind the covered mirror, Tape5 in the cellar lockbox) + Kitchen TapeRecorder ---
         NoteData tape1Data = HouseBlockoutBuilder.MakeNote("Note_Tape1", "#note.tape.title", "#note.tape1.body");
         NoteData tape2Data = HouseBlockoutBuilder.MakeNote("Note_Tape2", "#note.tape.title", "#note.tape2.body");
         NoteData tape3Data = HouseBlockoutBuilder.MakeNote("Note_Tape3", "#note.tape.title", "#note.tape3.body");
+        NoteData tape4Data = HouseBlockoutBuilder.MakeNote("Note_Tape4", "#note.tape.title", "#note.tape4.body");
+        NoteData tape5Data = HouseBlockoutBuilder.MakeNote("Note_Tape5", "#note.tape.title", "#note.tape5.body");
 
         GameObject t1 = PaperExact("Tape1", root.transform, new Vector3(3.84f, bedCabY + 0.014f, 10.40f), new Vector3(0.11f, 0.022f, 0.07f), tapeM, 25f);
         MakeReadable(t1, tape1Data, "tape_1", reader);
@@ -355,11 +360,11 @@ public static class MysteryBuilder
         rs.playOnAwake = false; rs.spatialBlend = 1f; rs.minDistance = 1f; rs.maxDistance = 10f;
         CassettePlayer cp = recorder.AddComponent<CassettePlayer>();
         SerializedObject cso = new SerializedObject(cp);
-        string[] tapeFlags = { "tape_1", "tape_2", "tape_3" };
-        cso.FindProperty("_tapeFlags").arraySize = 3;
-        cso.FindProperty("_clips").arraySize = 3;
-        cso.FindProperty("_subtitleKeys").arraySize = 3;
-        for (int i = 0; i < 3; i++)
+        string[] tapeFlags = { "tape_1", "tape_2", "tape_3", "tape_4", "tape_5" };
+        cso.FindProperty("_tapeFlags").arraySize = tapeFlags.Length;
+        cso.FindProperty("_clips").arraySize = tapeFlags.Length;
+        cso.FindProperty("_subtitleKeys").arraySize = tapeFlags.Length;
+        for (int i = 0; i < tapeFlags.Length; i++)
         {
             cso.FindProperty("_tapeFlags").GetArrayElementAtIndex(i).stringValue = tapeFlags[i];
             cso.FindProperty("_clips").GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Voice/tr/TAPE_0" + (i + 1) + ".mp3");
@@ -464,26 +469,29 @@ public static class MysteryBuilder
         SetObjects(mirrorLock, "_reveal", mirrorSecret);
 
         // =========================================================================
-        // CODELOCK 2: Iron Pantry Strongbox (0740 -> Item_GrandfatherKey + Note_YusufNameTag + PhotoPiece1)
+        // CODELOCK 2: Iron Pantry Strongbox (0740 -> Note_WellKey + Note_YusufNameTag + PhotoPiece1)
+        // The key itself is not here: the slip sends the player out to the yard well.
         // =========================================================================
         GameObject strongbox = HouseBlockoutBuilder.Box("Pantry_Strongbox", new Vector3(6.75f, 0.22f, 9.75f), new Vector3(0.64f, 0.44f, 0.44f), iron, root.transform);
         GameObject sbBand = HouseBlockoutBuilder.Box("StrongboxBand", new Vector3(0f, 0f, -0.225f), new Vector3(0.66f, 0.08f, 0.02f), keyM, strongbox.transform);
         Object.DestroyImmediate(sbBand.GetComponent<Collider>());
 
-        GameObject gfKeyPick = MakePickup("Pickup_GrandfatherKey", root.transform, new Vector3(6.75f, 0.46f, 9.72f), new Vector3(0.16f, 0.028f, 0.06f), keyM, gfKey, 20f);
+        GameObject wellKeyNote = PaperExact("Note_WellKey_Obj", root.transform, new Vector3(6.75f, 0.448f, 9.72f), new Vector3(0.18f, 0.012f, 0.14f), paper, 8f);
+        MakeReadable(wellKeyNote, Doc("WellKey", "well_key"), "read_well_key", reader);
         GameObject yusufTag = PaperExact("Note_YusufNameTag_Obj", root.transform, new Vector3(6.55f, 0.452f, 9.78f), new Vector3(0.16f, 0.015f, 0.14f), paper, -14f);
         MakeReadable(yusufTag, Doc("YusufNameTag", "yusuf_tag"), "read_yusuf_tag", reader);
         GameObject p1 = PaperExact("PhotoPiece1", root.transform, new Vector3(6.95f, 0.450f, 9.78f), new Vector3(0.11f, 0.008f, 0.09f), photoM, 35f);
         MakeReadable(p1, pf[0], "photo_p1", reader);
-        gfKeyPick.SetActive(false); yusufTag.SetActive(false); p1.SetActive(false);
+        wellKeyNote.SetActive(false); yusufTag.SetActive(false); p1.SetActive(false);
 
         CodeLock pantryLock = strongbox.AddComponent<CodeLock>();
         P(pantryLock, "_code", "0740"); P(pantryLock, "_titleKey", "#lock.pantry_box"); P(pantryLock, "_hintKey", "#lock.hint.pantry_box");
         P(pantryLock, "_solvedFlag", "pantry_box_open"); P(pantryLock, "_ui", lockUi);
-        SetObjects(pantryLock, "_reveal", gfKeyPick, yusufTag, p1);
+        SetObjects(pantryLock, "_reveal", wellKeyNote, yusufTag, p1);
+        BuildWellKey(gfKey, keyM);
 
         // =========================================================================
-        // CODELOCK 3: Coded Chest in Grandfather's Room (1985 -> Item_BarnKey + Tape2 + PhotoPiece2 + Drawing + Receipt)
+        // CODELOCK 3: Coded Chest in Grandfather's Room (1985 -> Note_BehindMirror + Tape2 + PhotoPiece2 + Drawing + Receipt)
         // =========================================================================
         Vector3 chestPos = new Vector3(9.60f, 0.27f, 10.50f);
         GameObject chest = HouseBlockoutBuilder.Box("Chest_North", chestPos, new Vector3(0.90f, 0.54f, 0.50f), wood, root.transform);
@@ -491,7 +499,8 @@ public static class MysteryBuilder
         Object.DestroyImmediate(cStrap.GetComponent<Collider>());
 
         float chestTop = 0.545f;
-        GameObject barnKeyPick = MakePickup("Pickup_BarnKey", root.transform, new Vector3(9.60f, chestTop + 0.014f, 10.42f), new Vector3(0.16f, 0.028f, 0.06f), keyM, barnKey, -10f);
+        GameObject behindMirror = PaperExact("Note_BehindMirror_Obj", root.transform, new Vector3(9.60f, chestTop + 0.008f, 10.42f), pSize, paper, -10f);
+        MakeReadable(behindMirror, Doc("BehindMirror", "behind_mirror"), "read_behind_mirror", reader);
         GameObject t2 = PaperExact("Tape2", root.transform, new Vector3(9.30f, chestTop + 0.011f, 10.54f), new Vector3(0.11f, 0.022f, 0.07f), tapeM, 30f);
         MakeReadable(t2, tape2Data, "tape_2", reader);
         GameObject p2 = PaperExact("PhotoPiece2", root.transform, new Vector3(9.88f, chestTop + 0.005f, 10.54f), new Vector3(0.11f, 0.008f, 0.09f), photoM, 18f);
@@ -500,12 +509,13 @@ public static class MysteryBuilder
         MakeReadable(drawing, Doc("ChildDrawing", "drawing"), string.Empty, reader);
         GameObject receipt = PaperExact("Receipt", root.transform, new Vector3(9.84f, chestTop + 0.008f, 10.38f), pSize, paper, -18f);
         MakeReadable(receipt, Doc("CombReceipt", "receipt"), string.Empty, reader);
-        barnKeyPick.SetActive(false); t2.SetActive(false); p2.SetActive(false); drawing.SetActive(false); receipt.SetActive(false);
+        behindMirror.SetActive(false); t2.SetActive(false); p2.SetActive(false); drawing.SetActive(false); receipt.SetActive(false);
 
         CodeLock chestLock = chest.AddComponent<CodeLock>();
         P(chestLock, "_code", "1985"); P(chestLock, "_titleKey", "#lock.chest"); P(chestLock, "_hintKey", "#lock.hint.chest");
         P(chestLock, "_solvedFlag", "chest_open"); P(chestLock, "_ui", lockUi);
-        SetObjects(chestLock, "_reveal", barnKeyPick, t2, p2, drawing, receipt);
+        SetObjects(chestLock, "_reveal", behindMirror, t2, p2, drawing, receipt);
+        BuildCoveredMirror(root.transform, barnKey, keyM, tapeM, wood, tape4Data, reader);
 
         // =========================================================================
         // PUZZLE 4: Interactive Antique Living Room Wall Clock (03:00 dial -> Item_Crowbar + HourNote + PhotoPiece4)
@@ -537,27 +547,33 @@ public static class MysteryBuilder
         SetObjects(clockDial, "_reveal", crowbarPick, hour, p4);
 
         // =========================================================================
-        // CODELOCK 5: Cellar Iron Lockbox (4085 -> Note_LastWill + Grand Mystery Relic: Item_SeventhComb!)
+        // CODELOCK 5: Cellar Iron Lockbox (4085 -> Tape5 + Pickup_Mitten + Note_RuleFive)
+        // Against the south wall, buried behind loose stones until the player answers the child.
         // =========================================================================
-        GameObject cellarBox = HouseBlockoutBuilder.Box("Cellar_Lockbox", new Vector3(9.25f, -2.48f, -3.70f), new Vector3(0.65f, 0.44f, 0.44f), iron, root.transform);
+        GameObject cellarBox = HouseBlockoutBuilder.Box("Cellar_Lockbox", new Vector3(9.25f, -2.48f, -4.62f), new Vector3(0.65f, 0.44f, 0.44f), iron, root.transform);
         GameObject cbBand = HouseBlockoutBuilder.Box("CellarBoxBand", new Vector3(0f, 0.02f, 0.225f), new Vector3(0.67f, 0.08f, 0.02f), keyM, cellarBox.transform);
         Object.DestroyImmediate(cbBand.GetComponent<Collider>());
 
-        GameObject lastWill = PaperExact("Note_LastWill_Obj", root.transform, new Vector3(9.12f, -2.25f, -3.70f), pSize, paper, -8f);
-        MakeReadable(lastWill, Doc("LastWill", "last_will"), "read_last_will", reader);
-        lastWill.SetActive(false);
+        GameObject t5 = PaperExact("Tape5", root.transform, new Vector3(9.01f, -2.248f, -4.62f), new Vector3(0.11f, 0.022f, 0.07f), tapeM, 24f);
+        MakeReadable(t5, tape5Data, "tape_5", reader);
 
-        ItemData seventhComb = AssetDatabase.LoadAssetAtPath<ItemData>(ItemDir + "Item_SeventhComb.asset");
+        ItemData mitten = HouseBlockoutBuilder.MakeItem("Item_Mitten", "#item.mitten", "#item.mitten.desc");
+        AddToCatalog(mitten);
         Material redWoolMat = HouseBlockoutBuilder.Mat("Mystery_RedWool", new Color(0.46f, 0.06f, 0.05f), 0.15f);
-        GameObject seventhPick = MakePickup("Pickup_SeventhComb", root.transform, new Vector3(9.42f, -2.23f, -3.70f), new Vector3(0.28f, 0.04f, 0.10f), iron, seventhComb, 14f);
-        GameObject woolWrap = HouseBlockoutBuilder.Box("RedWoolSeal", new Vector3(0f, 0.01f, 0f), new Vector3(0.10f, 0.055f, 0.12f), redWoolMat, seventhPick.transform);
-        Object.DestroyImmediate(woolWrap.GetComponent<Collider>());
-        seventhPick.SetActive(false);
+        GameObject mittenPick = MakePickup("Pickup_Mitten", root.transform, new Vector3(9.21f, -2.234f, -4.61f), new Vector3(0.11f, 0.05f, 0.17f), redWoolMat, mitten, 14f);
+        GameObject thumb = HouseBlockoutBuilder.Box("Thumb", new Vector3(0.062f, -0.005f, -0.02f), new Vector3(0.05f, 0.038f, 0.07f), redWoolMat, mittenPick.transform);
+        Object.DestroyImmediate(thumb.GetComponent<Collider>());
+        thumb.transform.localRotation = Quaternion.Euler(0f, 32f, 0f);
+
+        GameObject ruleFive = PaperExact("Note_RuleFive_Obj", root.transform, new Vector3(9.44f, -2.252f, -4.62f), new Vector3(0.20f, 0.012f, 0.09f), paper, -12f);
+        MakeReadable(ruleFive, Doc("RuleFive", "rule_five"), "read_rule_five", reader);
+        t5.SetActive(false); mittenPick.SetActive(false); ruleFive.SetActive(false);
 
         CodeLock cellarLock = cellarBox.AddComponent<CodeLock>();
         P(cellarLock, "_code", "4085"); P(cellarLock, "_titleKey", "#lock.cellar_box"); P(cellarLock, "_hintKey", "#lock.hint.cellar_box");
         P(cellarLock, "_solvedFlag", "cellar_box_open"); P(cellarLock, "_ui", lockUi);
-        SetObjects(cellarLock, "_reveal", lastWill, seventhPick);
+        SetObjects(cellarLock, "_reveal", t5, mittenPick, ruleFive);
+        BuildCellarChild(root.transform, cellarBox, hud);
 
         // --- FlagCombiner (tracks mystery_mastered, sealed_truth_found, all_cards_collected; PhotoBoardUI sets photo_complete!) ---
         GameObject horror = GameObject.Find("Horror");

@@ -2,16 +2,29 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>What an answer does. The order is serialized: only append.</summary>
 public enum AnswerOutcome
 {
-    /// <summary>A false answer: the questions go on, the ending will be bad.</summary>
+    /// <summary>A false answer: the questions go on, the comb ending waits at the end.</summary>
     Wrong,
-    /// <summary>The true answer.</summary>
+    /// <summary>A true answer.</summary>
     Correct,
-    /// <summary>The player gives their own name (Deniz): immediate bad ending.</summary>
+    /// <summary>The player keeps the name "Deniz": the "forty more winters" ending at once.</summary>
     Self,
-    /// <summary>The player repeats the brother's name (Yusuf): secret loop ending.</summary>
-    Brother
+    /// <summary>The player says "Yusuf": the loop ending at once.</summary>
+    Yusuf,
+    /// <summary>The player says "Husrev": with the other two answers right, the elder brother takes his name back.</summary>
+    Husrev
+}
+
+/// <summary>A spoken finale line: the authentic Turkish clip plus optional dubs. Every clip may be missing.</summary>
+[Serializable]
+public class FinaleVoice
+{
+    public AudioClip Clip;
+    public LocalizedVoiceClip Localized;
+
+    public AudioClip Resolve(out string locale) => LocalizedAudio.Resolve(Clip, Localized, out locale);
 }
 
 [Serializable]
@@ -19,14 +32,15 @@ public class InterrogationOption
 {
     [Tooltip("Localization key of the answer text.")] public string TextKey;
     public AnswerOutcome Outcome;
-    [Tooltip("Story flag (a clue the player has read) needed to be able to say this. Empty = always available.")]
+    [Tooltip("Story flag needed to be able to say this. Empty = always available.")]
     public string RequiredFlag;
     [Tooltip("If true, this option is hidden instead of showing '...' when its RequiredFlag is missing.")]
     public bool HideWhenLocked;
     [Tooltip("Optional story flag set when the player chooses this answer.")]
     public string FlagOnChoose;
-    [Tooltip("Optional text-only reaction line key spoken by the creature when chosen (no audio required).")]
+    [Tooltip("Optional key of what the creature says when this is chosen.")]
     public string ReactionLineKey;
+    public FinaleVoice ReactionVoice;
 }
 
 [Serializable]
@@ -50,34 +64,26 @@ public class InterrogationEndingText
 
 /// <summary>
 /// The final three questions of the Karakoncolos folklore: "What is your name? Where do you come
-/// from? Where are you going?" Answers are only speakable if the player has found the clue.
+/// from? Where are you going?" The true answers are only speakable if the player has found them.
 /// </summary>
 [CreateAssetMenu(menuName = "Zemheri/Interrogation", fileName = "Interrogation_")]
 public class InterrogationData : ScriptableObject
 {
     [SerializeField] private string _speakerKey = "#speaker.karakoncolos";
-    [SerializeField] private string _mysteryAckKey = "#karakoncolos.mystery_ack";
-    [SerializeField] private string _willAckKey = "#voice.N12_KARAKONCOLOS_WILL_ACK";
-    [SerializeField] private string _willRequiredFlag = "read_last_will";
     [SerializeField] private List<InterrogationQuestion> _questions = new List<InterrogationQuestion>();
-    [SerializeField] private InterrogationEndingText _good;
-    [SerializeField] private InterrogationEndingText _goodTrue;
-    [SerializeField] private InterrogationEndingText _goodWill;
-    [SerializeField] private InterrogationEndingText _self;
+
+    [Header("Endings")]
+    [SerializeField] private InterrogationEndingText _kara;
+    [SerializeField] private InterrogationEndingText _stay;
     [SerializeField] private InterrogationEndingText _brother;
-    [SerializeField] private InterrogationEndingText _brotherTruth;
     [SerializeField] private InterrogationEndingText _comb;
+    [SerializeField] private InterrogationEndingText _yusuf;
 
     public string SpeakerKey => _speakerKey;
-    public string MysteryAckKey => _mysteryAckKey;
-    public string WillAckKey => _willAckKey;
-    public string WillRequiredFlag => _willRequiredFlag;
     public IReadOnlyList<InterrogationQuestion> Questions => _questions;
-    public InterrogationEndingText Good => _good;
-    public InterrogationEndingText GoodTrue => _goodTrue;
-    public InterrogationEndingText GoodWill => _goodWill;
-    public InterrogationEndingText Self => _self;
+    public InterrogationEndingText Kara => _kara;
+    public InterrogationEndingText Stay => _stay;
     public InterrogationEndingText Brother => _brother;
-    public InterrogationEndingText BrotherTruth => _brotherTruth;
     public InterrogationEndingText Comb => _comb;
+    public InterrogationEndingText Yusuf => _yusuf;
 }
