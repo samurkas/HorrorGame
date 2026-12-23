@@ -139,9 +139,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3089076251
-    m_Localized: 'You made it to the morning.
+    m_Localized: 'The stove is burning again.
 
-      The snow keeps falling.'
+      Something is still in the house.'
     m_Metadata:
       m_Items: []
   - m_Id: 3089076252
@@ -167,7 +167,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3089076257
-    m_Localized: The bowl on the doorstep is empty by morning.
+    m_Localized: The bowl on the doorstep is already empty.
     m_Metadata:
       m_Items: []
   - m_Id: 3089076258
@@ -179,7 +179,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3089076260
-    m_Localized: Now you know what he gave away.
+    m_Localized: Now you know what came to the door.
     m_Metadata:
       m_Items: []
   - m_Id: 3089076261
@@ -229,7 +229,7 @@ MonoBehaviour:
     m_Localized: '...forty years ago I gave the wrong answer.
 
 
-      He asked my name, and I was afraid.
+      It asked my name, and I was afraid.
 
 
       (the rest of the page is torn away)'
@@ -278,7 +278,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118601
-    m_Localized: The chest wants iron combs. Find them.
+    m_Localized: You have no iron combs to lock away.
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118602
@@ -398,7 +398,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118631
-    m_Localized: The light dies. Only the fire and the gas lamps are left.
+    m_Localized: The light dies. Only the stove and the oil lamps are left.
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118632
@@ -414,7 +414,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118635
-    m_Localized: "In the old days every house hid its iron wool combs when zemheri began. It strikes with a comb. If it finds one lying out, it uses yours.\n\nFour intact combs remain in this house \u2014 in the barn, the pantry, the rooms, wherever I could hide them. Gather all four. Lock them in the chest in the kitchen. Do not leave a single one.\n\nIf you hear metal scraping in the attic above - let it scrape. Do not climb up to look."
+    m_Localized: "In the old days every house hid its iron wool combs when zemheri began. It strikes with a comb; if it finds one lying out, it uses yours.\n\nFour intact combs remain in this house \u2014 in the barn, the pantry, the rooms, wherever I could hide them. Gather all four and lock them in the kitchen chest. Leave none out.\n\nIf you hear iron scraping in the attic above, let it scrape. Do not climb up to look."
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118636
@@ -422,7 +422,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118637
-    m_Localized: "When the avalanche snaps the village lines, the house loses power until thaw. Do not mourn the light. The stove, the oil lamps and the battery tape player are enough.\n\nIf you hear a baby crying behind the walls \u2014 there is no baby here. Years ago that was the first voice it learned in this house; it still tries it to draw you to the door.\n\nKuymak: cornflour, butter and cheese, from the pantry. Cook it in the pot on the stove until it pulls like rope. Set the bowl on the threshold. It eats what is left outside the door so it does not have to come inside.\n\nIf you hear me at the door tonight \u2014 it is not me. I am already in the ground."
+    m_Localized: "When the avalanche snaps the lines, power does not return until thaw. Do not grieve the light; the stove, the oil lamps and the battery tape player are enough.\n\nKuymak: cornflour, butter and cheese from the pantry. Cook it on the stove until it pulls like rope, and set the bowl on the threshold. It takes what is left outside.\n\nIf you hear my voice at the door tonight \u2014 do not open it. I am already in the ground."
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118638
@@ -522,7 +522,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118659
-    m_Localized: To bring Yusuf home.
+    m_Localized: Back into the snow.
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118660
@@ -542,15 +542,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118664
-    m_Localized: Husrev
+    m_Localized: Brother
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118665
-    m_Localized: 'You gave the dead man''s name and the debt closed.
-
-      By morning the snow was melting off the roof.
-
-      On the hill above the village, in the thaw, an empty stone waited for a name.'
+    m_Localized: "You gave H\xFCsrev his name back.\nHe sits by his own stove and finishes his soup.\nOutside, someone small is still standing in the snow."
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118666
@@ -558,11 +554,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118667
-    m_Localized: 'You gave your own name.
+    m_Localized: 'You kept the name. The child knocked three more times, then went quiet.
 
-      Next winter, someone stands at a door in the snow
-
-      and calls it in your voice.'
+      In the morning you cut the first line into the doorframe.'
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118668
@@ -678,11 +672,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34108581318658
-    m_Localized: You are getting cold. Stay near the stove and keep it burning
+    m_Localized: The house is freezing over. Keep the stove burning
     m_Metadata:
       m_Items: []
   - m_Id: 47431814209536
-    m_Localized: Somewhere in the house, a baby is crying. There is no baby here.
+    m_Localized: Somewhere in the house, a baby cries.
     m_Metadata:
       m_Items: []
   - m_Id: 48669209387008
@@ -935,10 +929,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617869
-    m_Localized: 'He gave me this a week before he died. "For my blood, when it comes."
-
-
-      Inside: a folded slip tied with red wool, and a line: "The chest in grandfather''s north-east room. Open it with the year it took him."'
+    m_Localized: "He gave me this a week before he died. \"For my own blood, when they come.\"\n\nInside: a folded slip tied with red wool, and a line: \"The chest in my room \u2014 the north-east room. Open it with the year it took him.\""
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617870
@@ -1003,7 +994,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617883
-    m_Localized: 'A corner of a photograph: a boy''s boots in deep snow.'
+    m_Localized: 'A corner of a photograph: heavy winter boots in deep snow.'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617884
@@ -1011,7 +1002,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617885
-    m_Localized: 'A piece of a photograph: a second boy, laughing.'
+    m_Localized: 'A piece of a photograph: the shorter brother, looking straight ahead.'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617886
@@ -1070,7 +1061,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617899
-    m_Localized: 'Mother''s letter: "Has not felt the cold once since that night." She is writing about me. I do not remember any night.'
+    m_Localized: 'Mother''s letter: "Has not felt the cold once since that night." She is writing about me. I do not remember any such night.'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617900
@@ -1106,7 +1097,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617908
-    m_Localized: 'The photograph is whole: two brothers at the edge of the snow, a dark shape behind them, and on the back: "...out of the snow of that night."'
+    m_Localized: 'The photograph is whole: two brothers at the snowfield''s edge, a dark shape behind them. On the back: "The short one came home. Only the picture still knows."'
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617909
@@ -1150,7 +1141,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462024
-    m_Localized: "\"What is your name? Where do you come from, where are you going?\" Old tales say a word of \"kara\" (black) wards it off \u2014 unless a forty-year debt already binds the house. Whoever answers wrongly is struck."
+    m_Localized: "\"What is your name? Where do you come from, where are you going?\" Old tales say one word turns it aside: kara \u2014 black. Also: into the snow. Whoever answers wrongly is struck."
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462025
@@ -1174,7 +1165,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462030
-    m_Localized: The storm announces it. The harder the wind, the nearer the door.
+    m_Localized: The storm announces it. The harder the wind blows, the closer it comes.
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462031
@@ -1182,7 +1173,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462032
-    m_Localized: Two boys at the edge of a snowfield. One of them never came home.
+    m_Localized: Two brothers at the edge of a snowfield. One of them never came home.
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462033
@@ -1198,7 +1189,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462036
-    m_Localized: "Opens with the year it took him. Whatever it holds, H\xFCsrev wanted his blood to find it."
+    m_Localized: "Opens with the year it took him. Whatever it holds, H\xFCsrev wanted his own blood to find it."
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462037
@@ -1404,7 +1395,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205703
-    m_Localized: It remembers the sound of your voice from an earlier night.
+    m_Localized: It remembers your voice from earlier.
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205704
@@ -1412,29 +1403,25 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205705
-    m_Localized: You listened to his voice and pieced together the snow... Then answer me truly.
+    m_Localized: You heard his tapes and put the pieces together... Then answer me truly.
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205706
-    m_Localized: "Husrev \u2014 The Whole Debt"
+    m_Localized: Brother
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205707
-    m_Localized: 'You answered with the tapes, the photograph and the stopped hour behind you.
-
-      The debt of 1985 closes completely.
-
-      By morning the snow melts off the hill, and Yusuf''s stone finally bears his name.'
+    m_Localized: "You uncovered 1985 and gave H\xFCsrev his name back.\nHe sits by his own stove at last. Outside, the child still waits in the snow."
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205708
-    m_Localized: "Yusuf \u2014 Into the Snow"
+    m_Localized: Yusuf
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205709
-    m_Localized: 'You knew every secret of 1985, yet you still spoke his name.
+    m_Localized: 'You knew who was buried today, yet you still spoke his name.
 
-      The door swings wide into white silence. One brother comes home; another walks into the storm.'
+      The debt turns to you. It is forty years ago, and the night begins.'
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205710
@@ -1600,7 +1587,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027715
-    m_Localized: "Since that winter night, no one from the family ever returned in January.\nOnly he stayed \u2014 keeping the stove burning every single night until his final breath."
+    m_Localized: 'No one from the family came back here in winter.
+
+      Only he stayed, keeping the stove burning through forty Januaries.'
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027716
@@ -1622,21 +1611,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027720
-    m_Localized: 'His half-torn notebook waits on the kitchen table.
+    m_Localized: 'The storm presses against the shutters.
 
-      Every locked room, every hidden cipher leads down beneath the barn...'
+      Somewhere down the corridor, small feet run across the floorboards.'
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027721
-    m_Localized: THE SEVENTH SEAL
+    m_Localized: ZEMHERI
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027722
-    m_Localized: "Read the notebook, inspect the cracked hall mirror, uncover the truth buried in the cellar, and burn the Seventh Seal in the stove \u2014\noutside, three slow knocks echo against the front door."
+    m_Localized: 'Keep the fire alive until dawn.
+
+      Outside, the wind drops, and something stops at the door.'
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027723
-    m_Localized: Read grandfather's notebook on the kitchen table, keep the stove burning, and search the house for clues.
+    m_Localized: Read the paper between the two bowls and keep the stove burning.
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027724
@@ -1664,7 +1655,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027730
-    m_Localized: "The glass cracked down the middle the night of 14 January when I came home alone. I never replaced it; I could not bear to see myself whole.\n\nSearch the pantry strongbox and the tally strip on its shelf. Down in the cellar, my iron lockbox holds my final word \u2014 its four digits are the winters I counted first, then the last two digits of that year."
+    m_Localized: "The glass split down the middle the night of 14 January when I came home alone. I never replaced it; I could not bear to see myself whole.\n\nCheck the iron box in the pantry and the tally on the shelf. Down in the cellar, my lockbox holds my final word \u2014 four digits: the winters I counted first, then the last two digits of that year."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027731
@@ -1672,7 +1663,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027732
-    m_Localized: "Scratched onto a strip of birch bark tucked on the pantry shelf:\n\n\"Seven iron combs forged in winter. Forty zemheris counted on the wood. The iron strongbox in this pantry takes both counts in order \u2014 combs first, then winters.\""
+    m_Localized: "Scratched onto a strip of birch bark tucked on the pantry shelf:\n\n\"Seven iron combs forged in winter. Forty zemheris notched into the wood. The iron box here takes both counts, two digits each \u2014 combs first, then winters.\""
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027733
@@ -1687,11 +1678,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027735
-    m_Localized: "H\xFCsrev's Sealed Will"
+    m_Localized: A Folded Letter
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027736
-    m_Localized: "Deniz, my blood,\n\nIf you opened this cellar box, you know what I did on 14 January 1985. Tonight the front door will unlatch by itself. Speak MY name \u2014 H\xFCsrev \u2014 so the forty-year debt closes on the dead, not on you.\n\nWhen spring thaws the hill, carve Yusuf's name on the empty stone."
+    m_Localized: "Deniz,\n\nIf you opened this box, you know what happened on 14 January 1985 \u2014 and what came to the door in January 2010.\n\nTonight the latch will lift by itself. I cannot tell you what to answer. Only this: look in the mirror before you step to the threshold."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027737
@@ -1703,7 +1694,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027739
-    m_Localized: "Pantry tally strip: the iron strongbox in the pantry wants two counts in order \u2014 forged combs first, then counted winters."
+    m_Localized: "Pantry tally strip: the iron box wants two counts, two digits each \u2014 forged combs first, then counted winters."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027740
@@ -1735,15 +1726,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 426029259677696
-    m_Localized: "H\xFCsrev \u2014 and I carry his sealed will from 14 January 1985."
+    m_Localized: "H\xFCsrev \u2014 the name stolen in 1985."
     m_Metadata:
       m_Items: []
   - m_Id: 426029347758080
-    m_Localized: From the night the mirror cracked and the seventh comb was lost.
+    m_Localized: From the snow outside this door.
     m_Metadata:
       m_Items: []
   - m_Id: 426029347758081
-    m_Localized: To the hill above the village, to carve Yusuf's name on the empty stone.
+    m_Localized: "Kara \u2014 back into the snow."
     m_Metadata:
       m_Items: []
   - m_Id: 426029347758082
@@ -1763,11 +1754,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 426029347758086
-    m_Localized: "H\xFCsrev \u2014 The Sealed Will"
+    m_Localized: Brother
     m_Metadata:
       m_Items: []
   - m_Id: 426029347758087
-    m_Localized: "You spoke H\xFCsrev's name with his sealed will in hand, and the forty-year debt of 14 January 1985 closed for good.\nBy morning the cracked mirror reflects only clear dawn light, and Yusuf's seventh brass tag rests at peace.\nOn the hill above Kardere, as the snow melts away, the empty stone finally bears Yusuf's name."
+    m_Localized: "You spoke H\xFCsrev's name and returned what was taken in 1985.\nHe sits by his own stove in the morning light. Beyond the threshold, small footprints stop in the snow."
     m_Metadata:
       m_Items: []
   - m_Id: 426029347758088
@@ -1899,7 +1890,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557841
-    m_Localized: '"Forged combs first, then counted winters."'
+    m_Localized: "\"Forged combs first, then counted winters \u2014 two digits each.\""
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557842
@@ -1955,11 +1946,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1526607360548864
-    m_Localized: Something cold exhales right behind your neck...
+    m_Localized: Something cold exhales behind your neck...
     m_Metadata:
       m_Items: []
   - m_Id: 1526607498960896
-    m_Localized: "Nothing is there \u2014 only a freezing draft where it stood."
+    m_Localized: Nothing is there. Only cold air.
     m_Metadata:
       m_Items: []
   - m_Id: 1526607498960897
@@ -1967,7 +1958,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1526607498960898
-    m_Localized: For a split second, someone else stood behind your shoulder in the cracked glass.
+    m_Localized: In the glass, someone stood behind you.
     m_Metadata:
       m_Items: []
   - m_Id: 1687809487265792
@@ -1981,33 +1972,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208833
-    m_Localized: "14 JANUARY 1985 \u2014 THE CRADLE"
+    m_Localized: THE HOUSE
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208834
-    m_Localized: 'There has not been a baby in this house for forty years.
+    m_Localized: 'Inside, the stove is already burning.
 
-      Yet since my childhood nightmare here, the sound of an empty cradle rocking and an infant crying behind the walls still haunts the silence.'
+      The table is set for two. Both bowls of soup are still hot.'
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208835
-    m_Localized: Somewhere in the dark, a cradle rocks... and a baby cries.
+    m_Localized: Grandfather has been dead for four days.
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208836
-    m_Localized: THE CRACKED MIRROR
+    m_Localized: FIVE RULES
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208837
-    m_Localized: "The night H\xFCsrev came home alone from the blizzard of 1985, the hallway mirror split down the middle.\nBehind the glass, he hid the first key to a forty-year debt he never dared speak aloud."
+    m_Localized: 'Between the two bowls lies a sheet of paper in Grandfather''s hand.
+
+      The fifth line has been scraped off with a knife.'
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208838
-    m_Localized: Something freezing swept right behind your neck... your throat burns and dark blood splatters the floorboards!
+    m_Localized: Cold cuts behind your neck. Your throat tightens, and dark blood hits the floorboards.
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208839
-    m_Localized: "Your lungs seize with icy dread \u2014 you double over coughing dark blood onto the floor."
+    m_Localized: Your chest locks up. You double over and cough dark blood onto the floor.
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208840
@@ -2031,7 +2024,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208845
-    m_Localized: The hot kuymak steams at the threshold. A brief warmth settles over the house.
+    m_Localized: The hot kuymak steams at the threshold. For a moment, the house eases.
     m_Metadata:
       m_Items: []
   - m_Id: 1687809529208846
@@ -2081,7 +2074,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941058
-    m_Localized: "Your lungs give out \u2014 you gasp loudly inside the wardrobe!"
+    m_Localized: Your breath gives out. You gasp in the dark.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941059
@@ -2089,11 +2082,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941060
-    m_Localized: "Heavy iron scraping overhead \u2014 it is inside the house! Hide in the bedroom wardrobe and hold your breath!"
+    m_Localized: Iron scrapes overhead. It is inside. Hide in the wardrobe.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941061
-    m_Localized: The heavy steps fade back down the hall... the air warms slightly.
+    m_Localized: The heavy steps fade down the hall. The house goes quiet.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941062
@@ -2105,7 +2098,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941064
-    m_Localized: "Three deep gongs ring through the house. The clock stops at 03:00 \u2014 something heavy clatters onto the shelf beneath it."
+    m_Localized: Three slow chimes ring through the house. The clock stops at 03:00; something heavy drops beneath it.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941065
@@ -2179,7 +2172,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941081
-    m_Localized: "All four pieces align. On the back, H\xFCsrev's pencil reveals where the creature came from."
+    m_Localized: All four pieces fit. Turn the photograph over.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941082
@@ -2191,7 +2184,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941084
-    m_Localized: Two pale eyes open at the bottom of the well, staring straight up at you!
+    m_Localized: Far down in the dark water, two pale eyes open.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941085
@@ -2203,7 +2196,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941087
-    m_Localized: The hatch slams shut behind you! Something drags iron teeth slowly across the rafters in the dark...
+    m_Localized: The hatch shuts behind you. Across the rafters, iron scrapes.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941088
@@ -2226,7 +2219,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941092
-    m_Localized: Something stared back up from the bottom of the frozen garden well, echoing my breath in a voice not my own.
+    m_Localized: Two pale eyes looked up from the frozen well, and a deeper breath answered from the dark.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941093
@@ -2234,23 +2227,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941094
-    m_Localized: 14 JANUARY 1985
+    m_Localized: JANUARY 2010
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941095
-    m_Localized: "H\xFCsrev's Memory \u2014 Into the Blizzard"
+    m_Localized: First Memory
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941096
-    m_Localized: "The snow swallows the garden path. You grip the lantern \u2014 Yusuf's tiny footprints vanish ahead..."
+    m_Localized: Snow all around. Ahead, a lit door opens onto the dark.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941097
-    m_Localized: '"What is your name, stranger? Who walks out in Zemheri?"'
+    m_Localized: '"Come inside. Come... What is your name?"'
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941098
-    m_Localized: "\"Brother... I'm freezing...\" \u2014 the lantern shatters in the snow!"
+    m_Localized: The snow on your shoulders does not melt.
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941099
@@ -2402,7 +2395,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2324696535130112
-    m_Localized: "ZEMHER\u0130 is a horror game. It contains flickering lights, sudden loud sounds, blood and frightening imagery.\n\nIt plays best in a dark room with headphones. Take breaks whenever you need to."
+    m_Localized: 'ZEMHERI is a horror game. It contains flickering lights, sudden loud sounds, blood and frightening imagery.
+
+
+      It plays best in a dark room with headphones. Take breaks whenever you need to.'
     m_Metadata:
       m_Items: []
   - m_Id: 2324696535130113
@@ -2482,7 +2478,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2441838282661888
-    m_Localized: "Point at an item to read it  \xB7  Tab / Esc to close"
+    m_Localized: "Hover an item to read it  \xB7  Tab / Esc to close"
     m_Metadata:
       m_Items: []
   - m_Id: 2441838282661889
