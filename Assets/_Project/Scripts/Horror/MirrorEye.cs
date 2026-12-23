@@ -5,7 +5,8 @@ using UnityEngine;
 /// The cracked corridor mirror, the one that broke the night Yusuf was taken. Stare into it long enough and the
 /// reflection stops moving, and an eye opens in the glass: the mother's eye, the way the thing learned her voice.
 /// It looks at the player, follows them, shrinks its pupil in the flashlight, blinks once and whispers in her
-/// voice. Look away and it is gone when you look back; keep staring and it lunges at the glass.
+/// voice. Look away and it is gone when you look back; keep staring and it lunges at the glass. A door voice,
+/// a call or a hunt closes it at once, so two mimicked voices never overlap.
 /// </summary>
 public class MirrorEye : MonoBehaviour
 {
@@ -36,6 +37,9 @@ public class MirrorEye : MonoBehaviour
     private Flashlight _flashlight;
     private PlayerInputReader _input;
     private DoorVoiceSystem _doorVoice;
+    private PhoneSystem _phone;
+    private HouseMutationDirector _mutation;
+    private AudioSource _whisperSource;
     private TensionDirector _tension;
     private float _stare;
     private float _readyAt;
@@ -50,6 +54,8 @@ public class MirrorEye : MonoBehaviour
         _flashlight = FindAnyObjectByType<Flashlight>();
         _input = FindAnyObjectByType<PlayerInputReader>();
         _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
+        _phone = FindAnyObjectByType<PhoneSystem>();
+        _mutation = FindAnyObjectByType<HouseMutationDirector>();
         _tension = FindAnyObjectByType<TensionDirector>();
         if (_hud == null) _hud = FindAnyObjectByType<HudMessages>();
         if (_eye != null)
@@ -71,11 +77,19 @@ public class MirrorEye : MonoBehaviour
         if (_running || _eye == null || _glass == null) return;
         if (_cam == null) { _cam = Camera.main; if (_cam == null) return; }
         if (Time.time < _readyAt || NightEvents.CurrentAct > _lastAct) { _stare = 0f; return; }
-        if ((_input != null && !_input.GameplayEnabled) || (_doorVoice != null && _doorVoice.EncounterActive)) { _stare = 0f; return; }
+        if (Interrupted()) { _stare = 0f; return; }
 
         _stare = Staring(_lookAngle) ? _stare + Time.deltaTime : Mathf.Max(0f, _stare - Time.deltaTime * 2f);
         if (_stare >= _stareSeconds) StartCoroutine(Appear());
     }
+
+    /// <summary>The player is not in control, or something that needs their full attention is happening.</summary>
+    private bool Interrupted() =>
+        (_input != null && !_input.GameplayEnabled)
+        || (_doorVoice != null && _doorVoice.EncounterActive)
+        || (_phone != null && _phone.Busy)
+        || (_mutation != null && _mutation.IsHunting)
+        || Flashback1985Director.IsRunning;
 
     private bool Staring(float angle)
     {
@@ -98,10 +112,11 @@ public class MirrorEye : MonoBehaviour
         Apply(0f);
 
         float t = 0f;
-        bool whispered = false, blinked = false, lookedAway = false, thought = false;
+        bool whispered = false, blinked = false, lookedAway = false, thought = false, interrupted = false;
         float awayFor = 0f;
         while (t < 8f)
         {
+            if (Interrupted()) { interrupted = true; break; }
             t += Time.deltaTime;
             float fade = Mathf.Clamp01(t / 1.4f);
             // Lid: closed while it surfaces, then opening slowly; one slow blink; squints in the light.
@@ -115,7 +130,7 @@ public class MirrorEye : MonoBehaviour
             if (!whispered && t > 3f)
             {
                 whispered = true;
-                Play(_whisper, 0.55f, 0.93f);
+                _whisperSource = Play(_whisper, 0.55f, 0.93f);
                 if (_hud != null) _hud.ShowSubtitle(Loc.T("#voice.N01_DOOR_MOTHER_03"), 3.2f);
                 if (_tension != null) _tension.AddFright(0.15f);
             }
@@ -131,7 +146,8 @@ public class MirrorEye : MonoBehaviour
             yield return null;
         }
 
-        if (!lookedAway)
+        if (interrupted && _whisperSource != null) _whisperSource.Stop();
+        if (!lookedAway && !interrupted)
         {
             // Still staring: it comes at the glass.
             Play(_crack, 1f, 1f);
@@ -172,9 +188,9 @@ public class MirrorEye : MonoBehaviour
         return to.magnitude < beam.range && Vector3.Angle(beam.transform.forward, to) < beam.spotAngle * 0.5f;
     }
 
-    private void Play(AudioClip clip, float volume, float pitch)
+    private AudioSource Play(AudioClip clip, float volume, float pitch)
     {
-        if (clip == null || _glass == null) return;
+        if (clip == null || _glass == null) return null;
         GameObject go = new GameObject("MirrorEyeAudio");
         go.transform.position = _glass.position;
         AudioSource a = go.AddComponent<AudioSource>();
@@ -187,5 +203,6 @@ public class MirrorEye : MonoBehaviour
         AudioRouting.Route(a, clip == _whisper ? AudioRouting.Bus.Voice : AudioRouting.Bus.Sfx);
         a.Play();
         Destroy(go, clip.length / Mathf.Max(0.1f, pitch) + 0.2f);
+        return a;
     }
 }
