@@ -71,6 +71,7 @@ public class DoorShutBehind : Encounter
         breathSrc.minDistance = 0.6f;
         breathSrc.maxDistance = 12f;
         breathSrc.rolloffMode = AudioRolloffMode.Logarithmic;
+        breathSrc.volume = 0.88f;   // before Route(), which takes this as the base for the SFX slider
         AudioRouting.Route(breathSrc, AudioRouting.Bus.Sfx);
 
         AudioClip breathClip = _monsterBreathClose != null ? _monsterBreathClose : ProceduralAudio.CloseBreath();
@@ -78,7 +79,6 @@ public class DoorShutBehind : Encounter
         {
             breathSrc.clip = breathClip;
             breathSrc.loop = true;
-            breathSrc.volume = 0.88f;
             breathSrc.Play();
         }
 
@@ -121,7 +121,7 @@ public class DoorShutBehind : Encounter
         _suppressedFlashlight = false;
         if (_flashlightWasOn && ctx.Flashlight != null)
         {
-            ctx.Flashlight.SetOn(true);
+            ctx.RestoreFlashlight();
             ctx.Flashlight.SetFlickerSource(FlickerKey, 0.45f);
         }
 
@@ -185,7 +185,12 @@ public class DoorShutBehind : Encounter
             Vector3 retreatStart = _figure.position;
             Vector3 away = _figure.position - ctx.Player.position;
             away.y = 0f;
-            Vector3 retreatEnd = retreatStart + (away.sqrMagnitude > 0.001f ? away.normalized : -ctx.LookFlat) * 0.9f;
+            Vector3 retreatDir = away.sqrMagnitude > 0.001f ? away.normalized : -ctx.LookFlat;
+            // Stop short of whatever is behind it.
+            float retreat = 0.9f;
+            if (Physics.SphereCast(retreatStart + Vector3.up, 0.25f, retreatDir, out RaycastHit wall, retreat, ~0, QueryTriggerInteraction.Ignore))
+                retreat = Mathf.Max(0f, wall.distance - 0.05f);
+            Vector3 retreatEnd = retreatStart + retreatDir * retreat;
 
             float retreatDur = 0.45f;
             for (float t = 0f; t < retreatDur; t += Time.deltaTime)
@@ -210,12 +215,9 @@ public class DoorShutBehind : Encounter
             for (float t = 0f; t < 0.65f; t += Time.deltaTime) yield return null;
         }
 
-        if (_figure != null)
-        {
-            ctx.Actors.SetAnimationSpeed(_actorId, 1f);
-            ctx.Actors.Hide(_actorId);
-            _figure = null;
-        }
+        // Driven off or caught looking: it goes in a dip at once. Otherwise give them a moment to look away.
+        yield return ctx.VanishUnseen(() => ctx.InSight(_figure, headHeight), () => HideFigure(ctx),
+            repelledByMirror || caughtTurning ? 0f : 1.2f);
         if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
         if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, 0f);
     }
@@ -228,19 +230,25 @@ public class DoorShutBehind : Encounter
             _breathMover = null;
         }
 
-        if (_suppressedFlashlight && _flashlightWasOn && ctx != null && ctx.Flashlight != null)
-            ctx.Flashlight.SetOn(true);
+        if (_suppressedFlashlight && _flashlightWasOn && ctx != null)
+            ctx.RestoreFlashlight();
         _suppressedFlashlight = false;
 
         if (ctx != null)
         {
             if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
             if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, 0f);
-            if (ctx.Actors != null && _figure != null)
-            {
-                ctx.Actors.SetAnimationSpeed(_actorId, 1f);
-                ctx.Actors.Hide(_actorId);
-            }
+            HideFigure(ctx);
+        }
+        _figure = null;
+    }
+
+    private void HideFigure(EncounterContext ctx)
+    {
+        if (ctx.Actors != null && _figure != null)
+        {
+            ctx.Actors.SetAnimationSpeed(_actorId, 1f);
+            ctx.Actors.Hide(_actorId);
         }
         _figure = null;
     }

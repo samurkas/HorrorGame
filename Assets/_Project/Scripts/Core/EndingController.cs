@@ -63,6 +63,8 @@ public class EndingController : MonoBehaviour
         if (clock != null) clock.ForceClose();
         PhotoBoardUI board = FindAnyObjectByType<PhotoBoardUI>(FindObjectsInactive.Include);
         if (board != null) board.ForceClose();
+        InventoryWheelUI wheel = FindAnyObjectByType<InventoryWheelUI>(FindObjectsInactive.Include);
+        if (wheel != null) wheel.Close();
     }
 
     private IEnumerator Run(string title, string body, bool resetProgress)

@@ -86,9 +86,9 @@ public class ReadingAmbush : Encounter
 
         // Lights return: the figure is simply standing there.
         SetRoomLightsScale(1f);
-        if (_cutFlashlight && ctx.Flashlight != null)
+        if (_cutFlashlight)
         {
-            ctx.Flashlight.SetOn(true);
+            ctx.RestoreFlashlight();
             _cutFlashlight = false;
         }
         if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0.2f);
@@ -120,9 +120,9 @@ public class ReadingAmbush : Encounter
         for (float t = 0f; t < vanishDip; t += Time.deltaTime) yield return null;
 
         SetRoomLightsScale(1f);
-        if (_cutFlashlight && ctx.Flashlight != null)
+        if (_cutFlashlight)
         {
-            ctx.Flashlight.SetOn(true);
+            ctx.RestoreFlashlight();
             _cutFlashlight = false;
         }
         if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
@@ -139,8 +139,8 @@ public class ReadingAmbush : Encounter
     {
         RestoreRoomLights();
 
-        if (_cutFlashlight && ctx != null && ctx.Flashlight != null)
-            ctx.Flashlight.SetOn(true);
+        if (_cutFlashlight && ctx != null)
+            ctx.RestoreFlashlight();
         _cutFlashlight = false;
 
         if (ctx != null)

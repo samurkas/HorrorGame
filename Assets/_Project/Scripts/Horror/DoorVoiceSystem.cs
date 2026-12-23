@@ -105,10 +105,10 @@ public class DoorVoiceSystem : MonoBehaviour
         yield return new WaitForSeconds(_data.KnockCount * 0.42f + 1.6f);
         if (!NightEvents.IsRunning || _state != State.Calling) { CancelSilent(); yield break; }
 
-        // If the player answered an earlier night's door or the fake call, the creature remembers their voice.
-        if ((GameFlags.Has("answered_door_any") || GameFlags.Has("answered_fake_call")) && _hud != null)
+        // If the player answered an earlier night's door or the fake call, the creature remembers their voice:
+        // it holds a longer silence after the knock. Nothing is written on screen.
+        if (GameFlags.Has("answered_door_any") || GameFlags.Has("answered_fake_call"))
         {
-            _hud.ShowSystemMessage("#sys.door_remembers", 4.5f, true);
             yield return new WaitForSeconds(3.2f);
             if (!NightEvents.IsRunning || _state != State.Calling) { CancelSilent(); yield break; }
         }

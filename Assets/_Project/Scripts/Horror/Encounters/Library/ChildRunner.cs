@@ -41,13 +41,14 @@ public class ChildRunner : Encounter
         // Living <-> Kitchen open archway (x=6, z=2.5)
         new RunPath { StartPlan = new Vector3(4.0f, 0f, 2.5f), DoorPlan = new Vector3(6.0f, 0f, 2.5f), EndPlan = new Vector3(8.2f, 0f, 1.5f), TargetRoom = HouseRoom.Kitchen, CheckDoorAtMid = false },
         new RunPath { StartPlan = new Vector3(8.0f, 0f, 2.5f), DoorPlan = new Vector3(6.0f, 0f, 2.5f), EndPlan = new Vector3(4.0f, 0f, 1.8f), TargetRoom = HouseRoom.Living, CheckDoorAtMid = false },
-        // Kitchen toward Barn doorway (x=11, z=0)
-        new RunPath { StartPlan = new Vector3(7.8f, 0f, 2.2f), DoorPlan = new Vector3(11.0f, 0f, 0.2f), EndPlan = new Vector3(11.0f, 0f, -1.3f), TargetRoom = HouseRoom.Barn, CheckDoorAtMid = true },
-        // Corridor west toward Yard door (x=0, z=6)
-        new RunPath { StartPlan = new Vector3(4.6f, 0f, 6.0f), DoorPlan = new Vector3(2.2f, 0f, 6.0f), EndPlan = new Vector3(0.8f, 0f, 6.0f), TargetRoom = HouseRoom.Yard, CheckDoorAtMid = false },
-        // Corridor east-to-west / west-to-east pass across doorways
-        new RunPath { StartPlan = new Vector3(2.0f, 0f, 6.0f), DoorPlan = new Vector3(6.0f, 0f, 6.0f), EndPlan = new Vector3(9.4f, 0f, 5.1f), TargetRoom = HouseRoom.Corridor, CheckDoorAtMid = false },
-        new RunPath { StartPlan = new Vector3(10.0f, 0f, 6.0f), DoorPlan = new Vector3(6.0f, 0f, 6.0f), EndPlan = new Vector3(2.8f, 0f, 5.1f), TargetRoom = HouseRoom.Corridor, CheckDoorAtMid = false },
+        // Kitchen toward Barn doorway (x=11, z=0): east of the table, then behind the wall beside the door,
+        // short of the cellar opening (z < -0.8).
+        new RunPath { StartPlan = new Vector3(10.4f, 0f, 3.6f), DoorPlan = new Vector3(11.0f, 0f, 0.2f), EndPlan = new Vector3(11.75f, 0f, -0.6f), TargetRoom = HouseRoom.Barn, CheckDoorAtMid = true },
+        // Corridor west out through the open Yard door (x=0, z=6)
+        new RunPath { StartPlan = new Vector3(4.6f, 0f, 6.0f), DoorPlan = new Vector3(0f, 0f, 6.0f), EndPlan = new Vector3(-0.8f, 0f, 6.0f), TargetRoom = HouseRoom.Yard, CheckDoorAtMid = true },
+        // Long pass down the corridor, turning in at the far archway
+        new RunPath { StartPlan = new Vector3(2.0f, 0f, 6.0f), DoorPlan = new Vector3(9.0f, 0f, 5.4f), EndPlan = new Vector3(9.9f, 0f, 3.6f), TargetRoom = HouseRoom.Kitchen, CheckDoorAtMid = false },
+        new RunPath { StartPlan = new Vector3(10.0f, 0f, 6.0f), DoorPlan = new Vector3(3.0f, 0f, 5.4f), EndPlan = new Vector3(2.1f, 0f, 3.6f), TargetRoom = HouseRoom.Living, CheckDoorAtMid = false },
     };
 
     private GameObject _audioHost;
@@ -191,8 +192,12 @@ public class ChildRunner : Encounter
             yield return null;
         }
 
-        // Hide the Child once past the doorway corner.
-        HideChild(ctx);
+        // Past the corner it simply goes; if they followed it with their eyes, it waits, then goes in a dip.
+        if (_childShown && child != null)
+        {
+            ctx.Actors.SetAnimationSpeed(EncounterActorId.Child, 0f);
+            yield return ctx.VanishUnseen(() => ctx.InSight(child, 1.0f), () => HideChild(ctx));
+        }
 
         // Fade out the trailing footsteps briefly before tearing down the source.
         float tail = 0.35f;

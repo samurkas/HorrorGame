@@ -99,8 +99,10 @@ public class WindowHopper : Encounter
         Vector3 pressedPos = new Vector3(glass2.x, baseY2, glass2.z) + out2 * 0.42f;
         Vector3 inward = -out2;
 
-        bool centerVisible = ctx.CanSee(pressedPos + Vector3.up * headOffset);
-        if (!centerVisible)
+        // Test just inside the pane: a ray through the glass centre ends on the cross-bar colliders.
+        Vector3 paneInside = glass2 - out2 * 0.22f;
+        bool paneWatched = ctx.CanSee(paneInside) || ctx.AngleTo(glass2) < 55f;
+        if (!paneWatched)
         {
             _figure = ctx.Actors.Show(_actorId, pressedPos, inward);
             if (_figure == null) yield break;
@@ -141,9 +143,8 @@ public class WindowHopper : Encounter
         while (elapsed < maxWatch)
         {
             elapsed += Time.deltaTime;
-            Vector3 paneTarget = glass2 - out2 * 0.15f;
             float dist = Vector3.Distance(ctx.Eye, glass2);
-            if (dist < 10f && ctx.AngleTo(glass2) < 28f && ctx.Clear(ctx.Eye, paneTarget, _figure))
+            if (dist < 10f && ctx.AngleTo(glass2) < 28f && ctx.Clear(ctx.Eye, paneInside, _figure))
             {
                 lookedSeconds += Time.deltaTime;
                 if (lookedSeconds >= 0.45f)
@@ -166,18 +167,19 @@ public class WindowHopper : Encounter
 
             float hold = Random.Range(0.45f, 0.8f);
             for (float t = 0f; t < hold; t += Time.deltaTime) yield return null;
-
-            // Drop slowly out of sight below the sill.
-            Sound(_houseCreak, glass2, 0.45f, 1.0f, 14f);
-            Vector3 dropPos = pressedPos + Vector3.down * 1.25f;
-            float dropDur = 0.38f;
-            for (float t = 0f; t < dropDur; t += Time.deltaTime)
-            {
-                float u = Mathf.Clamp01(t / dropDur);
-                _figure.position = Vector3.Lerp(pressedPos, dropPos, u * u);
-                yield return null;
-            }
         }
+
+        // Noticed or not, it leaves by dropping below the sill, never by blinking out on the glass.
+        if (noticed || ctx.CanSee(paneInside)) Sound(_houseCreak, glass2, 0.45f, 1.0f, 14f);
+        Vector3 dropPos = pressedPos + Vector3.down * 1.25f;
+        float dropDur = 0.38f;
+        for (float t = 0f; t < dropDur; t += Time.deltaTime)
+        {
+            float u = Mathf.Clamp01(t / dropDur);
+            _figure.position = Vector3.Lerp(pressedPos, dropPos, u * u);
+            yield return null;
+        }
+        _figure.position = dropPos;
 
         ctx.Actors.SetAnimationSpeed(_actorId, 1f);
         ctx.Actors.Hide(_actorId);

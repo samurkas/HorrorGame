@@ -10,6 +10,8 @@ using UnityEngine;
 /// </summary>
 public class SanityHallucinationDirector : MonoBehaviour
 {
+    private const float QuietAfterEncounter = 20f;
+
     [SerializeField] private AudioClip _woodStepClip;
     [SerializeField] private AudioClip _whisperBreathClip;
 
@@ -20,7 +22,6 @@ public class SanityHallucinationDirector : MonoBehaviour
     private PlanarMirror _mirror;
     private DoorVoiceSystem _doorVoice;
     private PhoneSystem _phone;
-    private HouseMutationDirector _houseMutation;
     private InterrogationSystem _interrogation;
     private Door[] _interiorDoors;
 
@@ -29,6 +30,7 @@ public class SanityHallucinationDirector : MonoBehaviour
     private bool _pendingPhantomStep;
     private float _nextPhantomStepAt;
     private float _nextHallucinationAt;
+    private float _quietUntil;
 
     private void Start()
     {
@@ -39,7 +41,6 @@ public class SanityHallucinationDirector : MonoBehaviour
         _mirror = FindAnyObjectByType<PlanarMirror>();
         _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
         _phone = FindAnyObjectByType<PhoneSystem>();
-        _houseMutation = FindAnyObjectByType<HouseMutationDirector>();
         _interrogation = FindAnyObjectByType<InterrogationSystem>();
 
         Door[] allDoors = FindObjectsByType<Door>(FindObjectsInactive.Include);
@@ -54,12 +55,16 @@ public class SanityHallucinationDirector : MonoBehaviour
 
     private void Update()
     {
+        // A real scare needs silence around it: these small ones also stay away for a while afterwards.
+        if (EncounterDirector.Busy) _quietUntil = Time.time + QuietAfterEncounter;
+
         if (!NightEvents.IsRunning || _fpc == null
             || (_input != null && !_input.GameplayEnabled)
+            || Time.time < _quietUntil || HuntDirector.IsHunting
             || HideSpot.IsPlayerHidden || Flashback1985Director.IsRunning
             || (_doorVoice != null && _doorVoice.EncounterActive)
             || (_phone != null && _phone.Busy)
-            || (_houseMutation != null && _houseMutation.IsHunting)
+            || InterrogationSystem.IsDawnPlaying
             || (_interrogation != null && _interrogation.IsActive))
         {
             _wasMoving = false;

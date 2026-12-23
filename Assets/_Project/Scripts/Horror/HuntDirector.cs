@@ -15,14 +15,20 @@ using UnityEngine;
 public class HuntDirector : MonoBehaviour
 {
     private const string CaughtFlag = "hunt_caught_once";
+    private const string FrozenEntersFlag = "beat_frozen_enters";
     private const string FlickerId = "house_hunt";
     private const string LockOwner = "hunt_thrown";
 
     private const float Radius = 0.25f;
     private const float BodyHeight = 1.75f;
     private const float Cell = 0.2f;
+    // Hiding must be survivable on one breath (HideSpot._maxBreathSeconds = 9 s). Worst case at the bedroom wardrobe:
+    // 3.25 m in + 3.25 m out of earshot at 1.55 m/s = 4.2 s, plus SpotListenMax at its doors = 7.2 s, 1.8 s to spare.
     private const float HidingEarshot = 3.5f;
+    private const float SpotListenMin = 1.8f;
+    private const float SpotListenMax = 3f;
     private const float MirrorSecondsNeeded = 1.6f;
+    private const float MinSpawnDistance = 4f;
 
     private sealed class Link
     {
@@ -220,7 +226,7 @@ public class HuntDirector : MonoBehaviour
     /// </summary>
     public void StartHunt(EncounterActorId who, HouseRoom from)
     {
-        if (IsHunting || _actors == null || !_actors.Has(who)) return;
+        if (IsHunting || HuntsOver || _actors == null || !_actors.Has(who)) return;
         _pending = true;
         _pendingWho = who;
         _pendingFrom = from;
@@ -273,7 +279,9 @@ public class HuntDirector : MonoBehaviour
 
         if (_pending)
         {
-            if (Time.time >= _pendingAt && CanHunt()) Begin();
+            // A hunt still queued from before the first memory must not walk into the finale.
+            if (HuntsOver) _pending = false;
+            else if (Time.time >= _pendingAt && CanHunt()) Begin();
             return;
         }
 
@@ -284,7 +292,7 @@ public class HuntDirector : MonoBehaviour
         if ((!noisy && !dark) || !CanHunt()) return;
 
         // He does not hunt on his own before the story has let him in (NightManager's beat).
-        bool frozenAllowed = act >= 3 && GameFlags.Has("beat_frozen_enters") && _actors.Has(EncounterActorId.Frozen);
+        bool frozenAllowed = act >= 3 && GameFlags.Has(FrozenEntersFlag) && _actors.Has(EncounterActorId.Frozen);
         bool frozen = frozenAllowed && Random.value < (dark && !noisy ? 0.7f : 0.25f);
         EncounterActorId who = frozen ? EncounterActorId.Frozen : EncounterActorId.Karakoncolos;
         _noise = 0f;
@@ -322,9 +330,12 @@ public class HuntDirector : MonoBehaviour
         else _dark = Mathf.Max(0f, _dark - dt * 3f);
     }
 
+    // Act 5 and the finale belong to the story. The flag covers the moment before the new act is published.
+    private static bool HuntsOver => NightEvents.CurrentAct > 4 || GameFlags.Has("first_memory_seen");
+
     private bool CanHunt()
     {
-        if (_player == null || _actors == null || !NightEvents.IsRunning || Time.time < _nextAllowedAt) return false;
+        if (_player == null || _actors == null || !NightEvents.IsRunning || Time.time < _nextAllowedAt || HuntsOver) return false;
         if (EncounterDirector.Busy || Flashback1985Director.IsRunning || NightEvents.DoorEncounterActive) return false;
         if (_doorVoice != null && _doorVoice.EncounterActive) return false;
         if (_phone != null && _phone.Busy) return false;
@@ -520,12 +531,15 @@ public class HuntDirector : MonoBehaviour
         }
         yield return new WaitForSeconds(Random.Range(1.5f, 5.5f));
 
-        // The player may have walked round to look; choose again if so.
-        if (PlayerSees(spawn) && !TrySpawnPoint(from, out spawn)) { Finish(true); yield break; }
+        // The player may have walked round to look, or right up to the spot without looking; choose again if so.
+        if ((PlayerSees(spawn) || FlatDistance(spawn, _player.position) < MinSpawnDistance)
+            && !TrySpawnPoint(from, out spawn)) { Finish(true); yield break; }
 
         _actors.Show(_who, spawn, _player.position - spawn);
         _lastBodyPos = spawn;
         _present = true;
+        // The story beat counts only once he is really in the house (a queued or aborted hunt is asked for again).
+        if (IsFrozenHunting) GameFlags.Set(FrozenEntersFlag);
         PlaytestLog.Write("hunt_start", NightEvents.CurrentAct, NightEvents.NightSeconds, _who + " in " + HouseMap.RoomAt(spawn));
 
         while (!_caught && !_repelled)
@@ -560,17 +574,20 @@ public class HuntDirector : MonoBehaviour
             HouseRoom here = HouseMap.RoomAt(_body.position);
             HouseRoom next = ChooseRoom(here, previous);
             previous = here;
-            yield return WalkTo(RoomPoint(next), _karaWalk, () => _seesPlayer);
-            if (_seesPlayer || Interrupted) continue;
-            yield return Listen(Random.Range(0.6f, 1.8f), () => _seesPlayer);
-            if (_seesPlayer || Interrupted) continue;
 
-            HideSpot spot = SpotIn(HouseMap.RoomAt(_body.position));
-            if (spot == null || (spot != HideSpot.ActiveSpot && Random.value > 0.5f)) continue;
+            // A hiding place is tried straight from the door, with no stroll and pause first: no breath would last.
+            HideSpot spot = SpotIn(next);
+            if (spot == null || (spot != HideSpot.ActiveSpot && Random.value > 0.5f))
+            {
+                yield return WalkTo(RoomPoint(next), _karaWalk, () => _seesPlayer);
+                if (_seesPlayer || Interrupted) continue;
+                yield return Listen(Random.Range(0.6f, 1.8f), () => _seesPlayer);
+                continue;
+            }
             yield return WalkTo(spot.FrontPoint, _karaWalk, () => _seesPlayer);
             if (_seesPlayer || Interrupted) continue;
             Face(spot.transform.position);
-            yield return Listen(Random.Range(2.2f, 4.2f), () => _seesPlayer);
+            yield return Listen(Random.Range(SpotListenMin, SpotListenMax), () => _seesPlayer);
             if (_seesPlayer || Interrupted) continue;
             // Move right out of the room, or a hidden player could never breathe again.
             previous = HouseRoom.None;
@@ -899,22 +916,23 @@ public class HuntDirector : MonoBehaviour
         if (IsFrozenHunting)
         {
             // The handle is tried, a long pause, then the leaf creeps open.
+            // The waits end early on a catch or a repel, so the hunter never stands frozen in front of the player.
             door.Rattle(0.7f);
-            yield return new WaitForSeconds(Random.Range(1.3f, 2.6f));
-            if (door.IsOpen || door.IsLocked) yield break;
+            yield return Listen(Random.Range(1.3f, 2.6f), null);
+            if (Interrupted || door.IsOpen || door.IsLocked) yield break;
             _swingClosed = door.transform.localRotation;
             _swingStart = Time.time;
             _swingDoor = door;
             door.SetOpen(true);
-            yield return new WaitForSeconds(2.6f);
+            yield return Listen(2.6f, null);
         }
         else
         {
             Play(_doorKnockAngry, door.transform.position + Vector3.up * 1.2f, 1f, 2f, 28f);
-            yield return new WaitForSeconds(Random.Range(0.25f, 0.6f));
-            if (door.IsOpen || door.IsLocked) yield break;
+            yield return Listen(Random.Range(0.25f, 0.6f), null);
+            if (Interrupted || door.IsOpen || door.IsLocked) yield break;
             door.ForceOpen(4f);
-            yield return new WaitForSeconds(0.25f);
+            yield return Listen(0.25f, null);
         }
     }
 
@@ -1231,7 +1249,7 @@ public class HuntDirector : MonoBehaviour
                     ? HouseMap.Centre(order[i])
                     : HouseMap.ToWorld(room.Corners[(first + k) % room.Corners.Length]);
                 p.y = floor;
-                if (FlatDistance(p, _player.position) < 4f || !Walkable(p) || PlayerSees(p)) continue;
+                if (FlatDistance(p, _player.position) < MinSpawnDistance || !Walkable(p) || PlayerSees(p)) continue;
                 spawn = p;
                 return true;
             }

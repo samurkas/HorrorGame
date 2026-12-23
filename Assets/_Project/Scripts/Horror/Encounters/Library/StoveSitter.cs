@@ -85,7 +85,8 @@ public class StoveSitter : Encounter
 
         _stoveLight = ctx.Stove.GetComponentInChildren<Light>(true);
         _stoveLightMul = 0.36f;
-        ctx.Stove.DrainFuel(Random.Range(0.10f, 0.16f));
+        // A forced run may find the fire already out; draining must not bring the last ember back.
+        if (ctx.Stove.IsLit) ctx.Stove.DrainFuel(Random.Range(0.10f, 0.16f));
 
         AudioClip idleClip = _actorId == EncounterActorId.Frozen
             ? (_breathShiverOld != null ? _breathShiverOld : ProceduralAudio.CloseBreath())
@@ -176,9 +177,9 @@ public class StoveSitter : Encounter
         float darkHold = calm ? 0.34f : 0.22f;
         for (float t = 0f; t < darkHold; t += Time.deltaTime) yield return null;
 
-        if (_cutFlashlight && ctx.Flashlight != null)
+        if (_cutFlashlight)
         {
-            ctx.Flashlight.SetOn(true);
+            ctx.RestoreFlashlight();
             _cutFlashlight = false;
         }
         if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
@@ -214,8 +215,8 @@ public class StoveSitter : Encounter
         _stoveLightMul = 1f;
         _stoveLight = null;
 
-        if (_cutFlashlight && ctx != null && ctx.Flashlight != null)
-            ctx.Flashlight.SetOn(true);
+        if (_cutFlashlight && ctx != null)
+            ctx.RestoreFlashlight();
         _cutFlashlight = false;
 
         if (ctx != null)

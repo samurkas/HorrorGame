@@ -65,7 +65,7 @@ public class UnderFurniture : Encounter
         center.y = floorY;
 
         // Compute the furniture's edge along towardPlayer so the head peeks cleanly from beneath/beside the skirt.
-        float edgeDist = Mathf.Abs(towardPlayer.x) * spot.Extents.x + Mathf.Abs(towardPlayer.z) * spot.Extents.z;
+        float edgeDist = EdgeDistance(towardPlayer, spot.Extents);
         Vector3 side = Vector3.Cross(Vector3.up, towardPlayer).normalized;
         float lateral = Random.Range(-0.20f, 0.20f);
 
@@ -78,15 +78,17 @@ public class UnderFurniture : Encounter
         _figure = ctx.Actors.Show(EncounterActorId.Karakoncolos, tuckedHorizontal, towardPlayer);
         if (_figure == null) yield break;
 
-        // Measure actual skull height once so only the head/eyes and low brow sit at floor level.
-        MonsterPresence mp = _figure.GetComponentInChildren<MonsterPresence>(true);
-        float headOffsetY = (mp != null && mp.Skull != null) ? (mp.Skull.position.y - _figure.position.y) : 2.1f;
-        if (headOffsetY < 0.5f || headOffsetY > 3.2f) headOffsetY = 2.1f;
-
-        float loweredY = floorY - headOffsetY + 0.16f;
-        Vector3 tuckedPos = new Vector3(tuckedHorizontal.x, loweredY - 0.18f, tuckedHorizontal.z);
-        Vector3 peekPos = new Vector3(peekHorizontal.x, loweredY, peekHorizontal.z);
+        // Measure where the skull sits from the feet once tilted (the tilt alone carries it ~0.6 m forward),
+        // so that the head, not the root, ends up at the furniture's edge.
         Quaternion peekRot = Quaternion.LookRotation(towardPlayer, Vector3.up) * Quaternion.Euler(16f, 0f, 0f);
+        _figure.rotation = peekRot;
+        MonsterPresence mp = _figure.GetComponentInChildren<MonsterPresence>(true);
+        Vector3 skullOffset = (mp != null && mp.Skull != null) ? mp.Skull.position - _figure.position : Vector3.zero;
+        if (skullOffset.y < 0.5f || skullOffset.y > 3.2f) skullOffset = peekRot * (Vector3.up * 2.1f);
+
+        Vector3 headWorld = new Vector3(peekHorizontal.x, floorY + 0.16f, peekHorizontal.z);
+        Vector3 peekPos = headWorld - skullOffset;
+        Vector3 tuckedPos = new Vector3(tuckedHorizontal.x, floorY - 0.02f, tuckedHorizontal.z) - skullOffset;
 
         _figure.SetPositionAndRotation(tuckedPos, peekRot);
         ctx.Actors.SetAnimationSpeed(EncounterActorId.Karakoncolos, 0.22f);
@@ -107,7 +109,6 @@ public class UnderFurniture : Encounter
         float elapsed = 0f;
         float litTime = 0f;
         bool spookedByLight = false;
-        Vector3 headWorld = new Vector3(peekHorizontal.x, floorY + 0.16f, peekHorizontal.z);
 
         while (elapsed < maxWait)
         {
@@ -212,6 +213,14 @@ public class UnderFurniture : Encounter
         }
     }
 
+    // Distance from the box centre to its side along a flat unit direction.
+    private static float EdgeDistance(Vector3 dir, Vector3 extents)
+    {
+        float tx = Mathf.Abs(dir.x) > 0.001f ? extents.x / Mathf.Abs(dir.x) : float.MaxValue;
+        float tz = Mathf.Abs(dir.z) > 0.001f ? extents.z / Mathf.Abs(dir.z) : float.MaxValue;
+        return Mathf.Min(tx, tz);
+    }
+
     private bool TryFindNearbyFurniture(EncounterContext ctx, out FurnitureSpot best, out Vector3 towardPlayer, out float floorY)
     {
         best = default;
@@ -234,7 +243,7 @@ public class UnderFurniture : Encounter
             if (sqr < 0.35f || sqr > bestSqr) continue;
 
             Vector3 dir = delta.normalized;
-            float edgeDist = Mathf.Abs(dir.x) * spot.Extents.x + Mathf.Abs(dir.z) * spot.Extents.z;
+            float edgeDist = EdgeDistance(dir, spot.Extents);
             Vector3 tucked = new Vector3(spot.Center.x, floorY, spot.Center.z) + dir * Mathf.Max(0f, edgeDist - 0.42f);
             if (ctx.CanSee(tucked + Vector3.up * 0.16f)) continue;
 

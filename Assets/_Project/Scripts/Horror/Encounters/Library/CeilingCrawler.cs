@@ -9,6 +9,9 @@ public class CeilingCrawler : Encounter
 {
     private const string FlickerKey = "enc_ceiling_crawler";
     private const string FearKey = "enc_ceiling_crawler";
+    private const float BodyLength = 2.7f;    // world metres from the feet (root) to the head, lying along the run
+    private const float WestWallX = 0.25f;    // plan metres, just inside the corridor's end walls
+    private const float EastWallX = 11.75f;
 
     [Header("Audio")]
     [SerializeField] private AudioClip _atticCombDrag;
@@ -39,8 +42,14 @@ public class CeilingCrawler : Encounter
         if (ctx.Actors == null || !ctx.Actors.Has(EncounterActorId.Karakoncolos)) yield break;
         if (!TryBuildPath(ctx, out Vector3 startPos, out Vector3 endPos)) yield break;
 
-        // Re-verify the start point is unseen right before showing the figure.
-        if (ctx.CanSee(startPos)) yield break;
+        Vector3 travelDir = endPos - startPos;
+        travelDir.y = 0f;
+        float distance = travelDir.magnitude;
+        if (distance < 1.5f) yield break;
+        travelDir /= distance;
+
+        // Re-verify the whole body's place is unseen right before showing the figure.
+        if (IsBodyVisible(ctx, startPos, travelDir)) yield break;
 
         if (ctx.Ambient != null) ctx.Ambient.DuckForScare(4.0f);
 
@@ -49,13 +58,7 @@ public class CeilingCrawler : Encounter
         Sound(_heavyThudAbove != null ? _heavyThudAbove : ProceduralAudio.Thump(), startPos, 0.72f, 1.2f, 20f);
         for (float t = 0f; t < preDelay; t += Time.deltaTime) yield return null;
 
-        if (ctx.CanSee(startPos)) yield break;
-
-        Vector3 travelDir = endPos - startPos;
-        travelDir.y = 0f;
-        float distance = travelDir.magnitude;
-        if (distance < 1.5f) yield break;
-        travelDir /= distance;
+        if (IsBodyVisible(ctx, startPos, travelDir)) yield break;
 
         _figure = ctx.Actors.Show(EncounterActorId.Karakoncolos, startPos, travelDir);
         if (_figure == null) yield break;
@@ -114,9 +117,11 @@ public class CeilingCrawler : Encounter
             yield return null;
         }
 
-        ctx.Actors.SetAnimationSpeed(EncounterActorId.Karakoncolos, 1f);
-        ctx.Actors.Hide(EncounterActorId.Karakoncolos);
-        _figure = null;
+        // At the far end it holds still; it only goes unwatched, or inside a light dip.
+        ctx.Actors.SetAnimationSpeed(EncounterActorId.Karakoncolos, 0f);
+        yield return ctx.VanishUnseen(
+            () => _figure != null && IsBodyVisible(ctx, _figure.position, travelDir, _figure),
+            () => HideFigure(ctx), 0.6f);
 
         // Let the tail of the scrape fade before clearing flicker and destroying the mover.
         for (float t = 0f; t < 0.35f; t += Time.deltaTime) yield return null;
@@ -136,14 +141,25 @@ public class CeilingCrawler : Encounter
         {
             if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
             if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, 0f);
-            if (ctx.Actors != null && _figure != null)
-            {
-                ctx.Actors.SetAnimationSpeed(EncounterActorId.Karakoncolos, 1f);
-                ctx.Actors.Hide(EncounterActorId.Karakoncolos);
-            }
+            HideFigure(ctx);
         }
         _figure = null;
     }
+
+    private void HideFigure(EncounterContext ctx)
+    {
+        if (ctx.Actors != null && _figure != null)
+        {
+            ctx.Actors.SetAnimationSpeed(EncounterActorId.Karakoncolos, 1f);
+            ctx.Actors.Hide(EncounterActorId.Karakoncolos);
+        }
+        _figure = null;
+    }
+
+    // Feet, middle and head of the body that stretches from the root along the run.
+    private static bool IsBodyVisible(EncounterContext ctx, Vector3 root, Vector3 dir, Transform ignore = null) =>
+        ctx.CanSee(root, 0f, ignore) || ctx.CanSee(root + dir * (BodyLength * 0.5f), 0f, ignore)
+        || ctx.CanSee(root + dir * BodyLength, 0f, ignore);
 
     private static bool TryBuildPath(EncounterContext ctx, out Vector3 startWorld, out Vector3 endWorld)
     {
@@ -151,47 +167,46 @@ public class CeilingCrawler : Encounter
         endWorld = Vector3.zero;
 
         float ceilingY = HouseMap.CeilingY(HouseRoom.Corridor) - 0.38f;
-        Vector3 playerPlan = HouseMap.ToPlan(ctx.Player.position);
         float zA = Random.Range(5.55f, 6.45f);
         float zB = Random.Range(5.55f, 6.45f);
-
-        Vector3 westEnd = HouseMap.ToWorld(new Vector3(0.85f, 0f, zA));
-        westEnd.y = ceilingY;
-        Vector3 eastEnd = HouseMap.ToWorld(new Vector3(11.15f, 0f, zB));
-        eastEnd.y = ceilingY;
+        float body = BodyLength / (HouseMap.ToWorld(Vector3.right) - HouseMap.ToWorld(Vector3.zero)).magnitude; // plan metres
 
         // Randomize which corridor end we test first, choosing one the player cannot currently see.
-        bool tryWestFirst = Random.value < 0.5f;
-        Vector3 firstA = tryWestFirst ? westEnd : eastEnd;
-        Vector3 firstB = tryWestFirst ? eastEnd : westEnd;
-
-        if (!ctx.CanSee(firstA) && Vector3.Distance(ctx.Player.position, firstA) > 1.8f)
+        // The feet start against one end wall; the run stops where the leading head reaches the other.
+        bool eastFirst = Random.value < 0.5f;
+        for (int i = 0; i < 2; i++)
         {
-            startWorld = firstA;
-            endWorld = firstB;
-            return true;
-        }
-        if (!ctx.CanSee(firstB) && Vector3.Distance(ctx.Player.position, firstB) > 1.8f)
-        {
-            startWorld = firstB;
-            endWorld = firstA;
+            bool eastward = eastFirst == (i == 0);
+            Vector3 a = CeilingPoint(eastward ? WestWallX : EastWallX, zA, ceilingY);
+            Vector3 b = CeilingPoint(eastward ? EastWallX - body : WestWallX + body, zB, ceilingY);
+            if (Vector3.Distance(ctx.Player.position, a) <= 1.8f || IsBodyVisible(ctx, a, (b - a).normalized)) continue;
+            startWorld = a;
+            endWorld = b;
             return true;
         }
 
         // Fallback: start behind the player along the corridor axis if within corridor bounds.
-        float dirX = ctx.LookFlat.x >= 0f ? -1f : 1f;
-        float startPlanX = Mathf.Clamp(playerPlan.x + dirX * 3.2f, 0.8f, 11.2f);
-        float endPlanX = Mathf.Clamp(playerPlan.x - dirX * 5.2f, 0.8f, 11.2f);
-        if (Mathf.Abs(endPlanX - startPlanX) < 3.0f) return false;
+        float travel = ctx.LookFlat.x >= 0f ? 1f : -1f;
+        float min = travel > 0f ? WestWallX : WestWallX + body;
+        float max = travel > 0f ? EastWallX - body : EastWallX;
+        float playerX = HouseMap.ToPlan(ctx.Player.position).x;
+        float startX = Mathf.Clamp(playerX - travel * 3.2f, min, max);
+        float endX = Mathf.Clamp(playerX + travel * 5.2f, min, max);
+        if ((endX - startX) * travel < 3.0f) return false;
 
-        Vector3 candStart = HouseMap.ToWorld(new Vector3(startPlanX, 0f, zA));
-        candStart.y = ceilingY;
-        Vector3 candEnd = HouseMap.ToWorld(new Vector3(endPlanX, 0f, zB));
-        candEnd.y = ceilingY;
+        Vector3 candStart = CeilingPoint(startX, zA, ceilingY);
+        Vector3 candEnd = CeilingPoint(endX, zB, ceilingY);
 
-        if (ctx.CanSee(candStart)) return false;
+        if (IsBodyVisible(ctx, candStart, (candEnd - candStart).normalized)) return false;
         startWorld = candStart;
         endWorld = candEnd;
         return true;
+    }
+
+    private static Vector3 CeilingPoint(float planX, float planZ, float worldY)
+    {
+        Vector3 p = HouseMap.ToWorld(new Vector3(planX, 0f, planZ));
+        p.y = worldY;
+        return p;
     }
 }

@@ -42,6 +42,8 @@ public class EncounterDirector : MonoBehaviour
     private PhoneSystem _phone;
     private InterrogationSystem _interrogation;
     private HouseMutationDirector _mutation;
+    private DoorDeathSequence _doorDeath;
+    private readonly Stack<IEnumerator> _steps = new Stack<IEnumerator>();
     private Encounter _running;
     private Encounter _last;
     private Coroutine _routine;
@@ -84,6 +86,7 @@ public class EncounterDirector : MonoBehaviour
         _phone = FindAnyObjectByType<PhoneSystem>();
         _interrogation = FindAnyObjectByType<InterrogationSystem>();
         _mutation = FindAnyObjectByType<HouseMutationDirector>();
+        _doorDeath = FindAnyObjectByType<DoorDeathSequence>();
         _doorWasOpen = new bool[_ctx.Doors.Length];
         for (int i = 0; i < _doorWasOpen.Length; i++) _doorWasOpen[i] = _ctx.Doors[i].IsOpen;
         GetComponentsInChildren(true, _library);
@@ -207,7 +210,10 @@ public class EncounterDirector : MonoBehaviour
         if (_doorVoice != null && _doorVoice.EncounterActive) return true;
         if (_phone != null && _phone.State == PhoneState.Talking) return true;
         if (_interrogation != null && _interrogation.IsActive) return true;
-        if (_mutation != null && _mutation.IsHunting) return true;
+        if (HuntDirector.IsHunting || (_mutation != null && _mutation.IsHunting)) return true;
+        // Running is set the moment the front door is opened, a frame before the input lock.
+        if (_doorDeath != null && _doorDeath.Running) return true;
+        if (_ctx.Input != null && (_ctx.Input.HasLock("door_death") || _ctx.Input.HasLock("ending"))) return true;
         return Flashback1985Director.IsRunning;
     }
 
@@ -269,7 +275,16 @@ public class EncounterDirector : MonoBehaviour
     private IEnumerator RunRoutine(Encounter e)
     {
         PlaytestLog.Write("encounter", _ctx.Act, NightEvents.NightSeconds, e.GetType().Name + " by " + _ctx.Trigger + " in " + _ctx.Room);
-        yield return e.Run(_ctx);
+        // Nested steps are driven from here, so that stopping this one coroutine stops all of them.
+        _steps.Clear();
+        _steps.Push(e.Run(_ctx));
+        while (_steps.Count > 0)
+        {
+            IEnumerator step = _steps.Peek();
+            if (!step.MoveNext()) _steps.Pop();
+            else if (step.Current is IEnumerator nested) _steps.Push(nested);
+            else yield return step.Current;
+        }
         Finish(e);
     }
 
@@ -283,6 +298,7 @@ public class EncounterDirector : MonoBehaviour
     private void Finish(Encounter e)
     {
         e.Cleanup(_ctx);
+        _ctx.EndDip();
         if (_ctx.Actors != null) _ctx.Actors.HideAll();
         if (Time.time - _runStartedAt < 0.75f)
         {

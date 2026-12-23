@@ -23,7 +23,6 @@ public class CorridorBlackout : Encounter
     private bool _actorShown;
     private MonsterPresence _presence;
     private bool _presenceWasEnabled;
-    private bool _forcedLightOff;
     private bool _hasStartSpot;
     private Vector3 _plannedStart;
 
@@ -72,6 +71,15 @@ public class CorridorBlackout : Encounter
         Transform fig = ShowFrozen(ctx, _actorId, startPos, FlatDirection(startPos, ctx.Player.position));
         if (fig == null) yield break;
 
+        yield return Haunt(ctx, fig, figureHeight, startPos, deadline);
+
+        // However it ended (also by stepping back through an archway), it never pops while being looked at.
+        yield return ctx.VanishUnseen(() => ctx.InSight(fig, figureHeight), () => HideActor(ctx));
+    }
+
+    // May break off at any point; Run() takes the figure away afterwards.
+    private IEnumerator Haunt(EncounterContext ctx, Transform fig, float figureHeight, Vector3 startPos, float deadline)
+    {
         // Brief random delay, then a subtle creak from the far end to invite a glance.
         float creakDelay = Random.Range(0.25f, 0.7f);
         float waitTimer = 0f;
@@ -138,8 +146,8 @@ public class CorridorBlackout : Encounter
             if (ctx.Room != HouseRoom.Corridor || Time.time >= deadline - 2.0f) yield break;
 
             // 2) Cut the flashlight off for a short dark beat and advance while dark.
-            SetForcedBlackout(ctx, true);
             float darkDur = calmFlash ? Random.Range(0.55f, 0.8f) : Random.Range(0.34f, 0.58f);
+            ctx.BeginDip(darkDur);
             yield return WaitSimple(darkDur, deadline);
 
             int remainingSteps = Mathf.Max(1, maxSteps - step);
@@ -151,7 +159,7 @@ public class CorridorBlackout : Encounter
                 Sound(_floorCreak != null ? _floorCreak : ProceduralAudio.Creak(), currentPos + Vector3.up * 0.15f, 0.42f, 0.8f, 12f);
 
             // 3) Return the beam: the figure is closer and completely still.
-            SetForcedBlackout(ctx, false);
+            ctx.EndDip();
             float fear = Mathf.Lerp(0.52f, 0.88f, (step + 1f) / maxSteps);
             if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, fear);
             if (ctx.Tension != null) ctx.Tension.AddFright(0.14f);
@@ -177,13 +185,12 @@ public class CorridorBlackout : Encounter
             }
 
             if (ctx.Ambient != null) ctx.Ambient.DuckForScare(2.0f);
-            SetForcedBlackout(ctx, true);
-            HideActor(ctx);
-
             float longDark = Random.Range(1.05f, 1.35f);
+            ctx.BeginDip(longDark);
+            HideActor(ctx);
             yield return WaitSimple(longDark, deadline);
 
-            SetForcedBlackout(ctx, false);
+            ctx.EndDip();
             if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, 0.3f);
             yield return WaitSimple(0.55f, deadline);
         }
@@ -193,14 +200,10 @@ public class CorridorBlackout : Encounter
     {
         if (ctx != null)
         {
-            if (ctx.Flashlight != null)
-            {
-                ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
-                if (_forcedLightOff && !ctx.Flashlight.IsOn) ctx.Flashlight.SetOn(true);
-            }
+            if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
+            ctx.EndDip();
             if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, 0f);
         }
-        _forcedLightOff = false;
         HideActor(ctx);
         _hasStartSpot = false;
     }
@@ -208,7 +211,7 @@ public class CorridorBlackout : Encounter
     private IEnumerator TurnedAwayEnding(EncounterContext ctx, float deadline)
     {
         if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
-        SetForcedBlackout(ctx, false);
+        ctx.EndDip();
         HideActor(ctx);
 
         Vector3 neckSpot = ctx.Eye - ctx.LookFlat * 0.55f + Vector3.Cross(Vector3.up, ctx.LookFlat) * Random.Range(-0.18f, 0.18f);
@@ -254,24 +257,6 @@ public class CorridorBlackout : Encounter
     {
         float end = Mathf.Min(Time.time + duration, deadline);
         while (Time.time < end) yield return null;
-    }
-
-    private void SetForcedBlackout(EncounterContext ctx, bool dark)
-    {
-        if (ctx == null || ctx.Flashlight == null) return;
-        if (dark)
-        {
-            if (ctx.Flashlight.IsOn)
-            {
-                _forcedLightOff = true;
-                ctx.Flashlight.SetOn(false);
-            }
-        }
-        else if (_forcedLightOff)
-        {
-            _forcedLightOff = false;
-            ctx.Flashlight.SetOn(true);
-        }
     }
 
     private Transform ShowFrozen(EncounterContext ctx, EncounterActorId id, Vector3 floor, Vector3 facing)

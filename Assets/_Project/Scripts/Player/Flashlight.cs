@@ -59,6 +59,9 @@ public class Flashlight : MonoBehaviour
 
     public bool IsOn => _on;
 
+    /// <summary>True while some scare holds the beam down.</summary>
+    public bool IsSuppressed => Time.time < _suppressUntil;
+
     /// <summary>The beam itself (for things that react to being lit, like eyes catching the light).</summary>
     public Light Beam => _light;
 

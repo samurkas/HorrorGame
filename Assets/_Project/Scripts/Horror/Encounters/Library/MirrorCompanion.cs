@@ -47,6 +47,7 @@ public class MirrorCompanion : Encounter
     {
         if (ctx == null || ctx.Player == null || ctx.Actors == null) return false;
         if (ctx.Room == HouseRoom.None) return false;
+        if (!IsMirrorUp()) return false;
 
         _mirrorLayer = LayerMask.NameToLayer(MirrorOnlyLayerName);
         if (_mirrorLayer < 0) return false;
@@ -60,6 +61,8 @@ public class MirrorCompanion : Encounter
     public override IEnumerator Run(EncounterContext ctx)
     {
         if (ctx == null || ctx.Player == null || ctx.Actors == null) yield break;
+        // The signal is buffered: the mirror may already be down again, and its lowering would never reach us.
+        if (!IsMirrorUp()) yield break;
 
         _mirrorLayer = LayerMask.NameToLayer(MirrorOnlyLayerName);
         if (_mirrorLayer < 0) yield break;
@@ -164,6 +167,8 @@ public class MirrorCompanion : Encounter
         _mirrorRaised = false;
         _pendingAdvance = false;
     }
+
+    private static bool IsMirrorUp() => HandMirror.Instance != null && HandMirror.Instance.IsRaised;
 
     private void OnSignal(EncounterTrigger trigger, Vector3 where)
     {

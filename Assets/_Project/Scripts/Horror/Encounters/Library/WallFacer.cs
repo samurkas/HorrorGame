@@ -91,7 +91,7 @@ public class WallFacer : Encounter
             if (ctx.Room != startRoom)
             {
                 outsideRoomSeconds += Time.deltaTime;
-                if (outsideRoomSeconds > 2.2f) yield break;
+                if (outsideRoomSeconds > 2.2f) break;
             }
             else
             {
@@ -132,7 +132,12 @@ public class WallFacer : Encounter
             yield return null;
         }
 
-        if (!triggered) yield break;
+        if (!triggered)
+        {
+            // Left or timed out: if they are still watching it, give them a few seconds to look away.
+            yield return ctx.VanishUnseen(() => ctx.InSight(_figure, 1.75f), () => HideAndRestoreFigure(ctx), 3f);
+            yield break;
+        }
 
         // Only the head turns slowly around over the shoulder toward the player.
         if (ctx.Ambient != null) ctx.Ambient.DuckForScare(3.2f);
@@ -188,9 +193,9 @@ public class WallFacer : Encounter
         for (float t = 0f; t < dipDur; t += Time.deltaTime) yield return null;
 
         RestoreRoomLights();
-        if (_cutFlashlight && ctx.Flashlight != null)
+        if (_cutFlashlight)
         {
-            ctx.Flashlight.SetOn(true);
+            ctx.RestoreFlashlight();
             _cutFlashlight = false;
         }
         if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
@@ -218,8 +223,8 @@ public class WallFacer : Encounter
     {
         RestoreRoomLights();
 
-        if (_cutFlashlight && ctx != null && ctx.Flashlight != null)
-            ctx.Flashlight.SetOn(true);
+        if (_cutFlashlight && ctx != null)
+            ctx.RestoreFlashlight();
         _cutFlashlight = false;
 
         if (ctx != null)

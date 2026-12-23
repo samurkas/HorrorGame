@@ -157,8 +157,8 @@ public class HandMirror : MonoBehaviour
 
         if (_hands != null) _hands.MirrorPose = _pose;
         SetSlowed(want);
-        // Keep the model in the hand while the hand slides out of view.
-        ShowModel(_pose > 0.001f || (usable && _modelShown && _hands != null && _hands.LeftReveal > 0.05f));
+        // Keep the model in the hand while the hand slides out of view, but not while that hand goes to the mouth.
+        ShowModel(!handBusy && (_pose > 0.001f || (usable && _modelShown && _hands != null && _hands.LeftReveal > 0.05f)));
         SetRaised(want && _pose >= 1f);
     }
 

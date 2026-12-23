@@ -102,10 +102,13 @@ public class Stove : MonoBehaviour, IInteractable
         };
     }
 
-    /// <summary>Supernatural draft/punishment reduces stove fuel (e.g. answering a door voice).</summary>
+    /// <summary>
+    /// Supernatural draft/punishment reduces stove fuel (e.g. answering a door voice). A drain leaves a last faint
+    /// ember behind, but never raises the fuel: a stove that is already out stays out.
+    /// </summary>
     public void DrainFuel(float amount)
     {
-        _fuel = Mathf.Max(0.05f, _fuel - Mathf.Max(0f, amount));
+        _fuel = Mathf.Min(_fuel, Mathf.Max(0.05f, _fuel - Mathf.Max(0f, amount)));
         FuelChanged?.Invoke(_fuel);
     }
 

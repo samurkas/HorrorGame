@@ -122,18 +122,13 @@ public class ChildAtWindow : Encounter
                 {
                     awaySeconds = 0f;
                     watchSeconds += Time.deltaTime;
-                    if (watchSeconds >= MaxWatchSeconds)
-                    {
-                        // Max 6 s watched: quietly duck below the sill and vanish.
-                        yield return DuckBelowSill(child, humSrc, standPos, deadline);
-                        break;
-                    }
+                    if (watchSeconds >= MaxWatchSeconds) break;   // ducks below the sill after the loop
                 }
                 else
                 {
                     // Player blinked / looked away: gone as soon as the window leaves their view.
                     awaySeconds += Time.deltaTime;
-                    if (awaySeconds >= 0.12f && ctx.AngleTo(glassWorld) > 48f)
+                    if (awaySeconds >= 0.12f && !IsPaneOnScreen(ctx, glassWorld, outward))
                     {
                         HideChild(ctx);
                         if (humSrc != null) humSrc.Stop();
@@ -144,6 +139,10 @@ public class ChildAtWindow : Encounter
 
             yield return null;
         }
+
+        // Whatever ended the watch, a Child still on screen ducks away instead of blinking out.
+        if (_childShown && IsPaneOnScreen(ctx, glassWorld, outward))
+            yield return DuckBelowSill(child, humSrc, standPos);
     }
 
     private void LateUpdate()
@@ -181,13 +180,13 @@ public class ChildAtWindow : Encounter
         _childShown = false;
     }
 
-    private IEnumerator DuckBelowSill(Transform child, AudioSource humSrc, Vector3 startPos, float deadline)
+    private IEnumerator DuckBelowSill(Transform child, AudioSource humSrc, Vector3 startPos)
     {
-        Vector3 endPos = startPos + Vector3.down * 0.55f;
-        float dur = 0.35f;
+        Vector3 endPos = startPos + Vector3.down * 1.35f;   // the whole head under the sill
+        float dur = 0.45f;
         float t = 0f;
         float startVol = humSrc != null ? humSrc.volume : 0f;
-        while (t < dur && Time.time < deadline)
+        while (t < dur)
         {
             t += Time.deltaTime;
             float k = Mathf.Clamp01(t / dur);
@@ -277,8 +276,15 @@ public class ChildAtWindow : Encounter
     private static bool IsWindowInView(EncounterContext ctx, Vector3 glassWorld, Vector3 outward, float minSafeAngle)
     {
         if (ctx.AngleTo(glassWorld) < minSafeAngle) return true;
-        // Check a point slightly inside the pane so window cross-bars do not give a false negative.
-        return ctx.CanSee(glassWorld - outward * 0.22f);
+        return IsPaneOnScreen(ctx, glassWorld, outward);
+    }
+
+    // The middle and both sides of the pane, each slightly inside so the cross-bars do not give a false negative.
+    private static bool IsPaneOnScreen(EncounterContext ctx, Vector3 glassWorld, Vector3 outward)
+    {
+        Vector3 inside = glassWorld - outward * 0.22f;
+        Vector3 across = Vector3.Cross(Vector3.up, outward).normalized * 0.5f;
+        return ctx.CanSee(inside) || ctx.CanSee(inside + across) || ctx.CanSee(inside - across);
     }
 
     private static bool IsLookingAtChild(EncounterContext ctx, Vector3 glassWorld, Vector3 outward)

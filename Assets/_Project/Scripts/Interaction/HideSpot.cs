@@ -1,12 +1,14 @@
 using TMPro;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 /// <summary>
-/// Interactive hiding sanctuary (e.g., Bedroom Wardrobe or Pantry alcove) with Spacebar breath-holding.
+/// Interactive hiding sanctuary (e.g., Bedroom Wardrobe or Pantry alcove) with breath-holding (Spacebar,
+/// gamepad South, or an on-screen button on touch screens).
 /// Stepping inside conceals the player from the indoor hunts, turns off the flashlight automatically,
 /// lets the player peek out through slatted doors, and tracks lung breath stamina. The hiding only works while
 /// the breath is held when a hunter is close: otherwise HuntDirector walks up and calls <see cref="PullOpen"/>.
@@ -34,6 +36,10 @@ public class HideSpot : MonoBehaviour, IInteractable
         _uiRoot = null;
         _breathFill = null;
         _hintText = null;
+        _touchRoot = null;
+        _holdLabel = null;
+        _exitLabel = null;
+        _touchHoldBreath = false;
     }
 
     [Header("Placement (Local Offsets)")]
@@ -70,6 +76,15 @@ public class HideSpot : MonoBehaviour, IInteractable
     private static Image _breathFill;
     private static TMP_Text _hintText;
 
+    // Touch buttons: the touch overlay is hidden while this lock is held, so hiding brings its own.
+    private static GameObject _touchRoot;
+    private static TMP_Text _holdLabel;
+    private static TMP_Text _exitLabel;
+    private static bool _touchHoldBreath;
+    private InputDeviceKind _textDevice;
+
+    private static bool UsesTouch => Application.isMobilePlatform || PlayerInputReader.CurrentDevice == InputDeviceKind.Touch;
+
     private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
 
     private void OnDisable()
@@ -85,8 +100,15 @@ public class HideSpot : MonoBehaviour, IInteractable
 
     private void OnLocaleChanged(UnityEngine.Localization.Locale _)
     {
-        if (ActiveSpot == this && _hintText != null)
-            _hintText.text = Loc.T("#ui.hide_controls");
+        if (ActiveSpot == this) RefreshTexts();
+    }
+
+    private void RefreshTexts()
+    {
+        _textDevice = PlayerInputReader.CurrentDevice;
+        if (_hintText != null) _hintText.text = Loc.T(Loc.ForDevice("#ui.hide_controls"));
+        if (_holdLabel != null) _holdLabel.text = Loc.T("#touch.hold_breath");
+        if (_exitLabel != null) _exitLabel.text = Loc.T("#ui.hide_exit");
     }
 
     public string GetPrompt()
@@ -153,7 +175,8 @@ public class HideSpot : MonoBehaviour, IInteractable
         if (_input != null) _input.PushLock(LockOwner, ExitHide);
         EnsureHud();
         if (_uiRoot != null) _uiRoot.SetActive(true);
-        if (_hintText != null) _hintText.text = Loc.T("#ui.hide_controls");
+        if (_touchRoot != null) _touchRoot.SetActive(UsesTouch);
+        RefreshTexts();
         PlaytestLog.Write("hide_enter", NightEvents.CurrentAct, NightEvents.NightSeconds, name);
     }
 
@@ -215,7 +238,9 @@ public class HideSpot : MonoBehaviour, IInteractable
         IsPlayerHidden = false;
         IsHoldingBreath = false;
         ActiveSpot = null;
+        _touchHoldBreath = false;
         if (_uiRoot != null) _uiRoot.SetActive(false);
+        if (_touchRoot != null) _touchRoot.SetActive(false);
     }
 
     private void Update()
@@ -228,6 +253,9 @@ public class HideSpot : MonoBehaviour, IInteractable
         }
 
         if (Time.timeScale <= 0f) return;
+
+        if (_touchRoot != null && _touchRoot.activeSelf != UsesTouch) _touchRoot.SetActive(UsesTouch);
+        if (_textDevice != PlayerInputReader.CurrentDevice) RefreshTexts();
 
         // Allow subtle peeking left/right/up/down while inside the wardrobe (cursor stays locked)
         if (_input != null)
@@ -249,8 +277,9 @@ public class HideSpot : MonoBehaviour, IInteractable
             return;
         }
 
-        // Hold Space (or Gamepad South) to hold breath silently!
-        bool wantHold = (Keyboard.current != null && Keyboard.current.spaceKey.isPressed)
+        // Hold Space, Gamepad South or the touch button to hold breath silently!
+        bool wantHold = _touchHoldBreath
+            || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed)
             || (Gamepad.current != null && Gamepad.current.buttonSouth.isPressed);
 
         if (wantHold && !_breathExhausted)
@@ -342,5 +371,68 @@ public class HideSpot : MonoBehaviour, IInteractable
         if (refTxt != null && refTxt.font != null) _hintText.font = refTxt.font;
 
         _uiRoot.SetActive(false);
+        BuildTouchControls(hud.transform, _hintText.font);
+    }
+
+    // Full-screen holder (inside the safe area) for the two thumb buttons: breath on the right, exit on the left.
+    private static void BuildTouchControls(Transform hud, TMP_FontAsset font)
+    {
+        _touchRoot = new GameObject("HideSpotTouch", typeof(RectTransform), typeof(SafeAreaFitter));
+        _touchRoot.transform.SetParent(hud, false);   // SafeAreaFitter has already set the anchors
+        _touchRoot.transform.SetSiblingIndex(_uiRoot.transform.GetSiblingIndex() + 1);
+
+        GameObject hold = CreateTouchButton("BtnHoldBreath", new Vector2(1f, 0f), new Vector2(-180f, 210f), new Vector2(260f, 140f), font, out _holdLabel);
+        hold.AddComponent<BreathHoldPad>();
+
+        GameObject exit = CreateTouchButton("BtnHideExit", new Vector2(0f, 0f), new Vector2(180f, 210f), new Vector2(260f, 96f), font, out _exitLabel);
+        exit.AddComponent<Button>().onClick.AddListener(OnTouchExit);
+
+        _touchRoot.SetActive(false);
+    }
+
+    private static GameObject CreateTouchButton(string name, Vector2 anchor, Vector2 position, Vector2 size, TMP_FontAsset font, out TMP_Text label)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(_touchRoot.transform, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = anchor;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = position;
+        rt.sizeDelta = size;
+        go.GetComponent<Image>().color = new Color(0.08f, 0.08f, 0.1f, 0.55f);
+
+        GameObject txtGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+        txtGo.transform.SetParent(go.transform, false);
+        TextMeshProUGUI tmp = txtGo.GetComponent<TextMeshProUGUI>();
+        if (font != null) tmp.font = font;
+        tmp.enableAutoSizing = true;
+        tmp.fontSizeMin = 14f;
+        tmp.fontSizeMax = 24f;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = Color.white;
+        tmp.raycastTarget = false;
+        RectTransform trt = tmp.rectTransform;
+        trt.anchorMin = Vector2.zero;
+        trt.anchorMax = Vector2.one;
+        trt.offsetMin = new Vector2(8f, 4f);
+        trt.offsetMax = new Vector2(-8f, -4f);
+
+        label = tmp;
+        return go;
+    }
+
+    private static void OnTouchExit()
+    {
+        if (ActiveSpot != null && Time.time - ActiveSpot._enteredAt > 0.35f) ActiveSpot.ExitHide();
+    }
+
+    /// <summary>Breath is held for as long as the finger stays on the button.</summary>
+    private class BreathHoldPad : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+    {
+        public void OnPointerDown(PointerEventData eventData) => _touchHoldBreath = true;
+
+        public void OnPointerUp(PointerEventData eventData) => _touchHoldBreath = false;
+
+        private void OnDisable() => _touchHoldBreath = false;
     }
 }

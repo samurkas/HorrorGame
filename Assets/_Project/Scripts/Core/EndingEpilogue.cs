@@ -1,5 +1,7 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 /// <summary>The closings that play before an ending card.</summary>
 public enum EpilogueKind
@@ -66,6 +68,7 @@ public class EndingEpilogue : MonoBehaviour
     private PlayerInteractor _interactor;
     private AmbientAudio _ambient;
     private bool _pushed;
+    private float _pitch;
 
     private void OnDisable()
     {
@@ -85,7 +88,7 @@ public class EndingEpilogue : MonoBehaviour
 
         if (visitor != null) visitor.SetActive(false);
         HideActor(EncounterActorId.Child);
-        TakeControl(kind == EpilogueKind.Kara);
+        TakeControl();
 
         switch (kind)
         {
@@ -110,13 +113,13 @@ public class EndingEpilogue : MonoBehaviour
     }
 
     // The scene now moves the player by hand.
-    private void TakeControl(bool keepLook)
+    private void TakeControl()
     {
         _player.enabled = false;
         _player.AdditiveCameraOffset = Vector3.zero;
         if (_cc != null) _cc.enabled = false;
         if (_interactor != null) _interactor.enabled = false;
-        if (_look != null) _look.enabled = keepLook;
+        if (_look != null) _look.enabled = false;
     }
 
     // ------------------------------------------------------------------ Kara
@@ -137,8 +140,10 @@ public class EndingEpilogue : MonoBehaviour
         SetSpill(true);
         yield return new WaitForSeconds(0.6f);
         yield return _hud.FadeTo(0f, 1.2f);
-        _input.PopLock("ending");   // the player walks out
 
+        // The player walks out, but the "ending" lock stays on so no menu, note or torch can open:
+        // walking and looking are read raw.
+        WalkPad pad = CreateWalkPad();
         bool hasChild = _actors != null && _actors.Has(EncounterActorId.Child);
         Transform child = null;
         bool turning = false;
@@ -149,7 +154,8 @@ public class EndingEpilogue : MonoBehaviour
             float dt = Time.deltaTime;
             if (!turning)
             {
-                bool pushing = _input.Move.y > 0.3f;
+                LookAround();
+                bool pushing = _input.MoveRaw.y > 0.3f || (pad != null && pad.Held);
                 idle = pushing ? 0f : idle + dt;
                 float speed = pushing ? 0.95f : (idle > 4f ? 0.6f : 0f);   // never stuck: the walk goes on by itself
                 if (speed > 0f && z > endZ)
@@ -178,11 +184,7 @@ public class EndingEpilogue : MonoBehaviour
                     childZ = Mathf.MoveTowards(childZ, childStopZ, 0.8f * dt / scale);
                     child.position = Floor(childLaneX, childZ);
                     // The child has passed, going in: the eyes follow.
-                    if (!turning && childZ > z + 0.6f)
-                    {
-                        turning = true;
-                        _input.PushLock("ending");
-                    }
+                    if (!turning && childZ > z + 0.6f) turning = true;
                     if (turning) TurnTowards(child.position + Vector3.up * 0.9f, 75f);
                     if (childZ >= childDoorZ) break;
                 }
@@ -190,7 +192,7 @@ public class EndingEpilogue : MonoBehaviour
             yield return null;
         }
 
-        _input.PushLock("ending");
+        if (pad != null) Destroy(pad.gameObject);
         Vector3 doorway = Floor(DoorX, 0f) + Vector3.up;
         bool closed = false;
         for (float t = 0f; t < 2.6f; t += Time.deltaTime)
@@ -398,7 +400,60 @@ public class EndingEpilogue : MonoBehaviour
         Vector3 to = target - (player.position + Vector3.up * EyeHeight);
         Vector3 flat = new Vector3(to.x, 0f, to.z);
         if (flat.sqrMagnitude > 0.0001f) player.rotation = Quaternion.LookRotation(flat.normalized, Vector3.up);
-        if (_look != null) _look.SetPitch(-Mathf.Atan2(to.y, flat.magnitude) * Mathf.Rad2Deg);
+        _pitch = -Mathf.Atan2(to.y, flat.magnitude) * Mathf.Rad2Deg;
+        if (_look != null) _look.SetPitch(_pitch);
+    }
+
+    // PlayerLook is off and gameplay is locked, so the scene turns the view itself.
+    private void LookAround()
+    {
+        Vector2 look = _input.LookDeltaRaw;
+        _player.transform.Rotate(Vector3.up, look.x, Space.Self);
+        _pitch = Mathf.Clamp(_pitch - look.y, -80f, 80f);
+        if (_look != null) _look.SetPitch(_pitch);
+    }
+
+    // The touch overlay is hidden while gameplay is locked: on touch screens the whole screen becomes the control.
+    private WalkPad CreateWalkPad()
+    {
+        if (!Application.isMobilePlatform && PlayerInputReader.CurrentDevice != InputDeviceKind.Touch) return null;
+        Canvas canvas = _hud.GetComponentInParent<Canvas>();
+        if (canvas == null) return null;
+
+        GameObject go = new GameObject("EpilogueWalkPad", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(canvas.transform, false);
+        Transform fade = canvas.transform.Find("Fade");
+        if (fade != null) go.transform.SetSiblingIndex(fade.GetSiblingIndex());
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        go.GetComponent<Image>().color = Color.clear;
+        WalkPad pad = go.AddComponent<WalkPad>();
+        pad.Init(_input);
+        return pad;
+    }
+
+    /// <summary>Hold to walk on, drag to look around.</summary>
+    private class WalkPad : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    {
+        private const float DegreesPerPixel = 0.22f;   // same as the touch overlay's look pad
+
+        private PlayerInputReader _input;
+
+        public bool Held { get; private set; }
+
+        public void Init(PlayerInputReader input) => _input = input;
+
+        public void OnPointerDown(PointerEventData eventData) => Held = true;
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (_input != null) _input.AddTouchLook(eventData.delta * DegreesPerPixel);
+        }
+
+        public void OnPointerUp(PointerEventData eventData) => Held = false;
     }
 
     private void TurnTowards(Vector3 target, float degreesPerSecond)
