@@ -41,7 +41,7 @@ RULES = {
     # doors and the house
     "door_open": Rule(-20, end=2.3, fade=0.9), "door_locked": Rule(-15), "floor_creak": Rule(-16), "house_creak": Rule(-19, floor=22),
     "door_close": Rule(-10, start=0.22),
-    "heavy_thud_above_*": Rule(-8, floor=20), "stones_fall_*": Rule(-10), "wood_knock_inside_*": Rule(HIT), "phone_ring": Rule(-15),
+    "heavy_thud_above_*": Rule(-8, floor=20), "stones_fall_*": Rule(-10), "wood_knock_inside_*": Rule(HIT), "phone_ring": Rule(-8),
     "nail_tap_glass_*": Rule(-14), "claws_ceiling_*": Rule(-14, floor=25, pre=0.06),
     "bone_crack_1": Rule(-10, start=3.00, end=4.10), "bone_crack_2": Rule(-10, start=3.20, end=4.0), "bone_crack_4": Rule(-10, end=1.25),
     "child_run_wood_*": Rule(-14, floor=22), "child_hum_*": Rule(-16, floor=26), "baby_cry": Rule(-17),

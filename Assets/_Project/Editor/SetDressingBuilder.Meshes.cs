@@ -53,7 +53,7 @@ public static partial class SetDressingBuilder
         _rubber = New("Dress_Rubber", new Color(0.03f, 0.03f, 0.032f), 0.3f);
         _childShoe = New("Dress_ChildShoe", new Color(0.24f, 0.045f, 0.035f), 0.18f);
         _rawWool = New("Dress_RawWool", new Color(0.40f, 0.37f, 0.30f), 0.02f);
-        _dirt = New("Dress_Dirt", new Color(0.085f, 0.062f, 0.042f), 0.02f);
+        _dirt = StoveAndBarnBuilder.Stain("Dress_DirtStain", new Color(0.05f, 0.038f, 0.026f, 0.72f), 0.02f, StoveAndBarnBuilder.StainTexture());
         _web = CobwebMaterial();
     }
 
@@ -852,15 +852,11 @@ public static partial class SetDressingBuilder
 
     private static void Dirt(Transform root, float radius)
     {
-        const int n = 18;
-        Vector3[] rim = new Vector3[n];
-        for (int i = 0; i < n; i++)
-        {
-            float a = i * Mathf.PI * 2f / n, r = radius * Range(0.6f, 1f);
-            rim[i] = new Vector3(Mathf.Cos(a) * r, 0.004f, Mathf.Sin(a) * r);
-        }
+        // The ragged edge is in the texture, which fades out before the quad ends: a cut polygon looked like a hole in the floor.
         Shape s = new Shape();
-        for (int i = 0; i < n; i++) s.Face(Vector3.up, 0, new Vector3(0f, 0.005f, 0f), rim[i], rim[(i + 1) % n]);
+        float turn = Range(0f, Mathf.PI * 2f);
+        s.Patch(new Vector3(0f, 0.005f, 0f), new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * radius * 1.25f,
+            new Vector3(-Mathf.Sin(turn), 0f, Mathf.Cos(turn)) * radius * Range(0.95f, 1.25f));
         Part(root, "", s, _dirt);
     }
 
@@ -939,6 +935,18 @@ public static partial class SetDressingBuilder
             float score = 0f;
             for (int i = 1; i < points.Length - 1; i++) score += Facing(first, first + i, first + i + 1, hint);
             for (int i = 1; i < points.Length - 1; i++) Triangle(sub, first, first + i, first + i + 1, score < 0f);
+        }
+
+        // A flat quad facing up that shows the whole texture once; x and z are half its sides.
+        public void Patch(Vector3 centre, Vector3 x, Vector3 z)
+        {
+            int first = Add(centre - x - z, Vector2.zero);
+            Add(centre + x - z, new Vector2(1f, 0f));
+            Add(centre + x + z, Vector2.one);
+            Add(centre - x + z, new Vector2(0f, 1f));
+            bool flip = Facing(first, first + 1, first + 2, Vector3.up) < 0f;
+            Triangle(0, first, first + 1, first + 2, flip);
+            Triangle(0, first, first + 2, first + 3, flip);
         }
 
         // Skins a row of closed cross-sections. "sub" picks the submesh by (segment, side); a cap submesh of -1 leaves the end open.

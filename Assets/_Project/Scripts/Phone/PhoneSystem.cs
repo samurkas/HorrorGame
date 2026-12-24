@@ -138,7 +138,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         }
         _current = call;
         _state = PhoneState.Ringing;
-        if (!GameFlags.Has("tut_phone") && _hud != null) { GameFlags.Set("tut_phone"); _hud.ShowSystemMessage(Loc.ForDevice("#tut.phone"), 7f); }
+        TellHowToAnswer(0);
         _routine = StartCoroutine(RingRoutine(call, 0));
     }
 
@@ -171,6 +171,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     }
 
     private const int MaxRedials = 2;
+    private const string AnsweredFlag = "answered_any_call";   // not "tut_phone": older saves set that one as soon as the hint had been shown
 
     private IEnumerator RingWhenFree(PhoneCallData call, int redial, float delay = 2f)
     {
@@ -183,12 +184,21 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         if (!string.IsNullOrEmpty(call.DoneFlag) && GameFlags.Has(call.DoneFlag)) yield break;
         _current = call;
         _state = PhoneState.Ringing;
+        TellHowToAnswer(redial);
         _routine = StartCoroutine(RingRoutine(call, redial));
+    }
+
+    // Until the first call has been answered, and again whenever one has just gone unanswered.
+    private void TellHowToAnswer(int redial)
+    {
+        if (_hud == null || (redial == 0 && GameFlags.Has(AnsweredFlag))) return;
+        _hud.ShowSystemMessage(Loc.ForDevice("#tut.phone"), 7f);
     }
 
     private void BeginCall(PhoneCallData call)
     {
         if (_routine != null) StopCoroutine(_routine);
+        GameFlags.Set(AnsweredFlag);
         _current = call;
         _state = PhoneState.Talking;
         _answeredAt = Time.time;

@@ -410,7 +410,7 @@ public static partial class StoveAndBarnBuilder
         return m;
     }
 
-    private static Material Stain(string name, Color color, float smooth, Texture2D blotch)
+    internal static Material Stain(string name, Color color, float smooth, Texture2D blotch)
     {
         Material m = HouseBlockoutBuilder.Mat(name, color, smooth);
         m.SetTexture("_BaseMap", blotch);
@@ -432,7 +432,7 @@ public static partial class StoveAndBarnBuilder
     }
 
     // A ragged blotch, fading to nothing before the edges.
-    private static Texture2D StainTexture()
+    internal static Texture2D StainTexture()
     {
         const int n = 128;
         Color[] pixels = new Color[n * n];
