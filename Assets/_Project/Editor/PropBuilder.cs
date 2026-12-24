@@ -31,9 +31,13 @@ public static class PropBuilder
             string name = note.name;
             if (name.StartsWith("PhotoPiece", StringComparison.Ordinal))
             {
-                int piece = name[name.Length - 1] - '1';   // 1 boots, 2 the shorter brother, 3 the field, 4 the far thing
-                Rect[] cut = { new Rect(0f, 0f, 0.5f, 0.5f), new Rect(0.5f, 0f, 0.5f, 0.5f), new Rect(0f, 0.5f, 0.5f, 0.5f), new Rect(0.5f, 0.5f, 0.5f, 0.5f) };
-                Dress(filter, renderer, Sheet(box.size, 0.0025f, piece, cut[piece]), PaperMaterial("Paper_Photograph", "Photograph", 0.45f));
+                int piece = name[name.Length - 1] - '1';   // 1 the field, 2 the tall brother, 3 the short one, 4 the thing behind the well
+                Print(note, filter, renderer, box.size, "Photo_Piece" + (piece + 1), piece);
+                sheets++;
+            }
+            else if (name == "Note_Photo")
+            {
+                Print(note, filter, renderer, box.size, "Photograph_Framed", 1);
                 sheets++;
             }
             else if (name.StartsWith("Tape", StringComparison.Ordinal))
@@ -53,9 +57,12 @@ public static class PropBuilder
             {
                 string art = PaperArt(name);
                 Dress(filter, renderer, Sheet(box.size, 0.010f, Seed(name) % 3, new Rect(0f, 0f, 1f, 1f)), PaperMaterial("Paper_" + art, art, 0.08f));
+                if (art == "Drawing") Picture(note, PrintTexture(art));
                 sheets++;
             }
         }
+
+        PhotoBoard();
 
         int keys = 0;
         foreach (PickupItem pickup in Object.FindObjectsByType<PickupItem>(FindObjectsInactive.Include))
@@ -92,6 +99,71 @@ public static class PropBuilder
         MeshFilter filter = paper.GetComponent<MeshFilter>();
         Vector3 size = box != null ? box.size : filter.sharedMesh.bounds.size;
         Dress(filter, paper.GetComponent<Renderer>(), Sheet(size, 0.010f, 1, new Rect(0f, 0f, 1f, 1f)), PaperMaterial("Paper_Note_Rules", "Note_Rules", 0.08f));
+    }
+
+    // ------------------------------------------------------------------ the photograph (Tools/build_photograph.py)
+
+    // Where each torn piece lies inside the whole print, as the script prints it: x, y (from below), width, height.
+    private static readonly Rect[] PieceRects =
+    {
+        new Rect(0.0000f, 0.6051f, 0.5373f, 0.3949f),
+        new Rect(0.4716f, 0.0000f, 0.5284f, 0.7179f),
+        new Rect(0.0000f, 0.0000f, 0.5104f, 0.6359f),
+        new Rect(0.5045f, 0.5128f, 0.4955f, 0.4872f),
+    };
+
+    /// <summary>The photograph as a material for other builders, so that every print of it is the same picture.</summary>
+    internal static Material PrintMaterial(string art)
+    {
+        PrintTexture(art);
+        return PaperMaterial("Paper_" + art, art, 0.45f);
+    }
+
+    // A print keeps the proportions of its picture: as wide as the old sheet, the depth follows.
+    private static void Print(NoteInteractable note, MeshFilter filter, Renderer renderer, Vector3 size, string art, int variant)
+    {
+        Texture2D picture = PrintTexture(art);
+        if (picture == null) return;
+        Vector3 sheet = new Vector3(size.x, size.y, size.x * picture.height / picture.width);
+        Dress(filter, renderer, Sheet(sheet, 0.0025f, variant, new Rect(0f, 0f, 1f, 1f)), PrintMaterial(art));
+        Picture(note, picture);
+    }
+
+    // The reader shows the picture above the text.
+    private static void Picture(NoteInteractable note, Texture2D picture)
+    {
+        NoteData data = new SerializedObject(note).FindProperty("_note").objectReferenceValue as NoteData;
+        if (data != null && picture != null) HouseBlockoutBuilder.SetProp(data, "_picture", picture);
+    }
+
+    private static Texture2D PrintTexture(string art)
+    {
+        string path = PaperDir + art + ".png";
+        TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (ti == null) { Debug.LogError("[Zemheri] Picture missing: " + path); return null; }
+        if (ti.npotScale != TextureImporterNPOTScale.None || !ti.alphaIsTransparency || ti.wrapMode != TextureWrapMode.Clamp)
+        {
+            ti.npotScale = TextureImporterNPOTScale.None;   // the reader takes the proportions from the texture
+            ti.alphaIsTransparency = true;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            ti.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    private static void PhotoBoard()
+    {
+        PhotoBoardUI board = Object.FindAnyObjectByType<PhotoBoardUI>(FindObjectsInactive.Include);
+        if (board == null) { Debug.LogWarning("[Zemheri] Props: photo board not found."); return; }
+        SerializedObject so = new SerializedObject(board);
+        SerializedProperty pieces = so.FindProperty("_pieces"), rects = so.FindProperty("_pieceRects");
+        pieces.arraySize = rects.arraySize = PieceRects.Length;
+        for (int i = 0; i < PieceRects.Length; i++)
+        {
+            pieces.GetArrayElementAtIndex(i).objectReferenceValue = PrintTexture("Photo_Piece" + (i + 1));
+            rects.GetArrayElementAtIndex(i).rectValue = PieceRects[i];
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static string PaperArt(string name)

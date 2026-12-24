@@ -10,6 +10,9 @@ using UnityEngine.UI;
 public class NoteReaderUI : MonoBehaviour
 {
     private const string LockOwner = "note_reader";
+    private const float PictureMaxWidth = 720f;
+    private const float PictureMaxHeight = 330f;
+    private const float PictureGap = 24f;   // space between the picture and the body text
 
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private GameObject _panel;
@@ -21,6 +24,8 @@ public class NoteReaderUI : MonoBehaviour
     private Image _cardImage;
     private Outline _cardOutline;
     private Image _accentBar;
+    private LayoutElement _pictureSlot;
+    private RawImage _pictureImage;
     private bool _open;
     private int _openedFrame;
     private bool _restorePending;
@@ -77,15 +82,77 @@ public class NoteReaderUI : MonoBehaviour
         ApplyNoteTheme(note);
         if (_title != null) _title.text = Loc.T(note.Title);
         if (_body != null) _body.text = Loc.T(note.Body);
+        ApplyPicture(note);
         RefreshCloseHint();
         _panel.SetActive(true);
         if (_scrollRect != null && _scrollRect.content != null) LayoutRebuilder.ForceRebuildLayoutImmediate(_scrollRect.content);
         else if (_body != null) LayoutRebuilder.ForceRebuildLayoutImmediate(_body.rectTransform);
-        if (_scrollRect != null) _scrollRect.verticalNormalizedPosition = 1f;
+        if (_scrollRect != null)
+        {
+            _scrollRect.StopMovement();
+            _scrollRect.verticalNormalizedPosition = 1f;
+        }
         _open = true;
         _restorePending = false;
         _openedFrame = Time.frameCount;
         if (_input != null) _input.PushLock(LockOwner, TryClose);
+    }
+
+    /// <summary>Puts the note's picture above the body text, or hides it for a text-only note.</summary>
+    private void ApplyPicture(NoteData note)
+    {
+        Texture2D picture = note.Picture;
+        if (picture == null)
+        {
+            // An inactive child is skipped by the layout group, so the text sits where it always did.
+            if (_pictureSlot != null) _pictureSlot.gameObject.SetActive(false);
+            return;
+        }
+
+        EnsurePicture();
+        if (_pictureSlot == null) return;
+
+        Rect uv = note.PictureUv;
+        if (Mathf.Approximately(uv.width, 0f) || Mathf.Approximately(uv.height, 0f)) uv = new Rect(0f, 0f, 1f, 1f);
+        float aspect = Mathf.Abs(picture.width * uv.width) / Mathf.Abs(picture.height * uv.height);
+        float width = PictureMaxWidth;
+        float height = width / aspect;
+        if (height > PictureMaxHeight)
+        {
+            height = PictureMaxHeight;
+            width = height * aspect;
+        }
+
+        _pictureImage.texture = picture;
+        _pictureImage.uvRect = uv;
+        _pictureImage.rectTransform.sizeDelta = new Vector2(width, height);
+        float slotHeight = height + PictureGap;
+        _pictureSlot.minHeight = slotHeight;
+        _pictureSlot.preferredHeight = slotHeight;
+        _pictureSlot.gameObject.SetActive(true);
+    }
+
+    /// <summary>Creates the picture once, as the first row of the scrolling content. It has no frame: torn edges must stay visible.</summary>
+    private void EnsurePicture()
+    {
+        if (_pictureSlot != null || _body == null || _scrollRect == null) return;
+        Transform content = _body.transform.parent;
+        if (content == null || content != _scrollRect.content) return;
+
+        // The layout group stretches this row; the picture inside it keeps its own size and stays centred.
+        GameObject slot = new GameObject("NotePicture", typeof(RectTransform), typeof(LayoutElement));
+        slot.transform.SetParent(content, false);
+        slot.transform.SetAsFirstSibling();
+        _pictureSlot = slot.GetComponent<LayoutElement>();
+
+        GameObject picture = new GameObject("Picture", typeof(RectTransform), typeof(RawImage));
+        picture.transform.SetParent(slot.transform, false);
+        RectTransform prt = picture.GetComponent<RectTransform>();
+        prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 1f);
+        prt.pivot = new Vector2(0.5f, 1f);
+        prt.anchoredPosition = Vector2.zero;
+        _pictureImage = picture.GetComponent<RawImage>();
+        _pictureImage.raycastTarget = false;
     }
 
     private void ApplyNoteTheme(NoteData note)

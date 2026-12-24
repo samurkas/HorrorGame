@@ -11,7 +11,7 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | Television 01 (Poly Haven, 1K; dokudaki marka logosu `Assets/_Project/Textures/TV_Body_NoLogo.png` kopyasında silindi) | https://polyhaven.com/a/Television_01 | CC0 | Assets/ThirdParty/PolyHaven/Television_01/ | Hayır |
 | Universal Base Characters [Standard] — Superhero_Male_FullBody + dokular (Quaternius) | https://quaternius.com/packs/universalbasecharacters.html | CC0 | Assets/ThirdParty/Quaternius/UniversalBaseCharacters/ | Hayır |
 | Universal Animation Library 1 & 2 [Standard] (Quaternius; pencere mezar kazıcısının kazma/eğilme/duruş klipleri, televizyondaki yürüme/koşu klipleri) | https://quaternius.com/packs/universalanimationlibrary2.html | CC0 | Assets/ThirdParty/Quaternius/UniversalAnimationLibrary/ | Hayır |
-| Kan, iz, tırnak, ritüel, çocuk çizimi ve yırtık sayfa dekal dokuları | Claude tarafından kodla üretildi (GoreDecorBuilder) | Proje içi, üçüncü taraf lisansı yok | Assets/_Project/Textures/Decals/ | Hayır (prosedürel) |
+| Kan, iz, tırnak, ritüel, çocuk çizimi ve yırtık sayfa dekal dokuları | Claude tarafından kodla üretildi (GoreDecorBuilder, Tools/gen_decals.py) | Proje içi, üçüncü taraf lisansı yok | Assets/_Project/Textures/Decals/ | Hayır (prosedürel) |
 | Wood Table Worn (2K PBR) | https://polyhaven.com/a/wood_table_worn | CC0 | Assets/ThirdParty/PolyHaven/wood_table_worn/ | Hayır |
 | Weathered Planks (2K PBR) | https://polyhaven.com/a/weathered_planks | CC0 | Assets/ThirdParty/PolyHaven/weathered_planks/ | Hayır |
 | old_bed_frame (model, 1K PBR) | https://polyhaven.com/a/old_bed_frame | CC0 | Assets/ThirdParty/PolyHaven/old_bed_frame/ | Hayır |
@@ -85,6 +85,16 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | Retro flashlight (Flashlight_Retro.fbx) | Assets/_Project/Models/ — built from scratch by `Tools/Blender/build_fps_hands.py` | Original work, no third-party content |
 | Karakoncolos creature (Karakoncolos.fbx) — **not used in the scene at the moment**; the in-game creature is the OpenGameArt monster above | Assets/_Project/Models/ | Original work, no third-party content |
 | First-person hands (Hand_R.fbx, Hand_L.fbx) | Assets/_Project/Models/ — `Tools/Blender/build_fps_hands.py` | **Not original:** derived from the WebXR generic hand meshes (MIT, © 2019 Amazon; see the table above), posed and given a winter sleeve in Blender. The MIT notice ships with the game in `Assets/StreamingAssets/ThirdPartyNotices.txt` |
+
+## AI-generated image
+| Asset | Path | Source |
+|---|---|---|
+| Photograph of the two brothers (whole print, framed print, four torn pieces) | Tools/sources/photograph_brothers.png, Assets/_Project/Textures/Papers/Photograph.png, Photograph_Framed.png, Photo_Piece1..4.png | AI: ElevenLabs (image model gpt-image-2.5-sunburst, 95 credits), generated 2026-12-24 while the paid plan was active; shows no real person. Aged, scratched and torn by Tools/build_photograph.py |
+
+## Textures derived from CC0 scans
+| Asset | Path | Source |
+|---|---|---|
+| Plaster of the house (Kardere_Wall_*) | Assets/_Project/Textures/Wall/ | Tools/build_wall_texture.py from Poly Haven worn_plaster_wall and plaster_grey_04 (both CC0) |
 
 ## AI-generated voice: cassette tapes (Dede / Hüsrev)
 | Asset | Path | Source |

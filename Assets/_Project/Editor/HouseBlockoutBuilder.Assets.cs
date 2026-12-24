@@ -146,16 +146,51 @@ public static partial class HouseBlockoutBuilder
             uv[i] = t / tile;
             v[i] = p;
         }
+        return SaveBox(src, key, path, v, uv);
+    }
+
+    private static Mesh SaveBox(Mesh src, string key, string path, Vector3[] v, Vector2[] uv)
+    {
         Mesh m = new Mesh();
         m.name = key;
         m.vertices = v;
-        m.normals = n;
+        m.normals = src.normals;
         m.tangents = src.tangents;
         m.uv = uv;
         m.triangles = src.triangles;
         m.RecalculateBounds();
         AssetDatabase.CreateAsset(m, path);
         return m;
+    }
+
+    /// <summary>
+    /// A piece of plastered wall. Its texture is pinned to the plan of the house instead of to the piece: it runs on over
+    /// the pieces round a door or window, stands on the floor, and each face of each wall starts somewhere else in it.
+    /// </summary>
+    private static Mesh WallMesh(Vector3 size, Vector3 at, float tile)
+    {
+        string key = string.Format(CultureInfo.InvariantCulture, "Wall_{0:0.###}_{1:0.###}_{2:0.###}_at_{3:0.###}_{4:0.###}_{5:0.###}",
+            size.x, size.y, size.z, at.x, at.y, at.z).Replace('.', 'p').Replace('-', 'm');
+        EnsureFolder("Assets/_Project/Models");
+        EnsureFolder("Assets/_Project/Models/Generated");
+        string path = GenMeshDir + key + ".asset";
+        Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (existing != null) return existing;
+
+        Mesh src = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+        Vector3[] v = src.vertices;
+        Vector3[] n = src.normals;
+        Vector2[] uv = new Vector2[v.Length];
+        for (int i = 0; i < v.Length; i++)
+        {
+            v[i] = Vector3.Scale(v[i], size);
+            Vector3 p = at + v[i];
+            int face = Mathf.Abs(n[i].x) > 0.5f ? 0 : Mathf.Abs(n[i].y) > 0.5f ? 1 : 2;
+            float along = face == 0 ? p.z : p.x, up = face == 1 ? p.z : p.y;
+            float start = Mathf.Repeat(at[face] * 1.37f + (n[i][face] > 0f ? 1.9f : 0f), 4f);   // metres into the picture
+            uv[i] = new Vector2(along + start, up) / tile;
+        }
+        return SaveBox(src, key, path, v, uv);
     }
 
     public static GameObject Box(string name, Vector3 pos, Vector3 size, Material mat, Transform parent)
@@ -165,7 +200,7 @@ public static partial class HouseBlockoutBuilder
         g.name = name;
         g.transform.SetParent(parent, false);
         g.transform.localPosition = pos;
-        g.GetComponent<MeshFilter>().sharedMesh = BoxMesh(size, tile, mat != null && GrainAlongU(mat.name));
+        g.GetComponent<MeshFilter>().sharedMesh = mat != null && mat.name == "Blockout_Wall" ? WallMesh(size, pos, tile) : BoxMesh(size, tile, mat != null && GrainAlongU(mat.name));
         BoxCollider bc = g.GetComponent<BoxCollider>();
         bc.size = size;
         bc.center = Vector3.zero;

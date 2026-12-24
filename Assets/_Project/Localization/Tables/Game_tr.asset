@@ -603,7 +603,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10940579811346
-    m_Localized: "ZEMHER\u0130\n\nTasar\u0131m, kod ve hik\xE2ye: \u0130smail Samurka\u015F\n\nAnadolu folklorundaki Karakoncolos inan\u0131\u015F\u0131ndan esinlenilmi\u015Ftir.\n\nSesler ve bir\xE7ok ses efekti: Yapay zek\xE2 ile \xFCretilmi\u015Ftir (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nEk dokular: ambientCG.com (CC0)\nYarat\u0131k modeli: HorrorGameMaker.com, OpenGameArt \xFCzerinden (CC0)\nEl modeli: WebXR Input Profiles genel el modeli, \xA9 2019 Amazon (MIT Lisans\u0131)\nYaz\u0131 tipleri: Inter, \xA9 The Inter Project Authors; Cormorant Garamond, \xA9 The Cormorant Project Authors (SIL Open Font License 1.1)\nLisans metinlerinin tamam\u0131: oyun klas\xF6r\xFCnde StreamingAssets/ThirdPartyNotices.txt\n\nUnity ile yap\u0131lm\u0131\u015Ft\u0131r.\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
+    m_Localized: "ZEMHER\u0130\n\nTasar\u0131m, kod ve hik\xE2ye: \u0130smail Samurka\u015F\n\nAnadolu folklorundaki Karakoncolos inan\u0131\u015F\u0131ndan esinlenilmi\u015Ftir.\n\nSesler, bir\xE7ok ses efekti ve eski foto\u011Fraf: Yapay zek\xE2 ile \xFCretilmi\u015Ftir (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nEk dokular: ambientCG.com (CC0)\nYarat\u0131k modeli: HorrorGameMaker.com, OpenGameArt \xFCzerinden (CC0)\nEl modeli: WebXR Input Profiles genel el modeli, \xA9 2019 Amazon (MIT Lisans\u0131)\nYaz\u0131 tipleri: Inter, \xA9 The Inter Project Authors; Cormorant Garamond, \xA9 The Cormorant Project Authors (SIL Open Font License 1.1)\nLisans metinlerinin tamam\u0131: oyun klas\xF6r\xFCnde StreamingAssets/ThirdPartyNotices.txt\n\nUnity ile yap\u0131lm\u0131\u015Ft\u0131r.\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
     m_Metadata:
       m_Items: []
   - m_Id: 34108497432576
@@ -751,7 +751,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358558
-    m_Localized: "Anadolu inan\u0131\u015F\u0131nda bir k\u0131\u015F ruhu. Kap\u0131da durur, evdekileri sevdikleri seslerle adlar\u0131yla \xE7a\u011F\u0131r\u0131r."
+    m_Localized: "Anadolu inan\u0131\u015F\u0131nda bir k\u0131\u015F ruhu. Kap\u0131da durur, evdekileri sevdiklerinin sesiyle, adlar\u0131yla \xE7a\u011F\u0131r\u0131r."
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358559
@@ -791,7 +791,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48669234552833
-    m_Localized: "K\u0131rk k\u0131\u015F boyunca s\xF6nd\xFCrmemeye \xE7al\u0131\u015Ft\u0131. D\u0131\u015Far\u0131daki, s\xF6nd\xFC\u011F\xFCn\xFC bilir gibi."
+    m_Localized: "K\u0131rk k\u0131\u015F boyunca s\xF6nd\xFCrmemeye \xE7al\u0131\u015Ft\u0131. D\u0131\u015Far\u0131daki, ne zaman s\xF6nd\xFC\u011F\xFCn\xFC biliyor gibi."
     m_Metadata:
       m_Items: []
   - m_Id: 48669234552834
@@ -855,7 +855,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617867
-    m_Localized: "Baba,\n\nDeniz'i k\u0131\u015F\u0131n bir daha k\xF6ye getirmeyece\u011Fim. \xC7ocuk o geceden sonra bir kez bile \xFC\u015F\xFCmedi. Karda \xE7\u0131plak ayakla durup g\xFCl\xFCyor. Elleri hep buz gibi. Kendime \xE7ocuktur diyorum.\n\nSana tek bir \u015Fey soraca\u011F\u0131m, do\u011Frusunu s\xF6yleyeceksin. O sabah Deniz'i sen mi d\u0131\u015Far\u0131da buldun? Yoksa kap\u0131y\u0131 biri mi \xE7ald\u0131?"
+    m_Localized: "Baba,\n\nDeniz'i k\u0131\u015F\u0131n bir daha k\xF6ye getirmeyece\u011Fim. \xC7ocuk o geceden sonra bir kez bile \xFC\u015F\xFCmedi. Karda \xE7\u0131plak ayakla durup g\xFCl\xFCyor. Elleri hep buz gibi. \xC7ocuktur, diyorum kendime.\n\nSana tek bir \u015Fey soraca\u011F\u0131m, do\u011Frusunu s\xF6yleyeceksin. O sabah Deniz'i sen mi d\u0131\u015Far\u0131da buldun? Yoksa kap\u0131y\u0131 biri mi \xE7ald\u0131?"
     m_Metadata:
       m_Items: []
   - m_Id: 52021242617868
@@ -1063,7 +1063,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462024
-    m_Localized: "\"Ad\u0131n ne? Nereden gelip nereye gidiyorsun?\" Eski anlat\u0131lar tek bir s\xF6z\xFCn onu savu\u015Fturdu\u011Funu s\xF6yler: kara \u2014 hem siyah, hem kar\u0131n i\xE7ine. Yanl\u0131\u015F cevap veren darbeyi yer."
+    m_Localized: "\"Ad\u0131n ne? Nereden gelip nereye gidiyorsun?\" Eski anlat\u0131lar tek bir s\xF6z\xFCn onu savu\u015Fturdu\u011Funu s\xF6yler: kara \u2014 hem siyah, hem kar\u0131n i\xE7ine. Yanl\u0131\u015F cevap vereni \xE7arpar."
     m_Metadata:
       m_Items: []
   - m_Id: 52988197462025
@@ -1243,7 +1243,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999449
-    m_Localized: "(Hatta yava\u015F bir nefes.)"
+    m_Localized: "(Telefonda yava\u015F bir nefes.)"
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999450
@@ -1287,7 +1287,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205697
-    m_Localized: "Tipi eve dayan\u0131yor. Ocak s\xF6nmeden i\u015Fi bitir."
+    m_Localized: "Tipi kap\u0131ya dayand\u0131. Ocak s\xF6nmeden i\u015Fi bitir."
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205698
@@ -1319,7 +1319,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205705
-    m_Localized: "Kasetlerini dinledin. \xD6yleyse do\u011Fru s\xF6yle."
+    m_Localized: "Onun kasetlerini dinledin. \xD6yleyse do\u011Fru s\xF6yle."
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205706
@@ -2043,7 +2043,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941078
-    m_Localized: "Sa\u011F \xFCst: uzun karde\u015F, elinde lamba, y\xFCz\xFC kaz\u0131nm\u0131\u015F"
+    m_Localized: "Sa\u011F alt: uzun karde\u015F, elinde lamba, y\xFCz\xFC kaz\u0131nm\u0131\u015F"
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941079
@@ -2051,7 +2051,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941080
-    m_Localized: "Sa\u011F alt: kuyunun arkas\u0131nda uzun bir \u015Fey"
+    m_Localized: "Sa\u011F \xFCst: kuyunun arkas\u0131nda uzun bir \u015Fey"
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941081
@@ -2231,7 +2231,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2322572971597824
-    m_Localized: "Titreme ve Yan\u0131p S\xF6nmeyi Azalt"
+    m_Localized: "Titremeyi ve Yan\u0131p S\xF6nmeyi Azalt"
     m_Metadata:
       m_Items: []
   - m_Id: 2322573084844032

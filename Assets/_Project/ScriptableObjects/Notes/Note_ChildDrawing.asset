@@ -14,3 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NoteData
   _title: '#note.drawing.title'
   _body: '#note.drawing.body'
+  _picture: {fileID: 2800000, guid: d4790219a52ccff419e92732db51a944, type: 3}
+  _pictureUv:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1

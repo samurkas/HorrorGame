@@ -337,34 +337,24 @@ public static class LivingHouseBuilder
     // Centred on its origin in every axis, so that half a turn leaves it where it hangs. The picture faces -z.
     private static GameObject Photograph()
     {
-        const int wood = 0, print = 1, dark = 2, back = 3, cord = 4, scratch = 5;
+        const int wood = 0, print = 1, back = 2, cord = 3;
         MemoryMesh m = new MemoryMesh();
         foreach (float side in new[] { -1f, 1f })
         {
-            m.Box(wood, new Vector3(side * 0.136f, 0f, -0.004f), new Vector3(0.028f, 0.36f, 0.024f), Quaternion.identity, new Vector2(side, 0f));
-            m.Box(wood, new Vector3(0f, side * 0.166f, -0.004f), new Vector3(0.244f, 0.028f, 0.024f), Quaternion.identity, new Vector2(0f, side));
+            m.Box(wood, new Vector3(side * 0.162f, 0f, -0.004f), new Vector3(0.028f, 0.268f, 0.024f), Quaternion.identity, new Vector2(side, 0f), 1);
+            m.Box(wood, new Vector3(0f, side * 0.120f, -0.004f), new Vector3(0.296f, 0.028f, 0.024f), Quaternion.identity, new Vector2(0f, side), 0);
             // The hanging cord on the back.
-            m.Box(cord, new Vector3(side * 0.052f, 0.075f, 0.013f), new Vector3(0.12f, 0.004f, 0.006f), Quaternion.Euler(0f, 0f, side * -26f), Vector2.zero);
+            m.Box(cord, new Vector3(side * 0.052f, 0.055f, 0.013f), new Vector3(0.12f, 0.004f, 0.006f), Quaternion.Euler(0f, 0f, side * -26f), Vector2.zero);
         }
-        m.Box(back, new Vector3(0f, 0f, 0.007f), new Vector3(0.246f, 0.306f, 0.006f), Quaternion.identity, Vector2.zero);
-        m.Facing(print, new Vector3(0f, 0f, -0.006f), 0.246f, 0.306f);
-
-        // Two boys side by side. The one on the right has had his face scratched out.
-        foreach (float side in new[] { -1f, 1f })
-        {
-            Ellipse(m, dark, new Vector2(side * 0.052f, -0.085f), 0.046f, 0.065f, 0f, -0.0072f, false);
-            Ellipse(m, dark, new Vector2(side * 0.05f, 0.012f), 0.027f, 0.033f, 0f, -0.0074f, false);
-        }
-        for (int i = 0; i < 4; i++)
-            m.Box(scratch, new Vector3(0.05f, -0.002f + i * 0.01f, -0.0082f), new Vector3(0.05f, 0.0025f, 0.001f), Quaternion.Euler(0f, 0f, 24f + i * 9f), Vector2.zero);
+        m.Box(back, new Vector3(0f, 0f, 0.007f), new Vector3(0.300f, 0.216f, 0.006f), Quaternion.identity, Vector2.zero);
+        // The two brothers, the tall one's face scratched out. This print was cut: what stands behind the well is only on the torn one.
+        m.Facing(print, new Vector3(0f, 0f, -0.006f), 0.300f, 0.215f);
 
         return FinaleBuilder.Node("Photograph", _root, m.Save("LivingHouse_Photograph"),
             Mat("Mystery_Wood", new Color(0.28f, 0.17f, 0.10f), 0.2f),
-            Mat("Mystery_Photo", new Color(0.62f, 0.58f, 0.50f), 0.1f),
-            Mat("Dress_Shadow", new Color(0.012f, 0.01f, 0.009f), 0f),
+            PropBuilder.PrintMaterial("Photograph_Framed"),
             Mat("Dress_CutWood", new Color(0.36f, 0.26f, 0.16f), 0.06f),
-            Mat("Dress_Cord", new Color(0.2f, 0.15f, 0.09f), 0.05f),
-            Mat("Blockout_Paper", new Color(0.86f, 0.81f, 0.66f), 0.05f));
+            Mat("Dress_Cord", new Color(0.2f, 0.15f, 0.09f), 0.05f));
     }
 
     // One small hand, fingers up. "thumb" picks the side the thumb sticks out of.

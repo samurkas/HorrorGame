@@ -661,7 +661,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10940579811346
-    m_Localized: "ZEMHERI\n\nDesign, code and story: \u0130smail Samurka\u015F\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices and many sound effects: AI-generated (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nAdditional textures: ambientCG.com (CC0)\nCreature model: HorrorGameMaker.com, via OpenGameArt (CC0)\nHand model: WebXR Input Profiles generic hand, \xA9 2019 Amazon (MIT License)\nFonts: Inter, \xA9 The Inter Project Authors; Cormorant Garamond, \xA9 The Cormorant Project Authors (SIL Open Font License 1.1)\nFull license texts: StreamingAssets/ThirdPartyNotices.txt in the game folder\n\nBuilt with Unity.\n\nThank you for playing."
+    m_Localized: "ZEMHERI\n\nDesign, code and story: \u0130smail Samurka\u015F\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices, many sound effects and the old photograph: AI-generated (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nAdditional textures: ambientCG.com (CC0)\nCreature model: HorrorGameMaker.com, via OpenGameArt (CC0)\nHand model: WebXR Input Profiles generic hand, \xA9 2019 Amazon (MIT License)\nFonts: Inter, \xA9 The Inter Project Authors; Cormorant Garamond, \xA9 The Cormorant Project Authors (SIL Open Font License 1.1)\nFull license texts: StreamingAssets/ThirdPartyNotices.txt in the game folder\n\nBuilt with Unity.\n\nThank you for playing."
     m_Metadata:
       m_Items: []
   - m_Id: 34108497432576
@@ -2168,7 +2168,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941078
-    m_Localized: 'Top right: the tall brother, a lamp in his hand, his face scratched out'
+    m_Localized: 'Bottom right: the tall brother, a lamp in his hand, his face scratched out'
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941079
@@ -2176,7 +2176,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941080
-    m_Localized: 'Bottom right: something tall behind the well'
+    m_Localized: 'Top right: something tall behind the well'
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941081

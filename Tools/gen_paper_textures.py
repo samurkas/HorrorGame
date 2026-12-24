@@ -237,55 +237,6 @@ def clock():
     save(Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB"), "Clock_Dial.png", (1024, 1024))
 
 
-def photograph():
-    """Cut into four pieces in the game: field and treeline / the tall far thing / heavy boots / the shorter brother."""
-    w, h = 1024, 768
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    horizon = 0.37
-    sky = 150 + 40 * (1 - yy / h) + 26 * (noise(w, h, 130, 3) - 0.5)
-    ground = 212 + 24 * (noise(w, h, 70, 8) - 0.5) - 34 * (yy / h - 0.6)
-    line = h * (horizon + 0.012 * np.sin(xx / 170))
-    img = Image.fromarray(np.clip(np.where(yy < line, sky, ground), 0, 255).astype(np.uint8))
-    d = ImageDraw.Draw(img)
-    rng = random.Random(12)
-    for _ in range(46):
-        x, s = rng.uniform(0, w), rng.uniform(36, 92)
-        if 720 < x < 860:
-            continue   # a gap in the trees, where it stands
-        y = h * (horizon + 0.012)
-        d.polygon([(x, y - s), (x + s * 0.24, y), (x - s * 0.24, y)], fill=rng.randint(74, 108))
-    img = img.filter(ImageFilter.GaussianBlur(2.4))
-    thing = Image.new("L", (w, h), 0)   # taller than the trees, arms that end too low
-    g = ImageDraw.Draw(thing)
-    g.ellipse([770, 126, 800, 166], fill=235)
-    g.polygon([(758, 164), (812, 164), (804, 318), (766, 318)], fill=235)
-    g.line([(760, 170), (744, 236), (740, 304)], fill=235, width=9, joint="curve")
-    g.line([(810, 170), (826, 236), (830, 304)], fill=235, width=9, joint="curve")
-    g.polygon([(766, 250), (783, 250), (778, 330), (768, 330)], fill=235)
-    g.polygon([(787, 250), (804, 250), (802, 330), (792, 330)], fill=235)
-    img = Image.composite(Image.new("L", (w, h), 34), img, thing.filter(ImageFilter.GaussianBlur(2.6)))
-    d = ImageDraw.Draw(img)
-    for x, top, sc in ((300, 300, 0.92), (704, 404, 0.68)):
-        d.ellipse([x - 40 * sc, top, x + 40 * sc, top + 96 * sc], fill=150)
-        d.pieslice([x - 48 * sc, top - 22 * sc, x + 48 * sc, top + 62 * sc], 180, 360, fill=46)
-        d.polygon([(x - 76 * sc, top + 104 * sc), (x + 76 * sc, top + 104 * sc), (x + 92 * sc, top + 320 * sc), (x - 92 * sc, top + 320 * sc)], fill=56)
-        for s in (-1, 1):
-            cx = x + s * 44 * sc
-            d.rectangle([cx - 26 * sc, top + 316 * sc, cx + 26 * sc, top + 410 * sc], fill=52)
-            d.rounded_rectangle([cx - 36 * sc, top + 396 * sc, cx + 38 * sc, top + 446 * sc], 12, fill=26)
-            d.line([(x + s * 72 * sc, top + 120 * sc), (x + s * 104 * sc, top + 290 * sc)], fill=50, width=int(34 * sc))
-        for ex in (-15, 15):
-            d.ellipse([x + ex * sc - 5 * sc, top + 42 * sc, x + ex * sc + 5 * sc, top + 52 * sc], fill=38)
-        d.ellipse([x - 120 * sc, top + 432 * sc, x + 120 * sc, top + 462 * sc], outline=170, width=5)
-    img = img.filter(ImageFilter.GaussianBlur(1.3))
-    f = np.asarray(img, np.float32) / 255 * (0.86 + 0.28 * noise(w, h, 3, 21)) + 0.05 * (noise(w, h, 160, 22) - 0.5)
-    f = np.clip(f * (1 - 0.45 * (((xx / w - 0.5) ** 2 + (yy / h - 0.5) ** 2) * 2)), 0, 1)
-    rgb = np.stack([f ** 0.92 * 226 + 16, f ** 1.05 * 200 + 12, f ** 1.3 * 160 + 10], -1)
-    out = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
-    ImageDraw.Draw(out).rectangle([0, 0, w - 1, h - 1], outline=(216, 204, 176), width=26)
-    save(out, "Photograph.png", (1024, 768))
-
-
 def child_drawing():
     """Red and black crayon: one child in the lit house, one outside in the snow, the same red scarf, an arrow."""
     w, h = 1024, 720
@@ -362,7 +313,6 @@ if __name__ == "__main__":
     kilim_card("Card_Person.png", (92, 40, 28), (40, 48, 70), "person")
     cassette()
     clock()
-    photograph()
     child_drawing()
     recorder()
     print("\n".join(sorted(f for f in os.listdir(OUT) if f.endswith(".png"))))

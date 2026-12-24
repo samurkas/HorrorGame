@@ -186,7 +186,7 @@ pause.title | Paused | Duraklatıldı
 pause.resume | Resume | Devam
 pause.menu | Main Menu | Ana Menü
 credits.title | Credits | Emeği Geçenler
-credits.body | ZEMHERI\n\nDesign, code and story: İsmail Samurkaş\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices and many sound effects: AI-generated (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nAdditional textures: ambientCG.com (CC0)\nCreature model: HorrorGameMaker.com, via OpenGameArt (CC0)\nHand model: WebXR Input Profiles generic hand, © 2019 Amazon (MIT License)\nFonts: Inter, © The Inter Project Authors; Cormorant Garamond, © The Cormorant Project Authors (SIL Open Font License 1.1)\nFull license texts: StreamingAssets/ThirdPartyNotices.txt in the game folder\n\nBuilt with Unity.\n\nThank you for playing. | ZEMHERİ\n\nTasarım, kod ve hikâye: İsmail Samurkaş\n\nAnadolu folklorundaki Karakoncolos inanışından esinlenilmiştir.\n\nSesler ve birçok ses efekti: Yapay zekâ ile üretilmiştir (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nEk dokular: ambientCG.com (CC0)\nYaratık modeli: HorrorGameMaker.com, OpenGameArt üzerinden (CC0)\nEl modeli: WebXR Input Profiles genel el modeli, © 2019 Amazon (MIT Lisansı)\nYazı tipleri: Inter, © The Inter Project Authors; Cormorant Garamond, © The Cormorant Project Authors (SIL Open Font License 1.1)\nLisans metinlerinin tamamı: oyun klasöründe StreamingAssets/ThirdPartyNotices.txt\n\nUnity ile yapılmıştır.\n\nOynadığın için teşekkürler.
+credits.body | ZEMHERI\n\nDesign, code and story: İsmail Samurkaş\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices, many sound effects and the old photograph: AI-generated (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nAdditional textures: ambientCG.com (CC0)\nCreature model: HorrorGameMaker.com, via OpenGameArt (CC0)\nHand model: WebXR Input Profiles generic hand, © 2019 Amazon (MIT License)\nFonts: Inter, © The Inter Project Authors; Cormorant Garamond, © The Cormorant Project Authors (SIL Open Font License 1.1)\nFull license texts: StreamingAssets/ThirdPartyNotices.txt in the game folder\n\nBuilt with Unity.\n\nThank you for playing. | ZEMHERİ\n\nTasarım, kod ve hikâye: İsmail Samurkaş\n\nAnadolu folklorundaki Karakoncolos inanışından esinlenilmiştir.\n\nSesler, birçok ses efekti ve eski fotoğraf: Yapay zekâ ile üretilmiştir (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nEk dokular: ambientCG.com (CC0)\nYaratık modeli: HorrorGameMaker.com, OpenGameArt üzerinden (CC0)\nEl modeli: WebXR Input Profiles genel el modeli, © 2019 Amazon (MIT Lisansı)\nYazı tipleri: Inter, © The Inter Project Authors; Cormorant Garamond, © The Cormorant Project Authors (SIL Open Font License 1.1)\nLisans metinlerinin tamamı: oyun klasöründe StreamingAssets/ThirdPartyNotices.txt\n\nUnity ile yapılmıştır.\n\nOynadığın için teşekkürler.
 
 # ---- Phase 5: tutorial hints ----
 tut.move | Move: W A S D   Look: mouse   Run: Shift   Crouch: Ctrl | Yürü: W A S D   Bak: fare   Koş: Shift   Eğil: Ctrl
@@ -233,7 +233,7 @@ card.gulsum.body | An old neighbour. She would not cross the threshold, left bef
 card.zemheri.title | Zemheri | Zemheri
 card.zemheri.body | The hardest stretch of winter. The old people say what sleeps all year walks then. | Kışın en sert zamanı. Yaşlılar, yıl boyu uyuyanın o zaman yürüdüğünü söyler.
 card.karakoncolos.title | Karakoncolos | Karakoncolos
-card.karakoncolos.body | A winter spirit of Anatolian lore. It stands at the door and calls a household by name, in the voices they love. | Anadolu inanışında bir kış ruhu. Kapıda durur, evdekileri sevdikleri seslerle adlarıyla çağırır.
+card.karakoncolos.body | A winter spirit of Anatolian lore. It stands at the door and calls a household by name, in the voices they love. | Anadolu inanışında bir kış ruhu. Kapıda durur, evdekileri sevdiklerinin sesiyle, adlarıyla çağırır.
 card.comb.title | The Iron Comb | Demir Tarak
 card.comb.body | Old houses hid their wool combs when zemheri began. It is said it strikes with one. | Eski evler zemheri başlayınca yün taraklarını saklardı. Onunla vurduğu söylenir.
 card.kuymak.title | Kuymak | Kuymak
@@ -243,7 +243,7 @@ card.key.body | Kept in the kitchen drawer. Grandfather wrote down where, as if 
 card.lamp.title | The Oil Lamp | Gaz Lambası
 card.lamp.body | When the power fails, this and the stove are all the light there is. | Elektrik gidince tek ışık bu ve ocak.
 card.stove.title | The Stove | Ocak
-card.stove.body | He tried to keep it burning through forty winters. Whatever is outside seems to know when it dies. | Kırk kış boyunca söndürmemeye çalıştı. Dışarıdaki, söndüğünü bilir gibi.
+card.stove.body | He tried to keep it burning through forty winters. Whatever is outside seems to know when it dies. | Kırk kış boyunca söndürmemeye çalıştı. Dışarıdaki, ne zaman söndüğünü biliyor gibi.
 card.threshold.title | The Threshold | Eşik
 card.threshold.body | Forty scratches on the doorframe, one for each winter he counted. | Kapı pervazında kırk çizik; saydığı her kış için bir tane.
 # ---- Puzzles: ui ----
@@ -263,7 +263,7 @@ note.doctor.body | 14 January 1985.\n\nHüsrev was brought in unharmed after a n
 note.ledger.title | Wood Ledger | Odun Defteri
 note.ledger.body | 1984: thirty loads.\n1985: sixty-one. Bought double after the storm.\nEvery winter since: double. "The fire must never be low."\n\nIn the margin: "Three hours past midnight again. I stopped the living room wall clock at that exact hour so it cannot count the night." | 1984: otuz yük.\n1985: altmış bir. Tipiden sonra iki katı aldım.\nO günden beri her kış iki kat. "Ateş hiç azalmasın."\n\nKenarda: "Yine gece yarısından üç saat sonra. Geceyi sayamasın diye oturma odasındaki duvar saatini tam o vakitte durdurdum."
 note.mother.title | Mother's Letter | Annemin Mektubu
-note.mother.body | Father,\n\nI will not bring Deniz to the village in winter again. The child has not felt the cold once since that night. Stands barefoot in the snow, laughing. The hands are always like ice. I tell myself children are like that.\n\nI will ask you one thing, and you will tell me the truth. That morning, did you find Deniz outside? Or did someone knock? | Baba,\n\nDeniz'i kışın bir daha köye getirmeyeceğim. Çocuk o geceden sonra bir kez bile üşümedi. Karda çıplak ayakla durup gülüyor. Elleri hep buz gibi. Kendime çocuktur diyorum.\n\nSana tek bir şey soracağım, doğrusunu söyleyeceksin. O sabah Deniz'i sen mi dışarıda buldun? Yoksa kapıyı biri mi çaldı?
+note.mother.body | Father,\n\nI will not bring Deniz to the village in winter again. The child has not felt the cold once since that night. Stands barefoot in the snow, laughing. The hands are always like ice. I tell myself children are like that.\n\nI will ask you one thing, and you will tell me the truth. That morning, did you find Deniz outside? Or did someone knock? | Baba,\n\nDeniz'i kışın bir daha köye getirmeyeceğim. Çocuk o geceden sonra bir kez bile üşümedi. Karda çıplak ayakla durup gülüyor. Elleri hep buz gibi. Çocuktur, diyorum kendime.\n\nSana tek bir şey soracağım, doğrusunu söyleyeceksin. O sabah Deniz'i sen mi dışarıda buldun? Yoksa kapıyı biri mi çaldı?
 note.envelope.title | Gülsüm Nine's Note | Gülsüm Nine'nin Notu
 note.envelope.body | He gave me this a week before he died. "For my own blood, when they come."\n\nInside: a folded slip tied with red wool, and a line: "The chest in my room — the north-east one. Open it with the year it took him." | Ölmeden bir hafta önce bunu bana verdi. "Kanımdan biri gelince, ona."\n\nİçinde kırmızı yüne bağlı katlı bir kâğıt ve bir satır: "Odamdaki sandık, kuzeydoğudaki oda. Onu aldığı yılla aç."
 note.jars.title | Pantry Jars | Kiler Kavanozları
@@ -318,7 +318,7 @@ card.doctor.body | Wrote the report of 14 January 1985. Never found out what the
 card.tarakci.title | The Comb-maker | Tarakçı
 card.tarakci.body | Made seven combs in one winter and asked for no more than the iron. | Bir kışta yedi tarak yaptı ve demirden fazlasını istemedi.
 card.name.title | The Question | Soru
-card.name.body | "What is your name? Where do you come from, where are you going?" Old tales say one word turns it aside: kara — black. Also: into the snow. Whoever answers wrongly is struck. | "Adın ne? Nereden gelip nereye gidiyorsun?" Eski anlatılar tek bir sözün onu savuşturduğunu söyler: kara — hem siyah, hem karın içine. Yanlış cevap veren darbeyi yer.
+card.name.body | "What is your name? Where do you come from, where are you going?" Old tales say one word turns it aside: kara — black. Also: into the snow. Whoever answers wrongly is struck. | "Adın ne? Nereden gelip nereye gidiyorsun?" Eski anlatılar tek bir sözün onu savuşturduğunu söyler: kara — hem siyah, hem karın içine. Yanlış cevap vereni çarpar.
 card.mimic.title | The Voices | Sesler
 card.mimic.body | It calls from the door in the voices you love, so that you open it yourself. | Kapıdan sevdiğin seslerle seslenir; kapıyı kendi elinle açasın diye.
 card.fire.title | Fire | Ateş
@@ -368,7 +368,7 @@ phone.N03_MUHTAR_03 | ...whoever comes to the door at night, don't open it. God 
 phone.N07_FAKE_01 | Deniz... Deniz... I'm on my way. I'm at your door. | Deniz... Deniz... ben yoldayım. Kapının önündeyim.
 phone.N07_FAKE_02 | Open the door. I'm cold. | Aç kapıyı. Üşüdüm.
 phone.N07_FAKE_03 | Why won't you answer me? Are you going too? | Neden cevap vermiyorsun? Sen de mi gidiyorsun?
-phone.N11_UNKNOWN_01 | (Slow breathing on the line.) | (Hatta yavaş bir nefes.)
+phone.N11_UNKNOWN_01 | (Slow breathing on the line.) | (Telefonda yavaş bir nefes.)
 phone.N11_UNKNOWN_02 | (Far away, something scrapes like iron on wool.) | (Çok uzakta, yün üstünde demir sürtünüyor gibi bir ses.)
 sys.stalker | Far out in the snow, something is walking toward the house. | Karların içinde, uzakta bir şey eve doğru yürüyor.
 ui.phone_answer | Answer the phone | Telefonu aç
@@ -387,7 +387,7 @@ tut.inventory.touch | Items you find go into your pockets. Tap Items to open the
 # ---- Night pacing, stove dawn, stalker ----
 ui.wait_dawn | Wait for dawn by the stove | Ocak başında şafağı bekle
 ui.dawn_ready | The work is done. Keep the fire lit and wait for dawn at the stove. | İş tamam. Ocağı yanık tutup şafağı bekleyebilirsin.
-sys.overtime_storm | The storm is breaking through. Finish before the fire dies. | Tipi eve dayanıyor. Ocak sönmeden işi bitir.
+sys.overtime_storm | The storm is breaking through. Finish before the fire dies. | Tipi kapıya dayandı. Ocak sönmeden işi bitir.
 sys.stalker_close | Cold air rushes past you. Your light dies. | Soğuk bir hava yanından geçer. Işığın söner.
 sys.stalker_threshold | Something scratches at the open doorframe. Shut the door. | Açık kapı pervazında bir şey tırmalıyor. Kapıyı kapat.
 # ---- Voice language & localized audio ----
@@ -396,7 +396,7 @@ settings.voice_tr_sub | Turkish Voice + Subtitles | Türkçe Ses + Altyazı
 settings.voice_match | Match Text Language (TR fallback) | Metin Dili (Yedek TR)
 # ---- Door consequences, cassettes & mystery finale ----
 ui.replay_tapes | Replay tapes | Kasetleri tekrar çal
-karakoncolos.mystery_ack | You heard his tapes. Then answer me truly. | Kasetlerini dinledin. Öyleyse doğru söyle.
+karakoncolos.mystery_ack | You heard his tapes. Then answer me truly. | Onun kasetlerini dinledin. Öyleyse doğru söyle.
 end.good_true.title | Brother | Ağabey
 end.good_true.body | You gave Hüsrev back the name taken in 1985.\nHe sits by his own stove at last. Outside, the child still waits in the snow. | 1985'te alınan adını Hüsrev'e geri verdin.\nSonunda kendi ocağının başına oturdu. Dışarıda çocuk hâlâ karda bekliyor.
 end.yusuf_truth.title | Yusuf | Yusuf
@@ -599,9 +599,9 @@ ui.photo_progress | Pieces found: {0}/4  •  Placed: {1}/4 | Bulunan parça: {0
 ui.photo_flip | FLIP PHOTO OVER | FOTOĞRAFI ÇEVİR
 ui.photo_back_text | "Kardere, winter of 1984.\n\nThe short one came home.\n\nOnly the picture still knows." | "Kardere, 1984 kışı.\n\nEve kısa olan döndü.\n\nBunu bir tek resim biliyor."
 ui.photo_q1 | Top left: the snowfield above the village, dark pines | Sol üst: köyün üstündeki karlı tarla, kara çamlar
-ui.photo_q2 | Top right: the tall brother, a lamp in his hand, his face scratched out | Sağ üst: uzun kardeş, elinde lamba, yüzü kazınmış
+ui.photo_q2 | Bottom right: the tall brother, a lamp in his hand, his face scratched out | Sağ alt: uzun kardeş, elinde lamba, yüzü kazınmış
 ui.photo_q3 | Bottom left: the short brother, looking straight at you | Sol alt: kısa kardeş, dosdoğru sana bakıyor
-ui.photo_q4 | Bottom right: something tall behind the well | Sağ alt: kuyunun arkasında uzun bir şey
+ui.photo_q4 | Top right: something tall behind the well | Sağ üst: kuyunun arkasında uzun bir şey
 sys.photo_assembled | All four pieces fit. Turn the photograph over. | Dört parça yerine oturdu. Fotoğrafı çevir.
 ui.well_inspect | Peer down the frozen well | Donmuş kuyuya bak
 sys.well_echo | A breath answers from the icy shaft — late, and lower than yours. | Buzlu kuyudan bir soluk karşılık verir — geç ve seninkinden daha derin.
@@ -624,7 +624,7 @@ menu.archive | Kardere Archive | Kardere Arşivi
 archive.endings | UNLOCKED ENDINGS | AÇILAN SONLAR
 archive.cards | VILLAGE LORE CARDS | KÖY KARTLARI
 archive.locked | Not yet discovered | Henüz keşfedilmedi
-settings.reduced_flashing | Reduce Flashing / Flicker | Titreme ve Yanıp Sönmeyi Azalt
+settings.reduced_flashing | Reduce Flashing / Flicker | Titremeyi ve Yanıp Sönmeyi Azalt
 settings.crouch_mode | Crouch | Çömelme
 settings.sprint_mode | Sprint | Koşma
 settings.mode_hold | Hold | Basılı Tut

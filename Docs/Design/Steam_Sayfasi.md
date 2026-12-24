@@ -61,6 +61,7 @@ Horror, Psychological Horror, Atmospheric, First-Person, Singleplayer, Folklore,
 ## Yapay zekâ içerik beyanı (Steam "AI Generated Content Disclosure")
 > This game uses pre-generated AI content and AI-assisted development tools:
 > - **Voices & Sound Effects:** Full English and Turkish character voice performances and select sound effects were generated with ElevenLabs. All voices were designed from scratch (no real person's voice was cloned); the child character has no voice audio and is text-only.
+> - **Image:** The old photograph of the two brothers was generated with ElevenLabs (it shows no real person) and then edited.
 > - **Code & 3D Model:** Game code and the 3D child character model were created with AI assistance.
 
 (Not: Steam formunda "pre-generated content" olarak işaretlenir. Oyun içi çalışma anında üretim yoktur.)

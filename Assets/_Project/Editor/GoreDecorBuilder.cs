@@ -2,17 +2,29 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
-/// Blood and mystery decor: procedurally painted decal textures (our own work, no third-party licence) placed
-/// as alpha-clipped quads on walls and floors. The marks tell the story: something was dragged in from the
-/// door, a ritual circle in the grandfather's room, claw gouges, a child's drawing of "the tall one",
-/// torn notebook pages. Menu: Zemheri/Build/Gore and Mystery Decor (re-runnable).
+/// Blood and mystery decor: procedural decal textures (our own work, no third-party licence) placed as quads on
+/// walls and floors. The marks tell the story: claw gouges beside the front door, bare wet footprints leading to
+/// it, a handprint in the corridor, a ritual circle in the grandfather's room, a child's drawing of "the tall
+/// one", torn notebook pages. Claws, footprints and handprint are soft alpha-blended textures written by
+/// Tools/gen_decals.py; the circle, drawing and pages are alpha-clipped and painted here.
+/// Menu: Zemheri/Build/Gore and Mystery Decor (re-runnable).
 /// </summary>
 public static class GoreDecorBuilder
 {
     private const string TexDir = "Assets/_Project/Textures/Decals/";
     private const string MatDir = "Assets/_Project/Materials/";
+    private const string ClawsDiffFile = "Claws_diff.png";
+    private const string ClawsNormalFile = "Claws_nor.png";
+    private const string ClawsMirrorNormalFile = "Claws_nor_mirror.png";
+    private const string FootprintFile = "Footprint_diff.png";
+    private const string HandprintFile = "Handprint_diff.png";
+    private const float ClawBumpScale = 1.4f;
+    private const float ClawSmoothness = 0.05f;
+    private const float FootSmoothness = 0.6f;      // melted snow still shines
+    private const float HandSmoothness = 0.12f;
     private static readonly Color Blood = new Color(0.11f, 0.03f, 0.025f, 1f);
     private static readonly Color BloodLight = new Color(0.18f, 0.05f, 0.04f, 1f);
 
@@ -33,16 +45,12 @@ public static class GoreDecorBuilder
             if (g != null && g.name == "Decals" && g.transform.parent == null) Object.DestroyImmediate(g);
         Transform root = new GameObject("Decals").transform;
 
-        Material foot = Decal("Decal_Footprint", Paint(128, 256, PaintFoot), 0.2f);
-        Material claws = Decal("Decal_Claws", Paint(256, 384, PaintClaws), 0.08f);
         Material ritual = Decal("Decal_Ritual", Paint(512, 512, PaintRitual), 0.1f);
         Material kid = Decal("Decal_ChildDrawing", Paint(320, 224, PaintChild), 0.05f);
         Material page = Decal("Decal_TornPage", Paint(128, 176, PaintPage), 0.05f);
 
         Vector3 up = Vector3.up;
-        // Grounded folk-horror storytelling: claw gouges beside the front door (no garish cartoon splatters)
-        Place(root, "Claws_FrontDoor", claws, new Vector3(2.15f, 1.3f, 0.115f), new Vector3(0, 0, 1), 0.52f, 0.82f, 4f);
-        Place(root, "Claws_FrontDoor2", claws, new Vector3(3.85f, 1.25f, 0.115f), new Vector3(0, 0, 1), 0.48f, 0.76f, -6f);
+        PlaceDamage(root);
         // Grandfather's room: faint dark ash/charcoal protective circle + scattered aged pages
         Place(root, "Ritual_Grandfather", ritual, new Vector3(10.25f, 0.013f, 8.35f), up, 1.85f, 1.85f, 15f);
         Place(root, "Pages_Grandfather1", page, new Vector3(9.75f, 0.014f, 7.85f), up, 0.24f, 0.34f, 25f);
@@ -50,14 +58,47 @@ public static class GoreDecorBuilder
         // Bedroom: a child's drawing pinned on the west wall + a scattered page
         Place(root, "Child_Bedroom", kid, new Vector3(0.115f, 1.35f, 8.75f), new Vector3(1, 0, 0), 0.85f, 0.60f, 2f);
         Place(root, "Pages_Bedroom", page, new Vector3(3.6f, 0.014f, 8.5f), up, 0.24f, 0.34f, 70f);
-        // Outside the front door: dark thawed snow footprints leading to the threshold
-        for (int i = 0; i < 8; i++)
-        {
-            float side = (i % 2 == 0) ? -0.18f : 0.18f;
-            Place(root, "Foot_" + i, foot, new Vector3(3f + side, 0.03f, -0.9f - i * 0.75f), up, 0.24f, 0.48f, (i % 2 == 0 ? 6f : -8f));
-        }
         AssetDatabase.SaveAssets();
         Debug.Log("[Zemheri] Grounded horror & mystery decor built.");
+    }
+
+    // Claws, footprints and handprint, from the textures of Tools/gen_decals.py.
+    private static void PlaceDamage(Transform root)
+    {
+        foreach (string file in new[] { ClawsDiffFile, ClawsNormalFile, ClawsMirrorNormalFile, FootprintFile, HandprintFile })
+        {
+            if (File.Exists(TexDir + file)) continue;
+            Debug.LogError("[Zemheri] Missing " + TexDir + file + ", run: python Tools/gen_decals.py");
+            return;
+        }
+
+        Texture2D clawsTex = Import(ClawsDiffFile, false);
+        Material claws = SoftDecal("Decal_Claws", clawsTex, ClawSmoothness);
+        Bump(claws, Import(ClawsNormalFile, true));
+        // The second mark is the same wound seen mirrored, so the two sides of the door do not match.
+        Material claws2 = SoftDecal("Decal_Claws2", clawsTex, ClawSmoothness);
+        Bump(claws2, Import(ClawsMirrorNormalFile, true));
+        Mirror(claws2);
+
+        Texture2D footTex = Import(FootprintFile, false);
+        Material footLeft = SoftDecal("Decal_Footprint", footTex, FootSmoothness);   // also used by the yard trails
+        Material footRight = SoftDecal("Decal_Footprint_R", footTex, FootSmoothness);
+        Mirror(footRight);
+
+        Material hand = SoftDecal("Decal_Handprint", Import(HandprintFile, false), HandSmoothness);
+
+        // Claw gouges beside the front door
+        Place(root, "Claws_FrontDoor", claws, new Vector3(2.15f, 1.3f, 0.115f), new Vector3(0, 0, 1), 0.52f, 0.82f, 4f);
+        Place(root, "Claws_FrontDoor2", claws2, new Vector3(3.85f, 1.25f, 0.115f), new Vector3(0, 0, 1), 0.48f, 0.76f, -6f);
+        // Corridor side of the wall beside the pantry door
+        Place(root, "Hand_BarnDoorWall", hand, new Vector3(6.05f, 1.25f, 6.885f), new Vector3(0, 0, -1), 0.20f, 0.20f, 12f);
+        // Outside the front door: bare wet footprints leading to the threshold
+        for (int i = 0; i < 8; i++)
+        {
+            bool left = i % 2 == 0;
+            float side = left ? -0.18f : 0.18f;
+            Place(root, "Foot_" + i, left ? footLeft : footRight, new Vector3(3f + side, 0.03f, -0.9f - i * 0.75f), Vector3.up, 0.24f, 0.48f, left ? 6f : -8f);
+        }
     }
 
     // ---------- placement ----------
@@ -100,6 +141,67 @@ public static class GoreDecorBuilder
         m.SetOverrideTag("RenderType", "TransparentCutout");
         EditorUtility.SetDirty(m);
         return m;
+    }
+
+    // Alpha blended: the cutout of Decal() would turn soft edges, thin films and faint dirt into hard outlines.
+    private static Material SoftDecal(string name, Texture2D tex, float smooth)
+    {
+        Material m = Decal(name, tex, smooth);
+        m.SetFloat("_Surface", 1f);
+        m.SetFloat("_Blend", 0f);
+        m.SetFloat("_AlphaClip", 0f);
+        m.SetFloat("_AlphaToMask", 0f);
+        m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+        m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_ZWrite", 0f);
+        m.SetFloat("_BlendModePreserveSpecular", 0f);      // otherwise the clear part of the quad still shines
+        m.DisableKeyword("_ALPHATEST_ON");
+        m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        m.SetOverrideTag("RenderType", "Transparent");
+        m.SetShaderPassEnabled("DepthOnly", false);
+        m.SetShaderPassEnabled("ShadowCaster", false);
+        m.renderQueue = (int)RenderQueue.Transparent;
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    private static void Bump(Material m, Texture2D normal)
+    {
+        m.SetTexture("_BumpMap", normal);
+        m.SetFloat("_BumpScale", ClawBumpScale);
+        m.EnableKeyword("_NORMALMAP");
+        EditorUtility.SetDirty(m);
+    }
+
+    // Left to right through the UVs (URP Lit uses the _BaseMap tiling for the normal map too). A negative quad
+    // scale would turn the lighting inside out.
+    private static void Mirror(Material m)
+    {
+        m.SetTextureScale("_BaseMap", new Vector2(-1f, 1f));
+        m.SetTextureOffset("_BaseMap", new Vector2(1f, 0f));
+        EditorUtility.SetDirty(m);
+    }
+
+    private static Texture2D Import(string file, bool normalMap)
+    {
+        string path = TexDir + file;
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+        TextureImporter ti = (TextureImporter)AssetImporter.GetAtPath(path);
+        ti.textureType = normalMap ? TextureImporterType.NormalMap : TextureImporterType.Default;
+        if (!normalMap)
+        {
+            ti.sRGBTexture = true;
+            ti.alphaIsTransparency = true;
+        }
+        ti.wrapMode = TextureWrapMode.Clamp;
+        ti.mipmapEnabled = true;
+        ti.npotScale = TextureImporterNPOTScale.None;
+        ti.textureCompression = TextureImporterCompression.CompressedHQ;
+        ti.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
     // ---------- texture painting ----------
@@ -203,92 +305,6 @@ public static class GoreDecorBuilder
     }
 
     private static Color B(float a = 1f) { Color c = Blood; c.a = a; return c; }
-
-    private static void PaintPool(Canvas c)
-    {
-        c.Disc(256, 256, 120, B(), 0.45f);
-        for (int i = 0; i < 6; i++) { float a = c.R(0, 6.28f), d = c.R(80, 150); c.Disc(256 + Mathf.Cos(a) * d, 256 + Mathf.Sin(a) * d, c.R(25, 55), B(), 0.5f); }
-        for (int i = 0; i < 28; i++) { float a = c.R(0, 6.28f), d = c.R(130, 235); c.Disc(256 + Mathf.Cos(a) * d, 256 + Mathf.Sin(a) * d, c.R(2.5f, 9f), B(), 0.2f); }
-    }
-
-    private static void PaintSplat(Canvas c)
-    {
-        c.Disc(256, 256, 38, B(), 0.4f);
-        for (int i = 0; i < 22; i++)
-        {
-            float a = c.R(0, 6.28f), len = c.R(70, 215);
-            float ex = 256 + Mathf.Cos(a) * len, ey = 256 + Mathf.Sin(a) * len;
-            c.Line(256, 256, ex, ey, c.R(4, 9), B(), 0.25f);
-            c.Disc(ex + Mathf.Cos(a) * 10, ey + Mathf.Sin(a) * 10, c.R(4, 10), B(), 0.3f);
-        }
-        for (int i = 0; i < 40; i++) { float a = c.R(0, 6.28f), d = c.R(60, 240); c.Disc(256 + Mathf.Cos(a) * d, 256 + Mathf.Sin(a) * d, c.R(1.5f, 6f), B(), 0.2f); }
-    }
-
-    private static void PaintDrag(Canvas c)
-    {
-        // Long smear from the top (the door) to the bottom, wavy, with finger streaks along the sides.
-        for (int y = 10; y < c.H - 90; y += 6)
-        {
-            float x = 128 + Mathf.Sin(y * 0.012f) * 30f;
-            c.Disc(x, y, 34 + c.N(y, 0, 0.05f) * 14f, B(0.92f), 0.35f);
-        }
-        for (int s = -2; s <= 2; s++)
-        {
-            if (s == 0) continue;
-            float off = s * 30f, len = c.R(300, 620);
-            c.Line(128 + off + Mathf.Sin(10 * 0.012f) * 30f, 10, 128 + off + Mathf.Sin(len * 0.012f) * 30f, len, c.R(3, 6), B(0.9f), 0.35f);
-        }
-        c.Disc(128 + Mathf.Sin((c.H - 110) * 0.012f) * 30f, c.H - 110, 70, B(), 0.45f);
-        for (int i = 0; i < 18; i++) c.Disc(c.R(30, 226), c.R(30, c.H - 40), c.R(2, 6), B(), 0.2f);
-    }
-
-    private static void PaintHand(Canvas c)
-    {
-        Color col = B();
-        c.Disc(128, 96, 40, col, 0.12f);                                   // palm
-        float[] ang = { 160f, 125f, 95f, 65f, 32f };                      // fingers fan up
-        float[] len = { 52f, 78f, 88f, 80f, 58f };
-        for (int i = 0; i < 5; i++)
-        {
-            float a = ang[i] * Mathf.Deg2Rad;
-            Vector2 s = new Vector2(128 + Mathf.Cos(a) * 20, 96 + Mathf.Sin(a) * 22);
-            Vector2 e = new Vector2(128 + Mathf.Cos(a) * (20 + len[i]), 96 + Mathf.Sin(a) * (22 + len[i]));
-            c.Line(s.x, s.y, e.x, e.y, 8, col, 0.22f);
-        }
-        c.Line(98, 70, 70, 48, 11, col, 0.1f);                              // thumb
-        for (int i = 0; i < 6; i++) { float x = c.R(100, 156); c.Line(x, 60, x + c.R(-4, 4), c.R(-30, 20), c.R(2, 4.5f), col, 0.2f); }   // drips run down (toward y = 0)
-    }
-
-    private static void PaintFoot(Canvas c)
-    {
-        Color col = B(0.95f);
-        c.Disc(64, 70, 24, col, 0.18f);              // heel
-        c.Line(64, 100, 66, 150, 27, col, 0.12f);    // ball and arch outer side
-        c.Disc(48, 200, 11, col, 0.1f);              // toes
-        c.Disc(66, 212, 10, col, 0.1f);
-        c.Disc(82, 206, 9, col, 0.1f);
-        c.Disc(94, 194, 8, col, 0.1f);
-        c.Disc(100, 180, 7, col, 0.1f);
-    }
-
-    private static void PaintClaws(Canvas c)
-    {
-        // Four deep gouges, pale splintered wood in the middle, dark edges.
-        for (int i = 0; i < 4; i++)
-        {
-            float x0 = 55 + i * 45 + c.R(-6, 6);
-            float bend = c.R(-30, 30);
-            for (int y = 20; y < c.H - 20; y += 2)
-            {
-                float t = y / (float)c.H;
-                float x = x0 + Mathf.Sin(t * 3.1f) * bend + (t - 0.5f) * 18f;
-                float w = 5.5f + Mathf.Sin(t * 3.14f) * 3f;
-                c.Disc(x + 4, y, w + 1.8f, new Color(0.08f, 0.05f, 0.03f, 1f), 0.1f);
-                c.Disc(x, y, w, new Color(0.72f, 0.58f, 0.4f, 1f), 0.25f);
-            }
-        }
-        for (int i = 0; i < 14; i++) c.Disc(c.R(20, 236), c.R(30, 350), c.R(1.5f, 3.5f), new Color(0.7f, 0.56f, 0.38f, 1f), 0.2f);
-    }
 
     private static void PaintRitual(Canvas c)
     {

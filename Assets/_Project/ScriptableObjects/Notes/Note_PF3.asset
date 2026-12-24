@@ -14,3 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NoteData
   _title: '#note.pf3.title'
   _body: '#note.pf3.body'
+  _picture: {fileID: 2800000, guid: 64c4580b13d8ef84d84fd2e19d7c24b6, type: 3}
+  _pictureUv:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1

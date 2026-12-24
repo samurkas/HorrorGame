@@ -6,23 +6,31 @@ using UnityEngine;
 /// Decides when the house frightens the player, and with what. It replaces the separate countdown timers the old
 /// directors each ran, because a player learns a timer.
 ///
-/// How it stays unpredictable:
-///  - Gaps come from three very different ranges (a quick second hit, an ordinary gap, a long silence), so the
-///    length of the last gap says nothing about the next.
-///  - What the player does (closing a note, taking an item, opening a door, coming back to a room) can set one off,
-///    and becomes likelier the longer nothing has happened.
+/// How it paces itself:
+///  - It moves in waves: a few encounters with shrinking gaps, the last one the strongest that fits, then a long rest.
+///    An even drip teaches the player the rhythm and never leaves them alone with their own fear.
+///  - All waiting is counted in seconds during which the player has control and no story scene is on.
+///  - What the player does (closing a note, taking an item, opening a door, coming back to a room) can set the next one
+///    off a little early, but never inside a rest.
 ///  - Encounters the player has not seen yet are favoured, and the last one never repeats straight away.
 ///  - Two loud ones never follow each other; a quiet one, or nothing, comes between.
 /// </summary>
 public class EncounterDirector : MonoBehaviour
 {
-    [Header("Tempo (seconds)")]
-    [SerializeField, Tooltip("The first encounter of a new game arrives inside this window.")] private Vector2 _first = new Vector2(32f, 52f);
-    [SerializeField] private Vector2 _quickGap = new Vector2(7f, 18f);
-    [SerializeField] private Vector2 _normalGap = new Vector2(24f, 52f);
-    [SerializeField] private Vector2 _longGap = new Vector2(62f, 95f);
-    [SerializeField, Range(0f, 1f)] private float _quickChance = 0.24f;
-    [SerializeField, Range(0f, 1f)] private float _longChance = 0.2f;
+    [Header("Start (seconds of play)")]
+    [SerializeField, Tooltip("The first encounter of a new game, always a quiet one, arrives inside this window.")] private Vector2 _calmStart = new Vector2(55f, 75f);
+    [SerializeField, Tooltip("The first encounter after Continue or a retry arrives inside this window.")] private Vector2 _loadGrace = new Vector2(25f, 45f);
+
+    [Header("Waves (seconds of play)")]
+    [SerializeField, Tooltip("Encounters in one wave, the peak included (smallest, largest).")] private Vector2Int _waveSize = new Vector2Int(3, 4);
+    [SerializeField, Tooltip("Gap before the 2nd, 3rd, 4th... encounter of a wave. The last value repeats.")] private float[] _buildGaps = { 55f, 38f, 26f };
+    [SerializeField, Range(0f, 0.5f), Tooltip("Random share added to or taken from each build gap.")] private float _gapJitter = 0.15f;
+    [SerializeField, Tooltip("Silence after the peak of a wave, or after a hunt.")] private Vector2 _waveRest = new Vector2(70f, 110f);
+    [SerializeField, Range(0f, 0.2f), Tooltip("Each act after the first shortens the rest by this share.")] private float _restCutPerAct = 0.12f;
+    [SerializeField, Tooltip("After a rest, how long only the player's own actions can set one off before it comes by itself.")] private Vector2 _afterRestAnswer = new Vector2(8f, 25f);
+    [SerializeField, Range(0f, 1f), Tooltip("Last share of a build gap in which the player's actions can set the next one off early.")] private float _answerShare = 0.45f;
+    [SerializeField, Range(1, 5), Tooltip("From this act on a wave may open with a figure, not only with a doubt.")] private int _strongerFromAct = 3;
+    [SerializeField, Tooltip("How long an overdue encounter holds out for the wanted strength before it takes what fits.")] private float _weightPatience = 30f;
     [SerializeField, Tooltip("Never closer together than this, whatever the player does.")] private float _floorGap = 10f;
 
     [Header("Answering the player")]
@@ -48,7 +56,17 @@ public class EncounterDirector : MonoBehaviour
     private Encounter _last;
     private Coroutine _routine;
     private EncounterWeight _lastWeight = EncounterWeight.Doubt;
-    private float _nextAt;
+    private float _clock;      // seconds of play with the player in control; the three marks below are on this clock
+    private float _openAt;     // from here the player's actions may set one off
+    private float _nextAt;     // from here it comes by itself
+    private float _dueAt;      // _nextAt as first planned, before any retries
+    private int _waveStep;
+    private int _waveLength;
+    private bool _inRest;
+    private bool _needQuiet;
+    private bool _resumed;
+    private bool _forced;
+    private bool _huntSeen;
     private float _lastEndedAt;
     private float _runStartedAt;
     private bool _started;
@@ -62,6 +80,9 @@ public class EncounterDirector : MonoBehaviour
 
     /// <summary>True while an encounter is on; other scripted scares wait for it.</summary>
     public static bool Busy { get; private set; }
+
+    /// <summary>True during the calm start and the rest after a wave; ambient sounds thin out.</summary>
+    public static bool Resting { get; private set; }
 
     public Encounter Running => _running;
     public IReadOnlyList<Encounter> Library => _library;
@@ -92,7 +113,10 @@ public class EncounterDirector : MonoBehaviour
         GetComponentsInChildren(true, _library);
         for (int i = 0; i < _library.Count; i++)
             if (_library[i].MaxRuns == 1 && GameFlags.Has(SpentFlag(_library[i]))) _library[i].Runs = 1;
+        // Read now: a new game sets this flag only when its intro ends, every Continue and retry already has it.
+        _resumed = GameFlags.Has(IntroCinematicPlayer.SeenFlag);
         Busy = false;
+        Resting = false;
     }
 
     private void OnEnable() => EncounterSignals.Raised += OnSignal;
@@ -101,6 +125,7 @@ public class EncounterDirector : MonoBehaviour
     {
         EncounterSignals.Raised -= OnSignal;
         Stop();
+        Resting = false;
     }
 
     private void OnSignal(EncounterTrigger trigger, Vector3 where)
@@ -124,7 +149,11 @@ public class EncounterDirector : MonoBehaviour
         if (!_started)
         {
             _started = true;
-            _nextAt = Time.time + Random.Range(_first.x, _first.y);
+            _waveLength = WaveLength();
+            _needQuiet = !_resumed;
+            _inRest = !_resumed;
+            Vector2 start = _resumed ? _loadGrace : _calmStart;
+            Schedule(start.x, Random.Range(start.x, start.y));
             _lastEndedAt = Time.time;
             _stillSince = Time.time;
         }
@@ -133,32 +162,70 @@ public class EncounterDirector : MonoBehaviour
         TrackRoom();
         WatchPlayer();
 
+        bool yielding = MustYield();
+        bool free = _ctx.Input == null || _ctx.Input.GameplayEnabled;
+        if (free && !yielding && (_phone == null || !_phone.Busy)) _clock += Time.deltaTime;
+        Resting = _inRest && _clock < _openAt;
+
+        // A hunt is as strong as a moment gets: whatever was planned gives way to silence after it.
+        if (HuntDirector.IsHunting) _huntSeen = true;
+        else if (_huntSeen)
+        {
+            _huntSeen = false;
+            BeginRest();
+        }
+
         if (_running != null)
         {
-            if (MustYield()) Stop();
+            if (yielding) Stop();
             return;
         }
-        if (MustYield() || Time.time - _lastEndedAt < _floorGap) return;
+        if (yielding || Time.time - _lastEndedAt < _floorGap) return;
 
         if (_pending != EncounterTrigger.None)
         {
             EncounterTrigger trigger = _pending;
             bool expired = Time.time > _pendingUntil;
-            bool open = _ctx.Input == null || _ctx.Input.GameplayEnabled;
             if (expired) _pending = EncounterTrigger.None;
-            else if (open)
+            else if (free)
             {
                 _pending = EncounterTrigger.None;
                 float waited = Mathf.Clamp01((Time.time - _lastEndedAt) / Mathf.Max(1f, _signalRampSeconds));
-                if (Random.value < Mathf.Lerp(_signalChanceMin, _signalChanceMax, waited) && TryStart(trigger, _pendingPoint)) return;
+                if (_clock >= _openAt && Random.value < Mathf.Lerp(_signalChanceMin, _signalChanceMax, waited) && TryStart(trigger, _pendingPoint)) return;
             }
         }
 
-        if (Time.time >= _nextAt && (_ctx.Input == null || _ctx.Input.GameplayEnabled))
+        if (_clock >= _nextAt && free)
         {
-            if (!TryStart(EncounterTrigger.Timer, _ctx.Player.position)) _nextAt = Time.time + Random.Range(3f, 7f);
+            if (!TryStart(EncounterTrigger.Timer, _ctx.Player.position)) _nextAt = _clock + Random.Range(3f, 7f);
         }
     }
+
+    private void Schedule(float openIn, float dueIn)
+    {
+        _openAt = _clock + openIn;
+        _nextAt = _dueAt = _clock + dueIn;
+    }
+
+    private void BeginRest()
+    {
+        _waveStep = 0;
+        _waveLength = WaveLength();
+        _inRest = true;
+        float act = Mathf.Max(0.4f, 1f - _restCutPerAct * (_ctx.Act - 1));
+        float rest = Random.Range(_waveRest.x, _waveRest.y) * act * Ward;
+        Schedule(rest, rest + Random.Range(_afterRestAnswer.x, _afterRestAnswer.y));
+    }
+
+    private int WaveLength() => Random.Range(_waveSize.x, Mathf.Max(_waveSize.x, _waveSize.y) + 1);
+
+    private float BuildGap(int index)
+    {
+        float gap = _buildGaps != null && _buildGaps.Length > 0 ? _buildGaps[Mathf.Clamp(index, 0, _buildGaps.Length - 1)] : 45f;
+        return gap * Random.Range(1f - _gapJitter, 1f + _gapJitter) * Ward;
+    }
+
+    private static float Ward => GameFlags.Has("house_warded_combs") ? 1.2f : 1f;
 
     private void TrackRoom()
     {
@@ -224,6 +291,15 @@ public class EncounterDirector : MonoBehaviour
     {
         _ctx.Trigger = trigger;
         _ctx.TriggerPoint = where;
+
+        // How strong this step of the wave may be. The first one of a new game is quiet however long it takes.
+        bool peak = _waveStep >= _waveLength - 1;
+        bool overdue = _clock > _dueAt + _weightPatience;
+        EncounterWeight min = peak && !overdue && !_needQuiet ? EncounterWeight.Presence : EncounterWeight.Doubt;
+        EncounterWeight max = _needQuiet ? EncounterWeight.Doubt
+            : peak || overdue ? EncounterWeight.Strike
+            : (EncounterWeight)Mathf.Min((int)EncounterWeight.Presence, _waveStep + (_ctx.Act >= _strongerFromAct ? 1 : 0));
+
         _fitting.Clear();
         float total = 0f;
         for (int i = 0; i < _library.Count; i++)
@@ -233,7 +309,15 @@ public class EncounterDirector : MonoBehaviour
             if ((e.Triggers & trigger) == 0 || _ctx.Act < e.MinAct || _ctx.Act > e.MaxAct) continue;
             if (e.Runs >= e.MaxRuns || Time.time - e.LastEnded < e.Cooldown) continue;
             if (e.Weight == EncounterWeight.Strike && _lastWeight == EncounterWeight.Strike) continue;
+            if (e.Weight < min || e.Weight > max) continue;
+            // The peak takes only the strongest of those that fit.
+            if (peak && _fitting.Count > 0 && e.Weight < _fitting[0].Weight) continue;
             if (!e.CanRun(_ctx)) continue;
+            if (peak && _fitting.Count > 0 && e.Weight > _fitting[0].Weight)
+            {
+                _fitting.Clear();
+                total = 0f;
+            }
             _fitting.Add(e);
             total += Odds(e);
         }
@@ -246,7 +330,7 @@ public class EncounterDirector : MonoBehaviour
             roll -= Odds(_fitting[i]);
             if (roll <= 0f) { pick = _fitting[i]; break; }
         }
-        Begin(pick);
+        Begin(pick, false);
         return true;
     }
 
@@ -263,14 +347,15 @@ public class EncounterDirector : MonoBehaviour
             if (_library[i] == null || _library[i].GetType().Name != typeName) continue;
             _ctx.Trigger = EncounterTrigger.Timer;
             _ctx.TriggerPoint = _ctx.Player.position;
-            Begin(_library[i]);
+            Begin(_library[i], true);
             return true;
         }
         return false;
     }
 
-    private void Begin(Encounter e)
+    private void Begin(Encounter e, bool forced)
     {
+        _forced = forced;
         _running = e;
         Busy = true;
         _runStartedAt = Time.time;
@@ -279,7 +364,8 @@ public class EncounterDirector : MonoBehaviour
 
     private IEnumerator RunRoutine(Encounter e)
     {
-        PlaytestLog.Write("encounter", _ctx.Act, NightEvents.NightSeconds, e.GetType().Name + " by " + _ctx.Trigger + " in " + _ctx.Room);
+        PlaytestLog.Write("encounter", _ctx.Act, NightEvents.NightSeconds, e.GetType().Name + " by " + _ctx.Trigger + " in " + _ctx.Room
+            + (_forced ? " forced" : " wave " + (_waveStep + 1) + "/" + _waveLength));
         // Nested steps are driven from here, so that stopping this one coroutine stops all of them.
         _steps.Clear();
         _steps.Push(e.Run(_ctx));
@@ -312,7 +398,7 @@ public class EncounterDirector : MonoBehaviour
             _running = null;
             _routine = null;
             Busy = false;
-            _nextAt = Mathf.Min(_nextAt, Time.time + Random.Range(3f, 7f));
+            if (_clock >= _nextAt) _nextAt = _clock + Random.Range(3f, 7f);   // never pulls one into a rest
             return;
         }
         e.Runs++;
@@ -324,18 +410,25 @@ public class EncounterDirector : MonoBehaviour
         _routine = null;
         Busy = false;
         _lastEndedAt = Time.time;
-        _nextAt = Time.time + NextGap(e.Weight);
-    }
 
-    private float NextGap(EncounterWeight weight)
-    {
-        float roll = Random.value;
-        // After something loud, a second quick hit is rarer and a long silence likelier.
-        float quick = weight == EncounterWeight.Strike ? _quickChance * 0.4f : _quickChance;
-        float slow = weight == EncounterWeight.Strike ? _longChance * 1.6f : _longChance;
-        Vector2 range = roll < quick ? _quickGap : roll > 1f - slow ? _longGap : _normalGap;
-        float act = Mathf.Lerp(1f, 0.72f, (_ctx.Act - 1) / 4f);
-        float ward = GameFlags.Has("house_warded_combs") ? 1.2f : 1f;
-        return Random.Range(range.x, range.y) * act * ward;
+        if (_forced)
+        {
+            // A story beat is not a step of the wave; it only keeps the next one from crowding it.
+            float earliest = _clock + BuildGap(0);
+            _openAt = Mathf.Max(_openAt, earliest);
+            if (_nextAt < earliest) _nextAt = _dueAt = earliest;
+            return;
+        }
+
+        _needQuiet = false;
+        _waveStep++;
+        // A loud one ends its wave wherever it falls: silence has to follow it.
+        if (e.Weight == EncounterWeight.Strike || _waveStep >= _waveLength) BeginRest();
+        else
+        {
+            float gap = BuildGap(_waveStep - 1);
+            _inRest = false;
+            Schedule(gap * (1f - _answerShare), gap);
+        }
     }
 }

@@ -38,6 +38,14 @@ public class TensionDirector : MonoBehaviour
     [SerializeField] private Vector2 _hushSeconds = new Vector2(25f, 45f);
     [SerializeField] private float _frightDecayPerSecond = 0.032f;
 
+    [Header("Making room")]
+    [SerializeField, Tooltip("No ambient event for this long after an encounter starts or ends.")]
+    private float _afterEncounterSeconds = 6f;
+    [SerializeField, Tooltip("No ambient event for this long after a hunt ends.")]
+    private float _afterHuntSeconds = 8f;
+    [SerializeField, Range(0.1f, 1f), Tooltip("Pacing speed while the encounter director rests; 0.5 halves how often ambient events come.")]
+    private float _restRate = 0.5f;
+
     [Header("Heartbeat")]
     [SerializeField, Tooltip("Acute tension (without the act's baseline) at which the heartbeat starts.")]
     private float _heartbeatStart = 0.4f;
@@ -61,6 +69,9 @@ public class TensionDirector : MonoBehaviour
     private float _phaseTimer;
     private float _nextAt;
     private float _heartTimer;
+    private float _holdUntil;
+    private bool _wasEncounter;
+    private bool _wasHunt;
     private ChromaticAberration _chromatic;
     private float _baseChromatic = 0.03f;
     private BehindYouDirector _behindDirector;
@@ -150,10 +161,12 @@ public class TensionDirector : MonoBehaviour
 
         UpdateTension();
         UpdateHeartbeat();
+        WatchOthers();
         if (_input != null && !_input.GameplayEnabled) return;   // title cards, notes and the ending pause the pacing
 
         _fright = Mathf.MoveTowards(_fright, 0f, _frightDecayPerSecond * Time.deltaTime);
-        _phaseTimer += Time.deltaTime;
+        float paced = Time.deltaTime * (EncounterDirector.Resting ? _restRate : 1f);
+        _phaseTimer += paced;
         switch (_phase)
         {
             case Phase.Peak:
@@ -169,15 +182,27 @@ public class TensionDirector : MonoBehaviour
                 }
                 break;
             default:
-                if (Quiet() && !IsHush) _calm += Time.deltaTime;
+                if (Quiet() && !IsHush) _calm += paced;
                 if (_calm >= _nextAt && Quiet()) TryPlayPoolEvent();
                 break;
         }
     }
 
+    // Encounters and hunts need air around them. Only their static flags are watched, so neither knows about this.
+    private void WatchOthers()
+    {
+        bool encounter = EncounterDirector.Busy;
+        bool hunt = HuntDirector.IsHunting;
+        if (encounter != _wasEncounter) _holdUntil = Mathf.Max(_holdUntil, Time.time + _afterEncounterSeconds);
+        if (_wasHunt && !hunt) _holdUntil = Mathf.Max(_holdUntil, Time.time + _afterHuntSeconds);
+        _wasEncounter = encounter;
+        _wasHunt = hunt;
+    }
+
     // Nothing important is going on, so an ambient event would not step on a story beat.
     private bool Quiet()
     {
+        if (Time.time < _holdUntil) return false;
         if (_doorVoice != null && _doorVoice.EncounterActive) return false;
         if (_phone != null && _phone.Busy) return false;
         if (_behindDirector != null && _behindDirector.EncounterActive) return false;

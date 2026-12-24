@@ -8,7 +8,7 @@ public static partial class Phase3Builder
 {
     /// <summary>Upright nailed boards for the walls of the barn and the attic.</summary>
     internal static Material Boards() =>
-        HouseBlockoutBuilder.MatTex("Barn_Boards", "weathered_planks", 2f, new Color(1.45f, 1.20f, 0.98f), 0.1f);
+        HouseBlockoutBuilder.MatTex("Barn_Boards", "weathered_planks", 2f, new Color(0.92f, 0.84f, 0.74f), 0.1f);
 
     private static void BuildBarnAndCellar(Transform a, Material wood, Material plank, Material wall, Material furn, Material hay)
     {
