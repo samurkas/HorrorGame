@@ -9,8 +9,8 @@ using UnityEngine;
 public static class VisualFixBuilder
 {
     private const string TexPath = "Assets/_Project/Textures/Detail_Soft.png";
-    private const string Wall = "Assets/_Project/Textures/Wall/Kardere_Wall_";
-    private const float WallTileMetres = 4f;
+    public const string Wall = "Assets/_Project/Textures/Wall/Kardere_Wall_";
+    public const float WallTileMetres = 4f;
     private const float GrainMetres = 1.15f;   // no whole fraction of the big tile, so the two never line up
 
     [MenuItem("Zemheri/Build/Visual Fixes (wall detail)")]
@@ -64,7 +64,7 @@ public static class VisualFixBuilder
         EditorUtility.SetDirty(m);
     }
 
-    private static Texture2D WallTexture(string file, TextureImporterType type, bool srgb)
+    public static Texture2D WallTexture(string file, TextureImporterType type, bool srgb)
     {
         TextureImporter ti = AssetImporter.GetAtPath(Wall + file) as TextureImporter;
         if (ti == null) { Debug.LogError("[Zemheri] Wall texture missing: " + Wall + file); return null; }

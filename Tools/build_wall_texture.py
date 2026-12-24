@@ -2,11 +2,13 @@
 Builds the plaster of the house from two CC0 Poly Haven scans.
 
 The worn scan repeats every 2 m, and its dark patches then read as a pattern on every wall. Here the plain scan is the
-base of a 4 m tile, and single patches are cut out of the worn scan and set down at uneven places, sizes and mirrorings.
-A separate fine layer (used as the detail map) keeps the wall sharp close up without a 4K texture.
+base of a 4 m tile that is the same in every picture. Picture 0 has no damage at all; pictures 1 to 5 have one to three
+patches cut out of the worn scan, each at its own place. WallDamageBuilder gives every piece of wall the picture whose
+patches do not run into the end of that piece. A separate fine layer (the detail map) keeps the wall sharp close up.
 
 Usage (from the project root):  python Tools/build_wall_texture.py
-Writes Assets/_Project/Textures/Wall/Kardere_Wall_{diff,nor,mask}.png|jpg and Kardere_Wall_fine.png
+Writes Assets/_Project/Textures/Wall/Kardere_Wall[_1.._5]_{diff,nor}.jpg, _mask.png, Kardere_Wall_fine.png
+and Kardere_Wall_patches.txt (picture, left, bottom, right, top of every patch in metres)
 """
 import os
 import sys
@@ -26,12 +28,15 @@ PATCH = {
     "I": (464, 342, 640, 552),
 }
 
-# patch, centre x and y in metres on the tile, size (1 = as scanned), mirrored in x, mirrored in y
-PLACED = [
-    ("H", 0.72, 3.18, 1.55, False, False), ("G", 1.28, 2.72, 1.20, True, False), ("F", 0.42, 2.42, 1.00, False, True),
-    ("I", 2.98, 3.42, 1.35, True, False), ("C", 3.52, 2.90, 1.15, False, False),
-    ("A", 2.30, 0.42, 1.50, False, False), ("E", 3.02, 0.98, 1.05, True, True),
-    ("D", 1.92, 1.86, 0.95, True, False), ("B", 3.78, 1.52, 0.90, False, True),
+# For each picture: patch, centre x and height above the floor in metres, size (1 = as scanned), mirrored in x, in y.
+# Damp climbs from the floor, so most of the damage sits low; the wall is 2.6 m high.
+VARIANTS = [
+    [],
+    [("H", 1.10, 0.66, 1.45, False, False), ("C", 2.95, 2.18, 1.05, False, False)],
+    [("I", 2.55, 0.52, 1.35, True, False)],
+    [("A", 1.75, 0.34, 1.55, False, True), ("F", 3.45, 1.55, 1.10, False, True)],
+    [("D", 2.15, 1.92, 1.15, True, False), ("G", 0.95, 0.40, 1.25, True, False)],
+    [("E", 3.05, 0.30, 1.30, True, True), ("B", 1.30, 0.62, 1.10, False, True)],
 ]
 
 
@@ -48,6 +53,12 @@ def blur(a, sigma):
     fx = np.fft.rfftfreq(a.shape[1])[None, :]
     k = np.exp(-2.0 * (np.pi * sigma) ** 2 * (fx * fx + fy * fy))
     return np.fft.irfft2(np.fft.rfft2(a) * k, s=a.shape).astype(np.float32)
+
+
+def blur_flat(a, sigma):
+    """Gaussian blur of a cut-out: what lies outside counts as empty."""
+    pad = int(3 * sigma) + 1
+    return blur(np.pad(a, pad), sigma)[pad:-pad, pad:-pad]
 
 
 def clouds(rng, falloff, stretch=1.0):
@@ -135,13 +146,29 @@ def main():
     diff *= (1.0 - 0.10 * smoothstep(soot, 0.6, 2.4))[..., None]
     rough = np.clip(rough - 0.10 * wet[..., 0], 0.0, 1.0)
 
-    # ---- the patches
+    boxes = []
+    for number, placed in enumerate(VARIANTS):
+        picture(number, placed, diff.copy(), nor.copy(), rough.copy(), (worn, worn_n, worn_r, mask), intact, boxes)
+    with open(OUT + "Kardere_Wall_patches.txt", "w", newline="\n") as f:
+        f.write("\n".join(boxes) + "\n")
+
+    # ---- fine layer: only the grain, as a linear multiplier round 0.5 (the shader doubles it)
+    grain = load(PH + "plaster_grey_04/plaster_grey_04_diff_2k.jpg", 1024, "L")
+    grain = grain / blur(grain, 10.0)
+    save(0.5 + (grain - grain.mean()) * 0.95, "Kardere_Wall_fine.png", optimize=True)
+
+
+def save(a, name, **kw):
+    Image.fromarray(np.round(np.clip(a, 0.0, 1.0) * 255.0).astype(np.uint8)).save(OUT + name, **kw)
+
+
+def picture(number, placed, diff, nor, rough, scan, intact, boxes):
     lost = np.zeros((SIZE, SIZE), dtype=np.float32)
     per_metre = SIZE / METRES
-    for name, cx, cy, scale, flip_x, flip_y in PLACED:
+    for name, cx, up, scale, flip_x, flip_y in placed:
         x0, y0, x1, y1 = [round(v * 2048 / 600) for v in PATCH[name]]
         rows, cols = np.arange(y0, y1) % 2048, np.arange(x0, x1) % 2048
-        cut = [a[np.ix_(rows, cols)] for a in (worn, worn_n, worn_r, mask)]
+        cut = [a[np.ix_(rows, cols)] for a in scan]
         h, w = cut[3].shape
         edge = np.minimum.outer(np.minimum(np.arange(h), np.arange(h)[::-1]), np.full(w, 1e9))
         edge = np.minimum(edge, np.minimum(np.arange(w), np.arange(w)[::-1])[None, :])
@@ -157,14 +184,20 @@ def main():
 
         c, n, r, m = [fit(a) for a in cut]
         n = n * np.array([-1.0 if flip_x else 1.0, -1.0 if flip_y else 1.0, 1.0], dtype=np.float32)
-        m = np.clip(m, 0.0, 1.0)
-        rows = (np.arange(nh) + round(cy * per_metre) - nh // 2) % SIZE
+        m = np.clip(blur_flat(m, 2.2), 0.0, 1.0)
+        # Old lime that has been washed over: the bare places keep some of the colour of the wall.
+        c = c * 0.72 + (c.mean(axis=2, keepdims=True) * intact / intact.mean()) * 0.18 + intact * 0.10
+        rows = (np.arange(nh) + round((METRES - up) * per_metre) - nh // 2) % SIZE
         cols = (np.arange(nw) + round(cx * per_metre) - nw // 2) % SIZE
         at = np.ix_(rows, cols)
         diff[at] = diff[at] * (1.0 - m[..., None]) + np.clip(c, 0.0, 1.0) * m[..., None]
         nor[at] = nor[at] * (1.0 - m[..., None]) + n * m[..., None]
         rough[at] = rough[at] * (1.0 - m) + r * m
         lost[at] = np.maximum(lost[at], m)
+        seen = np.argwhere(m > 0.05)
+        left, right = cx - nw / 2 / per_metre + np.array([seen[:, 1].min(), seen[:, 1].max()]) / per_metre
+        top, bottom = up + nh / 2 / per_metre - np.array([seen[:, 0].min(), seen[:, 0].max()]) / per_metre
+        boxes.append("%d %.3f %.3f %.3f %.3f" % (number, left, bottom, right, top))
 
     # ---- the plaster has a thickness: a small step down into every patch, and dirt caught under its edge
     height = -blur(lost, 1.6)
@@ -173,25 +206,19 @@ def main():
     nor[..., 2] = np.maximum(nor[..., 2], 0.05)
     nor /= np.linalg.norm(nor, axis=2, keepdims=True)
     rim = np.clip(blur(lost, 9.0) - lost, 0.0, 1.0)
-    diff *= (1.0 - 0.30 * rim)[..., None]
+    diff *= (1.0 - 0.16 * rim)[..., None]
 
-    def save(a, name, **kw):
-        Image.fromarray(np.round(np.clip(a, 0.0, 1.0) * 255.0).astype(np.uint8)).save(OUT + name, **kw)
-
-    save(diff, "Kardere_Wall_diff.jpg", quality=94, subsampling=0)
-    save(nor * 0.5 + 0.5, "Kardere_Wall_nor.jpg", quality=95, subsampling=0)
+    stem = "Kardere_Wall_" + ("%d_" % number if number else "")
+    save(diff, stem + "diff.jpg", quality=92, subsampling=0)
+    save(nor * 0.5 + 0.5, stem + "nor.jpg", quality=92, subsampling=0)
     packed = np.zeros((SIZE // 2, SIZE // 2, 4), dtype=np.float32)
     packed[..., 3] = 1.0 - rough.reshape(SIZE // 2, 2, SIZE // 2, 2).mean(axis=(1, 3))
     packed[..., 1] = 1.0
-    save(packed, "Kardere_Wall_mask.png", optimize=True)
-
-    # ---- fine layer: only the grain, as a linear multiplier round 0.5 (the shader doubles it)
-    grain = load(PH + "plaster_grey_04/plaster_grey_04_diff_2k.jpg", 1024, "L")
-    grain = grain / blur(grain, 10.0)
-    save(0.5 + (grain - grain.mean()) * 0.95, "Kardere_Wall_fine.png", optimize=True)
+    save(packed, stem + "mask.png", optimize=True)
 
     linear = np.where(diff <= 0.04045, diff / 12.92, ((np.clip(diff, 0, 1) + 0.055) / 1.055) ** 2.4)
-    print("plaster %s, lost %.1f%%, mean linear albedo %.3f" % (np.round(intact, 2), lost.mean() * 100, linear.mean()))
+    print("picture %d: plaster %s, lost %.1f%%, mean linear albedo %.3f" % (number, np.round(intact, 2), lost.mean() * 100, linear.mean()))
 
 
-main()
+if __name__ == "__main__":
+    main()

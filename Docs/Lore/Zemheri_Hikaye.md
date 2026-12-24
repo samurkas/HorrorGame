@@ -82,15 +82,19 @@ Oyun **tek gecedir** (23.00-03.00). Bölümler bayraklarla ilerler (`NightManage
 
 **Bölüm 1 — Ocak Sönmeyecek.** Kurallar ve dedenin **el aynası** masadadır; ayna yüzüstü kapatılmıştır. Kâğıdın altında aynanın kuralı yazar: *"Onunla arkana bak, kendine bakma."* (Kendine bakan, camın buğulanmadığını görürdü.) Koridorda koşan küçük ayaklar. Annenin telefonu, sonra kapıda annenin sesi. Çekmecedeki anahtarla kiler açılınca ocak söner; ocak başında bir şey çömelmiştir. Yeniden yakılır.
 
-**Bölüm 2 — Kapıyı Açma.** Koridor aynası (`1401`), kiler kutusu (`0740`). Kutuda anahtar değil bir not vardır: *"Odamın anahtarını kuyuya astım. Kapıyı bir kez aç, bir kez kapa."* Oyuncu avluya çıkar. Karda iki tür iz vardır: büyük ve küçük.
+**Bölüm 2 — Kapıyı Açma.** Koridor aynası (`1401`), kiler kutusu (`0740`). Kutuda anahtar değil bir not vardır: *"Odamın anahtarını kuyuya astım. Kapıyı bir kez aç, bir kez kapa."* Oyuncu avluya çıkar. Karda iki tür iz vardır: kuyunun çevresinde büyük çizme izleri ve boş mezardan avlu kapısının eşiğine kadar gelen küçük, çıplak ayak izleri. Mezar kapısında bir çocuk mırıldanır; fener değince yoktur. Anahtar alınınca avlu kapısı çarpar, mutfak penceresindeki ışık söner, odunluğun arkasından uzun olan çıkar ve koşmadan yolu keser. İçeride döşemede ıslak küçük izler ocağa kadar gider; sönük ocağın önünde çocuk çömelmiş, ellerini soğuk demire uzatmıştır. **Kapı açıldığı anda içeri giren küçük olandı ve ısınmaya gitti. Deniz'in ısınmaya hiç ihtiyacı olmadı.**
 
-**Bölüm 3 — Örtülü Ayna.** Elektrik gider. Dedenin odası, sandık (`1985`), saat (`0300`). Odadaki örtülü boy aynasının örtüsü kaldırılınca ardındaki duvarda, yalnızca aynadan okunan yazı: **"BENİM ADIM YUSUF"**. Kaset 4 oradadır. Kapıda dedenin sesi: "Kırk yıldır dışarıdayım." Donmuş eve girer. **Oyunun orta dönüşü budur.**
+**Bölüm 3 — Örtülü Ayna.** Elektrik gider. Dedenin odası, sandık (`1985`), saat (`0300`). Aynanın örtüsü çivilidir; oyuncu önce sandığı açıp dedenin aynayı neden örttüğünü okur. Örtü kaldırılınca karşı duvarda, yalnızca aynadan okunan yazı: **"BENİM ADIM YUSUF"**. Kaset 4 oradadır. Oda kapısı usulca kapanır. **Donmuş yalnızca aynada**, Deniz'in arkasında kadraja girer ve başını kaldırıp camdan gözlerinin içine bakar; dönünce oda boştur, kapı bir karış aralıktır. Ön kapıda dedenin sesi: "Kırk yıldır dışarıdayım." Koridora çıkınca elektrik gider; fener durulduğunda Donmuş koridorun ucunda **gerçekten** durmaktadır. **Oyunun orta dönüşü budur.** El aynası onu kovmaz: o Karakoncolos değil, bu evin kapıda bırakılmış oğludur.
 
 **Bölüm 4 — Çocukla Konuşma.** Ahır, bodrum, boş beşik. Hatlar kesikken anneden son arama. Bodrumda çocuk sorar: *"Sen üşümüyor musun?"* Oyuncu cevap verirse kasanın yeri ve sırası gösterilir (`4085`). Kasada kırmızı eldiven teki (içinde anne dikişiyle "DENİZ"), Kaset 5 ve 5. kuralın kâğıt şeridi. Eldiven alınınca **ilk anı** oynanır: karda, ışıklı bir kapıya yürürsün; yaşlı bir adam kapıyı açar ve adını sorar.
 
 **On Beş Kış (ilk anının devamı).** Kapıdan içeri girince oyuncu tek bir uzun koridorda yürür: 2010, 2015, 2020, 2025. Her kapı çerçevesinde birkaç yıl geçer; oyuncunun **boyu uzar**, duvardaki kalem çizgileri yükselir, ev yıpranır. Her kışın penceresinde kırmızı atkılı aynı çocuk durur; her seferinde cama daha yakındır ve **hiç büyümez**. Duvarın ardından dedenin ve annenin konuşmaları duyulur. 2025'te pencere kırıktır, ıslak küçük ayak izleri içeri girer. Koridorun sonundaki boş aynada oyuncunun değil, çocuğun yüzü vardır: *"Benim adım Deniz."* Bu sahnede kaybedilmez; korkusu, oyuncunun kendi büyümesini seyretmesidir.
 
-**Bölüm 5 — Beşinci Kural.** Ön kapının sürgüsü kendiliğinden açılır. Eşikte Karakoncolos, arkasında kırmızı atkılı çocuk. Üç soru.
+**Bölüm 5 — Beşinci Kural.** Oyuncu Kaset 5'i mutfaktaki teypte dinleyebilir. Oturma odasına girince ön kapının sürgüsü kendiliğinden açılır. Eşikte Karakoncolos, arkasında kırmızı atkılı çocuk. Üç soru.
+
+## Soğuk kimin soğuğu?
+
+Deniz hiç üşümez. Oyun bunu söylemez, ama çelişmez de: can çubuğu yoktur, Deniz titremez, dışarıda kalmak onu öldürmez. Soğuyan **evdir**. Ocak sönünce kırağı kenarlardan yürür, dışarıdaki sesler yaklaşır ve Karakoncolos daha sık içeri girer. Ocak Deniz'i ısıtmak için değil, onu dışarıda tutmak için yanar.
 
 ## Final: üç soru
 
@@ -111,7 +115,7 @@ Folklorda koruyan cevap **"kara"**dır. Türkçede *kara* hem "siyah" hem "karı
 | **Yusuf** (kötü, döngü) | "Yusuf" | O zaten gömüldü. Borç sana yazılır; kırk yıl öncesi, gece başlar. |
 | **Kapı** (kötü) | Ön kapıyı erken açmak | v1'deki ölüm sahnesi. |
 | **Karanlıkta** (kötü) | Avda yakalanmak | v1'deki son. |
-| **Donma** (kötü, ipucu) | Ocak sönük kalırsa | *"Soğuğun gelmesini bekledin. Gelmedi. Seni tanıyordu."* |
+| **Donma** (kötü, ipucu) | Ocak uzun süre (yaklaşık üç buçuk dakika) sönük bırakılırsa | *"Soğuğun gelmesini bekledin. Gelmedi. Seni tanıyordu."* |
 
 ## Yeni replikler (TR / EN)
 

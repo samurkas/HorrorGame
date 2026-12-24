@@ -21,6 +21,8 @@ public static class EncounterBuilder
     // What a caller who is no longer on the line might go on saying in the dark.
     private static readonly string[] FalseCallLines = { "N01_MOTHER_01", "N01_MOTHER_03", "N01_CHECK_01", "N03_MUHTAR_02" };
 
+    private static readonly string[] CoatNames = { "Dress_Corridor_CoatAndScarf", "Dress_Bedroom_Coat" };
+
     [MenuItem("Zemheri/Build/Encounters")]
     public static void Build()
     {
@@ -57,6 +59,47 @@ public static class EncounterBuilder
         Debug.Log("[Zemheri] Encounters built: " + count + ", numbered takes: " + takes.Count
             + (actors == null ? ". NO ACTORS in the scene, run Zemheri/Build/Actors first" : string.Empty)
             + (silent.Count > 0 ? ". No file for: " + string.Join(", ", silent) : string.Empty));
+    }
+
+    /// <summary>
+    /// What some encounters borrow from the house: footprints, skin and the coats on their hooks. Run it after the set
+    /// dressing, which hangs the coats up.
+    /// </summary>
+    [MenuItem("Zemheri/Build/Encounter Props")]
+    public static void WireProps()
+    {
+        GameObject root = GameObject.Find(RootName);
+        if (root == null) { Debug.LogWarning("[Zemheri] Encounter props: build the encounters first."); return; }
+        WetPrints prints = root.GetComponent<WetPrints>();
+        if (prints != null)
+        {
+            SetReference(prints, "_leftFootMaterial", AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Decal_Footprint.mat"));
+            SetReference(prints, "_rightFootMaterial", AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Decal_Footprint_R.mat"));
+        }
+
+        DoorframeFingers fingers = root.GetComponent<DoorframeFingers>();
+        if (fingers != null)
+            SetReference(fingers, "_fingerMaterial", AssetDatabase.LoadAssetAtPath<Material>("Assets/ThirdParty/AssetStore/OldManZombie/OldManZombie_Skin_MAT_URP_V1.mat"));
+
+        CoatThatStands standing = root.GetComponent<CoatThatStands>();
+        if (standing == null) return;
+        List<Transform> coats = new List<Transform>();
+        foreach (string coatName in CoatNames)
+        {
+            GameObject coat = GameObject.Find(coatName);
+            if (coat == null) { Debug.LogWarning("[Zemheri] No coat named " + coatName + " for CoatThatStands"); continue; }
+            // It is switched off and swings on its hook, so it must not be batched into the house.
+            foreach (Transform t in coat.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+            coats.Add(coat.transform);
+        }
+        SerializedObject so = new SerializedObject(standing);
+        SerializedProperty list = so.FindProperty("_coats");
+        list.arraySize = coats.Count;
+        for (int i = 0; i < coats.Count; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = coats[i];
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorSceneManager.MarkSceneDirty(root.scene);
+        EditorSceneManager.SaveScene(root.scene);
+        Debug.Log("[Zemheri] Encounter props: " + coats.Count + " coats");
     }
 
     private static T Ensure<T>(GameObject go) where T : Component

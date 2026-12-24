@@ -405,13 +405,14 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         card.transform.SetParent(_panel.transform, false);
         RectTransform crt = card.GetComponent<RectTransform>();
         crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(880f, 820f);
+        crt.sizeDelta = new Vector2(880f, 740f);
+        crt.anchoredPosition = new Vector2(0f, 56f);   // clear of the subtitle bar
         card.GetComponent<Image>().color = new Color(0.11f, 0.09f, 0.07f, 0.98f);
         card.GetComponent<Outline>().effectColor = new Color(0.56f, 0.44f, 0.28f, 0.72f);
 
-        _titleLabel = MakeTxt(card.transform, "Title", font, 32f, new Vector2(0f, 362f), new Vector2(700f, 48f), new Color(0.95f, 0.84f, 0.60f));
+        _titleLabel = MakeTxt(card.transform, "Title", font, 32f, new Vector2(0f, 330f), new Vector2(700f, 48f), new Color(0.95f, 0.84f, 0.60f));
         _titleLabel.text = Loc.T("#ui.photo_board_title");
-        _statusLabel = MakeTxt(card.transform, "Status", font, 20f, new Vector2(0f, 314f), new Vector2(700f, 38f), new Color(0.84f, 0.80f, 0.72f));
+        _statusLabel = MakeTxt(card.transform, "Status", font, 20f, new Vector2(0f, 288f), new Vector2(700f, 38f), new Color(0.84f, 0.80f, 0.72f));
 
         BuildPrint(card.transform);
 
@@ -467,9 +468,9 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         _backView.SetActive(false);
 
         // Flip & Close buttons
-        GameObject flipGo = MakeBtn(card.transform, "Flip", Loc.T("#ui.photo_flip"), font, new Vector2(-115f, -350f), new Vector2(240f, 50f), FlipPhoto, out _flipLabel);
+        GameObject flipGo = MakeBtn(card.transform, "Flip", Loc.T("#ui.photo_flip"), font, new Vector2(-115f, -304f), new Vector2(240f, 50f), FlipPhoto, out _flipLabel);
         _flipButton = flipGo.GetComponent<Button>();
-        MakeBtn(card.transform, "Close", Loc.T("#ui.close"), font, new Vector2(145f, -350f), new Vector2(160f, 50f), Close, out _closeLabel);
+        MakeBtn(card.transform, "Close", Loc.T("#ui.close"), font, new Vector2(145f, -304f), new Vector2(160f, 50f), Close, out _closeLabel);
 
         _panel.SetActive(false);
     }

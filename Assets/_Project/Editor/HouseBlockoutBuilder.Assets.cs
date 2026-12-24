@@ -167,6 +167,9 @@ public static partial class HouseBlockoutBuilder
     /// A piece of plastered wall. Its texture is pinned to the plan of the house instead of to the piece: it runs on over
     /// the pieces round a door or window, stands on the floor, and each face of each wall starts somewhere else in it.
     /// </summary>
+    /// <summary>Metres into the plaster picture at which a wall begins, so that no two walls begin alike.</summary>
+    public static float WallStart(float plane, bool farSide) => Mathf.Repeat(plane * 1.37f + (farSide ? 1.9f : 0f), 4f);
+
     private static Mesh WallMesh(Vector3 size, Vector3 at, float tile)
     {
         string key = string.Format(CultureInfo.InvariantCulture, "Wall_{0:0.###}_{1:0.###}_{2:0.###}_at_{3:0.###}_{4:0.###}_{5:0.###}",
@@ -187,7 +190,7 @@ public static partial class HouseBlockoutBuilder
             Vector3 p = at + v[i];
             int face = Mathf.Abs(n[i].x) > 0.5f ? 0 : Mathf.Abs(n[i].y) > 0.5f ? 1 : 2;
             float along = face == 0 ? p.z : p.x, up = face == 1 ? p.z : p.y;
-            float start = Mathf.Repeat(at[face] * 1.37f + (n[i][face] > 0f ? 1.9f : 0f), 4f);   // metres into the picture
+            float start = WallStart(at[face], n[i][face] > 0f);
             uv[i] = new Vector2(along + start, up) / tile;
         }
         return SaveBox(src, key, path, v, uv);

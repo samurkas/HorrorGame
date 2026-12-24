@@ -75,11 +75,13 @@ namespace Zemheri.Editor
             Step("Candles", CandleBuilder.Build);
             Step("Props and papers", PropBuilder.Build);
             Step("Look", LookBuilder.Build);
+            Step("Wall damage", WallDamageBuilder.Build);   // after the windows are cut and the walls have their colour
             Step("Set dressing", SetDressingBuilder.Build);   // tests against everything already standing: keep it last of the object builders
             Step("Yard", YardBuilder.Build);   // dresses the old yard; its ground is baked, so bake the lighting afterwards
             Step("Stove and barn", StoveAndBarnBuilder.Build);   // gives the old boxes a face; needs the set dressing's webs and sheets
             Step("Fifteen winters", WintersCorridorBuilder.Build);   // a world of its own; needs the finale, the figures and the materials
             Step("Living house", LivingHouseBuilder.Build);   // points at finished objects and tests against everything standing
+            Step("Encounter props", EncounterBuilder.WireProps);   // the coats hang only now
             Step("Emission", EmissionFixer.Run);
         }
 
