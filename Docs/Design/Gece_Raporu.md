@@ -67,7 +67,7 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 | Ayna sahnesi, oyun içinde | Yazı, camdaki adam, dedenin sesi ve kovalama çalıştı | 25 Aralık |
 | Bodrum sahnesi, oyun içinde | Soru, cevap, taşların düşmesi ve ay ışığı çalıştı; el aynalı kısmı denenmedi | 25 Aralık |
 | Kuyu sahnesi, oyun içinde | Hatasız başladı; peşinden geleni ve sobadaki çocuğu görmedim | 25 Aralık |
-| Windows sürümü | 25 Aralık 00.52 sularında derlenmeye başladı; açılış denemesi yapılmadı | —  |
+| Windows sürümü | Derleme hatasız bitti, oyun açılıyor ve ana menü geliyor; içeride bölüm oynanmadı | 25 Aralık 01.11, son sahnelerle |
 | Kodun derlenmesi | 0 hata | Her değişiklikten sonra |
 
 Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da dengeli olduğunu göstermez; bunu yalnızca sen oynayınca anlarız.

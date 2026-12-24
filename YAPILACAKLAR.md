@@ -66,7 +66,7 @@ Her şey `gece-calismasi` dalında, `master` eski hâliyle duruyor. Oyunu beğen
 
 ## 4. Windows sürümü
 
-Son sahnelerle yeni bir sürüm 25 Aralık 00.52 sularında derlenmeye başladı. Bitip bitmediğini anlamak için `Builds/Windows/Zemheri_Data` klasöründeki `data.unity3d` dosyasının tarihine bak: 25 Aralık ise sürüm yenidir.
+Son sahnelerle yeni sürüm alındı (25 Aralık 01.11, hatasız). Oyun açılıyor, ana menü düzgün geliyor. İçeride bölüm oynanmadı.
 
 Yeni sürüm almak için: `Zemheri > Build Windows (.exe)`. Çıktı `Builds/Windows/Zemheri.exe` olur. Uzun sürebilir; Unity o sırada donmuş gibi görünür, kapatma.
 
