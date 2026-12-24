@@ -28,6 +28,7 @@ public class WallFacer : Encounter
     private readonly List<Vector3> _validCorners = new List<Vector3>(4);
 
     private Light[] _sceneLights;
+    private float[] _baseIntensities;   // taken once, so a mid-flicker value can never become the new normal
     private Light _stoveLight;
     private float _stoveLightMul = 1f;
     private Transform _figure;
@@ -46,9 +47,14 @@ public class WallFacer : Encounter
     // Configured in Reset() only (not Awake()) so EncounterBuilder and Inspector overrides are preserved.
     private void Reset() => Configure(2, 4, 2, 155f, 1f);
 
-    private void Start()
+    private void Start() => CacheSceneLights();
+
+    private void CacheSceneLights()
     {
         _sceneLights = FindObjectsByType<Light>(FindObjectsInactive.Exclude);
+        _baseIntensities = new float[_sceneLights.Length];
+        for (int i = 0; i < _sceneLights.Length; i++)
+            _baseIntensities[i] = _sceneLights[i].intensity;
     }
 
     public override bool CanRun(EncounterContext ctx)
@@ -337,7 +343,7 @@ public class WallFacer : Encounter
     private void CacheNearbyRoomLights(EncounterContext ctx)
     {
         RestoreRoomLights();
-        if (_sceneLights == null) _sceneLights = FindObjectsByType<Light>(FindObjectsInactive.Exclude);
+        if (_sceneLights == null) CacheSceneLights();
         _stoveLight = ctx.Stove != null ? ctx.Stove.FireLight : null;
         _stoveLightMul = 1f;
         Light flashBeam = ctx.Flashlight != null ? ctx.Flashlight.Beam : null;
@@ -351,9 +357,12 @@ public class WallFacer : Encounter
 
             OilLampFlicker fl = l.GetComponent<OilLampFlicker>();
             if (fl != null && fl.IsExtinguished) continue;
-            if (ctx.Stove != null && l.transform.IsChildOf(ctx.Stove.transform)) continue;
+            // The fire is dimmed once, in LateUpdate (Stove.Update rewrites it every frame).
+            if (l == _stoveLight || (ctx.Stove != null && l.transform.IsChildOf(ctx.Stove.transform))) continue;
+            // Cut by the story, or dark when the base was taken: leave it alone.
+            if (l.intensity <= 0.0001f || _baseIntensities[i] <= 0.0001f) continue;
 
-            _dippedLights.Add(new LightState { Light = l, Flicker = fl, BaseIntensity = l.intensity });
+            _dippedLights.Add(new LightState { Light = l, Flicker = fl, BaseIntensity = _baseIntensities[i] });
         }
     }
 
@@ -365,7 +374,7 @@ public class WallFacer : Encounter
             LightState s = _dippedLights[i];
             if (s.Light == null) continue;
             if (s.Flicker != null) s.Flicker.SetScareMultiplier(mul);
-            else s.Light.intensity = s.BaseIntensity * mul;
+            else if (s.Light.intensity > 0.0001f) s.Light.intensity = s.BaseIntensity * mul;   // cut meanwhile: stays cut
         }
     }
 

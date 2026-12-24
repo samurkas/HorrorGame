@@ -78,8 +78,9 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         Quaternion rot = lifted ? _handsetRestRot * Quaternion.Euler(0f, 0f, 14f) : _handsetRestRot;
         // A ringing phone rattles a little.
         if (_state == PhoneState.Ringing) pos += new Vector3(0f, Mathf.Abs(Mathf.Sin(Time.time * 55f)) * 0.004f, 0f);
-        _handset.localPosition = Vector3.Lerp(_handset.localPosition, pos, 12f * Time.deltaTime);
-        _handset.localRotation = Quaternion.Slerp(_handset.localRotation, rot, 12f * Time.deltaTime);
+        float k = 1f - Mathf.Exp(-12f * Time.deltaTime);
+        _handset.localPosition = Vector3.Lerp(_handset.localPosition, pos, k);
+        _handset.localRotation = Quaternion.Slerp(_handset.localRotation, rot, k);
     }
 
     // ---------- IInteractable ----------
@@ -121,7 +122,9 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         !NightEvents.IsRunning
         || (_doorVoice != null && _doorVoice.EncounterActive)
         || (_interrogation != null && _interrogation.IsActive)
-        || Flashback1985Director.IsRunning;
+        || Flashback1985Director.IsRunning
+        || HuntDirector.IsHunting
+        || NightEvents.CurrentAct >= 5;
 
     /// <summary>Start an incoming call (queued cleanly if busy or during another story beat).</summary>
     public void Ring(PhoneCallData call)
@@ -173,10 +176,10 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     {
         yield return new WaitForSeconds(delay);
         // Wait until the line and major beats are free; give up if answered meanwhile or night ended.
-        while (NightEvents.IsRunning && (_state != PhoneState.Idle || IsBlockedByMajorBeat()))
+        while (NightEvents.IsRunning && NightEvents.CurrentAct < 5 && (_state != PhoneState.Idle || IsBlockedByMajorBeat()))
             yield return new WaitForSeconds(1f);
         _pendingRedials.Remove(call);
-        if (!NightEvents.IsRunning) yield break;
+        if (!NightEvents.IsRunning || NightEvents.CurrentAct >= 5) yield break;   // nobody calls any more in the last act
         if (!string.IsNullOrEmpty(call.DoneFlag) && GameFlags.Has(call.DoneFlag)) yield break;
         _current = call;
         _state = PhoneState.Ringing;

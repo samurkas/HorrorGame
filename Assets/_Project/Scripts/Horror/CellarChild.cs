@@ -160,6 +160,7 @@ public class CellarChild : MonoBehaviour
     private Vector3 NextCorner()
     {
         if (_corners == null || _corners.Length == 0) return transform.position;
+        if (_ctx.Cam == null) _ctx.Cam = Camera.main;
         int next = Random.Range(0, _corners.Length);
         // Rather one the player is not looking at, so that it is simply there when they turn.
         for (int i = 0; i < _corners.Length; i++, next = (next + 1) % _corners.Length)

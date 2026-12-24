@@ -81,6 +81,7 @@ public class DoorVoiceSystem : MonoBehaviour
     {
         if (data == null || _state == State.Calling) return;
         if (_routine != null) { StopCoroutine(_routine); _routine = null; }
+        if (_hands != null) _hands.SetFearSource("door_voice", 0f);   // the last visit's fear may still have been fading
         _data = data;
         _answered = false;
         _state = State.Calling;
@@ -195,6 +196,9 @@ public class DoorVoiceSystem : MonoBehaviour
         if (_hands != null) _hands.SetFearSource("door_voice", 0f);
         _state = State.Resolved;
         NightEvents.SetDoorEncounterState(false, true);
+        // The night is over from here: no call, hunt or scare may start over the death in the doorway.
+        NightEvents.SetRunning(false);
+        if (_director != null) _director.Stop();
         SteamService.Unlock("ENDING_DOOR");
         string title = _data.EndingTitle, body = _data.EndingBody;
         if (_death == null) _death = FindAnyObjectByType<DoorDeathSequence>();

@@ -34,25 +34,25 @@ voice.N01_DOOR_MOTHER_03 | Deniz... Deniz... please. | Deniz... Deniz... n'olur.
 
 # --- Endings ---
 end.door.title | The Door | Kapı
-end.door.body | You opened the door to a voice you loved.\nThe winter let itself in. | Sevdiğin bir sese kapıyı açtın.\nKış kendi kendine içeri girdi.
+end.door.body | You opened the door to a voice you loved.\nThe winter let itself in. | Sevdiğin bir sese kapıyı açtın.\nKış eşiği geçti.
 end.frozen.title | Frozen | Donma
 end.frozen.body | The stove went out and you waited for the cold to come.\nIt did not. It knew you. | Ocak söndü, soğuğun gelmesini bekledin.\nGelmedi. Seni tanıyordu.
 
 # --- Nights ---
 night.01.title | Night 1 | Gece 1
-night.01.subtitle | After the funeral | Cenazeden sonra
+night.01.subtitle | The stove must not go out | Ocak sönmeyecek
 night.01.done | The stove is burning again.\nSomething is still in the house. | Ocak yeniden yanıyor.\nEvde hâlâ bir şey var.
 night.03.title | Night 3 | Gece 3
-night.03.subtitle | The combs | Taraklar
-night.03.done | The combs are locked away.\nSomething outside is still listening. | Taraklar kilitlendi.\nDışarıdaki bir şey hâlâ dinliyor.
+night.03.subtitle | Do not open the door | Kapıyı açma
+night.03.done | The yard door is shut again.\nSomething outside saw you. | Avlu kapısı yeniden kapandı.\nDışarıdaki seni gördü.
 night.07.title | Night 7 | Gece 7
-night.07.subtitle | Kuymak | Kuymak
-night.07.done | The bowl on the doorstep is already empty. | Eşikteki kâse çoktan boşalmış.
+night.07.subtitle | Leave the mirror covered | Örtüyü kaldırma
+night.07.done | The sheet is on the floor.\nSomething came in from the cold. | Örtü yerde.\nSoğuktan biri içeri girdi.
 night.11.title | Night 11 | Gece 11
-night.11.subtitle | Yusuf | Yusuf
+night.11.subtitle | Do not speak to the child | Çocukla konuşma
 night.11.done | Now you know what came to the door. | Kapıya neyin geldiğini artık biliyorsun.
 night.12.title | Night 12 | Gece 12
-night.12.subtitle | The questions | Sorular
+night.12.subtitle | The fifth rule | Beşinci kural
 night.12.done | The stove is nearly out. | Ocak sönmek üzere.
 
 # --- Notes ---
@@ -65,10 +65,10 @@ note.torn01.body | ...forty years ago I gave the wrong answer.\n\nIt asked my na
 ui.survived | survived | atlatıldı
 ui.end_of_content | (End of the current content. More is coming.) | (Mevcut içeriğin sonu. Devamı gelecek.)
 fail.title | Not enough | Yetmedi
-fail.body | Dawn found the work unfinished.\nThe night begins again. | Şafak işi yarım buldu.\nGece yeniden başlıyor.
-ui.deposit | Hand in | Teslim et
+fail.body | Dawn found the work unfinished.\nThe night begins again. | Gün ağırdı, iş yarım kaldı.\nGece yeniden başlıyor.
+ui.deposit | Place | Bırak
 ui.deposit_need | You have nothing to put here. | Buraya koyacak bir şeyin yok.
-ui.deposit_progress | {0} of {1} handed in. | {0} / {1} teslim edildi.
+ui.deposit_progress | {0} of {1} placed. | {0} / {1} bırakıldı.
 ui.deposit_done | Done. | Tamam.
 ui.go_down | Go down | Aşağı in
 
@@ -80,24 +80,24 @@ ui.combs_done | The last comb is locked in. The lid will not open again. | Son t
 obj.03 | Find the iron combs and lock them in the chest in the kitchen. | Demir tarakları bul, mutfaktaki sandığa kilitle.
 
 # --- Kuymak (night 7) ---
-item.cornflour | Cornflour | Mısır Unu
-item.cornflour.desc | A cloth bag of cornflour. | Bez torbada mısır unu.
+item.cornflour | Cornmeal | Mısır Unu
+item.cornflour.desc | A cloth bag of cornmeal. | Bez torbada mısır unu.
 item.butter | Butter | Tereyağı
-item.butter.desc | A lump of butter wrapped in cloth. | Bezle sarılı bir parça tereyağı.
+item.butter.desc | A lump of butter wrapped in cloth. | Beze sarılı bir parça tereyağı.
 item.cheese | Cheese | Peynir
 item.cheese.desc | A wedge of hard village cheese. | Sert köy peyniri.
 item.kuymak | Kuymak | Kuymak
 item.kuymak.desc | A hot bowl. It must not go cold. | Sıcak bir kâse. Soğumamalı.
 ui.cook | Cook kuymak | Kuymak pişir
 ui.cooking | Cooking... | Pişiyor...
-ui.cook_need_fire | The stove has to be burning. | Ocak yanıyor olmalı.
-ui.cook_need_ingredients | You need cornflour, butter and cheese. | Mısır unu, tereyağı ve peynir lazım.
+ui.cook_need_fire | The stove has to be burning. | Ocağın yanması lazım.
+ui.cook_need_ingredients | You need cornmeal, butter and cheese. | Mısır unu, tereyağı ve peynir lazım.
 ui.cook_started | The kuymak begins to bubble. | Kuymak kaynamaya başlar.
 ui.cook_ready | The kuymak is ready. Take it to the door. | Kuymak hazır. Kapıya götür.
 ui.kuymak_prompt | Leave the kuymak on the doorstep | Kuymağı eşiğe bırak
 ui.kuymak_need | There is nothing to leave here yet. | Henüz buraya bırakacak bir şey yok.
 ui.kuymak_done | You set the bowl on the threshold. The steam leans toward the door. | Kâseyi eşiğe koydun. Buhar kapıya doğru eğiliyor.
-obj.07 | Cook kuymak with cornflour, butter and cheese from the pantry. Leave it on the doorstep. | Kilerdeki mısır unu, tereyağı ve peynirle kuymak pişir. Eşiğe bırak.
+obj.07 | Cook kuymak with cornmeal, butter and cheese from the pantry. Leave it on the doorstep. | Kilerdeki mısır unu, tereyağı ve peynirle kuymak pişir. Eşiğe bırak.
 
 # --- Night 11 / 12 objectives ---
 obj.11 | The trapdoor in the barn is open. Find what grandfather hid below. | Ahırdaki kapak açık. Dedenin aşağıda sakladığını bul.
@@ -114,7 +114,7 @@ voice.N07_DOOR_GRANDFATHER_03 | Open the door. I have been out here forty years.
 
 # --- Scare subtitles ---
 sys.n03_comb | Metal scrapes slowly across the attic above. | Yukarıda, tavan arasında yavaşça demir sürtünüyor.
-sys.n07_power | The light dies. Only the stove and the oil lamps are left. | Işık söndü. Yalnız ocak ve gaz lambaları kaldı.
+sys.n07_power | The lights go out. Only the stove and the oil lamps are left. | Işıklar söndü. Yalnız ocak ve gaz lambaları kaldı.
 sys.n11_trapdoor | Something below knocks, softly, like a child. | Aşağıdan bir şey vuruyor, yavaşça, bir çocuk gibi.
 sys.n12_door | The front door unlatches itself. | Ön kapının sürgüsü kendiliğinden açılır.
 
@@ -122,7 +122,7 @@ sys.n12_door | The front door unlatches itself. | Ön kapının sürgüsü kendi
 note.journal02.title | Grandfather's Notebook - 2 | Dedemin Defteri - 2
 note.journal02.body | In the old days every house hid its iron wool combs when zemheri began. It strikes with a comb; if it finds one lying out, it uses yours.\n\nFour intact combs remain in this house — in the barn, the pantry, the rooms, wherever I could hide them. Gather all four and lock them in the kitchen chest. Leave none out.\n\nIf you hear iron scraping in the attic above, let it scrape. Do not climb up to look. | Eskiden her ev zemheri başlarken demir yün tarağını saklardı. Tarakla vurur; ortada bir tane bulursa seninkini kullanır.\n\nBu evde sağlam dört tarak kaldı — ahıra, kilere, odalara, bulduğum yere sakladım. Dördünü de topla, mutfaktaki sandığa kilitle. Ortada tek tane bırakma.\n\nYukarıda, tavan arasında demir sürtünürse bırak sürtsün. Bakmaya çıkma.
 note.journal03.title | Grandfather's Notebook - 3 | Dedemin Defteri - 3
-note.journal03.body | When the avalanche snaps the lines, power does not return until thaw. Do not grieve the light; the stove, the oil lamps and the battery tape player are enough.\n\nKuymak: cornflour, butter and cheese from the pantry. Cook it on the stove until it pulls like rope, and set the bowl on the threshold. It takes what is left outside.\n\nIf you hear my voice at the door tonight — do not open it. I am already in the ground. | Çığ hatları kopardı mı çözülmeye dek elektrik gelmez. Işık gitti diye hayıflanma; ocak, gaz lambaları ve pilli teyp yeter.\n\nKuymak: kilerden mısır unu, tereyağı, peynir. Ocakta ip gibi uzayana dek pişir, kâseyi eşiğe koy. Kapıya konanı alır.\n\nBu gece kapıda sesimi duyarsan açma. Ben çoktan toprağın altındayım.
+note.journal03.body | When the avalanche snaps the lines, power does not return until thaw. Do not mind the dark; the stove, the oil lamps and the battery tape player are enough.\n\nKuymak: cornmeal, butter and cheese from the pantry. Cook it on the stove until it pulls like rope, and set the bowl on the threshold. It takes what is left outside.\n\nIf you hear my voice at the door tonight — do not open it. I am already in the ground. | Çığ hatları kopardı mı karlar eriyene dek elektrik gelmez. Işık gitti diye hayıflanma; ocak, gaz lambaları ve pilli teyp yeter.\n\nKuymak: kilerden mısır unu, tereyağı, peynir. Ocakta ip gibi uzayana dek pişir, kâseyi eşiğe koy. Kapıya konanı alır.\n\nBu gece kapıda sesimi duyarsan açma. Ben çoktan toprağın altındayım.
 note.torn02.title | Torn Page | Yırtık Sayfa
 note.torn02.body | ...I said my brother's name. I did not mean to. I never meant to.\n\n(the page is torn here) | ...Kardeşimin adını söyledim. İstemeden oldu. Hiç istemedim.\n\n(sayfa burada yırtılmış)
 note.torn03.title | Torn Page | Yırtık Sayfa
@@ -134,7 +134,7 @@ note.torn04.body | ...every winter since, it comes to the door and asks again. I
 note.confession.title | Grandfather's Notebook - Last Page | Dedemin Defteri - Son Sayfa
 note.confession.body | If you are reading this, it is coming for you now.\n\nIt will ask your name. That night I gave my brother's, out of fear. I have heard him outside every winter since.\n\nIf you can bear it, say Hüsrev. Say it out loud, at the door. He has waited long enough to hear it.\n\n(The last line was written, crossed out, and written again.)\nI should have been the one to say it. | Bunu okuyorsan artık sana geliyor.\n\nAdını soracak. O gece korkudan kardeşiminkini söyledim. O günden beri her kış dışarıda onu duyuyorum.\n\nYüreğin yeterse Hüsrev de. Kapıda, yüksek sesle söyle. Bunu duymak için yeterince bekledi.\n\n(Son satır yazılmış, çizilmiş, yeniden yazılmış.)\nBunu benim söylemem gerekirdi.
 note.photo.title | Old Photograph | Eski Fotoğraf
-note.photo.body | A faded photograph of two brothers at the edge of a snowfield, one tall, one short. The tall one's face has been scratched away with a nail.\n\nOn the back, in Grandfather's pencil: "I am the one on the left. Everyone thinks I am the one on the right." | Kar tarlasının kenarında iki kardeşin soluk bir fotoğrafı; biri uzun, biri kısa. Uzun olanın yüzü çiviyle kazınmış.\n\nArkasında dedemin kurşun kalemi: "Soldaki benim. Herkes sağdaki sanıyor."
+note.photo.body | A faded photograph of two brothers at the edge of a snowfield, one tall, one short. The tall one's face has been scratched away with a nail.\n\nOn the back, in Grandfather's pencil: "I am the one on the left. Everyone thinks I am the one on the right." | Karlı tarlanın kenarında iki kardeşin soluk bir fotoğrafı; biri uzun, biri kısa. Uzun olanın yüzü çiviyle kazınmış.\n\nArkasında, kurşun kalemle dedemin yazısı: "Soldaki benim. Herkes sağdaki sanıyor."
 note.record.title | Village Register | Köy Kayıt Defteri
 note.record.body | 16 January 1985. Yusuf, younger brother of Hüsrev. Lost in the storm. Not found. No grave was dug.\n\nIn the margin, in Grandfather's hand: "This line is wrong. I never had the courage to correct it." | 16 Ocak 1985. Yusuf, Hüsrev'in küçük kardeşi. Tipide kayboldu. Bulunamadı. Mezar kazılmadı.\n\nKenarda dedemin el yazısı: "Bu satır yanlış. Düzelttirmeye cesaret edemedim."
 
@@ -159,16 +159,16 @@ ui.choose.touch | Tap an answer | Bir cevaba dokun
 # --- Endings ---
 end.good.title | Brother | Ağabey
 end.good.body | You gave Hüsrev his name back.\nHe sits by his own stove and finishes his soup.\nOutside, someone small is still standing in the snow. | Hüsrev'e adını geri verdin.\nKendi ocağının başında oturup çorbasını bitiriyor.\nDışarıda, karda hâlâ küçük biri duruyor.
-end.deniz.title | Deniz | Deniz
+end.deniz.title | Forty More Winters | Kırk Kış Daha
 end.deniz.body | You kept the name. The child knocked three more times, then went quiet.\nIn the morning you cut the first line into the doorframe. | Adı bırakmadın. Çocuk üç kez daha vurdu, sonra sustu.\nSabah pervaza ilk çizgiyi attın.
 end.yusuf.title | Yusuf | Yusuf
-end.yusuf.body | They buried that name today. The debt needs a new one.\nIt is forty years ago, and the night begins. | O adı bugün gömdüler. Borca yeni bir ad lazım.\nKırk yıl öncesi, ve gece başlıyor.
+end.yusuf.body | They buried that name today. The debt needs a new one.\nIt is forty years ago, and the night begins. | O adı bugün gömdüler. Borca yeni bir ad lazım.\nKırk yıl öncesi; gece başlıyor.
 end.comb.title | The Comb | Tarak
 end.comb.body | You knew the beginning, not the end.\nIron strikes once. | Başını biliyordun, sonunu bilmiyordun.\nDemir bir kez vurur.
 
 # ---- Phase 4: menus, settings, credits ----
 menu.title | ZEMHERI | ZEMHERİ
-menu.subtitle | A winter-night folk horror | Bir kış gecesi halk korkusu
+menu.subtitle | A winter-night folk horror | Bir kış gecesi korkusu
 menu.continue | Continue | Devam Et
 menu.night | Night {0} | Gece {0}
 menu.new_game | New Game | Yeni Oyun
@@ -202,7 +202,7 @@ tut.cold | The house is freezing over. Keep the stove burning | Ev buz kesiyor. 
 # ---- Baby cry ----
 sys.baby | Somewhere in the house, a baby cries. | Evin bir yerinde bir bebek ağlıyor.
 # ---- Case file (Dava Defteri) ----
-ui.journal_updated | Case file updated (J) | Dava defteri güncellendi (J)
+ui.journal_updated | Journal updated (J) | Not defteri güncellendi (J)
 case.footer | J: close    Left / Right: switch page | J: kapat    Sol / Sağ: sayfa değiştir
 case.tab.q1 | WHAT WAS GRANDFATHER AFRAID OF? | DEDEM NEDEN KORKUYORDU?
 case.tab.q2 | WHO CAME BACK IN 1985? | 1985'TE KİM GERİ DÖNDÜ?
@@ -213,7 +213,7 @@ case.c2 | A torn page: forty years ago he gave "the wrong answer" when something
 case.c3 | It strikes with an iron comb, and uses yours if it finds one lying out. He hid them all. | Demir tarakla vurur; ortada bir tarak bulursa seninkini kullanır. Hepsini saklamış.
 case.c4 | Every comb is locked in the kitchen chest. Whatever waits outside cannot use them now. | Bütün taraklar mutfaktaki sandıkta kilitli. Dışarıdaki artık onları kullanamaz.
 case.c5 | When the avalanche snaps the lines, the power fails. Kuymak at the threshold feeds it so it will not come in. | Çığ hatları koparınca elektrik kesilir. Eşikteki kuymak onu doyurur, içeri girmez.
-case.c6 | I fed it at the threshold. The bowl was taken and the night went on without it crossing the door. | Eşikte besledim. Kâse alındı ve gece, o kapıyı geçmeden devam etti.
+case.c6 | I left the bowl at the threshold. It was taken, and nothing crossed the door. | Eşiğe yemeği koydum. Kâse alındı; eşiği geçmedi.
 case.c7 | When it asked his name, he gave his brother's. He says he never meant to. | Adını sorduğunda kardeşininkini söylemiş. İstemeden oldu diyor.
 case.c8 | It took his brother in front of his eyes. The village says Yusuf froze, and he let them say it. | Kardeşini gözünün önünde almış. Köyde Yusuf dondu diyorlar; dedem de sesini çıkarmamış.
 case.c9 | Every winter since, it comes back to the door and asks again. It wants the right name. | O günden beri her kış kapıya gelip yeniden soruyor. Doğru adı istiyor.
@@ -227,9 +227,9 @@ card.husrev.body | My grandfather. He kept this house through forty winters alon
 card.yusuf.title | Yusuf | Yusuf
 card.yusuf.body | Hüsrev's younger brother. The village says he froze in a storm, long ago. | Hüsrev'in küçük kardeşi. Köy, çok önce bir tipide donduğunu söyler.
 card.anne.title | Mother | Anne
-card.anne.body | She is in the city; the phone barely reaches here. Hers was the first voice at the door, and she was never here. | Şehirde; telefon buraya zor çekiyor. Kapıdaki ilk ses onunkiydi ve o hiç burada değildi.
+card.anne.body | She is in the city; the phone barely reaches here. Hers was the first voice at the door, and she was never here. | Şehirde; telefon buraya zor çekiyor. Kapıdaki ilk ses onunkiydi, oysa hiç burada değildi.
 card.gulsum.title | Gülsüm Nine | Gülsüm Nine
-card.gulsum.body | The neighbour who washed grandfather. She left before dark and would not look at the east window. | Dedemi yıkayan komşu. Hava kararmadan gitti ve doğu penceresine bakmadı.
+card.gulsum.body | An old neighbour. She would not cross the threshold, left before dark, and would not look at the east window. | Yaşlı komşu. Eşikten içeri girmedi; hava kararmadan gitti, doğu penceresine bakmadı.
 card.zemheri.title | Zemheri | Zemheri
 card.zemheri.body | The hardest stretch of winter. The old people say what sleeps all year walks then. | Kışın en sert zamanı. Yaşlılar, yıl boyu uyuyanın o zaman yürüdüğünü söyler.
 card.karakoncolos.title | Karakoncolos | Karakoncolos
@@ -243,7 +243,7 @@ card.key.body | Kept in the kitchen drawer. Grandfather wrote down where, as if 
 card.lamp.title | The Oil Lamp | Gaz Lambası
 card.lamp.body | When the power fails, this and the stove are all the light there is. | Elektrik gidince tek ışık bu ve ocak.
 card.stove.title | The Stove | Ocak
-card.stove.body | It has not gone out in forty winters. Whatever is outside seems to know when it does. | Kırk kıştır sönmedi. Dışarıdaki, söndüğünü bilir gibi.
+card.stove.body | He tried to keep it burning through forty winters. Whatever is outside seems to know when it dies. | Kırk kış boyunca söndürmemeye çalıştı. Dışarıdaki, söndüğünü bilir gibi.
 card.threshold.title | The Threshold | Eşik
 card.threshold.body | Forty scratches on the doorframe, one for each winter he counted. | Kapı pervazında kırk çizik; saydığı her kış için bir tane.
 # ---- Puzzles: ui ----
@@ -255,19 +255,19 @@ ui.need_tapes | The tape recorder is empty. There must be cassettes somewhere in
 lock.chest | THE CHEST - FOUR DIGITS | SANDIK - DÖRT RAKAM
 lock.clock | THE CLOCK - SET THE HOUR (HHMM) | SAAT - VAKTİ AYARLA (SSDD)
 lock.footer | Digits / Up Down: change    Left Right: move    Enter: confirm    Esc: close | Rakamlar / Yukarı Aşağı: değiştir    Sol Sağ: ilerle    Enter: onayla    Esc: kapat
-lock.footer.pad | D-pad up/down: change    Left/right: move    A / ×: confirm    B / ○: erase    Y / △: close | Yön tuşları yukarı/aşağı: değiştir    Sol/sağ: ilerle    A / ×: onayla    B / ○: sil    Y / △: kapat
+lock.footer.pad | D-pad up/down: change    Left/right: move    A / ×: confirm    X / □: erase    B / ○: close | Yön tuşları yukarı/aşağı: değiştir    Sol/sağ: ilerle    A / ×: onayla    X / □: sil    B / ○: kapat
 lock.footer.touch | Tap ▲ and ▼ to set each digit, then tap UNLOCK | Her rakamı ▲ ve ▼ ile ayarla, sonra AÇ'a dokun
 # ---- Puzzles: new notes ----
 note.doctor.title | Doctor's Report | Doktor Raporu
-note.doctor.body | 14 January 1985.\n\nHüsrev was brought in unharmed after a night in the storm. When asked his name he was silent twice, then gave it.\n\nHeight: nine centimetres under his army record. Taken as an error of measurement.\n\nHe asked for the mirror in the room to be turned to the wall. | 14 Ocak 1985.\n\nHüsrev, bir gece tipide kaldıktan sonra yarasız getirildi. Adı sorulduğunda iki kez sustu, sonra söyledi.\n\nBoy: askerlik kaydından dokuz santim kısa. Ölçüm hatası sayıldı.\n\nOdadaki aynanın duvara çevrilmesini istedi.
+note.doctor.body | 14 January 1985.\n\nHüsrev was brought in unharmed after a night in the storm. When asked his name he was silent twice, then gave it.\n\nHeight: nine centimetres under his army record. Taken as an error of measurement.\n\nHe asked for the mirror in the room to be turned to the wall. | 14 Ocak 1985.\n\nHüsrev, bir gece tipide kaldıktan sonra yara almadan getirildi. Adı sorulduğunda iki kez sustu, sonra söyledi.\n\nBoy: askerlik kaydından dokuz santim kısa. Ölçüm hatası sayıldı.\n\nOdadaki aynanın duvara çevrilmesini istedi.
 note.ledger.title | Wood Ledger | Odun Defteri
 note.ledger.body | 1984: thirty loads.\n1985: sixty-one. Bought double after the storm.\nEvery winter since: double. "The fire must never be low."\n\nIn the margin: "Three hours past midnight again. I stopped the living room wall clock at that exact hour so it cannot count the night." | 1984: otuz yük.\n1985: altmış bir. Tipiden sonra iki katı aldım.\nO günden beri her kış iki kat. "Ateş hiç azalmasın."\n\nKenarda: "Yine gece yarısından üç saat sonra. Geceyi sayamasın diye oturma odasındaki duvar saatini tam o vakitte durdurdum."
 note.mother.title | Mother's Letter | Annemin Mektubu
 note.mother.body | Father,\n\nI will not bring Deniz to the village in winter again. The child has not felt the cold once since that night. Stands barefoot in the snow, laughing. The hands are always like ice. I tell myself children are like that.\n\nI will ask you one thing, and you will tell me the truth. That morning, did you find Deniz outside? Or did someone knock? | Baba,\n\nDeniz'i kışın bir daha köye getirmeyeceğim. Çocuk o geceden sonra bir kez bile üşümedi. Karda çıplak ayakla durup gülüyor. Elleri hep buz gibi. Kendime çocuktur diyorum.\n\nSana tek bir şey soracağım, doğrusunu söyleyeceksin. O sabah Deniz'i sen mi dışarıda buldun? Yoksa kapıyı biri mi çaldı?
 note.envelope.title | Gülsüm Nine's Note | Gülsüm Nine'nin Notu
-note.envelope.body | He gave me this a week before he died. "For my own blood, when they come."\n\nInside: a folded slip tied with red wool, and a line: "The chest in my room — the north-east room. Open it with the year it took him." | Ölmeden bir hafta önce bunu bana verdi. "Kanımdan biri gelince, ona."\n\nİçinde kırmızı yüne bağlı katlı bir kâğıt ve bir satır: "Odamdaki sandık — kuzeydoğu odasında. Onu aldığı yılla aç."
+note.envelope.body | He gave me this a week before he died. "For my own blood, when they come."\n\nInside: a folded slip tied with red wool, and a line: "The chest in my room — the north-east one. Open it with the year it took him." | Ölmeden bir hafta önce bunu bana verdi. "Kanımdan biri gelince, ona."\n\nİçinde kırmızı yüne bağlı katlı bir kâğıt ve bir satır: "Odamdaki sandık, kuzeydoğudaki oda. Onu aldığı yılla aç."
 note.jars.title | Pantry Jars | Kiler Kavanozları
-note.jars.body | Labels in two handwritings — Hüsrev's and his wife's. Until the winter of 1985 the stock is written for the whole household. After that spring, only for one, in the same careful hand, for forty years. | Etiketler iki ayrı el yazısıyla — Hüsrev'in ve eşinin. 1985 kışına kadar erzak bütün ev halkı için yazılmış. O bahardan sonrası, kırk yıl boyunca aynı titiz elle, yalnız bir kişi için.
+note.jars.body | Labels in two handwritings. Until the winter of 1985 the stock is written for a whole household. After that spring there is a third hand, smaller than the others: for one person, for forty years. | Kavanoz etiketleri iki ayrı el yazısıyla. 1985 kışına kadar erzak bütün ev halkı için yazılmış. O bahardan sonra üçüncü bir el yazısı var, ötekilerden küçük: kırk yıl boyunca yalnız bir kişi için.
 note.drawing.title | Child's Drawing | Çocuk Resmi
 note.drawing.body | A child's drawing in red and black crayon. A house with a lit door. One child inside the house, one child outside in the snow. Both wear the same red scarf.\n\nAn arrow points to the one outside. Next to it, in crooked letters: "ME". | Kırmızı ve siyah boyayla bir çocuk resmi. Kapısı ışıklı bir ev. Evin içinde bir çocuk, dışarıda karda bir çocuk. İkisinin de boynunda aynı kırmızı atkı.\n\nBir ok dışarıdakini gösteriyor. Yanında eğri büğrü harflerle: "BEN".
 note.receipt.title | Comb-maker's Receipt | Tarakçı Makbuzu
@@ -275,7 +275,7 @@ note.receipt.body | Seven iron wool combs made for Hüsrev, winter of 1984. Seve
 note.scratches.title | Marks on the Wall | Duvardaki Çizikler
 note.scratches.body | Forty scratches in rows of ten. Under the last one:\n\n"He is still out there. At night he calls me by my own name. No one else alive does." | Onarlı sıralarda kırk çizik. Sonuncusunun altında:\n\n"O hâlâ dışarıda. Geceleri bana kendi adımla sesleniyor. Yaşayan başka kimse öyle seslenmiyor."
 note.gravemap.title | Hand-drawn Map | El Çizimi Harita
-note.gravemap.body | The hill above the village, drawn by hand. Two graves side by side. One is marked with a cross in the margin, one with a question mark.\n\n"The stone stays blank. Whatever I carve on it would be a lie." | Köyün üstündeki tepe, elle çizilmiş. Yan yana iki mezar. Birinin kenarına çarpı, ötekine soru işareti konmuş.\n\n"Taş boş kalacak. Üstüne ne kazısam yalan olur."
+note.gravemap.body | The hill above the village, drawn by hand. Two graves side by side. One is marked with an X in the margin, one with a question mark.\n\n"The stone stays blank. Whatever I carve on it would be a lie." | Köyün üstündeki tepe, elle çizilmiş. Yan yana iki mezar. Birinin kenarına çarpı, ötekine soru işareti konmuş.\n\n"Taş boş kalacak. Üstüne ne kazısam yalan olur."
 note.hour.title | The Hour | Vakit
 note.hour.body | Behind the clock face lies a heavy iron crowbar and a folded slip in Hüsrev's hand:\n\n"It comes when the clock strikes three. Stop the clock at that hour and it loses count. Take the iron bar to the barn and pry open the nailed cellar boards — everything I hid is below." | Saatin kadranının arkasında ağır bir demir levye ve Hüsrev'in el yazısıyla katlı bir kâğıt duruyor:\n\n"Saat üçü vurunca gelir. Saati o vakitte durdur, geceyi sayamaz. Demir levyeyi ahıra götür, bodrumun çivili tahtalarını sök — sakladığım her şey aşağıda."
 note.pf1.title | Torn Photograph | Yırtık Fotoğraf
@@ -299,14 +299,14 @@ case.c15 | Gülsüm Nine kept an envelope and a line for me: the chest in grandf
 case.c16 | The wood ledger: double wood every winter since 1985. "The fire must never be low." | Odun defteri: 1985'ten beri her kış iki kat odun. "Ateş hiç azalmasın."
 case.c17 | Mother's letter: "Has not felt the cold once since that night." She is writing about me. I do not remember any such night. | Annemin mektubu: "O geceden sonra bir kez bile üşümedi." Beni anlatıyor. Ben öyle bir gece hatırlamıyorum.
 case.c18 | Seven combs forged in 1984, seven household names cut in the handles, one of them Yusuf's. | 1984'te dövülen yedi tarak, saplarında ev halkının yedi ismi, biri Yusuf'un.
-case.c19 | The pantry jars were labelled for the whole household until the winter of 1985. After that, for one, for forty years. | Kiler kavanozları 1985 kışına kadar bütün ev halkı için etiketlenmiş. Sonrası kırk yıl boyunca bir kişi için.
+case.c19 | The pantry jars were labelled for the whole household until the winter of 1985. After that, in another hand, for one, for forty years. | Kiler kavanozları 1985 kışına kadar bütün ev halkı için etiketlenmiş. Sonrası başka bir el yazısıyla, kırk yıl boyunca bir kişi için.
 case.c20 | The clock is stopped at three, the hour it comes. He stopped it so it could not count the night. | Saat üçte durdu, onun geldiği vakitte. Geceyi sayamasın diye.
-case.c21 | Grandfather's voice on the tapes: the storm, his brother's name in his mouth, the walk home alone. He never once says his own name. | Kasetlerde dedemin sesi: tipi, ağzından çıkan kardeşinin adı, eve tek başına dönüşü. Kendi adını bir kez bile söylemiyor.
+case.c21 | Grandfather's voice on the tapes: the storm, his brother's name in his mouth, the walk home alone. He says his own name only once, as if it belonged to someone else. | Kasetlerde dedemin sesi: tipi, ağzından çıkan kardeşinin adı, eve tek başına dönüşü. Kendi adını yalnız bir kez söylüyor; sanki başkasının adıymış gibi.
 case.c22 | The doctor, 14 January 1985: Hüsrev came back unharmed. Nine centimetres shorter. | Doktor, 14 Ocak 1985: Hüsrev yarasız dönmüş. Dokuz santim kısalmış.
 case.c23 | A child's drawing: one inside, one outside, the same red scarf. The arrow says ME, and it points outside. I think I drew it. | Bir çocuk resmi: biri içeride, biri dışarıda, aynı kırmızı atkı. Ok BEN diyor ve dışarıyı gösteriyor. Sanırım ben çizmişim.
 case.c24 | Forty scratches: "At night he calls me by my own name. No one else alive does." Which name? | Kırk çizik: "Geceleri bana kendi adımla sesleniyor. Yaşayan başka kimse öyle seslenmiyor." Hangi adla?
 case.c25 | A map of the hill. The second stone stays blank: "Whatever I carve on it would be a lie." | Tepenin haritası. İkinci taş boş kalacak: "Üstüne ne kazısam yalan olur."
-case.c26 | The photograph is whole: two brothers at the snowfield's edge, a dark shape behind them. On the back: "The short one came home. Only the picture still knows." | Fotoğraf tamamlandı: kar tarlasının kenarında iki kardeş, arkada koyu bir karaltı. Arkasında: "Eve kısa olan döndü. Bunu bir tek resim biliyor."
+case.c26 | The photograph is whole: two brothers at the snowfield's edge, a dark shape behind them. On the back: "The short one came home. Only the picture still knows." | Fotoğraf tamamlandı: karlı tarlanın kenarında iki kardeş, arkada koyu bir karaltı. Arkasında: "Eve kısa olan döndü. Bunu bir tek resim biliyor."
 case.c27 | The chest opened with the year it took him: 1985. | Sandık onu aldığı yılla açıldı: 1985.
 # ---- Village cards, second set ----
 card.muhtar.title | The Headman | Muhtar
@@ -326,11 +326,11 @@ card.fire.body | It fears fire. When the stove goes out, the house stops being a
 card.storm.title | The Storm | Tipi
 card.storm.body | The storm announces it. The harder the wind blows, the closer it comes. | Gelişini tipi haber verir. Rüzgâr sertleştikçe kapıya yaklaşır.
 card.photo.title | The Photograph | Fotoğraf
-card.photo.body | Two brothers at the edge of a snowfield. One of them never came home. | Bir kar tarlasının kenarında iki kardeş. Biri eve hiç dönmedi.
+card.photo.body | Two brothers at the edge of a snowfield. One of them never came home. | Karlı bir tarlanın kenarında iki kardeş. Biri eve hiç dönmedi.
 card.tape.title | The Cassettes | Kasetler
-card.tape.body | Five tapes in Grandfather's voice. What he could not say to anyone's face. | Dedemin sesinden beş kaset. Kimsenin yüzüne söyleyemediği.
+card.tape.body | Five tapes in Grandfather's voice. What he could not say to anyone's face. | Dedemin sesinden beş kaset. Kimsenin yüzüne söyleyemedikleri.
 card.chest.title | The Chest | Sandık
-card.chest.body | Opens with the year it took him. Whatever it holds, Hüsrev wanted his own blood to find it. | Onu aldığı yılla açılır. İçindekini Hüsrev kanından birinin bulmasını istemiş.
+card.chest.body | Opens with the year it took him. Whatever it holds, Hüsrev wanted his own blood to find it. | Onu aldığı yılla açılır. Hüsrev, içindekini kanından birinin bulmasını istemiş.
 card.clock.title | The Clock | Saat
 card.clock.body | Stopped at three. As long as it does not strike, the night is not counted. | Üçte durmuş. Vurmadıkça gece sayılmıyor.
 # ---- Yard: health bar and well note ----
@@ -361,7 +361,7 @@ phone.N01_MOTHER_04 | Don't let the stove go out. And in that house... never min
 phone.N01_CHECK_01 | Deniz? What time is it... I'm home, in bed. Are you all right? | Deniz? Saat kaç şimdi... Ben evdeyim, yataktayım. İyi misin?
 phone.N01_CHECK_02 | So you are not on the road. | Yani yolda değilsin.
 phone.N01_CHECK_03 | What road? Who sets out in a storm? Deniz, what is going on there? | Ne yolu? Tipide kim yola çıkar? Deniz, ne oluyor orada?
-phone.N01_CHECK_04 | Nothing. Go back to sleep. I'll call in the morning. | Hiçbir şey. Uyumana devam et. Sabah ararım.
+phone.N01_CHECK_04 | Nothing. Go back to sleep. I'll call in the morning. | Hiçbir şey. Sen uyu. Sabah ararım.
 phone.N03_MUHTAR_01 | Child, it's the headman. The road is still closed; the plow will come the day after tomorrow at best. | Evladım, ben muhtar. Yol hâlâ kapalı, kepçe en erken öbür gün gelir.
 phone.N03_MUHTAR_02 | Is Hüsrev's notebook in the house? Read it. And the combs... lock them in the chest. I shouldn't say more on the phone. | Hüsrev'in defteri evde mi? Oku onu. Tarakları da... sandığa kilitle. Telefonda fazla konuşmayayım.
 phone.N03_MUHTAR_03 | ...whoever comes to the door at night, don't open it. God help you. | ...gece kapıya kim gelirse gelsin, açma. Allah yardımcın olsun.
@@ -381,24 +381,24 @@ tut.wood.touch | The stove is dying. Pick up wood (one piece lies near the front
 tut.door | R: answer from where you stand. Or stay silent. | R: olduğun yerden cevap ver. Ya da sus.
 tut.door.pad | RB / R1: answer from where you stand. Or stay silent. | RB / R1: olduğun yerden cevap ver. Ya da sus.
 tut.door.touch | Answer: reply from where you stand. Or stay silent. | Cevap Ver: olduğun yerden cevap ver. Ya da sus.
-tut.inventory | Items you find go into your pockets. Tab or I opens the pocket wheel | Bulduğun eşyalar cebine girer. Tab ya da I cep çarkını açar
+tut.inventory | Items you find go into your pockets. Press Tab or I to check them | Bulduğun eşyalar cebine girer. Bakmak için Tab ya da I'ya bas
 tut.inventory.pad | Items you find go into your pockets. Open them with LB | Bulduğun eşyalar cebine girer. LB ile aç
 tut.inventory.touch | Items you find go into your pockets. Tap Items to open them | Bulduğun eşyalar cebine girer. Açmak için Eşyalar'a dokun
 # ---- Night pacing, stove dawn, stalker ----
 ui.wait_dawn | Wait for dawn by the stove | Ocak başında şafağı bekle
 ui.dawn_ready | The work is done. Keep the fire lit and wait for dawn at the stove. | İş tamam. Ocağı yanık tutup şafağı bekleyebilirsin.
 sys.overtime_storm | The storm is breaking through. Finish before the fire dies. | Tipi eve dayanıyor. Ocak sönmeden işi bitir.
-sys.stalker_close | Freezing air slams into your chest. Your light dies. | Dondurucu bir hava göğsüne çarpar. Işığın söner.
-sys.stalker_threshold | Something scratches at the open doorframe. Shut the door! | Açık kapı pervazında bir şey tırmalıyor. Kapıyı kapat!
+sys.stalker_close | Cold air rushes past you. Your light dies. | Soğuk bir hava yanından geçer. Işığın söner.
+sys.stalker_threshold | Something scratches at the open doorframe. Shut the door. | Açık kapı pervazında bir şey tırmalıyor. Kapıyı kapat.
 # ---- Voice language & localized audio ----
 settings.voice_language | Voices | Sesler
 settings.voice_tr_sub | Turkish Voice + Subtitles | Türkçe Ses + Altyazı
 settings.voice_match | Match Text Language (TR fallback) | Metin Dili (Yedek TR)
 # ---- Door consequences, cassettes & mystery finale ----
 ui.replay_tapes | Replay tapes | Kasetleri tekrar çal
-karakoncolos.mystery_ack | You heard his tapes and put the pieces together... Then answer me truly. | Sesini dinledin, parçaları birleştirdin... Öyleyse doğru söyle.
+karakoncolos.mystery_ack | You heard his tapes. Then answer me truly. | Kasetlerini dinledin. Öyleyse doğru söyle.
 end.good_true.title | Brother | Ağabey
-end.good_true.body | You uncovered 1985 and gave Hüsrev his name back.\nHe sits by his own stove at last. Outside, the child still waits in the snow. | 1985'i ortaya çıkardın ve Hüsrev'e adını geri verdin.\nSonunda kendi ocağının başına oturdu. Dışarıda çocuk hâlâ karda bekliyor.
+end.good_true.body | You gave Hüsrev back the name taken in 1985.\nHe sits by his own stove at last. Outside, the child still waits in the snow. | 1985'te alınan adını Hüsrev'e geri verdin.\nSonunda kendi ocağının başına oturdu. Dışarıda çocuk hâlâ karda bekliyor.
 end.yusuf_truth.title | Yusuf | Yusuf
 end.yusuf_truth.body | You knew who was buried today, yet you still spoke his name.\nThe debt turns to you. It is forty years ago, and the night begins. | Bugün kimin gömüldüğünü bildiğin hâlde yine onun adını söyledin.\nBorç sana yazılır. Kırk yıl öncesi, gece başlıyor.
 # ---- Expanded PC settings & minimal inventory HUD ----
@@ -449,19 +449,19 @@ intro.skip | [ESC / B] Skip | [ESC / B] Geç
 intro.beat1.title | KARDERE | KARDERE
 intro.beat1.body | The first thing I remember from childhood is snow.\nThen this door. | Çocukluğumdan hatırladığım ilk şey kar.\nSonra bu kapı.
 intro.beat2_grave.title | JANUARY 2025 | OCAK 2025
-intro.beat2_grave.body | Today we buried my grandfather.\nThere were two graves. No one would tell me whose the other was. | Bugün dedemi gömdük.\nİki mezar vardı. Ötekinin kimin olduğunu kimse söylemedi.
+intro.beat2_grave.body | Today we buried my grandfather.\nThere were two graves. No one would tell me whose the other was. | Bugün dedemi gömdük.\nİki mezar vardı. Öteki kimin, kimse söylemedi.
 intro.beat3_crib.title | THE HOUSE | EV
 intro.beat3_crib.body | Inside, the stove is already burning.\nThe table is set for two. Both bowls of soup are still hot. | İçeride ocak yanıyor.\nMasa iki kişilik kurulmuş. İki kâse çorba da hâlâ sıcak.
 intro.beat3_crib.sub | Grandfather has been dead for four days. | Dedem öleli dört gün oldu.
 intro.beat4_mirror.title | FIVE RULES | BEŞ KURAL
 intro.beat4_mirror.body | Between the two bowls lies a sheet of paper in Grandfather's hand.\nThe fifth line has been scraped off with a knife. | İki kâsenin arasında dedemin el yazısıyla bir kâğıt duruyor.\nBeşinci satır bıçakla kazınmış.
 intro.beat2.title | FORTY WINTERS ALONE | KIRK KIŞ YALNIZ
-intro.beat2.body | No one from the family came back here in winter.\nOnly he stayed, keeping the stove burning through forty Januaries. | Aileden kimse kışın bir daha buraya dönmedi.\nYalnız o kaldı; kırk ocak ayı boyunca ocağı söndürmeden.
+intro.beat2.body | No one from the family comes here in winter anymore.\nOnly he stayed, tending the stove through forty winters. | Aileden kimse artık kışın buraya gelmiyor.\nYalnız o kaldı; kırk kış boyunca ocağın başında.
 intro.beat3.title | THE LAST CAR | SON ARABA
 intro.beat3.body | The headman gave me the key and would not come past the gate.\n"One night," he said. "The road opens tomorrow." | Muhtar anahtarı verdi, bahçe kapısından içeri girmedi.\n"Bir gece," dedi. "Yol yarın açılır."
 intro.beat3.sub | Mother: "Don't let the stove go out. And in that house... never mind. Take care of yourself." | Anne: "Ocağı sönük bırakma. Ve o evde... neyse. Kendine dikkat et."
 intro.beat4.title | WHAT HE LEFT BEHIND | GERİDE BIRAKTIKLARI
-intro.beat4.body | The storm presses against the shutters.\nSomewhere down the corridor, small feet run across the floorboards. | Tipi panjurlara yükleniyor.\nKoridorun ucunda küçük ayaklar tahtalarda koşuyor.
+intro.beat4.body | The storm presses against the shutters.\nSomewhere down the corridor, small feet run across the floorboards. | Tipi kepenklere yükleniyor.\nKoridorun ucunda küçük ayaklar döşemede koşuyor.
 intro.beat5.title | ZEMHERI | ZEMHERİ
 intro.beat5.body | Keep the fire alive until dawn.\nOutside, the wind drops, and something stops at the door. | Şafağa kadar ateşi söndürme.\nDışarıda rüzgâr kesilir; kapının önünde bir şey durur.
 obj.01 | Read the paper between the two bowls and keep the stove burning. | İki kâsenin arasındaki kâğıdı oku ve ocağı yanık tut.
@@ -472,7 +472,7 @@ lock.cellar_box | Cellar Iron Lockbox | Bodrum Demir Kasası
 note.calendar1985.title | Torn 1985 Calendar Page | Yırtık 1985 Takvim Yaprağı
 note.calendar1985.body | January 1985. The 14th is circled in dark red ink, torn along the edge.\n\nIn Hüsrev's hand below the date: "Behind the cracked mirror in the hall, four digits: first the day, then the month it began." | Ocak 1985. 14'ü koyu kırmızı mürekkeple daire içine alınmış, kenarı yırtık.\n\nTarihin altında Hüsrev'in el yazısı: "Koridordaki çatlak aynanın arkası, dört rakam: önce gün, sonra başladığı ay."
 note.mirror_secret.title | Note Behind the Mirror | Aynanın Arkasındaki Not
-note.mirror_secret.body | The glass split down the middle the night of 14 January when I came home alone. I never replaced it; I could not bear to see myself whole.\n\nCheck the iron box in the pantry and the tally on the shelf. Down in the cellar, my lockbox holds my final word — four digits: the winters I counted first, then the last two digits of that year. | 14 Ocak gecesi eve tek başıma döndüğümde ayna ortasından çatladı. Bir daha değiştirmedim; kendimi bütün görmeye dayanamadım.\n\nKilerdeki demir kutuya, raftaki çeteleye bak. Aşağıda, bodrumdaki demir kasada son sözüm var — dört hane: önce saydığım kışlar, sonra o yılın son iki rakamı.
+note.mirror_secret.body | The glass split down the middle the night of 14 January when I came home alone. I never replaced it; I could not bear to see myself whole.\n\nCheck the iron box in the pantry and the tally on the shelf. My last word is locked down in the cellar. | 14 Ocak gecesi eve tek başıma döndüğümde ayna ortasından çatladı. Bir daha değiştirmedim; kendimi bütün görmeye dayanamadım.\n\nKilerdeki demir kutuya, raftaki çeteleye bak. Son sözüm aşağıda, bodrumdaki kasada kilitli.
 note.wall_marks.title | Doorframe Tally Strip | Pervaz Çetelesi
 note.wall_marks.body | Scratched onto a strip of birch bark tucked on the pantry shelf:\n\n"Seven iron combs forged in winter. Forty zemheris notched into the wood. The iron box here takes both counts, two digits each — combs first, then winters." | Kiler rafına sıkıştırılmış bir huş kabuğuna kazınmış:\n\n"Kışın dövülen yedi demir tarak. Ahşaba çentilen kırk zemheri. Buradaki demir kutu iki sayıyı ikişer hane ister — önce taraklar, sonra kışlar."
 note.yusuf_tag.title | Yusuf's Comb Tag | Yusuf'un Tarak Künyesi
@@ -480,7 +480,7 @@ note.yusuf_tag.body | A tarnished brass tag on red wool, stamped "YUSUF - 7". Th
 note.last_will.title | A Folded Letter | Katlı Mektup
 note.last_will.body | Deniz,\n\nIf you opened this box, you know what happened on 14 January 1985 — and what came to the door in January 2010.\n\nTonight the latch will lift by itself. I cannot tell you what to answer. Only this: look in the mirror before you step to the threshold. | Deniz,\n\nBu kasayı açtıysan 14 Ocak 1985'te ne olduğunu da, Ocak 2010'da kapıya kimin geldiğini de biliyorsun.\n\nBu gece sürgü kendiliğinden kalkacak. Ne cevap vereceğini ben söyleyemem. Yalnız şunu bil: eşiğe varmadan aynaya bak.
 case.c29 | Torn 1985 calendar: 14 January is circled. Behind the cracked hall mirror lies a four-digit compartment (day then month). | Yırtık 1985 takvimi: 14 Ocak daire içinde. Koridordaki çatlak aynanın arkasında dört haneli gizli bir bölme var (önce gün, sonra ay).
-case.c30 | The mirror cracked the night he came home alone. The cellar box opens with the winters he counted and the last two digits of that year. | Ayna, eve tek döndüğü gece çatlamış. Bodrumdaki kasa saydığı kışlar ve o yılın son iki rakamıyla açılıyor.
+case.c30 | The mirror cracked the night he came home alone. He hid his last word in a lockbox down in the cellar. | Ayna, eve tek döndüğü gece çatlamış. Son sözünü bodrumdaki bir kasaya kilitlemiş.
 case.c31 | Pantry tally strip: the iron box wants two counts, two digits each — forged combs first, then counted winters. | Kiler çetelesi: demir kutu iki sayıyı ikişer hane istiyor — önce dövülen taraklar, sonra sayılan kışlar.
 case.c32 | Yusuf's brass tag, worn thin, as if someone had carried it against their skin for forty years. | Yusuf'un pirinç künyesi. İpi incelmiş; sanki biri kırk yıl teninde taşımış.
 case.c33 | The fifth rule: look for your breath in the mirror. | Beşinci kural: aynada nefesine bak.
@@ -494,15 +494,15 @@ sys.scare_snow_steps | Heavy steps crunch in the snow just outside the door. | K
 answer.q1.husrev_will | Hüsrev — the name stolen in 1985. | Hüsrev — 1985'te çalınan ad.
 answer.q2.mirror_tag | From the snow outside this door. | Bu kapının dışındaki kardan.
 answer.q3.stone_epitaph | Kara — back into the snow. | Kara — yeniden karın içine.
-voice.N12_KARAKONCOLOS_WILL_ACK | You broke the seal in the cellar and found the brass tag... Speak the name, then. | Bodrumdaki mührü kırdın, pirinç künyeyi buldun... Öyleyse doğru adı söyle.
-voice.N12_REACT_KARAKONCOLOS_WILL | ...That seal was buried forty winters deep. Yet you carry his name. | ...O mühür kırk kış toprağın altındaydı. Yine de onun adını taşıyorsun.
+voice.N12_KARAKONCOLOS_WILL_ACK | You opened the box in the cellar and found the brass tag... Speak the name, then. | Bodrumdaki kasayı açtın, pirinç künyeyi buldun... Öyleyse adı söyle.
+voice.N12_REACT_KARAKONCOLOS_WILL | ...Forty winters he waited outside for that name. | ...O ad için kırk kış dışarıda bekledi.
 voice.N12_REACT_KARAKONCOLOS_TAG | ...The seventh comb. The glass split, and the snow kept the rest. | ...Yedinci tarak. Ayna çatladı, gerisini kar sakladı.
-voice.N12_REACT_KARAKONCOLOS_EPITAPH | ...An empty stone on the hill. Then the winter has nothing left to claim here. | ...Tepede boş bir taş. Öyleyse kışın burada alacağı kalmadı.
+voice.N12_REACT_KARAKONCOLOS_EPITAPH | ...An empty stone on the hill. One debt is paid. Not both. | ...Tepede boş bir taş. Bir borç ödendi. İkisi değil.
 end.good_will.title | Brother | Ağabey
 end.good_will.body | You spoke Hüsrev's name and returned what was taken in 1985.\nHe sits by his own stove in the morning light. Beyond the threshold, small footprints stop in the snow. | Hüsrev'in adını söyledin, 1985'te alınanı geri verdin.\nSabah ışığında kendi ocağının başında oturuyor. Eşiğin ötesinde, karda küçük ayak izleri duruyor.
 # ---- Case Journal spoiler-free hints for unsolved mysteries ----
 case.hint.journal01 | There is a paper on the kitchen table, between the two bowls. | Mutfak masasında, iki kâsenin arasında bir kâğıt var.
-case.hint.envelope | Gülsüm Nine left a sealed envelope on the bedroom nightstand. | Gülsüm Nine yatak odasındaki komodine bir zarf bırakmış.
+case.hint.envelope | The envelope from Gülsüm Nine lies on the bedroom nightstand. | Gülsüm Nine'nin verdiği zarf yatak odasındaki komodinde duruyor.
 case.hint.calendar1985 | An old calendar page rests on top of the kitchen cabinet. | Mutfak dolabının üstünde eski bir takvim yaprağı kalmış.
 case.hint.mirror | Behind the cracked mirror in the hall lies a four-digit compartment. | Koridordaki çatlak aynanın arkasında dört haneli gizli bir bölme var.
 case.hint.chest | The coded chest in grandfather's room is locked; look for the year. | Dedenin odasındaki şifreli sandık kilitli; doğru yılı bul.
@@ -511,7 +511,7 @@ case.hint.wall_marks | A carved tally strip is tucked on the pantry shelf. | Kil
 case.hint.pantry_box | The iron strongbox in the pantry is locked; it asks for two numbers in order. | Kilerdeki demir kutu kilitli; iki sayıyı sırayla istiyor.
 case.hint.tapes | Find the cassettes hidden in the house and play them on the kitchen recorder. | Evdeki kasetleri bulup mutfaktaki teypte dinle.
 case.hint.photo | Four pieces of a torn photograph are scattered through the house and cellar. | Yırtık fotoğrafın dört parçası eve ve bodruma dağılmış.
-case.hint.clue_name | He never says his own name on the tapes. There may be more tapes. | Kasetlerde kendi adını hiç söylemiyor. Başka kasetler de olabilir.
+case.hint.clue_name | On the tapes he says his own name like a stranger's. There may be more tapes. | Kasetlerde kendi adını yabancı bir ad gibi söylüyor. Başka kasetler de olabilir.
 case.hint.clue_from | Someone in this house remembers more about me than I do. | Bu evde biri beni benden iyi hatırlıyor.
 case.hint.clue_to | The old tales have an answer for the third question. | Üçüncü sorunun cevabı eski masallarda var.
 case.hint.cellar_box | The cellar box is behind the loose stones. Someone down there knows how he counted. | Bodrumdaki kasa oynak taşların ardında. Aşağıda onun nasıl saydığını bilen biri var.
@@ -529,7 +529,7 @@ ui.unlock_with | Unlock | Kilidi aç
 ui.tv_look | Television | Televizyon
 ui.tv_off | Switch off | Kapat
 tv.unplugged | Its plug lies on the floor, pulled out of the wall. Grandfather never switched it on. | Fişi duvardan çekilmiş, yerde duruyor. Dedem bunu hiç açmazdı.
-mirror.eye_thought | That eye... I would know it anywhere. It's my mother's. | O göz... nerede görsem tanırım. Annemin gözü.
+mirror.eye_thought | That eye looks like Mother's. | O göz annemin gözüne benziyor.
 ui.door_unlocked | Door unlocked | Kapının kilidi açıldı
 ui.need_key_prefix | Locked — requires: | Kilitli — gereken:
 ui.unlock_btn | UNLOCK | AÇ
@@ -559,17 +559,17 @@ sys.peeker_seen | Something slipped back behind the doorframe in the dark. | Kar
 sys.mirror_glimpse | In the glass, someone stood behind you. | Aynada, hemen arkanda biri vardı.
 
 # ---- Blood Cough, Grand Final Mystery (Seventh Seal), Coat & Empty Grave ----
-sys.blood_cough_first | Cold cuts behind your neck. Your throat tightens, and dark blood hits the floorboards. | Ensende keskin bir soğuk. Boğazın düğümlenir, döşemeye koyu bir kan damlar.
-sys.blood_cough | Your chest locks up. You double over and cough dark blood onto the floor. | Göğsün sıkışır. İki büklüm olup yere koyu kan öksürürsün.
-item.seventh_comb | Yusuf's Seventh Comb (Red Wool Seal) | Yusuf'un Yedinci Tarağı (Kırmızı Yün Mühür)
-item.seventh_comb.desc | The seventh iron comb wrapped in blood-stained red wool from 14 January 1985. Burn it in the lit stove to break the forty-year debt. | 14 Ocak 1985'ten kalma, kanlı kırmızı yüne sarılı yedinci demir tarak. Kırk yıllık laneti kırmak için yanan ocağa at.
-ui.burn_seventh_comb | Burn the Seventh Seal in the stove | Yedinci Mührü ocakta yak
-sys.seventh_seal_burned | The iron comb screams in the flames! Red ash rises up the chimney — the forty-year seal is broken! | Demir tarak alevlerin içinde çığlık gibi çatlar! Kırmızı küller bacadan yükselir — kırk yıllık mühür kırıldı!
+sys.blood_cough_first | Your throat tightens. A dark drop hits the floorboards. | Boğazın düğümlenir. Döşemeye koyu bir damla düşer.
+sys.blood_cough | Your chest tightens. Dark blood hits the floor. | Göğsün sıkışır. Yere koyu kan damlar.
+item.seventh_comb | Iron Comb in Red Wool | Kırmızı Yünlü Demir Tarak
+item.seventh_comb.desc | An iron comb wrapped in frayed red wool. Cold as well-water. | Yıpranmış kırmızı yüne sarılı bir demir tarak. Kuyu suyu gibi soğuk.
+ui.burn_seventh_comb | Throw the comb into the stove | Tarağı ocağa at
+sys.seventh_seal_burned | The red wool catches and turns to ash. The iron stays cold in the coals. | Kırmızı yün tutuşup küle döner. Demir, korların içinde bile soğuk kalır.
 sys.combs_ward | All four iron combs are locked away. The scratching inside the walls eases for now. | Dört demir tarak da kilitlendi. Duvarların ardındaki tırmalama sesi biraz olsun hafifler.
 sys.kuymak_ward | The hot kuymak steams at the threshold. For a moment, the house eases. | Eşikteki sıcak kuymak tütüyor. Ev bir anlığına durulur.
-lead.burn_relic | Carry Yusuf's Seventh Comb back upstairs and burn it in the lit living-room stove to break the curse! | Yusuf'un Yedinci Tarağını yukarı çıkar ve kırk yıllık laneti kırmak için oturma odasındaki yanan ocağa at!
+lead.burn_relic | Take the comb upstairs to the living-room stove. | Tarağı yukarı, oturma odasındaki ocağa götür.
 case.c34 | A red mitten, my name in Mother's stitching. I never lost a mitten here. I was told I never lost anything here. | Kırmızı bir eldiven teki, içinde annemin dikişiyle adım. Ben burada eldiven kaybetmedim. Burada hiçbir şey kaybetmediğim söylendi.
-case.hint.seventh_seal | The cellar box is behind the loose stones. Four digits: the winters he counted, then the end of that year. | Bodrumdaki kasa oynak taşların ardında. Dört hane: saydığı kışlar, sonra o yılın sonu.
+case.hint.seventh_seal | The cellar box is behind the loose stones. Someone down there knows how he counted. | Bodrumdaki kasa oynak taşların ardında. Aşağıda onun nasıl saydığını bilen biri var.
 note.yusuf_coat.title | A Child's Coat | Çocuk Montu
 note.yusuf_coat.body | A small coat, folded with great care. The hem is frozen stiff, though nothing else in the cellar is.\n\nThe zip is plastic. In 1985 no one in this village had a coat with a zip like that. | Özenle katlanmış küçük bir mont. Eteği buz tutmuş; oysa bodrumda başka hiçbir şey donmamış.\n\nFermuarı plastik. 1985'te bu köyde kimsenin böyle fermuarlı montu yoktu.
 note.empty_grave.title | Unmarked Gravestone | İsimsiz Mezar Taşı
@@ -598,22 +598,22 @@ ui.photo_click_place | Click to fit piece | Yerleştirmek için tıkla
 ui.photo_progress | Pieces found: {0}/4  •  Placed: {1}/4 | Bulunan parça: {0}/4  •  Yerleştirilen: {1}/4
 ui.photo_flip | FLIP PHOTO OVER | FOTOĞRAFI ÇEVİR
 ui.photo_back_text | "Kardere, winter of 1984.\n\nThe short one came home.\n\nOnly the picture still knows." | "Kardere, 1984 kışı.\n\nEve kısa olan döndü.\n\nBunu bir tek resim biliyor."
-ui.photo_q1 | Top left: the snowfield above the village, dark pines | Sol üst: köyün üstündeki kar tarlası, kara çamlar
+ui.photo_q1 | Top left: the snowfield above the village, dark pines | Sol üst: köyün üstündeki karlı tarla, kara çamlar
 ui.photo_q2 | Top right: the tall brother, a lamp in his hand, his face scratched out | Sağ üst: uzun kardeş, elinde lamba, yüzü kazınmış
 ui.photo_q3 | Bottom left: the short brother, looking straight at you | Sol alt: kısa kardeş, dosdoğru sana bakıyor
 ui.photo_q4 | Bottom right: something tall behind the well | Sağ alt: kuyunun arkasında uzun bir şey
 sys.photo_assembled | All four pieces fit. Turn the photograph over. | Dört parça yerine oturdu. Fotoğrafı çevir.
 ui.well_inspect | Peer down the frozen well | Donmuş kuyuya bak
-sys.well_echo | Your breath echoes back from the icy shaft — too slowly, and in a deeper voice... | Nefesin buzlu kuyudan yankılanıyor — ama çok geç, ve çok daha kalın bir sesle...
-sys.well_eyes | Far down in the dark water, two pale eyes open. | Aşağıda, karanlık suyun dibinde iki soluk göz açılır.
+sys.well_echo | A breath answers from the icy shaft — late, and lower than yours. | Buzlu kuyudan bir soluk karşılık verir — geç ve seninkinden daha derin.
+sys.well_eyes | Far down under the dark ice, two pale eyes open. | Aşağıda, kara buzun altında iki soluk göz açılır.
 ui.climb_attic | Climb ladder to Attic | Çatı arasına çık
 ui.descend_attic | Climb down to Corridor | Koridora in
 sys.attic_enter | The hatch shuts behind you. Across the rafters, iron scrapes. | Kapak arkandan kapanır. Kirişlerde demir sürtünür.
-note.attic_combs.title | Broken Combs #5 & #6 (Attic) | Kırık Taraklar #5 ve #6 (Çatı Arası)
+note.attic_combs.title | Two Broken Combs | İki Kırık Tarak
 note.attic_combs.body | Two bent, rust-black combs on an old crate.\n\nIn charcoal on the lid: "Four in the chest. Two broken here, the winter it tried to come in through the roof. The seventh never came home." | Eski bir sandığın üstünde yamulmuş, pastan kararmış iki tarak.\n\nKapağına kömürle yazılmış: "Dördü sandıkta. İkisi burada kırıldı, damdan girmeye çalıştığı kış. Yedincisi eve hiç dönmedi."
-case.c35 | In the dark attic above the corridor I found the 5th and 6th broken iron wool combs — proof of all seven forged in 1984. | Koridorun üstündeki karanlık çatı arasında 5. ve 6. kırık demir yün taraklarını buldum — 1984'te dövülen yedi tarağın kanıtı.
-case.hint.attic | Climb the wooden ladder leaning against the north wall of the corridor to inspect the dark attic rafters. | Koridorun kuzey duvarına yaslı ahşap merdivenden karanlık çatı arasına çık.
-case.c36 | Two pale eyes looked up from the frozen well, and a deeper breath answered from the dark. | Donmuş kuyudan iki soluk göz bana baktı; karanlıktan kalın bir nefes karşılık verdi.
+case.c35 | Two broken iron combs in the attic. Four in the chest, two here — the seventh never came home. | Çatı arasında iki kırık demir tarak. Dördü sandıkta, ikisi burada — yedincisi eve hiç dönmemiş.
+case.hint.attic | A wooden ladder leans against the north wall of the corridor. | Koridorun kuzey duvarında ahşap bir merdiven yaslı.
+case.c36 | Two pale eyes looked up from the frozen well, and a heavier breath answered from the dark. | Donmuş kuyudan iki soluk göz bana baktı; karanlıktan ağır bir soluk karşılık verdi.
 case.hint.well | The well in the yard holds more than water. | Avludaki kuyuda sudan fazlası var.
 fb.title | JANUARY 2010 | OCAK 2010
 fb.subtitle | First Memory | İlk Anı
@@ -635,7 +635,7 @@ settings.size_large | Large | Büyük
 settings.size_xlarge | Extra Large | Çok Büyük
 settings.haptics | Gamepad Vibration | Gamepad Titreşimi
 firstrun.title | Before you begin | Başlamadan Önce
-firstrun.body | ZEMHERI is a horror game. It contains flickering lights, sudden loud sounds, blood and frightening imagery.\n\nIt plays best in a dark room with headphones. Take breaks whenever you need to. | ZEMHERİ bir korku oyunudur. Titreyen ışıklar, ani yüksek sesler, kan ve korkutucu görüntüler içerir.\n\nKaranlık bir odada ve kulaklıkla oynandığında en iyisidir. İhtiyaç duydukça ara ver.
+firstrun.body | ZEMHERI is a horror game. It contains flickering lights, sudden loud sounds, blood and frightening imagery.\n\nIt plays best in a dark room with headphones. Take breaks whenever you need to. | ZEMHERİ bir korku oyunudur. Titreyen ışıklar, ani yüksek sesler, kan ve korkutucu görüntüler içerir.\n\nKaranlık bir odada, kulaklıkla oynaman önerilir. İhtiyaç duydukça ara ver.
 firstrun.flash | Reduce flashing / flicker | Titremeyi ve yanıp sönmeyi azalt
 firstrun.note | Adjust brightness until you can just make out the room. All of this is also in Settings. | Odayı zar zor seçene kadar parlaklığı ayarla. Hepsi Ayarlar'da da var.
 firstrun.continue | Continue | Devam
@@ -643,7 +643,7 @@ firstrun.continue | Continue | Devam
 act.1.name | The Stove Must Not Go Out | Ocak Sönmeyecek
 act.1.line | The first rule on the kitchen table. | Mutfak masasındaki ilk kural.
 act.2.name | Do Not Open the Door | Kapıyı Açma
-act.2.line | The second rule. The key you need is outside. | İkinci kural. Sana gereken anahtar dışarıda.
+act.2.line | The second rule. Whoever calls. | İkinci kural. Kim seslenirse seslensin.
 act.3.name | Leave the Mirror Covered | Örtüyü Kaldırma
 act.3.line | The third rule. Only one mirror in this house is covered. | Üçüncü kural. Bu evde örtülü tek bir ayna var.
 act.4.name | Do Not Speak to the Child | Çocukla Konuşma
@@ -651,20 +651,20 @@ act.4.line | The fourth rule. Something small is walking under the barn. | Dörd
 act.5.name | The Fifth Rule | Beşinci Kural
 act.5.line | The latch on the front door is lifting by itself. | Ön kapının sürgüsü kendiliğinden kalkıyor.
 hud.new_objective | New objective | Yeni hedef
-ui.read_case_journal | Read the case journal | Dava defterini oku
-ui.journal_at_phone | The case journal lies on the little table by the corridor phone. | Dava defteri koridorda, telefonun yanındaki sehpada.
-ui.journal_updated_station | New lead written in the case journal (corridor, by the phone) | Dava defterine yeni not düştün (koridor, telefonun yanı)
-lock.clock_early | The clock's hands will not move. Not yet. | Saatin kolları kıpırdamıyor. Henüz değil.
+ui.read_case_journal | Read the journal | Not defterini oku
+ui.journal_at_phone | The journal lies on the little table by the corridor phone. | Not defteri koridorda, telefonun yanındaki sehpada.
+ui.journal_updated_station | New note in the journal (corridor, by the phone) | Deftere yeni not düştün (koridor, telefonun yanı)
+lock.clock_early | The clock's hands will not move. Not yet. | Akrep ve yelkovan kıpırdamıyor. Henüz değil.
 ui.inv_empty_desc | You carry nothing yet. Keys, combs and food you pick up show here. | Henüz bir şey taşımıyorsun. Aldığın anahtar, tarak ve yiyecekler burada görünür.
 ui.inv_wheel_hint | Hover an item to read it  ·  Tab / Esc to close | İncelemek için eşyanın üstüne gel  ·  Kapatmak için Tab / Esc
 ui.inv_wheel_hint.pad | Stick: choose an item  ·  LB / Y: close | Çubuk: eşya seç  ·  LB / Y: kapat
 ui.inv_wheel_hint.touch | Tap an item to read it  ·  tap the middle to close | Okumak için eşyaya dokun  ·  kapatmak için ortaya dokun
 
 # --- Leads ---
-lead.fetch_well_key | Grandfather hung the key to his room in the well. The yard door is at the west end of the corridor. | Dedem odasının anahtarını kuyuya asmış. Avlu kapısı koridorun batı ucunda.
+lead.fetch_well_key | Grandfather hung the key to his room in the well. The yard door is at the west end of the corridor. | Deden odasının anahtarını kuyuya asmış. Avlu kapısı koridorun batı ucunda.
 lead.uncover_mirror | There is a covered mirror in Grandfather's room. The third rule says to leave it. | Dedenin odasında örtülü bir ayna var. Üçüncü kural dokunma diyor.
 lead.answer_child | Someone in the cellar asked you a question. It is still waiting. | Bodrumda biri sana bir soru sordu. Hâlâ bekliyor.
-lead.take_mirror | Grandfather's shaving mirror lies face down on the kitchen table. | Dedemin tıraş aynası mutfak masasında yüzüstü duruyor.
+lead.take_mirror | Grandfather's shaving mirror lies face down on the kitchen table. | Dedenin tıraş aynası mutfak masasında yüzüstü duruyor.
 lead.relight_stove | The stove went out. That was the first rule. | Ocak söndü. Birinci kural buydu.
 lead.take_barn_key | Something hangs beside the uncovered mirror. | Örtüsü inen aynanın yanında bir şey duruyor.
 lead.read_rule_five | There is a strip of paper in the lockbox. The knife marks look familiar. | Kasada bir kâğıt şerit var. Bıçak izleri tanıdık.
@@ -676,7 +676,7 @@ note.well_key.body | There is no key in the box. Only a slip:\n\n"I hung the key
 note.behind_mirror.title | Letter from the Chest | Sandıktaki Mektup
 note.behind_mirror.body | "I kept every photograph of us in this chest and scratched out one face in each.\n\nI covered the mirror in this room on 14 January 1985. I have dressed in the dark ever since.\n\nThe barn key is behind it. I put it where I would never look." | "Bütün fotoğraflarımızı bu sandıkta sakladım, her birinde bir yüzü kazıdım.\n\nBu odadaki aynayı 14 Ocak 1985'te örttüm. O günden beri karanlıkta giyinirim.\n\nAhırın anahtarı onun arkasında. Asla bakmayacağım yere koydum."
 note.rule_five.title | A Strip of Paper | Kâğıt Şerit
-note.rule_five.body | A strip cut from the page on the kitchen table. The knife marks match.\n\n"5. Look for your breath in the mirror. If the glass does not fog, it is not the one outside. It is you."\n\nUnder it, smaller: "Forgive me. You were so cold." | Mutfak masasındaki kâğıttan kesilmiş bir şerit. Bıçak izleri birbirini tutuyor.\n\n"5. Aynada nefesine bak. Buğu yoksa, dışarıdaki değil, içerideki sensin."\n\nAltında, daha küçük: "Affet beni. Öyle üşümüştün ki."
+note.rule_five.body | A strip cut from the page on the kitchen table. The knife marks match.\n\n"5. Look for your breath in the mirror. If the glass does not fog, it is not the one outside. It is you."\n\nUnder it, smaller: "Forgive me. Your hands were like ice." | Mutfak masasındaki kâğıttan kesilmiş bir şerit. Bıçak izleri birbirini tutuyor.\n\n"5. Aynada nefesine bak. Buğu yoksa, dışarıdaki değil, içerideki sensin."\n\nAltında, daha küçük: "Affet beni. Ellerin buz gibiydi."
 note.tape4.body | A cassette behind the mirror. The label has been peeled off; two layers of glue, as if it had been renamed. | Aynanın arkasında bir kaset. Etiketi sökülmüş; altında iki kat yapıştırıcı var, sanki adı değiştirilmiş.
 note.tape5.body | A cassette. The label says "January 2010. For Deniz, if Deniz ever asks." | Bir kaset. Etiketinde "Ocak 2010. Deniz'e, bir gün sorarsa." yazıyor.
 tape.4 | "Now I will say it right. That night it asked my name. I said Hüsrev. Hüsrev was my brother. When I reached the house at dawn, his wife threw her arms around me and called me Hüsrev. The headman called me Hüsrev. The whole village did. Only the mirror would not. My name is Yusuf." | "Şimdi doğrusunu söylüyorum. O gece adımı sordu. Hüsrev dedim. Hüsrev abimdi. Sabah eve vardığımda yengem boynuma sarıldı, bana Hüsrev dedi. Muhtar Hüsrev dedi. Bütün köy Hüsrev dedi. Bir tek ayna demedi. Benim adım Yusuf."

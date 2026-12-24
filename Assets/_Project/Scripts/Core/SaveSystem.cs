@@ -32,6 +32,8 @@ public static class SaveSystem
         public List<string> UnlockedEndings = new List<string>();
         public List<string> CollectedCards = new List<string>();
         public int[] NightNumbers;
+        public float StoveFuel = -1f;             // below zero: never burned in this run
+        public float NightStartStoveFuel = -1f;
     }
 
     private static SaveData _data;
@@ -85,6 +87,23 @@ public static class SaveSystem
     public static IReadOnlyList<string> SavedInventoryIds
     {
         get { EnsureLoaded(); return _data.InventoryItemIds; }
+    }
+
+    // A retry of an act never begins in front of a nearly dead stove: with no wood left it could not be won.
+    private const float RetryFuelFloor = 0.35f;
+
+    /// <summary>How much was left in the stove when the game was last saved, or the given amount in a new run.</summary>
+    public static float StoveFuel(float fresh)
+    {
+        EnsureLoaded();
+        return _data.StoveFuel < 0f ? fresh : Mathf.Clamp01(_data.StoveFuel);
+    }
+
+    public static void SetStoveFuel(float fuel)
+    {
+        EnsureLoaded();
+        _data.StoveFuel = Mathf.Clamp01(fuel);
+        WriteAtomic();
     }
 
     public static void SetNightIndex(int index)
@@ -141,6 +160,7 @@ public static class SaveSystem
         _data.NightStartFlags.Clear();
         _data.InventoryItemIds.Clear();
         _data.NightStartInventoryItemIds.Clear();
+        _data.StoveFuel = _data.NightStartStoveFuel = -1f;
         _flagSet.Clear();
         WriteAtomic();
     }
@@ -205,6 +225,7 @@ public static class SaveSystem
         _data.NightStartFlags.AddRange(_data.Flags);
         _data.NightStartInventoryItemIds.Clear();
         _data.NightStartInventoryItemIds.AddRange(_data.InventoryItemIds);
+        _data.NightStartStoveFuel = _data.StoveFuel;
         WriteAtomic();
     }
 
@@ -218,6 +239,7 @@ public static class SaveSystem
             _data.Flags.Add(IntroCinematicPlayer.SeenFlag);
         _data.InventoryItemIds.Clear();
         _data.InventoryItemIds.AddRange(_data.NightStartInventoryItemIds);
+        _data.StoveFuel = _data.NightStartStoveFuel < 0f ? -1f : Mathf.Max(RetryFuelFloor, _data.NightStartStoveFuel);
         RebuildSets();
         WriteAtomic();
     }
@@ -229,6 +251,7 @@ public static class SaveSystem
         _data.NightStartFlags.Clear();
         _data.InventoryItemIds.Clear();
         _data.NightStartInventoryItemIds.Clear();
+        _data.StoveFuel = _data.NightStartStoveFuel = -1f;
         _flagSet.Clear();
         WriteAtomic();
     }

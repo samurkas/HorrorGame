@@ -36,6 +36,8 @@ public class Door : MonoBehaviour, IInteractable
 
     public bool IsOpen => _open;
     public bool IsLocked => _locked;
+    /// <summary>The leaf no longer answers to the player's hand (the finale stands in this doorway).</summary>
+    public bool HoldOpen { get; set; }
     public string UnlockFlag => "unlocked_" + gameObject.name;
 
     public event Action<Door> InteractAttempted;
@@ -66,6 +68,7 @@ public class Door : MonoBehaviour, IInteractable
 
     public string GetPrompt()
     {
+        if (HoldOpen && _open) return string.Empty;
         if (_locked)
         {
             if (_requiredKey != null && _inventory != null && _inventory.Has(_requiredKey))
@@ -77,6 +80,7 @@ public class Door : MonoBehaviour, IInteractable
 
     public void Interact(PlayerInteractor interactor)
     {
+        if (HoldOpen && _open) return;
         InteractAttempted?.Invoke(this);
         if (_locked)
         {

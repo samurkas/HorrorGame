@@ -135,7 +135,8 @@ public class HandsRig : MonoBehaviour
             0f) * (moveFactor * motionScale);
         Vector3 breath = new Vector3(0f, Mathf.Sin(t * 1.6f) * _breathAmplitude * motionScale, 0f);
 
-        Vector2 look = _input != null ? _input.LookDelta : Vector2.zero;
+        // LookDelta is degrees per frame: rescaled to a 60 FPS frame so the sway does not fade at high frame rates.
+        Vector2 look = _input != null && dt > 0f ? _input.LookDelta / (dt * 60f) : Vector2.zero;
         Vector3 swayTarget = new Vector3(-look.x, look.y, 0f) * (_lookSway * motionScale);
         swayTarget = Vector3.ClampMagnitude(swayTarget, 0.04f);
         _swayOffset = Vector3.Lerp(_swayOffset, swayTarget, 1f - Mathf.Exp(-_smoothing * dt));

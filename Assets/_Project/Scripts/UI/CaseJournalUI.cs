@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
@@ -87,6 +88,9 @@ public class CaseJournalUI : MonoBehaviour
 
     private void Update()
     {
+        // Vertical only: left and right stay with the page tabs.
+        if (_open && (_input == null || !_input.HasLock(PauseMenu.LockOwner))) NoteReaderUI.ScrollWithPad(_scrollRect);
+
         _pollTimer -= Time.unscaledDeltaTime;
         if (_pollTimer <= 0f)
         {
@@ -212,7 +216,9 @@ public class CaseJournalUI : MonoBehaviour
                 btnGo.transform.SetParent(row.transform, false);
                 btnGo.GetComponent<Image>().color = new Color(0.12f, 0.11f, 0.10f, 0.92f);
                 Button b = btnGo.GetComponent<Button>();
-                b.onClick.AddListener(() => SetTab(idx));
+                // Left / right already arrive through UiNavigate; EventSystem navigation would act on them too.
+                b.navigation = new Navigation { mode = Navigation.Mode.None };
+                b.onClick.AddListener(() => { SetTab(idx); ClearSelection(); });
                 _tabButtons.Add(b);
 
                 GameObject txtGo = new GameObject("Label", typeof(RectTransform));
@@ -321,7 +327,9 @@ public class CaseJournalUI : MonoBehaviour
             crt.anchoredPosition = new Vector2(0f, 24f);
             crt.sizeDelta = new Vector2(180f, 52f);
             closeGo.GetComponent<Image>().color = new Color(0.18f, 0.14f, 0.11f, 0.95f);
-            closeGo.GetComponent<Button>().onClick.AddListener(Close);
+            Button close = closeGo.GetComponent<Button>();
+            close.navigation = new Navigation { mode = Navigation.Mode.None };
+            close.onClick.AddListener(() => { Close(); ClearSelection(); });
 
             GameObject txtGo = new GameObject("Label", typeof(RectTransform));
             txtGo.transform.SetParent(closeGo.transform, false);
@@ -337,6 +345,11 @@ public class CaseJournalUI : MonoBehaviour
             trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
             trt.offsetMin = Vector2.zero; trt.offsetMax = Vector2.zero;
         }
+    }
+
+    private static void ClearSelection()
+    {
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
 
     private void Refresh()

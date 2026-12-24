@@ -435,7 +435,8 @@ public class HuntDirector : MonoBehaviour
 
         // Caught.
         float reach = IsFrozenHunting ? 0.95f : 1.2f;
-        if (!hidden && reachable && !_held && !_repelled && dist < reach
+        bool climbing = _input != null && _input.HasLock("attic_ladder");   // a hand's breadth away, and gone up
+        if (!hidden && !climbing && reachable && !_held && !_repelled && dist < reach
             && Mathf.Abs(_player.position.y - pos.y) < 1.2f && LineClear(pos + Vector3.up, _player.position + Vector3.up))
             _caught = true;
     }
@@ -673,7 +674,8 @@ public class HuntDirector : MonoBehaviour
         _resolving = true;
         HideSpot spot = _pullSpot;
         yield return WalkTo(spot.FrontPoint, IsFrozenHunting ? 1.1f : 3f, () => HideSpot.ActiveSpot != spot || _repelled);
-        if (HideSpot.ActiveSpot == spot && !_repelled)
+        // A blocked way leaves it standing off: it must be at the doors to pull them open.
+        if (HideSpot.ActiveSpot == spot && !_repelled && FlatDistance(_body.position, spot.FrontPoint) < 1.6f)
         {
             Face(spot.transform.position);
             yield return new WaitForSeconds(IsFrozenHunting ? 1.2f : 0.35f);

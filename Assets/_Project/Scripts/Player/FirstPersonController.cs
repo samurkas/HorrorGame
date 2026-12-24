@@ -95,7 +95,7 @@ public class FirstPersonController : MonoBehaviour
         _crouching = wantCrouch;
 
         float targetHeight = _crouching ? _crouchHeight : _standHeight;
-        _cc.height = Mathf.Lerp(_cc.height, targetHeight, _crouchLerp * Time.deltaTime);
+        _cc.height = Mathf.Lerp(_cc.height, targetHeight, 1f - Mathf.Exp(-_crouchLerp * Time.deltaTime));
         _cc.center = new Vector3(0f, _cc.height * 0.5f, 0f);
 
         if (_cameraRoot != null)
@@ -124,7 +124,7 @@ public class FirstPersonController : MonoBehaviour
     private void UpdateFov()
     {
         if (_vcam == null) return;
-        bool sprinting = !_crouching && _horizontalVelocity.magnitude > _walkSpeed + 0.4f;
+        bool sprinting = !_reducedMotion && !_crouching && _horizontalVelocity.magnitude > _walkSpeed + 0.4f;
         float target = _baseFov + (sprinting ? _sprintFovBoost : 0f);
         var lens = _vcam.Lens;
         lens.FieldOfView = Mathf.Lerp(lens.FieldOfView, target, 1f - Mathf.Exp(-_fovLerp * Time.deltaTime));

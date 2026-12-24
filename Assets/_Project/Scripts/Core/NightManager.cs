@@ -14,6 +14,7 @@ public class NightManager : MonoBehaviour
     public static bool SingleChapterMode => true;
 
     private const string FirstMemoryFlag = "first_memory_seen";
+    private const string StoveSitterFlag = "beat_stove_sitter";
     private const string RuleFiveFlag = "read_rule_five";
     private const string StoveOutFlag = "beat_stove_out";
     private const string FrozenEntersFlag = "beat_frozen_enters";
@@ -149,6 +150,8 @@ public class NightManager : MonoBehaviour
         NightEvents.PublishNightStarted(_night);
         RestoreLastingStoryEffects();   // ScareDirector.Begin() just reset its state: register the cut lights again
         UpdateObjectiveLead();
+
+        ResumeStoveSitter();
 
         // First hook: Mother calls on the corridor landline. Not at once: the player should reach the table laid for
         // two in silence, with the act card and the first hint already gone.
@@ -375,7 +378,9 @@ public class NightManager : MonoBehaviour
             if (!StoveSitterMayAppear() || !_encounters.Force("StoveSitter")) continue;
             // The encounter backs out at once when the spot is in view after all: then try again later.
             yield return new WaitForSeconds(0.8f);
-            if (_encounters.Running is StoveSitter) yield break;
+            if (!(_encounters.Running is StoveSitter)) continue;
+            GameFlags.Set(StoveSitterFlag);
+            yield break;
         }
     }
 
@@ -560,16 +565,30 @@ public class NightManager : MonoBehaviour
     {
         if (call == null || GameFlags.Has(beatFlag) || !_queuedBeats.Add(beatFlag)) yield break;
         yield return new WaitForSeconds(delay);
-        while (NightEvents.IsRunning && ((_phone != null && _phone.Busy)
-            || (_doorVoice != null && _doorVoice.EncounterActive)
-            || (_interrogation != null && _interrogation.IsActive)
-            || Flashback1985Director.IsRunning
-            || HuntActive))
-            yield return new WaitForSeconds(1f);
+        while (NightEvents.IsRunning && StoryBusy) yield return new WaitForSeconds(1f);
         if (!NightEvents.IsRunning || _phone == null) yield break;
+        // The flag is saved only when the call is over: quitting while it rings must not lose the call for good.
+        if (!CallSettled(call) && !GameFlags.Has(FirstMemoryFlag))
+        {
+            _phone.Ring(call);
+            while (NightEvents.IsRunning && !CallSettled(call) && !GameFlags.Has(FirstMemoryFlag))
+                yield return new WaitForSeconds(0.5f);
+            if (!NightEvents.IsRunning) yield break;
+        }
         GameFlags.Set(beatFlag);
         _queuedBeats.Remove(beatFlag);
-        _phone.Ring(call);
+    }
+
+    private static bool CallSettled(PhoneCallData call) => string.IsNullOrEmpty(call.DoneFlag)
+        ? GameFlags.Has("missed_" + call.Id)
+        : GameFlags.Has(call.DoneFlag) || GameFlags.Has("missed_" + call.Id);
+
+    // The act began with the stove already blown out and nobody seen in front of it yet (quit and continue).
+    private void ResumeStoveSitter()
+    {
+        if (_act != 2 || !GameFlags.Has(StoveOutFlag) || GameFlags.Has(StoveSitterFlag) || _stove == null || _stove.IsLit) return;
+        _relightLeadUntil = 100f;
+        StartCoroutine(StoveSitterRoutine());
     }
 
     private IEnumerator FireDoorVoiceAfterDelay(string beatFlag, DoorVoiceData voice, float delay)
@@ -577,16 +596,14 @@ public class NightManager : MonoBehaviour
         // A missing voice stays "queued", so the poll does not ask for it again and again.
         if (!_queuedBeats.Add(beatFlag) || voice == null) yield break;
         yield return new WaitForSeconds(delay);
-        while (NightEvents.IsRunning && ((_phone != null && _phone.Busy)
-            || (_doorVoice != null && _doorVoice.EncounterActive)
-            || (_interrogation != null && _interrogation.IsActive)
-            || Flashback1985Director.IsRunning
-            || HuntActive))
-            yield return new WaitForSeconds(1f);
+        while (NightEvents.IsRunning && StoryBusy) yield return new WaitForSeconds(1f);
         if (!NightEvents.IsRunning || _doorVoice == null) yield break;
+        _doorVoice.Begin(voice);
+        // As with the calls: heard to the end, or it knocks again after a reload.
+        while (NightEvents.IsRunning && _doorVoice.EncounterActive) yield return new WaitForSeconds(0.5f);
+        if (!NightEvents.IsRunning) yield break;
         GameFlags.Set(beatFlag);
         _queuedBeats.Remove(beatFlag);
-        _doorVoice.Begin(voice);
     }
 
     /// <summary>The indoor hunt needs the player's full attention: calls and door voices wait for it to end.</summary>
@@ -619,6 +636,7 @@ public class NightManager : MonoBehaviour
         {
             _frontDoor.Unlock();
             _frontDoor.SetOpen(true);
+            _frontDoor.HoldOpen = true;
         }
         // Show Figure_Door silhouette waiting in the snow outside the open front door
         if (_director != null) _director.FireById("N12_SUMMON");

@@ -13,6 +13,10 @@ public class CorridorBlackout : Encounter
     private const string FlickerKey = "enc_corridor_blackout";
     private const string FearKey = "enc_corridor_blackout";
     private const float MaxRunSeconds = 22f;
+    // Reduced flashing: nothing goes below this, and every change is a ramp of this length.
+    private const float CalmFloor = 0.35f;
+    private const float CalmRampSeconds = 0.45f;
+    private const float CalmLookAwaySeconds = 3f;
 
     [Header("Audio")]
     [SerializeField] private AudioClip _monsterBreathClose;
@@ -25,6 +29,11 @@ public class CorridorBlackout : Encounter
     private bool _presenceWasEnabled;
     private bool _hasStartSpot;
     private Vector3 _plannedStart;
+    private OilLampFlicker[] _lamps;
+    private float _softLevel = 1f;
+    private bool _calm;
+
+    private void Start() => _lamps = FindObjectsByType<OilLampFlicker>(FindObjectsInactive.Exclude);
 
     public override EncounterTrigger Triggers =>
         EncounterTrigger.RoomEntered | EncounterTrigger.RoomRevisited;
@@ -64,6 +73,7 @@ public class CorridorBlackout : Encounter
         }
         _hasStartSpot = false;
 
+        _calm = GameSettings.ReducedFlashing;
         float deadline = Time.time + MaxRunSeconds;
         float figureHeight = _actorId == EncounterActorId.Karakoncolos ? 2.55f : 1.72f;
 
@@ -74,7 +84,48 @@ public class CorridorBlackout : Encounter
         yield return Haunt(ctx, fig, figureHeight, startPos, deadline);
 
         // However it ended (also by stepping back through an archway), it never pops while being looked at.
-        yield return ctx.VanishUnseen(() => ctx.InSight(fig, figureHeight), () => HideActor(ctx));
+        if (_calm) yield return LeaveSoftly(ctx, fig, figureHeight);
+        else yield return ctx.VanishUnseen(() => ctx.InSight(fig, figureHeight), () => HideActor(ctx));
+    }
+
+    // VanishUnseen falls back to a hard blackout; with reduced flashing the fallback is a slow, shallow sag.
+    private IEnumerator LeaveSoftly(EncounterContext ctx, Transform fig, float height)
+    {
+        if (!_actorShown) yield break;
+        float until = Time.time + CalmLookAwaySeconds;
+        while (Time.time < until && ctx.InSight(fig, height)) yield return null;
+        if (!ctx.InSight(fig, height))
+        {
+            HideActor(ctx);
+            yield break;
+        }
+
+        yield return SoftRamp(ctx, CalmFloor);
+        HideActor(ctx);
+        yield return SoftRamp(ctx, 1f);
+    }
+
+    private IEnumerator SoftRamp(EncounterContext ctx, float to)
+    {
+        float from = _softLevel;
+        for (float t = 0f; t < CalmRampSeconds; t += Time.deltaTime)
+        {
+            SetSoftLevel(ctx, Mathf.SmoothStep(from, to, t / CalmRampSeconds));
+            yield return null;
+        }
+        SetSoftLevel(ctx, to);
+    }
+
+    // Lamps and torch together; the torch is dimmed, never switched.
+    private void SetSoftLevel(EncounterContext ctx, float level)
+    {
+        _softLevel = level;
+        if (_lamps != null)
+        {
+            for (int i = 0; i < _lamps.Length; i++)
+                if (_lamps[i] != null) _lamps[i].SetScareMultiplier(level);
+        }
+        if (ctx != null && ctx.Flashlight != null) ctx.Flashlight.Dim = level;
     }
 
     // May break off at any point; Run() takes the figure away afterwards.
@@ -111,9 +162,8 @@ public class CorridorBlackout : Encounter
         if (_monsterStingDark != null)
             Sound(_monsterStingDark, fig.position + Vector3.up * 1.4f, 0.48f, 1.5f, 18f);
 
-        bool calmFlash = GameSettings.ReducedFlashing;
         float stopDist = Random.Range(1.25f, 1.42f);
-        int maxSteps = calmFlash ? 3 : Random.Range(3, 5);
+        int maxSteps = _calm ? 3 : Random.Range(3, 5);
 
         // Let the player register the distant silhouette before the first stutter.
         bool turnedAway = false;
@@ -134,8 +184,8 @@ public class CorridorBlackout : Encounter
             if (distToPlayer <= stopDist + 0.15f) break;
 
             // 1) Stutter the flashlight before cutting out.
-            float stutterDur = calmFlash ? Random.Range(0.35f, 0.5f) : Random.Range(0.22f, 0.42f);
-            ctx.Flashlight.SetFlickerSource(FlickerKey, calmFlash ? 0.55f : 0.88f);
+            float stutterDur = _calm ? Random.Range(0.35f, 0.5f) : Random.Range(0.22f, 0.42f);
+            ctx.Flashlight.SetFlickerSource(FlickerKey, _calm ? 0.55f : 0.88f);
             yield return WatchHold(ctx, fig, figureHeight, stutterDur, deadline, r => turnedAway = r);
             ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
             if (turnedAway)
@@ -145,9 +195,10 @@ public class CorridorBlackout : Encounter
             }
             if (ctx.Room != HouseRoom.Corridor || Time.time >= deadline - 2.0f) yield break;
 
-            // 2) Cut the flashlight off for a short dark beat and advance while dark.
-            float darkDur = calmFlash ? Random.Range(0.55f, 0.8f) : Random.Range(0.34f, 0.58f);
-            ctx.BeginDip(darkDur);
+            // 2) A short dark beat, and it advances while dark. With reduced flashing: a slow dim instead of a cut.
+            float darkDur = _calm ? Random.Range(0.55f, 0.8f) : Random.Range(0.34f, 0.58f);
+            if (_calm) yield return SoftRamp(ctx, CalmFloor);
+            else ctx.BeginDip(darkDur);
             yield return WaitSimple(darkDur, deadline);
 
             int remainingSteps = Mathf.Max(1, maxSteps - step);
@@ -159,7 +210,8 @@ public class CorridorBlackout : Encounter
                 Sound(_floorCreak != null ? _floorCreak : ProceduralAudio.Creak(), currentPos + Vector3.up * 0.15f, 0.42f, 0.8f, 12f);
 
             // 3) Return the beam: the figure is closer and completely still.
-            ctx.EndDip();
+            if (_calm) yield return SoftRamp(ctx, 1f);
+            else ctx.EndDip();
             float fear = Mathf.Lerp(0.52f, 0.88f, (step + 1f) / maxSteps);
             if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, fear);
             if (ctx.Tension != null) ctx.Tension.AddFright(0.14f);
@@ -186,11 +238,13 @@ public class CorridorBlackout : Encounter
 
             if (ctx.Ambient != null) ctx.Ambient.DuckForScare(2.0f);
             float longDark = Random.Range(1.05f, 1.35f);
-            ctx.BeginDip(longDark);
+            if (_calm) yield return SoftRamp(ctx, CalmFloor);
+            else ctx.BeginDip(longDark);
             HideActor(ctx);
             yield return WaitSimple(longDark, deadline);
 
-            ctx.EndDip();
+            if (_calm) yield return SoftRamp(ctx, 1f);
+            else ctx.EndDip();
             if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, 0.3f);
             yield return WaitSimple(0.55f, deadline);
         }
@@ -204,6 +258,7 @@ public class CorridorBlackout : Encounter
             ctx.EndDip();
             if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, 0f);
         }
+        if (_softLevel < 1f) SetSoftLevel(ctx, 1f);
         HideActor(ctx);
         _hasStartSpot = false;
     }

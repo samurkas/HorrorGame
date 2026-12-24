@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
@@ -45,6 +46,29 @@ public class NoteReaderUI : MonoBehaviour
         _input.InteractPressed -= TryClose;
         _input.DeviceChanged -= OnDeviceChanged;
         if (_open || _restorePending) { _open = false; _restorePending = false; _input.PopLock(LockOwner); }
+    }
+
+    private void Update()
+    {
+        if (_open && (_input == null || !_input.HasLock(PauseMenu.LockOwner))) ScrollWithPad(_scrollRect);
+    }
+
+    /// <summary>Scrolls with either gamepad stick or the d-pad; the journal and the archive use it too.</summary>
+    public static void ScrollWithPad(ScrollRect scroll)
+    {
+        Gamepad pad = Gamepad.current;
+        if (pad == null || scroll == null || scroll.content == null || scroll.viewport == null) return;
+        float y = pad.leftStick.y.ReadValue();
+        float right = pad.rightStick.y.ReadValue();
+        if (Mathf.Abs(right) > Mathf.Abs(y)) y = right;
+        float dpad = pad.dpad.y.ReadValue();
+        if (Mathf.Abs(dpad) > Mathf.Abs(y)) y = dpad;
+        if (Mathf.Abs(y) < 0.2f) return;
+
+        float hidden = scroll.content.rect.height - scroll.viewport.rect.height;
+        if (hidden <= 0f) return;
+        float step = y * 700f * Mathf.Min(Time.unscaledDeltaTime, 0.05f) / hidden;
+        scroll.verticalNormalizedPosition = Mathf.Clamp01(scroll.verticalNormalizedPosition + step);
     }
 
     public void Show(NoteData note)

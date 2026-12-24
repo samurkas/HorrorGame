@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
@@ -30,6 +32,18 @@ public class SettingsPanel : MonoBehaviour
     private ScrollRect _scrollRect;
 
     private static readonly int[] FpsOptions = { 0, 60, 120, 144 };
+    private static readonly Color FocusColor = new Color(0.784f, 0.482f, 0.227f, 0.28f);
+
+    private struct FocusTarget
+    {
+        public Selectable Control;
+        public RectTransform Row;     // null for the Back button, which sits outside the scroll list
+        public Image Highlight;
+    }
+
+    private readonly List<FocusTarget> _focusTargets = new List<FocusTarget>();
+    private int _focusIndex = -1;
+    private bool _pointerDriven;
 
     private void Awake()
     {
@@ -42,6 +56,92 @@ public class SettingsPanel : MonoBehaviour
     {
         RefreshAllLabels();
         if (_scrollRect != null) _scrollRect.verticalNormalizedPosition = 1f;
+
+        // A click or tap that opened the panel means no focus mark until a key or the pad is used.
+        Mouse mouse = Mouse.current;
+        _pointerDriven = Application.isMobilePlatform || (mouse != null && mouse.leftButton.wasReleasedThisFrame);
+        SelectFirstControl();
+        ShowFocus(IndexOfSelected());
+    }
+
+    private void Update()
+    {
+        bool wasPointer = _pointerDriven;
+        bool navigating = NavigationUsed();
+        if (navigating) _pointerDriven = false;
+        else if (PointerUsed()) _pointerDriven = true;
+
+        int index = IndexOfSelected();
+        // A click on the backdrop deselects; the next key or stick push has to find a control again.
+        if (navigating && index < 0)
+        {
+            SelectFirstControl();
+            index = IndexOfSelected();
+        }
+        if (index != _focusIndex || wasPointer != _pointerDriven) ShowFocus(index);
+    }
+
+    private void SelectFirstControl()
+    {
+        EventSystem es = EventSystem.current;
+        if (es == null) return;
+        GameObject target = _focusTargets.Count > 0 ? _focusTargets[0].Control.gameObject
+            : (_back != null ? _back.gameObject : null);
+        es.SetSelectedGameObject(target);
+    }
+
+    private int IndexOfSelected()
+    {
+        EventSystem es = EventSystem.current;
+        GameObject selected = es != null ? es.currentSelectedGameObject : null;
+        if (selected == null) return -1;
+        for (int i = 0; i < _focusTargets.Count; i++)
+            if (_focusTargets[i].Control.gameObject == selected) return i;
+        return -1;
+    }
+
+    private void ShowFocus(int index)
+    {
+        _focusIndex = index;
+        for (int i = 0; i < _focusTargets.Count; i++)
+            _focusTargets[i].Highlight.enabled = !_pointerDriven && i == index;
+        if (!_pointerDriven && index >= 0 && _focusTargets[index].Row != null) ScrollIntoView(_focusTargets[index].Row);
+    }
+
+    private void ScrollIntoView(RectTransform row)
+    {
+        if (_scrollRect == null) return;
+        RectTransform content = _scrollRect.content;
+        float view = _scrollRect.viewport.rect.height;
+        float max = content.rect.height - view;
+        if (max <= 0f) return;
+
+        // The content is top-anchored: anchoredPosition.y is how far the list is scrolled down.
+        float top = -(row.localPosition.y + row.rect.yMax);
+        float bottom = -(row.localPosition.y + row.rect.yMin);
+        Vector2 pos = content.anchoredPosition;
+        if (top < pos.y) pos.y = top;
+        else if (bottom > pos.y + view) pos.y = bottom - view;
+        pos.y = Mathf.Clamp(pos.y, 0f, max);
+        _scrollRect.StopMovement();
+        content.anchoredPosition = pos;
+    }
+
+    private static bool NavigationUsed()
+    {
+        Keyboard keyboard = Keyboard.current;
+        Gamepad pad = Gamepad.current;
+        return (keyboard != null && keyboard.anyKey.wasPressedThisFrame)
+            || (pad != null && (pad.leftStick.ReadValue().sqrMagnitude > 0.25f || pad.dpad.ReadValue().sqrMagnitude > 0.25f
+                || pad.buttonSouth.wasPressedThisFrame));
+    }
+
+    private static bool PointerUsed()
+    {
+        Mouse mouse = Mouse.current;
+        Touchscreen touch = Touchscreen.current;
+        return (mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 1f || mouse.leftButton.wasPressedThisFrame))
+            || (touch != null && touch.primaryTouch.press.isPressed);
     }
 
     private void ToggleLanguage()
@@ -225,6 +325,9 @@ public class SettingsPanel : MonoBehaviour
             RefreshAllLabels();
         });
 
+        AddBackFocus();
+        WireNavigation();
+
         // Hide legacy static controls so NOTHING overlaps behind or in front of SettingsCard
         HideChild("VolumeLabel");
         HideChild("SensLabel");
@@ -233,6 +336,39 @@ public class SettingsPanel : MonoBehaviour
         if (_sensitivity != null) _sensitivity.gameObject.SetActive(false);
         if (_language != null) _language.gameObject.SetActive(false);
         if (_voiceMode != null) _voiceMode.gameObject.SetActive(false);
+    }
+
+    private void AddBackFocus()
+    {
+        if (_back == null) return;
+        GameObject go = new GameObject("Focus", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(_back.transform, false);
+        go.transform.SetAsFirstSibling();   // above the button face, below its label
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+        AddFocusTarget(_back, null, go.GetComponent<Image>());
+    }
+
+    private void AddFocusTarget(Selectable control, RectTransform row, Image highlight)
+    {
+        highlight.color = FocusColor;
+        highlight.raycastTarget = false;
+        highlight.enabled = false;
+        _focusTargets.Add(new FocusTarget { Control = control, Row = row, Highlight = highlight });
+    }
+
+    // Explicit up/down chain: automatic navigation could wander to the scrollbar or HUD buttons. Left and
+    // right stay unassigned so they change the value of a slider.
+    private void WireNavigation()
+    {
+        for (int i = 0; i < _focusTargets.Count; i++)
+        {
+            Navigation nav = new Navigation { mode = Navigation.Mode.Explicit };
+            if (i > 0) nav.selectOnUp = _focusTargets[i - 1].Control;
+            if (i < _focusTargets.Count - 1) nav.selectOnDown = _focusTargets[i + 1].Control;
+            _focusTargets[i].Control.navigation = nav;
+        }
     }
 
     private void HideChild(string childName)
@@ -270,6 +406,7 @@ public class SettingsPanel : MonoBehaviour
         sb.handleRect = hrt;
         sb.targetGraphic = handleGo.GetComponent<Image>();
         sb.direction = Scrollbar.Direction.BottomToTop;
+        sb.navigation = new Navigation { mode = Navigation.Mode.None };
         return sb;
     }
 
@@ -393,7 +530,7 @@ public class SettingsPanel : MonoBehaviour
 
     private void AddSliderRow(Transform parent, TMP_FontAsset font, string labelKey, float min, float max, Func<float> getter, Action<float> setter, Func<float, string> formatter)
     {
-        GameObject row = new GameObject("Row_" + labelKey, typeof(RectTransform), typeof(LayoutElement));
+        GameObject row = new GameObject("Row_" + labelKey, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
         row.transform.SetParent(parent, false);
         row.GetComponent<LayoutElement>().preferredHeight = 56f;
 
@@ -411,6 +548,7 @@ public class SettingsPanel : MonoBehaviour
         srt.offsetMin = Vector2.zero; srt.offsetMax = Vector2.zero;
         slider.minValue = min;
         slider.maxValue = max;
+        AddFocusTarget(slider, row.GetComponent<RectTransform>(), row.GetComponent<Image>());
 
         TextMeshProUGUI val = MakeText(row.transform, "Value", font, 22f, TextAlignmentOptions.MidlineRight);
         val.color = new Color(0.92f, 0.80f, 0.55f);
@@ -435,7 +573,7 @@ public class SettingsPanel : MonoBehaviour
 
     private void AddToggleRow(Transform parent, TMP_FontAsset font, string labelKey, Func<string> valueGetter, Action onClick, Func<bool> interactableGetter = null)
     {
-        GameObject row = new GameObject("Row_" + labelKey, typeof(RectTransform), typeof(LayoutElement));
+        GameObject row = new GameObject("Row_" + labelKey, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
         row.transform.SetParent(parent, false);
         row.GetComponent<LayoutElement>().preferredHeight = 52f;
 
@@ -450,6 +588,7 @@ public class SettingsPanel : MonoBehaviour
         if (lt != null) DestroyImmediate(lt);
         btn.onClick.RemoveAllListeners();
         btn.onClick.AddListener(() => onClick());
+        AddFocusTarget(btn, row.GetComponent<RectTransform>(), row.GetComponent<Image>());
         RectTransform brt = btn.GetComponent<RectTransform>();
         brt.anchorMin = new Vector2(0.44f, 0.06f); brt.anchorMax = new Vector2(1f, 0.94f);
         brt.offsetMin = Vector2.zero; brt.offsetMax = Vector2.zero;

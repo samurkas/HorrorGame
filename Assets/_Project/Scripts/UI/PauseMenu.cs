@@ -4,12 +4,12 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Esc / Cancel pause menu. Opens only while the player has control (not during notes, fades or the
-/// interrogation). Freezes time and audio while open.
+/// Esc / Cancel pause menu. Cancel opens it only while the player has control (not during notes, fades or the
+/// interrogation); losing focus opens it on top of those as well. Freezes time and audio while open.
 /// </summary>
 public class PauseMenu : MonoBehaviour
 {
-    private const string LockOwner = "pause_menu";
+    public const string LockOwner = "pause_menu";
 
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private InterrogationSystem _interrogation;
@@ -69,12 +69,22 @@ public class PauseMenu : MonoBehaviour
     // Skipped in the Editor, where clicking the Inspector or Console would pause every Play session.
     private void OnApplicationFocus(bool hasFocus)
     {
-        if (!hasFocus && !Application.isEditor) OnCancel();
+        if (!hasFocus && !Application.isEditor) PauseOnFocusLoss();
     }
 
     private void OnApplicationPause(bool pauseStatus)
     {
-        if (pauseStatus && !Application.isEditor) OnCancel();
+        if (pauseStatus && !Application.isEditor) PauseOnFocusLoss();
+    }
+
+    // Unlike Cancel, this also freezes states that hold a lock of their own (hiding, a note, a code lock,
+    // the timed questions). Resume pops only the pause lock, so they carry on where they were.
+    private void PauseOnFocusLoss()
+    {
+        if (_paused || _input == null || !isActiveAndEnabled) return;
+        if (_input.HasLock("intro_cinematic") || _input.HasLock("ending")) return;
+        if (!NightEvents.IsRunning && !_input.HasLock("interrogation")) return;
+        Pause();
     }
 
     private void OnCancel()
@@ -95,6 +105,7 @@ public class PauseMenu : MonoBehaviour
     {
         _paused = true;
         _pausedFrame = Time.frameCount;
+        transform.SetAsLastSibling();   // overlays built at runtime may sit above this menu
         if (_panel != null) _panel.SetActive(true);
         if (_buttons != null) _buttons.SetActive(true);
         if (_settings != null) _settings.gameObject.SetActive(false);

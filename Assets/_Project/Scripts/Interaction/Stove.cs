@@ -45,6 +45,7 @@ public class Stove : MonoBehaviour, IInteractable
     private AudioClip _logThump;
     private Inventory _inventory;
     private float _lastReported = -1f;
+    private float _lastSaved = -1f;
 
     public float BurnMultiplier { get; set; } = 1.6f;
     public float Fuel => _fuel;
@@ -61,6 +62,7 @@ public class Stove : MonoBehaviour, IInteractable
         _emberBlock = new MaterialPropertyBlock();
         if (_emberRenderer != null && _emberRenderer.sharedMaterial != null)
             _emberRenderer.sharedMaterial.EnableKeyword("_EMISSION");
+        _fuel = SaveSystem.StoveFuel(_fuel);
         _inventory = FindAnyObjectByType<Inventory>();
         _logThump = _logThumpClip != null ? _logThumpClip : ProceduralAudio.Thump();
         if (_crackle != null)
@@ -144,6 +146,12 @@ public class Stove : MonoBehaviour, IInteractable
             float effectiveBurn = BurnMultiplier * NightEvents.OvertimeMultiplier;
             _fuel = Mathf.Max(0f, _fuel - effectiveBurn * Time.deltaTime / _burnSecondsFromFull);
             if (Mathf.Abs(_fuel - _lastReported) > 0.005f || _fuel <= 0f) { _lastReported = _fuel; FuelChanged?.Invoke(_fuel); }
+        }
+        // In steps: each one writes the save file.
+        if (NightEvents.IsRunning && (Mathf.Abs(_fuel - _lastSaved) > 0.05f || (_fuel <= 0f && _lastSaved > 0f)))
+        {
+            _lastSaved = _fuel;
+            SaveSystem.SetStoveFuel(_fuel);
         }
 
         float level = Mathf.Clamp01(_fuel * 1.5f);

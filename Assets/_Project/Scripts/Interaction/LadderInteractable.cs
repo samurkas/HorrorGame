@@ -45,6 +45,15 @@ public class LadderInteractable : MonoBehaviour, IInteractable
         if (_climbClip != null) AudioRouting.PlayOneShotAt(_climbClip, transform.position, AudioRouting.Bus.Sfx, 0.85f);
         if (hud != null) yield return hud.FadeTo(1f, 0.35f);
 
+        // Whatever ended the night during the fade owns the black screen now.
+        if (!NightEvents.IsRunning)
+        {
+            if (input != null) input.PopLock("attic_ladder");
+            _activeInput = null;
+            _busy = false;
+            yield break;
+        }
+
         CharacterController cc = fpc.GetComponent<CharacterController>();
         if (cc != null) cc.enabled = false;
         fpc.transform.position = _destination.position;

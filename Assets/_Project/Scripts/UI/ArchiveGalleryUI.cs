@@ -51,6 +51,11 @@ public class ArchiveGalleryUI : MonoBehaviour
     private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
     private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
 
+    private void Update()
+    {
+        if (IsOpen) NoteReaderUI.ScrollWithPad(_scrollRect);
+    }
+
     private void OnLocaleChanged(UnityEngine.Localization.Locale _)
     {
         RefreshLocalizedChrome();

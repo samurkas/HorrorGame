@@ -76,6 +76,7 @@ public class InterrogationSystem : MonoBehaviour
     private Flashlight _flashlight;
     private AudioSource _breathSource;
     private AudioSource _voiceSource;
+    private HandsRig _hands;
     private EncounterActors _actors;
     private Vector3 _childPos;
     private Vector3 _childFacing;
@@ -322,6 +323,7 @@ public class InterrogationSystem : MonoBehaviour
         _ambientEquator = RenderSettings.ambientEquatorColor;
         _ambientGround = RenderSettings.ambientGroundColor;
         _flashlight = FindAnyObjectByType<Flashlight>();
+        _hands = FindAnyObjectByType<HandsRig>();
 
         if (_breathSource == null) _breathSource = FinaleAudio.CreateSource(transform, "FinaleBreath", AudioRouting.Bus.Sfx, 1f, 0f);
         if (_voiceSource == null) _voiceSource = FinaleAudio.CreateSource(transform, "FinaleVoice", AudioRouting.Bus.Voice, 1f, 1f);
@@ -340,6 +342,7 @@ public class InterrogationSystem : MonoBehaviour
         RenderSettings.ambientEquatorColor = _ambientEquator;
         RenderSettings.ambientGroundColor = _ambientGround;
         if (_flashlight != null) _flashlight.SetFlickerSource("interrogation", 0f);
+        if (_hands != null) _hands.SetFearSource("interrogation", 0f);
         if (_breathSource != null) _breathSource.Stop();
         SetDim(0f);
     }
@@ -372,6 +375,7 @@ public class InterrogationSystem : MonoBehaviour
         RenderSettings.ambientEquatorColor = _ambientEquator * light;
         RenderSettings.ambientGroundColor = _ambientGround * light;
         if (_flashlight != null) _flashlight.SetFlickerSource("interrogation", _pressure * 0.7f);
+        if (_hands != null) _hands.SetFearSource("interrogation", Mathf.Lerp(0.35f, 0.9f, _pressure));
         SetDim(_pressure);
         _breathSource.volume = Mathf.Lerp(0.08f, 1f, _pressure) * AudioRouting.GetBusVolume(AudioRouting.Bus.Sfx);
         _breathSource.pitch = Mathf.Lerp(0.9f, 1.15f, _pressure);
@@ -393,8 +397,15 @@ public class InterrogationSystem : MonoBehaviour
     private void OnReplayQuestion()
     {
         if (!_active || !_awaitingAnswer || _data == null || _questionIndex >= _data.Questions.Count) return;
-        AudioClip voiceClip = _data.Questions[_questionIndex].ResolveVoice(out _);
-        if (voiceClip != null && _director != null) _director.PlayAt("Door_Front", voiceClip, ProceduralSound.None, 1f);
+        SpeakQuestion(_data.Questions[_questionIndex].ResolveVoice(out _));
+    }
+
+    // Out of its own mouth, on the voice bus: the door is open, and turning effects down must not mute the questions.
+    private void SpeakQuestion(AudioClip clip)
+    {
+        if (clip == null || _voiceSource == null) return;
+        _voiceSource.Stop();
+        _voiceSource.PlayOneShot(clip);
     }
 
     private void ShowQuestion()
@@ -404,7 +415,7 @@ public class InterrogationSystem : MonoBehaviour
         bool showQuestionText = LocalizedAudio.ShouldShowVoiceSubtitle(voiceLocale, voiceClip != null);
         _question.gameObject.SetActive(showQuestionText);
         _question.text = showQuestionText ? Loc.T(q.PromptKey) : string.Empty;
-        if (voiceClip != null && _director != null) _director.PlayAt("Door_Front", voiceClip, ProceduralSound.None, 1f);
+        SpeakQuestion(voiceClip);
         if (_hint != null) _hint.gameObject.SetActive(true);
 
         _visibleOptionIndices.Clear();

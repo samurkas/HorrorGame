@@ -12,6 +12,8 @@ using UnityEngine.UI;
 public class PhotoBoardUI : MonoBehaviour, IInteractable
 {
     private const string LockOwner = "photo_board";
+    private static readonly Color SlotEdge = new Color(0.45f, 0.36f, 0.24f, 0.7f);
+    private static readonly Color SelectedEdge = new Color(0.95f, 0.84f, 0.60f, 1f);
 
     private PlayerInputReader _input;
     private HudMessages _hud;
@@ -19,7 +21,9 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
     private GameObject _panel;
     private readonly Image[] _slotImages = new Image[4];
     private readonly TMP_Text[] _slotLabels = new TMP_Text[4];
+    private readonly Outline[] _slotOutlines = new Outline[4];
     private readonly bool[] _placed = new bool[4];
+    private bool _showSelection;   // only for pad and keyboard; a mouse user needs no cursor
     private GameObject _backView;
     private TMP_Text _titleLabel;
     private TMP_Text _statusLabel;
@@ -98,6 +102,7 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         _restore = false;
         _openedFrame = Time.frameCount;
         _selectedSlot = 0;
+        _showSelection = _input != null && _input.ActiveDevice == InputDeviceKind.Gamepad;
         _panel.SetActive(true);
         if (_backView != null) _backView.SetActive(false);
         RefreshLocalizedLabels();
@@ -133,6 +138,7 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         if (dir.x != 0) col = (col + (dir.x > 0 ? 1 : 1)) % 2;
         if (dir.y != 0) row = (row + 1) % 2;
         _selectedSlot = row * 2 + col;
+        _showSelection = true;
         RefreshSlots();
     }
 
@@ -144,6 +150,8 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
             FlipPhoto();
             return;
         }
+        _showSelection = true;
+        RefreshSlots();
         ClickSlot(_selectedSlot);
     }
 
@@ -215,6 +223,14 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
             }
         }
 
+        for (int i = 0; i < 4; i++)
+        {
+            if (_slotOutlines[i] == null) continue;
+            bool selected = _showSelection && placedCount < 4 && i == _selectedSlot;
+            _slotOutlines[i].effectColor = selected ? SelectedEdge : SlotEdge;
+            _slotOutlines[i].effectDistance = selected ? new Vector2(5f, -5f) : new Vector2(1f, -1f);
+        }
+
         if (_statusLabel != null)
             _statusLabel.text = string.Format(Loc.T("#ui.photo_progress"), foundCount, placedCount);
         if (_flipButton != null)
@@ -262,10 +278,11 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
             srt.anchoredPosition = pos[i];
             srt.sizeDelta = new Vector2(284f, 162f);
             _slotImages[i] = slot.GetComponent<Image>();
-            slot.GetComponent<Outline>().effectColor = new Color(0.45f, 0.36f, 0.24f, 0.7f);
+            _slotOutlines[i] = slot.GetComponent<Outline>();
+            _slotOutlines[i].effectColor = SlotEdge;
             Button sb = slot.GetComponent<Button>();
             sb.navigation = new Navigation { mode = Navigation.Mode.None };
-            sb.onClick.AddListener(() => { _selectedSlot = idx; ClickSlot(idx); if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null); });
+            sb.onClick.AddListener(() => { _selectedSlot = idx; _showSelection = false; RefreshSlots(); ClickSlot(idx); if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null); });
             _slotLabels[i] = MakeTxt(slot.transform, "Lbl", font, 20f, Vector2.zero, new Vector2(256f, 140f), Color.white);
         }
 

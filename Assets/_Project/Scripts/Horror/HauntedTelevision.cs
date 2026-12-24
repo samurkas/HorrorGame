@@ -50,7 +50,7 @@ public class HauntedTelevision : MonoBehaviour, IInteractable
     private PlayerInputReader _input;
     private DoorVoiceSystem _doorVoice;
     private PhoneSystem _phone;
-    private HouseMutationDirector _mutation;
+    private InterrogationSystem _interrogation;
     private BehindYouDirector _behind;
     private Coroutine _show;
     private float _power;
@@ -72,7 +72,7 @@ public class HauntedTelevision : MonoBehaviour, IInteractable
         _input = FindAnyObjectByType<PlayerInputReader>();
         _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
         _phone = FindAnyObjectByType<PhoneSystem>();
-        _mutation = FindAnyObjectByType<HouseMutationDirector>();
+        _interrogation = FindAnyObjectByType<InterrogationSystem>();
         _behind = FindAnyObjectByType<BehindYouDirector>();
         if (_hud == null) _hud = FindAnyObjectByType<HudMessages>();
         if (_screen != null)
@@ -145,15 +145,19 @@ public class HauntedTelevision : MonoBehaviour, IInteractable
     {
         if (_feed == null || Interrupted() || !Watching()) return false;
         if (_behind != null && _behind.EncounterActive) return false;
+        if (EncounterDirector.Busy) return false;   // does not start over an encounter; a running picture stays on
         return (_cam.transform.position - transform.position).sqrMagnitude < _range * _range;
     }
 
     /// <summary>Something that needs the player's full attention is happening: never start, and stop if running.</summary>
     private bool Interrupted() =>
-        (_doorVoice != null && _doorVoice.EncounterActive)
+        !NightEvents.IsRunning
+        || (_interrogation != null && _interrogation.IsActive)
+        || (_doorVoice != null && _doorVoice.EncounterActive)
         || (_phone != null && _phone.Busy)
-        || (_mutation != null && _mutation.IsHunting)
-        || Flashback1985Director.IsRunning;
+        || HuntDirector.IsHunting
+        || Flashback1985Director.IsRunning
+        || (_input != null && (_input.HasLock("door_death") || _input.HasLock("ending")));
 
     /// <summary>The player is in the living room and in control.</summary>
     private bool Watching()

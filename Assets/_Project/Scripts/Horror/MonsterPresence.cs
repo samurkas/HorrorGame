@@ -117,7 +117,7 @@ public class MonsterPresence : MonoBehaviour
             if (dist < beam.range && Vector3.Angle(beam.transform.forward, to) < beam.spotAngle * 0.5f)
                 target = _eyeLit * Mathf.Lerp(1f, 0.45f, dist / beam.range);
         }
-        _eye = Mathf.Lerp(_eye, target, Time.deltaTime * (target > _eye ? 14f : 3f));
+        _eye = Mathf.Lerp(_eye, target, 1f - Mathf.Exp(-Time.deltaTime * (target > _eye ? 14f : 3f)));
         _block.SetColor(BaseColorId, _eyeColor * _eye);
         for (int i = 0; i < _eyes.Length; i++)
             if (_eyes[i] != null) _eyes[i].SetPropertyBlock(_block);

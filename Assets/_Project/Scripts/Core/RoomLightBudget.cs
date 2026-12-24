@@ -54,11 +54,15 @@ public class RoomLightBudget : MonoBehaviour
         _cold = FindAnyObjectByType<ColdSystem>();
         if (_cold != null) _player = _cold.transform;
 
+        // The stove's fire light is not under the stove in the hierarchy; Stove.Update would fight the culling.
+        Stove[] stoves = FindObjectsByType<Stove>(FindObjectsInactive.Include);
+
         Light[] allLights = FindObjectsByType<Light>(FindObjectsInactive.Include);
         for (int i = 0; i < allLights.Length; i++)
         {
             Light l = allLights[i];
             if (l == null || l.type == LightType.Directional) continue;
+            if (IsFireLight(stoves, l)) continue;
             // Never interfere with the player's flashlight, hand fill light, stove light, or baked lights.
             if (l.GetComponentInParent<Flashlight>() != null) continue;
             if (l.GetComponentInParent<HandsRig>() != null || l.name == "HandFill") continue;
@@ -90,6 +94,13 @@ public class RoomLightBudget : MonoBehaviour
             }
             _spruceRenderers = trees.ToArray();
         }
+    }
+
+    private static bool IsFireLight(Stove[] stoves, Light light)
+    {
+        for (int i = 0; i < stoves.Length; i++)
+            if (stoves[i] != null && stoves[i].FireLight == light) return true;
+        return false;
     }
 
     private void Update()

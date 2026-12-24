@@ -44,6 +44,7 @@ public class PlayerInputReader : MonoBehaviour
     private InputAction _uiNavRight;
     private InputAction _uiSubmit;
     private InputAction _uiBackspace;
+    private InputAction _uiBack;
     private InputAction _uiReplay;
     private InputAction[] _uiDigits;
 
@@ -72,6 +73,7 @@ public class PlayerInputReader : MonoBehaviour
     private bool _toggleCrouch;
     private bool _sprintToggled;
     private bool _crouchToggled;
+    private bool _crouchSpent;
     private int _sprintToggleFrame = -1;
     private int _crouchToggleFrame = -1;
 
@@ -155,7 +157,8 @@ public class PlayerInputReader : MonoBehaviour
             || owner == "attic_ladder"
             || owner == "hide_spot"
             || owner == "flashback_leadin"
-            || owner == "hunt_thrown";
+            || owner == "hunt_thrown"
+            || owner == "door_death";
     }
 
     private void UpdateCursorForLockState()
@@ -197,8 +200,11 @@ public class PlayerInputReader : MonoBehaviour
         }
     }
 
-    /// <summary>Move stick/keys ignoring the gameplay lock (menu-style navigation).</summary>
-    public Vector2 MoveRaw => _move != null ? _move.ReadValue<Vector2>() : Vector2.zero;
+    /// <summary>Move stick/keys ignoring the gameplay lock (menu-style navigation); zero while paused.</summary>
+    public Vector2 MoveRaw => _move != null && !Paused ? _move.ReadValue<Vector2>() : Vector2.zero;
+
+    // While the pause menu is up, whatever it covers (a note, a lock, the questions) must not hear input.
+    private bool Paused => HasLock(PauseMenu.LockOwner);
 
     public bool SprintHeld
     {
@@ -219,6 +225,12 @@ public class PlayerInputReader : MonoBehaviour
         get
         {
             if (!GameplayEnabled) return false;
+            // The press that closed a panel is not also a crouch.
+            if (_crouchSpent)
+            {
+                if (_crouch != null && _crouch.IsPressed()) return (_toggleCrouch && _crouchToggled) || _touchCrouch;
+                _crouchSpent = false;
+            }
             if (!_toggleCrouch) return (_crouch != null && _crouch.IsPressed()) || _touchCrouch;
 
             ApplyToggle(_crouch, ref _crouchToggled, ref _crouchToggleFrame);
@@ -313,7 +325,7 @@ public class PlayerInputReader : MonoBehaviour
     public void TriggerTouchInteract()
     {
         SetActiveDevice(InputDeviceKind.Touch);
-        InteractPressed?.Invoke();
+        if (!Paused) InteractPressed?.Invoke();
     }
 
     public void TriggerTouchFlashlight()
@@ -331,7 +343,7 @@ public class PlayerInputReader : MonoBehaviour
     public void TriggerTouchJournal()
     {
         SetActiveDevice(InputDeviceKind.Touch);
-        JournalPressed?.Invoke();
+        if (!Paused) JournalPressed?.Invoke();
     }
 
     public void TriggerTouchInventory()
@@ -346,7 +358,7 @@ public class PlayerInputReader : MonoBehaviour
     public void TriggerTouchReplay()
     {
         SetActiveDevice(InputDeviceKind.Touch);
-        UiReplayPressed?.Invoke();
+        if (!Paused) UiReplayPressed?.Invoke();
     }
 
     public void TriggerTouchCancel()
@@ -418,10 +430,12 @@ public class PlayerInputReader : MonoBehaviour
 
         _uiNavUp = _uiMap.AddAction("NavUp", InputActionType.Button);
         _uiNavUp.AddBinding("<Keyboard>/upArrow");
+        _uiNavUp.AddBinding("<Keyboard>/w");
         _uiNavUp.AddBinding("<Gamepad>/dpad/up");
 
         _uiNavDown = _uiMap.AddAction("NavDown", InputActionType.Button);
         _uiNavDown.AddBinding("<Keyboard>/downArrow");
+        _uiNavDown.AddBinding("<Keyboard>/s");
         _uiNavDown.AddBinding("<Gamepad>/dpad/down");
 
         _uiNavLeft = _uiMap.AddAction("NavLeft", InputActionType.Button);
@@ -441,7 +455,10 @@ public class PlayerInputReader : MonoBehaviour
 
         _uiBackspace = _uiMap.AddAction("Backspace", InputActionType.Button);
         _uiBackspace.AddBinding("<Keyboard>/backspace");
-        _uiBackspace.AddBinding("<Gamepad>/buttonEast");
+        _uiBackspace.AddBinding("<Gamepad>/buttonWest");   // shared with Replay, which only the questions use
+
+        _uiBack = _uiMap.AddAction("Back", InputActionType.Button);
+        _uiBack.AddBinding("<Gamepad>/buttonEast");
 
         _uiReplay = _uiMap.AddAction("Replay", InputActionType.Button);
         _uiReplay.AddBinding("<Keyboard>/r");
@@ -454,7 +471,7 @@ public class PlayerInputReader : MonoBehaviour
             InputAction a = _uiMap.AddAction("Digit" + digit, InputActionType.Button);
             a.AddBinding("<Keyboard>/" + digit);
             a.AddBinding("<Keyboard>/numpad" + digit);
-            a.performed += ctx => { UpdateDeviceFromControl(ctx.control); UiDigitPressed?.Invoke(digit); };
+            a.performed += ctx => { UpdateDeviceFromControl(ctx.control); if (!Paused) UiDigitPressed?.Invoke(digit); };
             _uiDigits[digit] = a;
         }
     }
@@ -477,6 +494,7 @@ public class PlayerInputReader : MonoBehaviour
         _uiNavRight.performed += OnNavRight;
         _uiSubmit.performed += OnUiSubmit;
         _uiBackspace.performed += OnUiBackspace;
+        _uiBack.performed += OnUiBack;
         _uiReplay.performed += OnUiReplay;
 
         NightEvents.GameplayEnabledChanged += OnGameplayEnabledChanged;
@@ -509,6 +527,7 @@ public class PlayerInputReader : MonoBehaviour
         _uiNavRight.performed -= OnNavRight;
         _uiSubmit.performed -= OnUiSubmit;
         _uiBackspace.performed -= OnUiBackspace;
+        _uiBack.performed -= OnUiBack;
         _uiReplay.performed -= OnUiReplay;
         GameSettings.SettingsChanged -= ReloadSettings;
 
@@ -560,17 +579,37 @@ public class PlayerInputReader : MonoBehaviour
     // keyboard hints until they pressed a button.
     private void OnAnalogInput(InputAction.CallbackContext ctx) => UpdateDeviceFromControl(ctx.control);
 
-    private void OnInteract(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); InteractPressed?.Invoke(); }
+    private void OnInteract(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (!Paused) InteractPressed?.Invoke(); }
     private void OnCancel(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); DispatchCancel(); }
     private void OnAnswer(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (GameplayEnabled) AnswerPressed?.Invoke(); }
     private void OnFlashlight(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (GameplayEnabled) FlashlightPressed?.Invoke(); }
-    private void OnJournal(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); JournalPressed?.Invoke(); }
+    private void OnJournal(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (!Paused) JournalPressed?.Invoke(); }
     private void OnInventory(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (GameplayEnabled || IsTopLock(InventoryWheelUI.LockOwner)) InventoryPressed?.Invoke(); }
-    private void OnNavUp(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.up); }
-    private void OnNavDown(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.down); }
-    private void OnNavLeft(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.left); }
-    private void OnNavRight(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiNavigate?.Invoke(Vector2Int.right); }
-    private void OnUiSubmit(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiSubmitPressed?.Invoke(); }
-    private void OnUiBackspace(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiBackspacePressed?.Invoke(); }
-    private void OnUiReplay(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); UiReplayPressed?.Invoke(); }
+    private void OnNavUp(InputAction.CallbackContext ctx) => Navigate(ctx.control, Vector2Int.up);
+    private void OnNavDown(InputAction.CallbackContext ctx) => Navigate(ctx.control, Vector2Int.down);
+    private void OnNavLeft(InputAction.CallbackContext ctx) => Navigate(ctx.control, Vector2Int.left);
+    private void OnNavRight(InputAction.CallbackContext ctx) => Navigate(ctx.control, Vector2Int.right);
+    private void OnUiSubmit(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (!Paused) UiSubmitPressed?.Invoke(); }
+    private void OnUiBackspace(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (!Paused) UiBackspacePressed?.Invoke(); }
+
+    // Gamepad B steps back out of whatever panel is on top, as Cancel does. With nothing open it is Crouch, and a
+    // hiding place listens for it by itself.
+    private void OnUiBack(InputAction.CallbackContext ctx)
+    {
+        UpdateDeviceFromControl(ctx.control);
+        if (_lockStack.Count == 0 || IsTopLock("hide_spot")) return;
+        _crouchSpent = true;
+        DispatchCancel();
+    }
+
+    private void OnUiReplay(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (!Paused) UiReplayPressed?.Invoke(); }
+
+    private void Navigate(InputControl control, Vector2Int direction)
+    {
+        UpdateDeviceFromControl(control);
+        if (Paused) return;
+        // The timed questions already read W/S through MoveRaw; passing them on as well would step twice.
+        if (control.device is Keyboard keys && (control == keys.wKey || control == keys.sKey) && HasLock("interrogation")) return;
+        UiNavigate?.Invoke(direction);
+    }
 }

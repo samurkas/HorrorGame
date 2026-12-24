@@ -72,7 +72,7 @@ public static class Phase4Builder
         cb.normalColor = Color.white;
         cb.highlightedColor = new Color(1f, 0.7f, 0.45f, 1f);
         cb.pressedColor = new Color(0.8f, 0.45f, 0.25f, 1f);
-        cb.selectedColor = Color.white;
+        cb.selectedColor = new Color(1f, 0.8f, 0.6f, 1f);   // a pad or keyboard player has to see where they are
         b.colors = cb;
         TextMeshProUGUI t = Label(go.transform, "Label", key, 30f, TextAlignmentOptions.Center, Vector2.zero, size);
         t.enableAutoSizing = true; t.fontSizeMin = 18f; t.fontSizeMax = 30f;

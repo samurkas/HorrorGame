@@ -5,7 +5,8 @@ using UnityEngine;
 /// <summary>
 /// Tape recorder. Plays any cassettes the player has found so far (starting with unheard tapes,
 /// or replaying all found tapes once heard). Sets individual played flags as well as the combined
-/// done flag once all cassettes have been listened to.
+/// done flag once all cassettes have been listened to. A story beat (call, door voice, hunt, flashback,
+/// final questioning) stops the machine; a tape cut short stays unheard and plays again next time.
 /// </summary>
 public class CassettePlayer : MonoBehaviour, IInteractable
 {
@@ -23,6 +24,12 @@ public class CassettePlayer : MonoBehaviour, IInteractable
 
     private AudioSource _hissSource;
     private bool _playing;
+    private Coroutine _playback;
+    private float _lineEndsAt;
+    private DoorVoiceSystem _doorVoice;
+    private PhoneSystem _phone;
+    private InterrogationSystem _interrogation;
+    private PlayerInputReader _input;
     private readonly List<int> _queue = new List<int>();
 
     private void Awake()
@@ -38,15 +45,53 @@ public class CassettePlayer : MonoBehaviour, IInteractable
         AudioRouting.Route(_hissSource, AudioRouting.Bus.Sfx);
     }
 
+    private void Start()
+    {
+        _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
+        _phone = FindAnyObjectByType<PhoneSystem>();
+        _interrogation = FindAnyObjectByType<InterrogationSystem>();
+        _input = FindAnyObjectByType<PlayerInputReader>();
+    }
+
     private void OnDisable()
     {
         if (_hissSource != null && _hissSource.isPlaying) _hissSource.Stop();
         _playing = false;
     }
 
+    private void Update()
+    {
+        if (_playing && Interrupted()) CutOff();
+    }
+
+    // Deliberately not EncounterDirector.Busy: tapes are long and ordinary encounters are frequent.
+    private bool Interrupted() =>
+        !NightEvents.IsRunning
+        || (_interrogation != null && _interrogation.IsActive)
+        || (_doorVoice != null && _doorVoice.EncounterActive)
+        || (_phone != null && _phone.Busy)
+        || HuntDirector.IsHunting
+        || Flashback1985Director.IsRunning
+        || (_input != null && (_input.HasLock("door_death") || _input.HasLock("ending")));
+
+    private void CutOff()
+    {
+        if (_playback != null) { StopCoroutine(_playback); _playback = null; }
+        if (_hissSource != null) _hissSource.Stop();
+        if (_source != null)
+        {
+            _source.Stop();
+            if (_clickClip != null) _source.PlayOneShot(_clickClip, 0.65f);
+        }
+        // Only while the tape's own line holds the subtitle channel; whatever interrupted speaks after this.
+        if (_hud != null && Time.time < _lineEndsAt) _hud.ClearSubtitle();
+        _lineEndsAt = 0f;
+        _playing = false;
+    }
+
     public string GetPrompt()
     {
-        if (_playing) return string.Empty;
+        if (_playing || Interrupted()) return string.Empty;
         int found = CountFound(out bool hasUnplayed);
         if (found == 0) return "#ui.play_tapes";
         return hasUnplayed ? "#ui.play_tapes" : "#ui.replay_tapes";
@@ -54,7 +99,7 @@ public class CassettePlayer : MonoBehaviour, IInteractable
 
     public void Interact(PlayerInteractor interactor)
     {
-        if (_playing) return;
+        if (_playing || Interrupted()) return;
         _queue.Clear();
         int count = _tapeFlags != null ? _tapeFlags.Length : 0;
         bool hasUnplayed = false;
@@ -75,7 +120,7 @@ public class CassettePlayer : MonoBehaviour, IInteractable
             if (_hud != null) _hud.ShowSystemMessage("#ui.need_tapes", 3.5f, true);
             return;
         }
-        StartCoroutine(PlayQueue());
+        _playback = StartCoroutine(PlayQueue());
     }
 
     private int CountFound(out bool hasUnplayed)
@@ -118,19 +163,25 @@ public class CassettePlayer : MonoBehaviour, IInteractable
             if (td != null) td.AddFright(0.16f);
             if (_hud != null && !string.IsNullOrEmpty(subKey)) _hud.ShowVoiceSubtitle(subKey, duration, voiceLocale, clip != null);
             if (_source != null && clip != null) _source.PlayOneShot(clip);
-            yield return new WaitForSeconds(duration + 0.8f);
-            GameFlags.Set(PlayedFlag(i));
+            _lineEndsAt = Time.time + duration;
+            yield return new WaitForSeconds(duration);
+            MarkHeard(i);   // only a tape that ran to its end counts
+            yield return new WaitForSeconds(0.8f);
         }
 
         if (_hissSource != null && _hissSource.isPlaying) _hissSource.Stop();
         if (_clickClip != null && _source != null) _source.PlayOneShot(_clickClip, 0.65f);
-
-        if (AllTapesPlayed())
-        {
-            GameFlags.Set(_doneFlag);
-            SteamService.Unlock("ALL_TAPES");
-        }
+        _playback = null;
         _playing = false;
+    }
+
+    // The combined flag is set with the last tape, so a cut in the pause after it cannot lose it.
+    private void MarkHeard(int index)
+    {
+        GameFlags.Set(PlayedFlag(index));
+        if (!AllTapesPlayed()) return;
+        GameFlags.Set(_doneFlag);
+        SteamService.Unlock("ALL_TAPES");
     }
 
     private bool AllTapesPlayed()

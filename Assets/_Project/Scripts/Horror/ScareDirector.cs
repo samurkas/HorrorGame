@@ -49,6 +49,24 @@ public class ScareDirector : MonoBehaviour
     private readonly Dictionary<ProceduralSound, AudioClip> _clips = new Dictionary<ProceduralSound, AudioClip>();
     private readonly HashSet<string> _fired = new HashSet<string>();
     private readonly HashSet<string> _timedFired = new HashSet<string>();
+    // What running events have changed for the time being, so Stop() can put it back.
+    private readonly HashSet<Light> _dimmedLights = new HashSet<Light>();
+    private readonly Dictionary<string, SnuffedCandle> _snuffedCandles = new Dictionary<string, SnuffedCandle>();
+    private readonly HashSet<string> _trembles = new HashSet<string>();
+    private readonly HashSet<Transform> _shownFigures = new HashSet<Transform>();
+
+    private struct SnuffedCandle
+    {
+        public OilLampFlicker Flicker;
+        public Light Light;
+        public Transform Flame;
+        public float Intensity;
+    }
+
+    private const float StrobeStep = 0.07f;
+    private const float CalmSagDepth = 0.25f;   // reduced flashing: never below 0.75
+    private const float CalmSagPeriod = 2f;     // one second down, one second back up
+
     private List<ScareEventData> _events = new List<ScareEventData>();
     private int _jumpScareBudget;
     private int _trembleSeq;
@@ -134,18 +152,35 @@ public class ScareDirector : MonoBehaviour
         _running = night != null;
     }
 
+    /// <summary>
+    /// Ends every running event and leaves the house as if each had run its course. Lasting changes
+    /// (permanent LightsOut, candles put out for good) stay. Safe to call at any time.
+    /// </summary>
     public void Stop()
     {
         _running = false;
         StopAllCoroutines();
         _activeLightRoutines.Clear();
         _activeCandleRoutines.Clear();
+
+        foreach (Light l in _dimmedLights) RestoreLight(l);
+        _dimmedLights.Clear();
+
+        foreach (SnuffedCandle c in _snuffedCandles.Values) Relight(c);
+        _snuffedCandles.Clear();
+
+        foreach (Transform figure in _shownFigures)
+            if (figure != null) figure.gameObject.SetActive(false);
+        _shownFigures.Clear();
+
         if (_flashlight != null) _flashlight.SetFlickerSource("scare_director", 0f);
         if (_hands != null)
         {
             _hands.SetFearSource("scare_behind", 0f);
             _hands.SetFearSource("scare_touch", 0f);
+            foreach (string channel in _trembles) _hands.SetFearSource(channel, 0f);
         }
+        _trembles.Clear();
     }
 
     private void Update()
@@ -345,8 +380,10 @@ public class ScareDirector : MonoBehaviour
             yield break;
         }
         target.gameObject.SetActive(true);
+        _shownFigures.Add(target);
         yield return new WaitForSeconds(seconds);
         target.gameObject.SetActive(false);
+        _shownFigures.Remove(target);
     }
 
     // Puts the figure on the floor behind the camera, raycast-checked so it never spawns inside walls.
@@ -408,6 +445,7 @@ public class ScareDirector : MonoBehaviour
         }
         if (!PlaceBehind(target, distance)) yield break;
         target.gameObject.SetActive(true);
+        _shownFigures.Add(target);
         AudioClip br = _breathClip != null ? _breathClip : ProceduralAudio.CloseBreath();
         AudioRouting.PlayOneShotAt(br, target.position + Vector3.up * 1.4f, AudioRouting.Bus.Sfx, 0.85f);
         if (_hands != null) _hands.SetFearSource("scare_behind", 0.85f);
@@ -437,6 +475,7 @@ public class ScareDirector : MonoBehaviour
             yield return null;
         }
         target.gameObject.SetActive(false);
+        _shownFigures.Remove(target);
         if (_hands != null) _hands.SetFearSource("scare_behind", 0f);
         if (NightEvents.IsRunning && !HideSpot.IsPlayerHidden)
         {
@@ -450,7 +489,11 @@ public class ScareDirector : MonoBehaviour
         if (IsFigureBusy() || !NightEvents.IsRunning) yield break;
         Transform target = null;
         if (!string.IsNullOrEmpty(anchorId)) _anchorMap.TryGetValue(anchorId, out target);
-        if (target != null && PlaceBehind(target, 0.95f)) target.gameObject.SetActive(true);
+        if (target != null && PlaceBehind(target, 0.95f))
+        {
+            target.gameObject.SetActive(true);
+            _shownFigures.Add(target);
+        }
         AudioClip st = _stingClip != null ? _stingClip : ProceduralAudio.HorrorSting();
         AudioRouting.PlayOneShotAt(st, target != null ? target.position + Vector3.up : transform.position, AudioRouting.Bus.Sfx, Mathf.Max(0.9f, volume));
         TensionDirector td = FindAnyObjectByType<TensionDirector>();
@@ -458,7 +501,11 @@ public class ScareDirector : MonoBehaviour
         if (_hands != null) _hands.SetFearSource("scare_touch", 1f);
         if (_flashlight != null) _flashlight.SetFlickerSource("scare_director", 0.96f);
         yield return new WaitForSeconds(0.95f);
-        if (target != null) target.gameObject.SetActive(false);
+        if (target != null)
+        {
+            target.gameObject.SetActive(false);
+            _shownFigures.Remove(target);
+        }
         yield return new WaitForSeconds(1.4f);
         if (_flashlight != null) _flashlight.SetFlickerSource("scare_director", 0f);
         if (_hands != null) _hands.SetFearSource("scare_touch", 0f);
@@ -477,8 +524,10 @@ public class ScareDirector : MonoBehaviour
         if (_hands == null) yield break;
         string channel = "scare_tremble_" + (++_trembleSeq);
         _hands.SetFearSource(channel, intensity);
+        _trembles.Add(channel);
         yield return new WaitForSeconds(seconds);
         _hands.SetFearSource(channel, 0f);
+        _trembles.Remove(channel);
     }
 
     private void StartLightEffect(string groupId, float seconds, bool outOnly)
@@ -517,35 +566,68 @@ public class ScareDirector : MonoBehaviour
             {
                 if (l == null) continue;
                 SetLightOut(l, true);
-                if (seconds <= 0f) _permanentlyCutLights.Add(l);
+                if (seconds <= 0f)
+                {
+                    _permanentlyCutLights.Add(l);
+                    _dimmedLights.Remove(l);
+                }
+                else if (!_permanentlyCutLights.Contains(l)) _dimmedLights.Add(l);
             }
             if (seconds <= 0f) { _activeLightRoutines.Remove(groupId); yield break; }
             yield return new WaitForSeconds(seconds);
         }
+        else if (seconds > 0f && GameSettings.ReducedFlashing)
+        {
+            // No switching at all: a slow, shallow sag and recovery, in whole cycles so it ends at full.
+            float length = Mathf.Max(seconds, CalmSagPeriod);
+            float period = length / Mathf.Floor(length / CalmSagPeriod);
+            for (float start = Time.time; Time.time - start < length;)
+            {
+                float sag = 0.5f - 0.5f * Mathf.Cos((Time.time - start) / period * 2f * Mathf.PI);
+                ScaleGroup(group, 1f - CalmSagDepth * sag);
+                yield return null;
+            }
+        }
         else
         {
-            for (float t = 0f; t < seconds; t += 0.07f)
+            // Timed against the clock: waiting step by step would stretch the effect at low frame rates.
+            float end = Time.time + seconds;
+            float next = Time.time;
+            while (Time.time < end)
             {
-                bool on = UnityEngine.Random.value > 0.45f;
-                for (int i = 0; i < group.Lights.Length; i++)
+                if (Time.time >= next)
                 {
-                    Light l = group.Lights[i];
-                    if (l != null && !_permanentlyCutLights.Contains(l))
-                        SetLightScale(l, on ? 1f : 0.15f);
+                    ScaleGroup(group, UnityEngine.Random.value > 0.45f ? 1f : 0.15f);
+                    next = Mathf.Max(next + StrobeStep, Time.time);
                 }
-                yield return new WaitForSeconds(0.07f);
+                yield return null;
             }
         }
         for (int i = 0; i < group.Lights.Length; i++)
         {
             Light l = group.Lights[i];
-            if (l != null && !_permanentlyCutLights.Contains(l))
-            {
-                SetLightOut(l, false);
-                SetLightScale(l, 1f);
-            }
+            RestoreLight(l);
+            if (l != null) _dimmedLights.Remove(l);
         }
         _activeLightRoutines.Remove(groupId);
+    }
+
+    private void ScaleGroup(LightGroup group, float mul)
+    {
+        for (int i = 0; i < group.Lights.Length; i++)
+        {
+            Light l = group.Lights[i];
+            if (l == null || _permanentlyCutLights.Contains(l)) continue;
+            SetLightScale(l, mul);
+            _dimmedLights.Add(l);
+        }
+    }
+
+    private void RestoreLight(Light l)
+    {
+        if (l == null || _permanentlyCutLights.Contains(l)) return;
+        SetLightOut(l, false);
+        SetLightScale(l, 1f);
     }
 
     private float GetOriginalIntensity(Light l)
@@ -596,13 +678,35 @@ public class ScareDirector : MonoBehaviour
         AudioClip puff = _candlePuffClip != null ? _candlePuffClip : GetPlaceholder(ProceduralSound.CloseBreath);
         if (puff != null && volume > 0.01f) AudioRouting.PlayOneShotAt(puff, target.position, AudioRouting.Bus.Sfx, volume * 0.72f);
 
-        if (seconds <= 0f) { _activeCandleRoutines.Remove(anchorId); yield break; }
+        if (seconds <= 0f)
+        {
+            // Out for good: no flicker, temporary snuff or Stop() may light it again.
+            if (light != null)
+            {
+                _permanentlyCutLights.Add(light);
+                _dimmedLights.Remove(light);
+            }
+            _snuffedCandles.Remove(anchorId);
+            _activeCandleRoutines.Remove(anchorId);
+            yield break;
+        }
+        if (light == null || !_permanentlyCutLights.Contains(light))
+            _snuffedCandles[anchorId] = new SnuffedCandle { Flicker = flicker, Light = light, Flame = flame, Intensity = savedIntensity };
         yield return new WaitForSeconds(seconds);
 
-        if (flicker != null) flicker.SetExtinguished(false);
-        else if (light != null) light.intensity = savedIntensity;
-        if (flame != null) flame.gameObject.SetActive(true);
+        if (_snuffedCandles.TryGetValue(anchorId, out SnuffedCandle candle))
+        {
+            Relight(candle);
+            _snuffedCandles.Remove(anchorId);
+        }
         _activeCandleRoutines.Remove(anchorId);
+    }
+
+    private static void Relight(SnuffedCandle c)
+    {
+        if (c.Flicker != null) c.Flicker.SetExtinguished(false);
+        else if (c.Light != null) c.Light.intensity = c.Intensity;
+        if (c.Flame != null) c.Flame.gameObject.SetActive(true);
     }
 
     private void ShiftProp(string anchorId, float distance, AudioClip clip, float volume)

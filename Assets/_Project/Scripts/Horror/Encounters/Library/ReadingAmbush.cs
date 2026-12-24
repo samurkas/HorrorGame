@@ -11,6 +11,10 @@ public class ReadingAmbush : Encounter
 {
     private const string FlickerKey = "enc_reading_ambush";
     private const string FearKey = "enc_reading_ambush";
+    // Reduced flashing: nothing goes below this, and every change is a ramp of this length.
+    private const float CalmFloor = 0.35f;
+    private const float CalmRampSeconds = 0.45f;
+    private const float CalmLookAwaySeconds = 2.5f;
 
     [Header("Audio")]
     [SerializeField] private AudioClip _monsterBreathClose;
@@ -28,11 +32,13 @@ public class ReadingAmbush : Encounter
     private readonly List<Vector3> _candidates = new List<Vector3>(8);
 
     private Light[] _sceneLights;
+    private float[] _baseIntensities;   // taken once, so a mid-flicker value can never become the new normal
     private Light _stoveLight;
     private float _stoveLightMul = 1f;
     private EncounterActorId _actorId;
     private Transform _figure;
     private bool _cutFlashlight;
+    private bool _torchDimmed;
 
     public override EncounterTrigger Triggers => EncounterTrigger.ModalClosed;
     public override EncounterWeight Weight => EncounterWeight.Presence;
@@ -40,9 +46,14 @@ public class ReadingAmbush : Encounter
     // Configured in Reset() only (not Awake()) so EncounterBuilder and Inspector overrides are preserved.
     private void Reset() => Configure(2, 4, 2, 170f, 1f);
 
-    private void Start()
+    private void Start() => CacheSceneLights();
+
+    private void CacheSceneLights()
     {
         _sceneLights = FindObjectsByType<Light>(FindObjectsInactive.Exclude);
+        _baseIntensities = new float[_sceneLights.Length];
+        for (int i = 0; i < _sceneLights.Length; i++)
+            _baseIntensities[i] = _sceneLights[i].intensity;
     }
 
     public override bool CanRun(EncounterContext ctx)
@@ -62,17 +73,19 @@ public class ReadingAmbush : Encounter
         if (ctx.Ambient != null) ctx.Ambient.DuckForScare(2.6f);
 
         bool calm = GameSettings.ReducedFlashing;
-        float coverDip = calm ? 0.24f : 0.14f;
 
-        // First dip covers the appearance.
-        SetRoomLightsScale(0.04f);
-        if (ctx.Flashlight != null)
+        // First dip covers the appearance. With reduced flashing there is none: the closing note is the cover.
+        if (!calm)
         {
-            ctx.Flashlight.SetFlickerSource(FlickerKey, 0.85f);
-            if (ctx.Flashlight.IsOn)
+            SetRoomLightsScale(0.04f);
+            if (ctx.Flashlight != null)
             {
-                _cutFlashlight = true;
-                ctx.Flashlight.SetOn(false);
+                ctx.Flashlight.SetFlickerSource(FlickerKey, 0.85f);
+                if (ctx.Flashlight.IsOn)
+                {
+                    _cutFlashlight = true;
+                    ctx.Flashlight.SetOn(false);
+                }
             }
         }
 
@@ -82,14 +95,17 @@ public class ReadingAmbush : Encounter
         if (_figure == null) yield break;
         ctx.Actors.SetAnimationSpeed(_actorId, 0.08f);
 
-        for (float t = 0f; t < coverDip; t += Time.deltaTime) yield return null;
-
-        // Lights return: the figure is simply standing there.
-        SetRoomLightsScale(1f);
-        if (_cutFlashlight)
+        if (!calm)
         {
-            ctx.RestoreFlashlight();
-            _cutFlashlight = false;
+            for (float t = 0f; t < 0.14f; t += Time.deltaTime) yield return null;
+
+            // Lights return: the figure is simply standing there.
+            SetRoomLightsScale(1f);
+            if (_cutFlashlight)
+            {
+                ctx.RestoreFlashlight();
+                _cutFlashlight = false;
+            }
         }
         if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0.2f);
         if (ctx.Tension != null) ctx.Tension.AddFright(0.42f);
@@ -99,8 +115,15 @@ public class ReadingAmbush : Encounter
         float standDuration = Random.Range(0.7f, 1.2f);
         for (float t = 0f; t < standDuration; t += Time.deltaTime) yield return null;
 
+        if (calm)
+        {
+            yield return LeaveSoftly(ctx, spot);
+            if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
+            if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, 0f);
+            yield break;
+        }
+
         // Second dip covers the disappearance.
-        float vanishDip = calm ? 0.30f : 0.20f;
         SetRoomLightsScale(0.03f);
         if (ctx.Flashlight != null)
         {
@@ -112,12 +135,9 @@ public class ReadingAmbush : Encounter
             }
         }
 
-        Sound(_candlePuff != null ? _candlePuff : _monsterBreathClose, spot + Vector3.up * 1.3f, 0.55f, 1.0f, 14f);
-        ctx.Actors.SetAnimationSpeed(_actorId, 1f);
-        ctx.Actors.Hide(_actorId);
-        _figure = null;
+        PuffAndHide(ctx, spot);
 
-        for (float t = 0f; t < vanishDip; t += Time.deltaTime) yield return null;
+        for (float t = 0f; t < 0.20f; t += Time.deltaTime) yield return null;
 
         SetRoomLightsScale(1f);
         if (_cutFlashlight)
@@ -127,6 +147,50 @@ public class ReadingAmbush : Encounter
         }
         if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0f);
         if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, 0f);
+    }
+
+    // Leaves while unwatched if the player allows it; otherwise at the bottom of a slow, shallow sag.
+    private IEnumerator LeaveSoftly(EncounterContext ctx, Vector3 spot)
+    {
+        float height = _actorId == EncounterActorId.Karakoncolos ? 2.55f : 1.72f;
+        for (float t = 0f; t < CalmLookAwaySeconds && ctx.InSight(_figure, height); t += Time.deltaTime) yield return null;
+        if (!ctx.InSight(_figure, height))
+        {
+            PuffAndHide(ctx, spot);
+            yield break;
+        }
+
+        for (float t = 0f; t < CalmRampSeconds; t += Time.deltaTime)
+        {
+            SetSoftLevel(ctx, Mathf.SmoothStep(1f, CalmFloor, t / CalmRampSeconds));
+            yield return null;
+        }
+        SetSoftLevel(ctx, CalmFloor);
+        PuffAndHide(ctx, spot);
+        for (float t = 0f; t < CalmRampSeconds; t += Time.deltaTime)
+        {
+            SetSoftLevel(ctx, Mathf.SmoothStep(CalmFloor, 1f, t / CalmRampSeconds));
+            yield return null;
+        }
+        SetSoftLevel(ctx, 1f);
+        _torchDimmed = false;
+    }
+
+    // Lamps and torch together; the torch is dimmed, never switched.
+    private void SetSoftLevel(EncounterContext ctx, float level)
+    {
+        SetRoomLightsScale(level);
+        if (ctx.Flashlight == null) return;
+        ctx.Flashlight.Dim = level;
+        _torchDimmed = true;
+    }
+
+    private void PuffAndHide(EncounterContext ctx, Vector3 spot)
+    {
+        Sound(_candlePuff != null ? _candlePuff : _monsterBreathClose, spot + Vector3.up * 1.3f, 0.55f, 1.0f, 14f);
+        ctx.Actors.SetAnimationSpeed(_actorId, 1f);
+        ctx.Actors.Hide(_actorId);
+        _figure = null;
     }
 
     private void LateUpdate()
@@ -142,6 +206,10 @@ public class ReadingAmbush : Encounter
         if (_cutFlashlight && ctx != null)
             ctx.RestoreFlashlight();
         _cutFlashlight = false;
+
+        if (_torchDimmed && ctx != null && ctx.Flashlight != null)
+            ctx.Flashlight.Dim = 1f;
+        _torchDimmed = false;
 
         if (ctx != null)
         {
@@ -195,7 +263,7 @@ public class ReadingAmbush : Encounter
     private void CacheNearbyRoomLights(EncounterContext ctx)
     {
         RestoreRoomLights();
-        if (_sceneLights == null) _sceneLights = FindObjectsByType<Light>(FindObjectsInactive.Exclude);
+        if (_sceneLights == null) CacheSceneLights();
         _stoveLight = ctx.Stove != null ? ctx.Stove.FireLight : null;
         _stoveLightMul = 1f;
         Light flashBeam = ctx.Flashlight != null ? ctx.Flashlight.Beam : null;
@@ -209,10 +277,12 @@ public class ReadingAmbush : Encounter
 
             OilLampFlicker fl = l.GetComponent<OilLampFlicker>();
             if (fl != null && fl.IsExtinguished) continue;
-            // Skip stove light (Stove.Update rewrites it every frame); room lamps/candles dip cleanly.
-            if (ctx.Stove != null && l.transform.IsChildOf(ctx.Stove.transform)) continue;
+            // The fire is dimmed once, in LateUpdate (Stove.Update rewrites it every frame).
+            if (l == _stoveLight || (ctx.Stove != null && l.transform.IsChildOf(ctx.Stove.transform))) continue;
+            // Cut by the story, or dark when the base was taken: leave it alone.
+            if (l.intensity <= 0.0001f || _baseIntensities[i] <= 0.0001f) continue;
 
-            _dippedLights.Add(new LightState { Light = l, Flicker = fl, BaseIntensity = l.intensity });
+            _dippedLights.Add(new LightState { Light = l, Flicker = fl, BaseIntensity = _baseIntensities[i] });
         }
     }
 
@@ -224,7 +294,7 @@ public class ReadingAmbush : Encounter
             LightState s = _dippedLights[i];
             if (s.Light == null) continue;
             if (s.Flicker != null) s.Flicker.SetScareMultiplier(mul);
-            else s.Light.intensity = s.BaseIntensity * mul;
+            else if (s.Light.intensity > 0.0001f) s.Light.intensity = s.BaseIntensity * mul;   // cut meanwhile: stays cut
         }
     }
 
