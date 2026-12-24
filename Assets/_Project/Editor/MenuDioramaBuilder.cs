@@ -193,9 +193,11 @@ public static class MenuDioramaBuilder
     {
         Material glass = AssetDatabase.LoadAssetAtPath<Material>(MaterialDir + "Window_Glass.mat");
         if (glass == null) { Debug.LogWarning("[Zemheri] Menu diorama: Window_Glass material not found; the window stays open."); return; }
-        GameObject pane = Primitive(PrimitiveType.Quad, "Glass", room, glass);   // UVs 0..1, faces the room
+        GameObject pane = Primitive(PrimitiveType.Cube, "Glass", room, glass);
+        // The frost is mapped for the house's 1 x 1.1 m panes, with UVs counted from the middle.
+        pane.GetComponent<MeshFilter>().sharedMesh = HouseBlockoutBuilder.BoxMesh(new Vector3(1f, 1.1f, 0.006f), 1f);
         pane.transform.position = centre;
-        pane.transform.localScale = new Vector3(size.x, size.y, 1f);
+        pane.transform.localScale = new Vector3(size.x, size.y / 1.1f, 1f);
         pane.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;   // the moonlight comes through
     }
 
@@ -305,7 +307,7 @@ public static class MenuDioramaBuilder
             Transform table = Find(house, "Kitchen_Table");
             Renderer tableRenderer = table != null ? table.GetComponent<Renderer>() : null;
             float houseTop = tableRenderer != null ? tableRenderer.bounds.max.y : 1f;
-            Material wood = tableRenderer != null ? tableRenderer.sharedMaterial : HouseBlockoutBuilder.LoadMat("Blockout_Furniture");
+            Material wood = HouseBlockoutBuilder.LoadMat("Blockout_Furniture");
             BuildTable(root, wood);
 
             CopyTableSetting(house, menuScene, root, diorama, houseTop);
@@ -379,34 +381,7 @@ public static class MenuDioramaBuilder
         if (note == null) { Missing("Note_Journal"); return; }
         GameObject paper = Copy(note, menu, root);
         Place(paper.transform);
-        WriteFiveRules(paper);
-    }
-
-    // Five lines of dark strokes: from the table it reads as a short handwritten list.
-    private static void WriteFiveRules(GameObject paper)
-    {
-        MeshFilter filter = paper.GetComponent<MeshFilter>();
-        if (filter == null || filter.sharedMesh == null) return;
-        Bounds b = filter.sharedMesh.bounds;
-        Material ink = HouseBlockoutBuilder.Mat("Menu_Ink", new Color(0.09f, 0.06f, 0.045f), 0.05f);
-        System.Random random = new System.Random(5);
-
-        float left = b.min.x + b.size.x * 0.1f, right = b.max.x - b.size.x * 0.1f;
-        for (int line = 0; line < 5; line++)
-        {
-            float z = Mathf.Lerp(b.max.z - b.size.z * 0.18f, b.min.z + b.size.z * 0.18f, line / 4f);
-            float end = right - (float)random.NextDouble() * b.size.x * 0.22f;
-            float x = left;
-            while (x < end - 0.008f)
-            {
-                float word = Mathf.Min(0.012f + (float)random.NextDouble() * 0.03f, end - x);
-                GameObject stroke = Primitive(PrimitiveType.Cube, "Ink", paper.transform, ink);
-                stroke.transform.localPosition = new Vector3(x + word * 0.5f, b.max.y + 0.0004f, z);
-                stroke.transform.localScale = new Vector3(word, 0.0006f, 0.0055f);
-                stroke.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-                x += word + 0.007f;
-            }
-        }
+        PropBuilder.DressRules(paper);
     }
 
     // The mirror lies face down in the house; here it leans on a block, its dark glass toward the chair.
@@ -508,16 +483,13 @@ public static class MenuDioramaBuilder
         Transform waxBody = candle.transform.Find("Wax");
         if (waxBody != null) waxBody.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
 
-        GameObject wick = Primitive(PrimitiveType.Cube, "Wick", candle.transform, HouseBlockoutBuilder.Mat("Menu_Ink", new Color(0.09f, 0.06f, 0.045f), 0.05f));
-        wick.transform.localPosition = new Vector3(0f, 0.125f, 0f);
-        wick.transform.localScale = new Vector3(0.0025f, 0.012f, 0.0025f);
-        wick.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-
-        // A teardrop with its origin at the wick, so the flicker stretches it upward.
+        CandleBuilder.DressCandle(candle.transform, 200f);
+        foreach (string part in new[] { "Wax", "Plate" })   // the light sits inside the flame and would throw their shadow over the table
+        {
+            Transform t = candle.transform.Find(part);
+            if (t != null) t.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        }
         Transform flame = candle.transform.Find("Flame");
-        flame.localPosition = new Vector3(0f, 0.128f, 0f);
-        flame.localScale = Vector3.one;
-        flame.GetComponent<MeshFilter>().sharedMesh = FlameMesh(0.0085f, 0.038f);
         MeshRenderer flameRenderer = flame.GetComponent<MeshRenderer>();
         flameRenderer.shadowCastingMode = ShadowCastingMode.Off;
         flameRenderer.receiveShadows = false;
@@ -538,39 +510,6 @@ public static class MenuDioramaBuilder
 
         Set(diorama, "_candle", light);
         Set(diorama, "_flame", flame);
-    }
-
-    // Saved inside the menu scene; no asset needed for one small shape.
-    private static Mesh FlameMesh(float radius, float height)
-    {
-        const int sides = 12;
-        Vector2[] profile =
-        {
-            new Vector2(0f, 0f), new Vector2(0.65f, 0.1f), new Vector2(1f, 0.28f), new Vector2(0.84f, 0.48f),
-            new Vector2(0.52f, 0.68f), new Vector2(0.22f, 0.85f), new Vector2(0f, 1f),
-        };
-        Vector3[] vertices = new Vector3[profile.Length * sides];
-        int[] triangles = new int[(profile.Length - 1) * sides * 6];
-        for (int r = 0; r < profile.Length; r++)
-            for (int s = 0; s < sides; s++)
-            {
-                float a = s / (float)sides * Mathf.PI * 2f;
-                vertices[r * sides + s] = new Vector3(Mathf.Cos(a) * profile[r].x * radius, profile[r].y * height, Mathf.Sin(a) * profile[r].x * radius);
-            }
-        int n = 0;
-        for (int r = 0; r < profile.Length - 1; r++)
-            for (int s = 0; s < sides; s++)
-            {
-                int a = r * sides + s, b = r * sides + (s + 1) % sides, c = a + sides, d = b + sides;
-                triangles[n++] = a; triangles[n++] = c; triangles[n++] = b;
-                triangles[n++] = b; triangles[n++] = c; triangles[n++] = d;
-            }
-        Mesh mesh = new Mesh { name = "MenuFlame" };
-        mesh.vertices = vertices;
-        mesh.triangles = triangles;
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
-        return mesh;
     }
 
     // ---------- Helpers ----------

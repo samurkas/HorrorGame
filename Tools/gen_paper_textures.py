@@ -81,7 +81,7 @@ def word(draw, x, y, size, length, rng, ink, width):
         draw.ellipse([dx - width, y - size * 0.95, dx + width, y - size * 0.95 + 2 * width], fill=ink)
 
 
-def writing(img, seed, lines, top, left, right, size, ink=(34, 28, 38, 225), scratch=None, numbers=False):
+def writing(img, seed, lines, top, left, right, size, ink=(20, 16, 24, 250), scratch=None, numbers=False):
     rng = random.Random(seed)
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -98,7 +98,7 @@ def writing(img, seed, lines, top, left, right, size, ink=(34, 28, 38, 225), scr
             end = w * rng.uniform(0.62, right)
         while x < end:
             length = rng.uniform(1.0, 4.2) * size
-            word(d, x, y + (x / w - 0.5) * -size * 0.25, size, min(length, max(size, end - x)), rng, ink, max(2, int(size * 0.085)))
+            word(d, x, y + (x / w - 0.5) * -size * 0.25, size, min(length, max(size, end - x)), rng, ink, max(3, int(size * 0.15)))
             x += length + size * rng.uniform(0.45, 0.7)
         if scratch is not None and i == scratch:
             for _ in range(46):   # a knife: pale gouges with a dark lip
@@ -119,9 +119,9 @@ def notes():
     for k in range(5):
         img = paper(w, h, 10 + k * 7, base=[(214, 198, 164), (206, 192, 166), (222, 208, 178), (198, 180, 142), (210, 200, 176)][k])
         img = writing(img, 100 + k, [9, 8, 10, 7, 9][k], [0.10, 0.16, 0.08, 0.14, 0.10][k], 0.08, 0.93, [22, 25, 20, 27, 22][k],
-                      ink=[(34, 28, 38, 225), (28, 34, 66, 220), (44, 30, 24, 225), (30, 26, 30, 235), (28, 36, 62, 215)][k])
+                      ink=[(20, 16, 24, 250), (16, 22, 56, 250), (34, 20, 14, 250), (18, 14, 18, 250), (16, 24, 52, 250)][k])
         save(torn(img, 40 + k, 0.010 if k % 2 else 0.018), "Note_%d.png" % (k + 1), (1024, 720))
-    rules = writing(paper(w, h, 77, base=(224, 212, 184)), 501, 5, 0.12, 0.13, 0.92, 30, scratch=4, numbers=True)
+    rules = writing(paper(w, h, 77, base=(224, 212, 184)), 501, 5, 0.10, 0.13, 0.92, 40, scratch=4, numbers=True)
     save(torn(rules, 90, 0.008), "Note_Rules.png", (1024, 720))
 
 
@@ -238,47 +238,120 @@ def clock():
 
 
 def photograph():
-    """Two brothers at the edge of a snowfield; a dark shape stands behind them. Cut into four pieces in the game."""
+    """Cut into four pieces in the game: field and treeline / the tall far thing / heavy boots / the shorter brother."""
     w, h = 1024, 768
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    horizon = 0.37
     sky = 150 + 40 * (1 - yy / h) + 26 * (noise(w, h, 130, 3) - 0.5)
-    ground = 214 + 22 * (noise(w, h, 70, 8) - 0.5) - 30 * (yy / h - 0.6)
-    line = h * (0.52 + 0.02 * np.sin(xx / 170))
-    a = np.where(yy < line, sky, ground)
-    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    ground = 212 + 24 * (noise(w, h, 70, 8) - 0.5) - 34 * (yy / h - 0.6)
+    line = h * (horizon + 0.012 * np.sin(xx / 170))
+    img = Image.fromarray(np.clip(np.where(yy < line, sky, ground), 0, 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
     rng = random.Random(12)
-    for _ in range(26):
-        x, s = rng.uniform(0, w), rng.uniform(50, 130)
-        y = h * 0.53
-        d.polygon([(x, y - s), (x + s * 0.24, y), (x - s * 0.24, y)], fill=rng.randint(84, 116))
-    img = img.filter(ImageFilter.GaussianBlur(3.2))
-    ghost = Image.new("L", (w, h), 0)
-    g = ImageDraw.Draw(ghost)
-    g.ellipse([474, 96, 560, 210], fill=205)
-    g.polygon([(430, 200), (604, 200), (648, 560), (386, 560)], fill=205)
-    g.line([(604, 230), (668, 470)], fill=205, width=30)
-    g.line([(430, 230), (366, 470)], fill=205, width=30)
-    img = Image.composite(Image.new("L", (w, h), 40), img, ghost.filter(ImageFilter.GaussianBlur(9)))
+    for _ in range(46):
+        x, s = rng.uniform(0, w), rng.uniform(36, 92)
+        if 720 < x < 860:
+            continue   # a gap in the trees, where it stands
+        y = h * (horizon + 0.012)
+        d.polygon([(x, y - s), (x + s * 0.24, y), (x - s * 0.24, y)], fill=rng.randint(74, 108))
+    img = img.filter(ImageFilter.GaussianBlur(2.4))
+    thing = Image.new("L", (w, h), 0)   # taller than the trees, arms that end too low
+    g = ImageDraw.Draw(thing)
+    g.ellipse([770, 126, 800, 166], fill=235)
+    g.polygon([(758, 164), (812, 164), (804, 318), (766, 318)], fill=235)
+    g.line([(760, 170), (744, 236), (740, 304)], fill=235, width=9, joint="curve")
+    g.line([(810, 170), (826, 236), (830, 304)], fill=235, width=9, joint="curve")
+    g.polygon([(766, 250), (783, 250), (778, 330), (768, 330)], fill=235)
+    g.polygon([(787, 250), (804, 250), (802, 330), (792, 330)], fill=235)
+    img = Image.composite(Image.new("L", (w, h), 34), img, thing.filter(ImageFilter.GaussianBlur(2.6)))
     d = ImageDraw.Draw(img)
-    for x, top, sc in ((352, 236, 1.0), (668, 318, 0.80)):
+    for x, top, sc in ((300, 300, 0.92), (704, 404, 0.68)):
         d.ellipse([x - 40 * sc, top, x + 40 * sc, top + 96 * sc], fill=150)
         d.pieslice([x - 48 * sc, top - 22 * sc, x + 48 * sc, top + 62 * sc], 180, 360, fill=46)
-        d.polygon([(x - 76 * sc, top + 108 * sc), (x + 76 * sc, top + 108 * sc), (x + 92 * sc, top + 330 * sc), (x - 92 * sc, top + 330 * sc)], fill=58)
+        d.polygon([(x - 76 * sc, top + 104 * sc), (x + 76 * sc, top + 104 * sc), (x + 92 * sc, top + 320 * sc), (x - 92 * sc, top + 320 * sc)], fill=56)
         for s in (-1, 1):
-            d.rectangle([x + s * 44 * sc - 27 * sc, top + 326 * sc, x + s * 44 * sc + 27 * sc, top + 452 * sc], fill=48)
-            d.line([(x + s * 72 * sc, top + 120 * sc), (x + s * 104 * sc, top + 290 * sc)], fill=52, width=int(34 * sc))
+            cx = x + s * 44 * sc
+            d.rectangle([cx - 26 * sc, top + 316 * sc, cx + 26 * sc, top + 410 * sc], fill=52)
+            d.rounded_rectangle([cx - 36 * sc, top + 396 * sc, cx + 38 * sc, top + 446 * sc], 12, fill=26)
+            d.line([(x + s * 72 * sc, top + 120 * sc), (x + s * 104 * sc, top + 290 * sc)], fill=50, width=int(34 * sc))
         for ex in (-15, 15):
-            d.ellipse([x + ex * sc - 5, top + 42 * sc, x + ex * sc + 5, top + 52 * sc], fill=40)
-    img = img.filter(ImageFilter.GaussianBlur(1.5))
+            d.ellipse([x + ex * sc - 5 * sc, top + 42 * sc, x + ex * sc + 5 * sc, top + 52 * sc], fill=38)
+        d.ellipse([x - 120 * sc, top + 432 * sc, x + 120 * sc, top + 462 * sc], outline=170, width=5)
+    img = img.filter(ImageFilter.GaussianBlur(1.3))
     f = np.asarray(img, np.float32) / 255 * (0.86 + 0.28 * noise(w, h, 3, 21)) + 0.05 * (noise(w, h, 160, 22) - 0.5)
-    vig = 1 - 0.45 * (((xx / w - 0.5) ** 2 + (yy / h - 0.5) ** 2) * 2)
-    f = np.clip(f * vig, 0, 1)
+    f = np.clip(f * (1 - 0.45 * (((xx / w - 0.5) ** 2 + (yy / h - 0.5) ** 2) * 2)), 0, 1)
     rgb = np.stack([f ** 0.92 * 226 + 16, f ** 1.05 * 200 + 12, f ** 1.3 * 160 + 10], -1)
     out = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
-    d = ImageDraw.Draw(out)
-    d.rectangle([0, 0, w - 1, h - 1], outline=(216, 204, 176), width=26)
+    ImageDraw.Draw(out).rectangle([0, 0, w - 1, h - 1], outline=(216, 204, 176), width=26)
     save(out, "Photograph.png", (1024, 768))
+
+
+def child_drawing():
+    """Red and black crayon: one child in the lit house, one outside in the snow, the same red scarf, an arrow."""
+    w, h = 1024, 720
+    img = paper(w, h, 61, base=(222, 212, 188), dirt=0.7)
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    rng = random.Random(9)
+    black, red, blue, yellow = (28, 24, 26, 225), (164, 30, 26, 230), (70, 92, 138, 190), (206, 160, 50, 215)
+
+    def crayon(pts, ink, width):
+        for _ in range(3):
+            d.line([(x + rng.uniform(-3, 3), y + rng.uniform(-3, 3)) for x, y in pts], fill=ink, width=width, joint="curve")
+
+    def child(x, y, s):
+        crayon([(x + math.cos(a / 10 * math.tau) * 24 * s, y + math.sin(a / 10 * math.tau) * 26 * s) for a in range(11)], black, 5)
+        crayon([(x, y + 28 * s), (x, y + 96 * s)], black, 6)
+        crayon([(x - 34 * s, y + 52 * s), (x + 34 * s, y + 52 * s)], black, 5)
+        crayon([(x - 24 * s, y + 138 * s), (x, y + 96 * s), (x + 24 * s, y + 138 * s)], black, 5)
+        for k in range(4):
+            crayon([(x - 20 * s, y + (30 + 3 * k) * s), (x + 20 * s, y + (32 + 3 * k) * s)], red, 7)
+        crayon([(x + 14 * s, y + 38 * s), (x + 22 * s, y + 78 * s)], red, 9)
+        for e in (-8, 8):
+            d.ellipse([x + e * s - 4, y - 6, x + e * s + 4, y + 2], fill=black)
+
+    crayon([(110, 600), (110, 300), (270, 150), (430, 300), (430, 600), (110, 600)], black, 8)
+    crayon([(90, 312), (270, 140), (450, 312)], red, 10)
+    for k in range(26):
+        crayon([(205 + k * 5, 598), (207 + k * 5, 350)], yellow, 5)
+    crayon([(200, 600), (200, 345), (340, 345), (340, 600)], black, 7)
+    child(270, 420, 1.0)
+    child(740, 400, 1.05)
+    for _ in range(90):
+        x, y = rng.uniform(470, 980), rng.uniform(60, 640)
+        d.ellipse([x - 5, y - 5, x + 5, y + 5], outline=blue, width=3)
+    crayon([(20, 622), (300, 612), (620, 628), (1000, 616)], blue, 7)
+    crayon([(900, 230), (790, 350)], red, 8)
+    crayon([(838, 336), (788, 352), (800, 300)], red, 8)
+    for pts in ([(866, 210), (866, 140)], [(866, 142), (898, 156), (868, 174)], [(868, 174), (904, 192), (866, 210)],
+                [(948, 142), (914, 144), (916, 208), (950, 206)], [(916, 176), (942, 174)], [(964, 210), (962, 142), (996, 206), (994, 140)]):
+        crayon(pts, red, 7)   # BEN
+    a = np.asarray(layer.split()[3], np.float32) * np.clip(1.45 - noise(w, h, 3, 71) * 1.1, 0.25, 1)
+    layer.putalpha(Image.fromarray(a.astype(np.uint8)))
+    save(torn(Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB"), 91, 0.008), "Drawing.png", (1024, 720))
+
+
+def recorder():
+    """Top of a flat 1980s cassette recorder. No brand."""
+    w, h = 1200, 800
+    img = Image.new("RGB", (w, h), (38, 37, 38))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([10, 10, w - 10, h - 10], 26, outline=(70, 68, 66), width=6)
+    d.rounded_rectangle([50, 50, 530, 520], 18, fill=(24, 24, 25), outline=(92, 90, 86), width=5)
+    for y in range(80, 500, 22):
+        for x in range(82, 510, 22):
+            d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=(6, 6, 7))
+    d.rounded_rectangle([580, 50, 1150, 440], 16, fill=(16, 16, 17), outline=(128, 124, 116), width=6)
+    tape = Image.open(os.path.join(OUT, "Cassette.png")).resize((500, 318))
+    img.paste(Image.blend(tape, Image.new("RGB", tape.size, (18, 20, 22)), 0.45), (615, 86))
+    d.rectangle([580, 470, 1150, 476], fill=(150, 146, 138))
+    font = ImageFont.truetype(FONT, 34)
+    d.ellipse([1096, 492, 1118, 514], fill=(190, 26, 18))
+    d.text((1030, 484), "REC", font=font, fill=(196, 190, 178))
+    d.rectangle([50, 560, 1150, 566], fill=(84, 82, 80))
+    grime = noise(w, h, 34, 19) * 0.6 + noise(w, h, 6, 20) * 0.4
+    a = np.asarray(img, np.float32) * (0.66 + 0.55 * grime)[..., None]
+    save(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), "Recorder_Top.png", (1024, 683))
 
 
 if __name__ == "__main__":
@@ -290,4 +363,6 @@ if __name__ == "__main__":
     cassette()
     clock()
     photograph()
+    child_drawing()
+    recorder()
     print("\n".join(sorted(f for f in os.listdir(OUT) if f.endswith(".png"))))

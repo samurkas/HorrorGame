@@ -151,7 +151,7 @@ public static class HandMirrorBuilder
         Vector3 pos = new Vector3(8.68f, 0.8f, 1.9f);
         GameObject table = GameObject.Find("Kitchen_Table");
         Collider top = table != null ? table.GetComponent<Collider>() : null;
-        if (top != null) pos = new Vector3(top.bounds.center.x - 0.22f, top.bounds.max.y, top.bounds.center.z - 0.25f);
+        if (top != null) pos = new Vector3(top.bounds.center.x - 0.22f, top.bounds.max.y, top.bounds.center.z - 0.36f);
         else Debug.LogWarning("[Zemheri] Kitchen_Table not found; mirror placed at its default spot.");
 
         GameObject root = new GameObject(RootName);

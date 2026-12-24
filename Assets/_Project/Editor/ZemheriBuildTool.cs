@@ -23,8 +23,6 @@ namespace Zemheri.Editor
             EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
 
             Step("Localization", LocalizationBuilder.Build);
-            Step("Main menu", Phase4Builder.BuildMainMenu);
-            EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
             BuildHouse();
 
             // Fix legacy Dust_Cellar double-scaled local offset if present in HouseRoot
@@ -38,6 +36,10 @@ namespace Zemheri.Editor
             EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
             EditorSceneManager.SaveOpenScenes();
             AssetDatabase.SaveAssets();
+
+            // After the house: the menu copies its table, mirror and figures.
+            Step("Main menu", Phase4Builder.BuildMainMenu);
+            EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
             SceneHealthCheck.Run();
         }
 
@@ -70,7 +72,9 @@ namespace Zemheri.Editor
             Step("English voices", VoiceBinder.Run);
             Step("Materials", PbrMaterialFixer.Run);
             Step("Candles", CandleBuilder.Build);
+            Step("Props and papers", PropBuilder.Build);
             Step("Look", LookBuilder.Build);
+            Step("Emission", EmissionFixer.Run);
         }
 
         // One broken builder must not leave the rest of the scene unbuilt, and slow ones should be easy to spot.

@@ -364,6 +364,7 @@ public static partial class MysteryBuilder
         cso.FindProperty("_tapeFlags").arraySize = tapeFlags.Length;
         cso.FindProperty("_clips").arraySize = tapeFlags.Length;
         cso.FindProperty("_subtitleKeys").arraySize = tapeFlags.Length;
+        cso.FindProperty("_localizedClips").arraySize = tapeFlags.Length;   // VoiceBinder fills in the English takes
         for (int i = 0; i < tapeFlags.Length; i++)
         {
             cso.FindProperty("_tapeFlags").GetArrayElementAtIndex(i).stringValue = tapeFlags[i];

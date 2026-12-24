@@ -22,23 +22,12 @@ public static class CandleBuilder
     public static void Build()
     {
         if (EditorApplication.isPlaying) { Debug.LogWarning("[Zemheri] Leave Play mode first."); return; }
-        Mesh wax = WaxMesh(), plate = PlateMesh(), wick = WickMesh(), flame = FlameMesh();
-        Material waxMat = WaxMaterial(), flameMat = FlameMaterial(), wickMat = WickMaterial();
-        Material plateMat = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "Pot_Copper.mat");
-
         int n = 0;
         foreach (Transform body in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
         {
-            if (body.name != "Wax" || body.parent == null) continue;
-            Transform root = body.parent, fire = root.Find("Flame");
-            if (fire == null) continue;
-            Dress(body, wax, waxMat, Vector3.zero, true);
-            Dress(fire, flame, flameMat, new Vector3(0f, Height + 0.006f, 0f), false);
-            Dress(Part(root, "Wick"), wick, wickMat, new Vector3(0f, Height - 0.010f, 0f), false);
-            Dress(Part(root, "Plate"), plate, plateMat != null ? plateMat : waxMat, Vector3.zero, true);
-            // Each candle turned differently, or the same wax runs give the copies away.
-            body.localRotation = Quaternion.Euler(0f, (n * 137.5f) % 360f, 0f);
-            Transform light = root.Find("Light");
+            if (body.name != "Wax" || body.parent == null || body.parent.Find("Flame") == null) continue;
+            DressCandle(body.parent, (n * 137.5f) % 360f);
+            Transform light = body.parent.Find("Light");
             if (light != null) light.localPosition = new Vector3(0f, 0.30f, 0f);   // lower, and the table under it burns out white
             n++;
         }
@@ -46,6 +35,19 @@ public static class CandleBuilder
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
         EditorSceneManager.SaveOpenScenes();
         Debug.Log("[Zemheri] Candles dressed: " + n);
+    }
+
+    /// <summary>Shapes one candle made by PlayerAndPropsBuilder.BuildCandle; the main menu uses it too.</summary>
+    public static void DressCandle(Transform root, float turn)
+    {
+        Material wax = WaxMaterial();
+        Material plate = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "Pot_Copper.mat");
+        Transform body = root.Find("Wax");
+        Dress(body, WaxMesh(), wax, Vector3.zero, true);
+        Dress(root.Find("Flame"), FlameMesh(), FlameMaterial(), new Vector3(0f, Height + 0.006f, 0f), false);
+        Dress(Part(root, "Wick"), WickMesh(), WickMaterial(), new Vector3(0f, Height - 0.010f, 0f), false);
+        Dress(Part(root, "Plate"), PlateMesh(), plate != null ? plate : wax, Vector3.zero, true);
+        body.localRotation = Quaternion.Euler(0f, turn, 0f);   // turned differently, or the same wax runs give the copies away
     }
 
     private static Transform Part(Transform root, string name)
@@ -181,11 +183,10 @@ public static class CandleBuilder
         Material m = Load("Candle_Wax", "Universal Render Pipeline/Lit");
         m.SetColor("_BaseColor", new Color(0.80f, 0.72f, 0.58f));
         m.SetFloat("_Smoothness", 0.42f);
-        m.EnableKeyword("_EMISSION");
-        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+        EmissionFixer.Enable(m);
         // Light sinks a few centimetres into the wax under the flame and is gone further down.
         m.SetTexture("_EmissionMap", Gradient("Candle_WaxGlow", t => Color.white * Mathf.Lerp(0.05f, 1f, Mathf.Pow(t, 2.6f))));
-        m.SetColor("_EmissionColor", new Color(1.05f, 0.56f, 0.20f));
+        m.SetColor("_EmissionColor", new Color(0.62f, 0.33f, 0.12f));
         EditorUtility.SetDirty(m);
         return m;
     }

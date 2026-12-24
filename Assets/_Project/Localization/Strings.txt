@@ -620,7 +620,7 @@ fb.subtitle | First Memory | İlk Anı
 fb.line1 | Snow all around. Ahead, a lit door opens onto the dark. | Her yer kar. İleride, karanlığa açılan ışıklı bir kapı.
 fb.question | "Come inside. Come... What is your name?" | "Gel içeri. Gel... Adın ne senin?"
 fb.yusuf_cry | The snow on your shoulders does not melt. | Omuzlarındaki kar erimiyor.
-menu.archive | KARDERE ARCHIVE | KARDERE ARŞİVİ
+menu.archive | Kardere Archive | Kardere Arşivi
 archive.endings | UNLOCKED ENDINGS | AÇILAN SONLAR
 archive.cards | VILLAGE LORE CARDS | KÖY KARTLARI
 archive.locked | Not yet discovered | Henüz keşfedilmedi

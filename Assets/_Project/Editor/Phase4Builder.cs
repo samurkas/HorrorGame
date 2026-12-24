@@ -229,6 +229,9 @@ public static class Phase4Builder
         PlaceTopLeft(titleBlock.GetComponent<RectTransform>(), Vector2.zero, new Vector2(900f, 260f));
         TextMeshProUGUI title = Label(titleBlock.transform, "Title", "menu.title", 120f, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero);
         PlaceTopLeft(title.rectTransform, new Vector2(0f, -10f), new Vector2(900f, 160f));
+        TMP_FontAsset serif = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/_Project/Fonts/Zemheri_Cormorant_SDF.asset");
+        if (serif != null) title.font = serif;
+        title.fontStyle = FontStyles.Bold;
         title.characterSpacing = 18f;
         title.textWrappingMode = TextWrappingModes.NoWrap;
         title.color = new Color(0.93f, 0.90f, 0.84f, 1f);
@@ -241,6 +244,7 @@ public static class Phase4Builder
         TextMeshProUGUI sub = Label(titleBlock.transform, "Subtitle", "menu.subtitle", 24f, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.zero);
         PlaceTopLeft(sub.rectTransform, new Vector2(4f, -204f), new Vector2(700f, 40f));
         sub.color = new Color(0.62f, 0.68f, 0.78f, 1f);
+        if (serif != null) { sub.font = serif; sub.fontStyle = FontStyles.Italic; sub.fontSize = 32f; }
 
         GameObject btnGroup = new GameObject("MenuButtons", typeof(RectTransform), typeof(CanvasGroup), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
         btnGroup.transform.SetParent(column.transform, false);
