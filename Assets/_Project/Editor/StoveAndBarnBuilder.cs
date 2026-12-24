@@ -472,7 +472,7 @@ public static partial class StoveAndBarnBuilder
     {
         Vector3 d = b - a;
         Vector3 up = Mathf.Abs(d.normalized.y) > 0.98f ? Vector3.forward : Vector3.up;
-        m.Box(sub, (a + b) * 0.5f, new Vector3(width, height, d.magnitude), Quaternion.LookRotation(d, up), new Vector2(a.x + a.y, a.z));
+        m.Box(sub, (a + b) * 0.5f, new Vector3(width, height, d.magnitude), Quaternion.LookRotation(d, up), new Vector2(a.x + a.y, a.z), 2);
     }
 
     private static void Tube(MemoryMesh m, int sub, float radius, int sides, params Vector3[] path)

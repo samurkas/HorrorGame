@@ -1527,8 +1527,8 @@ public static partial class FinaleBuilder
             Box(sub, new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, y1 - y0, z1 - z0),
                 Quaternion.identity, new Vector2(x0, y0));
 
-        /// <summary>A box with its texture one tile to the metre.</summary>
-        public void Box(int sub, Vector3 centre, Vector3 size, Quaternion turn, Vector2 offset)
+        /// <summary>A box with its texture one tile to the metre; "grain" (0 x, 1 y, 2 z) is the side the picture's u runs along.</summary>
+        public void Box(int sub, Vector3 centre, Vector3 size, Quaternion turn, Vector2 offset, int grain = -1)
         {
             Vector3 half = size * 0.5f;
             for (int axis = 0; axis < 3; axis++)
@@ -1536,6 +1536,7 @@ public static partial class FinaleBuilder
                 {
                     // The texture's up stays world up on the sides, and runs front to back on top and bottom.
                     int up = axis == 1 ? 2 : 1, right = 3 - axis - up;
+                    if (grain >= 0 && axis != grain) { right = grain; up = 3 - axis - grain; }
                     Vector3 n = Vector3.zero, u = Vector3.zero, v = Vector3.zero;
                     n[axis] = half[axis] * sign;
                     u[right] = half[right];

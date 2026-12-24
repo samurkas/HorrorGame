@@ -53,6 +53,89 @@ public static partial class FurnitureBuilder
         j.Torus(j.P.Iron, V(x, y, z - 0.004f), Vector3.right, Vector3.up, radius, 0.0038f, 18, 6);
     }
 
+    // ------------------------------------------------------------------ doors
+
+    // A ledged and braced village door hung at -x. The front has the bare boards, the strap hinges and a ring; the back has
+    // the ledges and the latch. The outer 4 cm run inside the jambs, so nothing that matters may sit there.
+    private static void DoorLeaf(Joinery j, Vector3 s)
+    {
+        float hw = s.x * 0.5f, hh = s.y * 0.5f, hd = s.z * 0.5f;
+        const float front = -0.024f, back = 0.014f;
+        const float middle = -0.22f, half = 0.075f;   // the ledge that carries the latch, about 1.1 m up
+        float[] ledges = { -hh + 0.32f, middle, hh - 0.32f };
+        float[] share = { 0.170f, 0.182f, 0.152f, 0.176f, 0.158f, 0.162f };
+
+        j.Board(j.P.Shadow, V(-hw + 0.01f, -hh + 0.016f, -0.006f), V(hw - 0.01f, hh - 0.01f, 0f), 0f);   // no seeing through the joints
+        float x = -hw;
+        foreach (float part in share)
+        {
+            float wide = part * s.x, proud = j.Random(-0.003f, 0.003f), centre = x + wide * 0.5f;
+            j.Board(j.P.DoorPlank, V(x + 0.0018f, -hh + j.Random(0f, 0.014f), front + proud), V(x + wide - 0.0018f, hh, back), 0.0055f, 1);
+            foreach (float y in ledges)
+                foreach (float up in new[] { -0.04f, 0.04f })
+                {
+                    Vector3 nail = V(centre + j.Random(-0.03f, 0.03f), y + up + j.Random(-0.008f, 0.008f), front + proud);
+                    j.Stud(j.P.Iron, nail, Vector3.back, 0.0085f, 0.004f);
+                    if (up > 0f) j.Stud(j.P.Iron, V(nail.x, nail.y - 0.04f, hd - 0.003f), Vector3.forward, 0.007f, 0.003f);
+                }
+            x += wide;
+        }
+
+        // ---- back: three ledges and two braces that carry the weight down to the hinges
+        foreach (float y in ledges)
+            j.Board(j.P.Dark, V(-hw + 0.06f, y - half, back - 0.002f), V(hw - 0.06f, y + half, hd - 0.003f), 0.007f, 0);
+        Brace(j, V(-hw + 0.15f, ledges[0] + 0.05f, back), V(hw - 0.17f, middle - 0.05f, hd - 0.009f));
+        Brace(j, V(-hw + 0.15f, middle + 0.05f, back), V(hw - 0.17f, ledges[2] - 0.05f, hd - 0.009f));
+
+        // ---- front: long strap hinges with a round end, riveted on
+        float strap = front - 0.010f;
+        foreach (float y in new[] { ledges[0], ledges[2] })
+        {
+            float tip = 0.13f + j.Random(-0.02f, 0.02f);
+            j.Board(j.P.Iron, V(-hw + 0.05f, y - 0.026f, strap), V(-hw * 0.35f, y + 0.026f, front), 0.0025f, 0);
+            j.Board(j.P.Iron, V(-hw * 0.35f, y - 0.018f, strap + 0.001f), V(tip, y + 0.018f, front), 0.0025f, 0);
+            j.Turned(j.P.Iron, V(tip + 0.012f, y, front), Vector3.back, 12, Vector2.one,
+                new Vector2(0.034f, 0f), new Vector2(0.034f, 0.006f), new Vector2(0.028f, 0.009f), new Vector2(0f, 0.009f));
+            foreach (float at in new[] { -hw + 0.11f, -hw + 0.24f, -hw * 0.35f + 0.05f, tip + 0.012f })
+                j.Stud(j.P.Iron, V(at, y, strap), Vector3.back, 0.011f, 0.006f);
+            j.Turned(j.P.Iron, V(-hw + 0.062f, y - 0.06f, front - 0.012f), Vector3.up, 10, Vector2.one,
+                new Vector2(0f, 0f), new Vector2(0.015f, 0f), new Vector2(0.015f, 0f), new Vector2(0.015f, 0.12f), new Vector2(0.015f, 0.12f), new Vector2(0f, 0.12f));
+        }
+
+        // ---- front: a ring on a plate, with the keyhole under it
+        float hx = hw - 0.145f, plate = front - 0.009f;
+        j.Board(j.P.Plate, V(hx - 0.036f, middle - 0.135f, plate), V(hx + 0.036f, middle + 0.105f, front), 0.003f, 1);
+        foreach (float side in new[] { -0.024f, 0.024f })
+            foreach (float y in new[] { middle - 0.122f, middle + 0.092f })
+                j.Stud(j.P.Iron, V(hx + side, y, plate), Vector3.back, 0.0065f, 0.004f);
+        j.Turned(j.P.Iron, V(hx, middle + 0.045f, plate), Vector3.back, 10, Vector2.one,
+            new Vector2(0.021f, 0f), new Vector2(0.015f, 0.008f), new Vector2(0.010f, 0.022f), new Vector2(0f, 0.024f));
+        j.Torus(j.P.Iron, V(hx, middle - 0.003f, plate - 0.013f), Vector3.right, V(0f, 0.985f, -0.17f), 0.047f, 0.0062f, 22, 8);
+        j.Stud(j.P.Shadow, V(hx, middle - 0.085f, plate), Vector3.back, 0.0085f, 0.0008f);
+        j.Board(j.P.Shadow, V(hx - 0.0035f, middle - 0.112f, plate - 0.0008f), V(hx + 0.0035f, middle - 0.085f, plate + 0.002f), 0f);
+
+        // ---- back: the latch bar in its keeper, and a bow to pull by
+        float face = hd - 0.003f, pull = hx - 0.30f;
+        j.Board(j.P.Iron, V(hx - 0.17f, middle + 0.012f, face), V(hw - 0.05f, middle + 0.036f, face + 0.009f), 0.002f, 0);
+        j.Stud(j.P.Iron, V(hx - 0.155f, middle + 0.024f, face + 0.009f), Vector3.forward, 0.010f, 0.005f);
+        foreach (float y in new[] { middle - 0.002f, middle + 0.040f })
+            j.Board(j.P.Iron, V(hx + 0.012f, y, face), V(hx + 0.030f, y + 0.010f, face + 0.018f), 0.002f, 0);
+        j.Board(j.P.Iron, V(hx + 0.012f, middle - 0.002f, face + 0.013f), V(hx + 0.030f, middle + 0.050f, face + 0.018f), 0.002f, 1);
+        j.Tube(j.P.Iron, 0.0075f, 8, V(pull, middle - 0.058f, face), V(pull, middle - 0.054f, face + 0.034f), V(pull, middle - 0.030f, face + 0.048f),
+            V(pull, middle + 0.030f, face + 0.048f), V(pull, middle + 0.054f, face + 0.034f), V(pull, middle + 0.058f, face));
+        j.Stud(j.P.Shadow, V(hx, middle - 0.045f, face), Vector3.forward, 0.009f, 0.0008f);
+    }
+
+    // A slanting board from one corner to the other; its ends disappear under the ledges.
+    private static void Brace(Joinery j, Vector3 from, Vector3 to)
+    {
+        Vector3 centre = (from + to) * 0.5f;
+        float dx = to.x - from.x, dy = to.y - from.y, half = Mathf.Sqrt(dx * dx + dy * dy) * 0.5f;
+        j.Push(centre, Quaternion.Euler(0f, 0f, Mathf.Atan2(dy, dx) * Mathf.Rad2Deg));
+        j.Board(j.P.Dark, V(centre.x - half, centre.y - 0.058f, from.z), V(centre.x + half, centre.y + 0.058f, to.z), 0.006f, 0);
+        j.Pop();
+    }
+
     // A board sawn to a hollow curve, holding a shelf from the wall behind it (+z).
     private static void SawnBracket(Joinery j, Surface s, float x, float under, float zFront, float zWall, float drop, float thickness)
     {

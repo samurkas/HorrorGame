@@ -29,6 +29,7 @@ public static class AtticBuilder
 
         Material plank = HouseBlockoutBuilder.LoadMat("Blockout_Ceiling") ?? HouseBlockoutBuilder.Mat("Blockout_Ceiling", new Color(0.24f, 0.17f, 0.12f), 0.1f);
         Material wood = HouseBlockoutBuilder.LoadMat("Blockout_Door") ?? HouseBlockoutBuilder.Mat("Blockout_Door", new Color(0.20f, 0.13f, 0.08f), 0.15f);
+        Material boards = Phase3Builder.Boards();
         Material iron = HouseBlockoutBuilder.LoadMat("Blockout_Comb") ?? HouseBlockoutBuilder.Mat("Blockout_Comb", new Color(0.32f, 0.30f, 0.30f), 0.55f);
         Material paper = HouseBlockoutBuilder.LoadMat("Blockout_Paper") ?? HouseBlockoutBuilder.Mat("Blockout_Paper", new Color(0.86f, 0.81f, 0.66f), 0.05f);
         Material waxM = HouseBlockoutBuilder.LoadMat("Rug_Cream") ?? paper;
@@ -45,10 +46,10 @@ public static class AtticBuilder
         // Scaled 1.25x -> world headroom = 2.04m, fully concealed beneath RoofBuilder's gable slopes (zero exterior clipping!)
         HouseBlockoutBuilder.Box("Attic_Floor", new Vector3(5.4f, 2.78f, 5.5f), new Vector3(6.6f, 0.12f, 3.2f), plank, root.transform).isStatic = true;
         HouseBlockoutBuilder.Box("Attic_RoofLow", new Vector3(5.4f, 4.52f, 5.5f), new Vector3(6.6f, 0.10f, 3.2f), plank, root.transform).isStatic = true;
-        HouseBlockoutBuilder.Box("Attic_WallN", new Vector3(5.4f, 3.65f, 7.08f), new Vector3(6.6f, 1.75f, 0.12f), wood, root.transform).isStatic = true;
-        HouseBlockoutBuilder.Box("Attic_WallS", new Vector3(5.4f, 3.65f, 3.92f), new Vector3(6.6f, 1.75f, 0.12f), wood, root.transform).isStatic = true;
-        HouseBlockoutBuilder.Box("Attic_WallW", new Vector3(2.15f, 3.65f, 5.5f), new Vector3(0.12f, 1.75f, 3.2f), wood, root.transform).isStatic = true;
-        HouseBlockoutBuilder.Box("Attic_WallE", new Vector3(8.65f, 3.65f, 5.5f), new Vector3(0.12f, 1.75f, 3.2f), wood, root.transform).isStatic = true;
+        HouseBlockoutBuilder.Box("Attic_WallN", new Vector3(5.4f, 3.65f, 7.08f), new Vector3(6.6f, 1.75f, 0.12f), boards, root.transform).isStatic = true;
+        HouseBlockoutBuilder.Box("Attic_WallS", new Vector3(5.4f, 3.65f, 3.92f), new Vector3(6.6f, 1.75f, 0.12f), boards, root.transform).isStatic = true;
+        HouseBlockoutBuilder.Box("Attic_WallW", new Vector3(2.15f, 3.65f, 5.5f), new Vector3(0.12f, 1.75f, 3.2f), boards, root.transform).isStatic = true;
+        HouseBlockoutBuilder.Box("Attic_WallE", new Vector3(8.65f, 3.65f, 5.5f), new Vector3(0.12f, 1.75f, 3.2f), boards, root.transform).isStatic = true;
 
         // Overhead timber rafters for claustrophobic village attic atmosphere
         for (int i = 0; i < 4; i++)

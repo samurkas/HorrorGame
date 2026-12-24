@@ -189,7 +189,7 @@ public static class LookBuilder
         Tone("Blockout_Furniture", 1.00f, 1.32f, 1.60f);
         Tone("Mystery_Wood", 0.88f, 1.30f, 1.50f);
         Tone("Blockout_Ceiling", 1.08f, 1.08f, 1.10f);
-        Tone("Blockout_Wall", 1.10f, 1.10f, 1.12f);
+        Tone("Blockout_Wall", 0.80f, 0.80f, 0.83f);
 
         // Rock035 averages 0.01: no tint brings that back without banding, so the cellar takes the lighter stone wall.
         Material cellar = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Cellar_Stone.mat");

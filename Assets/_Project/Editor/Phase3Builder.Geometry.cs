@@ -6,13 +6,18 @@ using UnityEngine;
 /// </summary>
 public static partial class Phase3Builder
 {
+    /// <summary>Upright nailed boards for the walls of the barn and the attic.</summary>
+    internal static Material Boards() =>
+        HouseBlockoutBuilder.MatTex("Barn_Boards", "weathered_planks", 2f, new Color(1.45f, 1.20f, 0.98f), 0.1f);
+
     private static void BuildBarnAndCellar(Transform a, Material wood, Material plank, Material wall, Material furn, Material hay)
     {
         GameObject g = a.gameObject;
         // Barn shell: x 6..12, z -5..0 (south of the kitchen). Door_Barn is in the front wall at x = 11.
-        HouseBlockoutBuilder.Wall(g, true, -5f, 6f, 12f, new float[0], wood);
-        HouseBlockoutBuilder.Wall(g, false, 6f, -5f, 0f, new float[0], wood);
-        HouseBlockoutBuilder.Wall(g, false, 12f, -5f, 0f, new float[0], wood);
+        Material boards = Boards();
+        HouseBlockoutBuilder.Wall(g, true, -5f, 6f, 12f, new float[0], boards);
+        HouseBlockoutBuilder.Wall(g, false, 6f, -5f, 0f, new float[0], boards);
+        HouseBlockoutBuilder.Wall(g, false, 12f, -5f, 0f, new float[0], boards);
         HouseBlockoutBuilder.Box("Barn_Ceiling", new Vector3(9f, 2.7f, -2.5f), new Vector3(6.4f, 0.2f, 5.4f), plank, a).isStatic = true;
 
         // Barn floor slab with a 1.3 x 4 m opening (x 10.4..11.7, z -4.8..-0.8) for the cellar ramp.

@@ -89,6 +89,13 @@ public static partial class FurnitureBuilder
         new Spec("Pickup_Butter", "Night7Props", ButterBlock, 90f),
         new Spec("Pickup_Cheese", "Night7Props", CheeseWheel, 90f),
 
+        new Spec("Mesh", "Door_Front", DoorLeaf),
+        new Spec("Mesh", "Door_Bedroom", DoorLeaf),
+        new Spec("Mesh", "Door_Pantry", DoorLeaf),
+        new Spec("Mesh", "Door_Grandfather", DoorLeaf),
+        new Spec("Mesh", "Door_Barn", DoorLeaf),
+        new Spec("Mesh", "Door_Yard", DoorLeaf),
+
         new Spec("Cellar_Boards", "Annex", Trapdoor),
         new Spec("Crossbar_N", "Cellar_Boards", Crossbar, 0f, false),
         new Spec("Crossbar_S", "Cellar_Boards", Crossbar, 0f, false),
@@ -199,7 +206,8 @@ public static partial class FurnitureBuilder
     {
         public readonly Material Material;
         public readonly bool Planks;
-        public Surface(Material material, bool planks = false) { Material = material; Planks = planks; }
+        public readonly float Along;   // tiles to the metre along a plank; below 1 for boards wider than the scan's
+        public Surface(Material material, bool planks = false, float along = 1f) { Material = material; Planks = planks; Along = along; }
     }
 
     // The scanned woods are nearly pure red and dark, so their tints even the channels out with values above 1.
@@ -212,6 +220,7 @@ public static partial class FurnitureBuilder
         public readonly Surface Plank = Wood("Furn_Plank", "weathered_planks", new Color(1.25f, 1.20f, 1.14f), 0.1f, true);
         public readonly Surface Shade = Wood("Furn_PlankShade", "weathered_planks", new Color(0.55f, 0.52f, 0.50f), 0.04f, true);
         public readonly Surface Pale = Wood("Furn_PlankPale", "weathered_planks", new Color(1.85f, 1.70f, 1.46f), 0.08f, true);
+        public readonly Surface DoorPlank = new Surface(FinaleBuilder.Textured("Furn_DoorPlank", "weathered_planks", new Color(0.98f, 0.86f, 0.72f), 0.12f), true, 0.5f);
         public readonly Surface Bark = Wood("Furn_Bark", "bark_brown_02", new Color(0.85f, 0.80f, 0.74f), 0.05f);
         public readonly Surface Plate = Metal(Wood("Furn_RustPlate", "rusty_metal_02", new Color(0.42f, 0.36f, 0.34f), 0.3f), 0.6f);
         public readonly Surface Iron = Metal(Flat("Furn_Iron", new Color(0.11f, 0.10f, 0.095f), 0.38f), 0.75f);
@@ -302,7 +311,7 @@ public static partial class FurnitureBuilder
             if (!s.Planks) return new Vector2(along + offset.x, across + offset.y);
             int plank = Mathf.FloorToInt(offset.x * 97f) % PlankCentres.Length;
             float squeeze = width > PlankWidth ? PlankWidth / width : 1f;
-            return new Vector2(PlankCentres[plank] + across * squeeze, along + offset.y);
+            return new Vector2(PlankCentres[plank] + across * squeeze, along * s.Along + offset.y);
         }
 
         /// <summary>A board between two opposite corners, its edges chamfered and shaded round. Grain: 0 x, 1 y, 2 z.</summary>

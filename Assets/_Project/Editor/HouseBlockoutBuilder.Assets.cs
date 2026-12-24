@@ -83,11 +83,15 @@ public static partial class HouseBlockoutBuilder
             case "Blockout_Wall":
             case "Blockout_Floor":
             case "Blockout_Ceiling":
+            case "Barn_Boards":
                 return 2f;
             default:
                 return 1f;
         }
     }
+
+    // Woods scanned as one surface with the grain across the picture: on a box it has to follow the longer side of each face.
+    private static bool GrainAlongU(string matName) => matName == "Blockout_Door" || matName == "Blockout_Furniture" || matName == "Mystery_Wood";
 
     /// <summary>URP Lit material using a Poly Haven texture set (diffuse + GL normal map).</summary>
     public static Material MatTex(string name, string texId, float tileMeters, Color tint, float smooth)
@@ -120,9 +124,9 @@ public static partial class HouseBlockoutBuilder
     /// Cube of an exact size with UVs measured in meters (so textures keep a constant scale on any
     /// box). Meshes are cached as assets by size/tile so the scene references persistent meshes.
     /// </summary>
-    public static Mesh BoxMesh(Vector3 size, float tile)
+    public static Mesh BoxMesh(Vector3 size, float tile, bool grain = false)
     {
-        string key = string.Format(CultureInfo.InvariantCulture, "Box_{0:0.###}_{1:0.###}_{2:0.###}_t{3:0.###}", size.x, size.y, size.z, tile).Replace('.', 'p');
+        string key = string.Format(CultureInfo.InvariantCulture, "Box_{0:0.###}_{1:0.###}_{2:0.###}_t{3:0.###}", size.x, size.y, size.z, tile).Replace('.', 'p') + (grain ? "_g" : string.Empty);
         EnsureFolder("Assets/_Project/Models");
         EnsureFolder("Assets/_Project/Models/Generated");
         string path = GenMeshDir + key + ".asset";
@@ -137,7 +141,8 @@ public static partial class HouseBlockoutBuilder
         {
             Vector3 p = new Vector3(v[i].x * size.x, v[i].y * size.y, v[i].z * size.z);
             Vector3 an = new Vector3(Mathf.Abs(n[i].x), Mathf.Abs(n[i].y), Mathf.Abs(n[i].z));
-            Vector2 t = an.x > 0.5f ? new Vector2(p.z, p.y) : (an.y > 0.5f ? new Vector2(p.x, p.z) : new Vector2(p.x, p.y));
+            int across = an.x > 0.5f ? 2 : 0, up = an.y > 0.5f ? 2 : 1;
+            Vector2 t = grain && size[up] > size[across] ? new Vector2(p[up], p[across]) : new Vector2(p[across], p[up]);
             uv[i] = t / tile;
             v[i] = p;
         }
@@ -160,7 +165,7 @@ public static partial class HouseBlockoutBuilder
         g.name = name;
         g.transform.SetParent(parent, false);
         g.transform.localPosition = pos;
-        g.GetComponent<MeshFilter>().sharedMesh = BoxMesh(size, tile);
+        g.GetComponent<MeshFilter>().sharedMesh = BoxMesh(size, tile, mat != null && GrainAlongU(mat.name));
         BoxCollider bc = g.GetComponent<BoxCollider>();
         bc.size = size;
         bc.center = Vector3.zero;

@@ -90,7 +90,7 @@ public static partial class StoveAndBarnBuilder
         Vector3 half = stall.GetComponent<MeshFilter>().sharedMesh.bounds.extents;
         MemoryMesh m = new MemoryMesh();
 
-        Box(m, frame, new Vector3(-0.005f, 0.01f, 0f), new Vector3(0.09f, half.y * 2f + 0.02f, 0.09f));
+        Beam(m, frame, new Vector3(-0.005f, -half.y, 0f), new Vector3(-0.005f, half.y + 0.02f, 0f), 0.09f, 0.09f);
         foreach (float y in new[] { -0.4f, 0.06f, 0.5f })
             Beam(m, frame, new Vector3(-0.02f, y + Range(-0.015f, 0.015f), -half.z), new Vector3(-0.02f, y + Range(-0.015f, 0.015f), half.z), 0.045f, 0.085f);
 
