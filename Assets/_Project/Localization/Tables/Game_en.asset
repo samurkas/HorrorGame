@@ -656,7 +656,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10940579811346
-    m_Localized: "ZEMHERI\n\nDesign, code and story: \u0130smail Samurka\u015F\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices and many sound effects: AI-generated (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nAdditional textures: ambientCG.com (CC0)\nCreature model: HorrorGameMaker.com, via OpenGameArt (CC0)\nHand model: WebXR Input Profiles generic hand, \xA9 2019 Amazon (MIT License)\nFont: Inter, \xA9 The Inter Project Authors (SIL Open Font License 1.1)\nFull license texts: StreamingAssets/ThirdPartyNotices.txt in the game folder\n\nBuilt with Unity.\n\nThank you for playing."
+    m_Localized: "ZEMHERI\n\nDesign, code and story: \u0130smail Samurka\u015F\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices and many sound effects: AI-generated (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nAdditional textures: ambientCG.com (CC0)\nCreature model: HorrorGameMaker.com, via OpenGameArt (CC0)\nHand model: WebXR Input Profiles generic hand, \xA9 2019 Amazon (MIT License)\nFonts: Inter, \xA9 The Inter Project Authors; Cormorant Garamond, \xA9 The Cormorant Project Authors (SIL Open Font License 1.1)\nFull license texts: StreamingAssets/ThirdPartyNotices.txt in the game folder\n\nBuilt with Unity.\n\nThank you for playing."
     m_Metadata:
       m_Items: []
   - m_Id: 34108497432576
@@ -2781,6 +2781,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3742960528121857
     m_Localized: "[A / \xD7] Hold Breath  \u2022  [B] Exit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3791117173645312
+    m_Localized: Elif must not hear of it. We will say the child came back. ...Came back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3791117211394048
+    m_Localized: Dad, those hands are like ice again. And I never see a breath.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3791117211394049
+    m_Localized: I pulled the covers off while it slept. Not even a shiver. Dad... who have we been raising?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3791117211394050
+    m_Localized: When I am gone, the door will knock again. This time, you say which one comes in.
     m_Metadata:
       m_Items: []
   references:

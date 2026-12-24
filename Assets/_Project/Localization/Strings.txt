@@ -700,6 +700,10 @@ voice.CHILD_04 | My name is Deniz. | Benim adım Deniz.
 voice.CHILD_05 | Mom? It's Deniz. I'm cold. | Anne? Ben Deniz. Üşüdüm.
 voice.FB_GRANDFATHER_01 | Come inside. Come... What is your name? | Gel içeri. Gel... Adın ne senin?
 voice.FB_ANSWER | — Deniz. | — Deniz.
+voice.WC_GRANDFATHER_01 | Elif must not hear of it. We will say the child came back. ...Came back. | Elif duymasın. Çocuk geri geldi diyeceğiz. ...Geri geldi.
+voice.WC_MOTHER_01 | Dad, those hands are like ice again. And I never see a breath. | Baba, elleri yine buz gibi. Nefesini de hiç görmüyorum.
+voice.WC_MOTHER_02 | I pulled the covers off while it slept. Not even a shiver. Dad... who have we been raising? | Uyurken üstünü açtım. Titremedi bile. Baba... biz kime bakıyoruz?
+voice.WC_GRANDFATHER_02 | When I am gone, the door will knock again. This time, you say which one comes in. | Ben gidince kapı yine çalacak. Bu sefer hangisi içeri girecek, sen söyle.
 voice.END_MOTHER_01 | ...Deniz? | ...Deniz?
 phone.N11_MOTHER_01 | Deniz? The line keeps dropping... Listen to me. After that night, your hands never got warm. | Deniz? Hat bir gelip bir gidiyor... Dinle beni. O geceden sonra ellerin hiç ısınmadı.
 phone.N11_MOTHER_02 | I waited fifteen years for them to. I loved you anyway. I need you to know that. | On beş yıl bekledim ısınsın diye. Seni yine de sevdim. Bunu bil.

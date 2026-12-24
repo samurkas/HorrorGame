@@ -91,6 +91,7 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 |---|---|---|
 | TAPE_01..03 (Turkish) | Assets/_Project/Audio/Voice/tr/TAPE_01.mp3 .. TAPE_03.mp3 | AI: ElevenLabs (voice "Zemheri - Dede", eleven_v3), generated 2026-12-13 while the paid plan was active |
 | TAPE_01..03 (English), TAPE_04..05 (Turkish & English) | Assets/_Project/Audio/Voice/en/TAPE_01..05.mp3, Assets/_Project/Audio/Voice/tr/TAPE_04..05.mp3 | AI: ElevenLabs (voice "Zemheri - Dede" `iZRtELwCeARaViBN9yS1`, eleven_v4, 1 take each), generated 2026-12-24 while the paid plan was active |
+| WC_GRANDFATHER_01/02, WC_MOTHER_01/02 (Turkish & English) | Assets/_Project/Audio/Voice/tr/, Assets/_Project/Audio/Voice/en/ | AI: ElevenLabs (voices "Zemheri - Dede" and "Zemheri - Anne", eleven_v4, 1 take each), generated 2026-12-24 while the paid plan was active |
 | baby_cry.mp3 (sound effect) | Assets/_Project/Audio/SFX/baby_cry.mp3 | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-13 while the paid plan was active |
 | phone_ring.mp3 (sound effect) | Assets/_Project/Audio/SFX/phone_ring.mp3 | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-13 while the paid plan was active |
 | N11_UNKNOWN_01/02.mp3 (breathing on the line, comb scraping) | Assets/_Project/Audio/Voice/tr/ | AI: ElevenLabs Sound Effects (eleven_text_to_sound_v3), generated 2026-12-13 while the paid plan was active |
@@ -113,7 +114,11 @@ Made with NumPy by the scripts in `Tools/AudioSynth/` (fixed random seeds, so re
 |---|---|---|
 | Notes, rules sheet, cards, cassette labels, clock dial, photograph, child's drawing, recorder top | Assets/_Project/Textures/Papers/ | Tools/gen_paper_textures.py (lettering: Cormorant Garamond, SIL OFL 1.1) |
 | Mirror_CrackOverlay.png | Assets/_Project/Textures/ | Tools/gen_mirror_cracks.py |
-| Candles, papers, cassettes, keys, crowbar, window frost and similar meshes | Assets/_Project/Models/Generated/ | the editor builders (CandleBuilder, PropBuilder, WindowBuilder, MenuDioramaBuilder) |
+| Monster_Eye.png | Assets/_Project/Textures/ | Tools/gen_monster_eye.py |
+| Soup_Tarhana.png, Copper_Hammered_N.png, Copper_Worn.png | Assets/_Project/Textures/ | Tools/gen_tableware.py |
+| Winters_Frost.png, Winters_Patch.png, Winters_SnowPatch.png, Winters_NightView.png | Assets/_Project/Textures/ | Tools/gen_winters_textures.py |
+| Dress_Cobweb.png, Memory_*.png | Assets/_Project/Textures/ | drawn by the editor builders (SetDressingBuilder, FinaleBuilder.MemorySet) |
+| Candles, papers, cassettes, keys, crowbar, window frost and similar meshes | Assets/_Project/Models/Generated/ | the editor builders (CandleBuilder, PropBuilder, TablewareBuilder, WindowBuilder, MenuDioramaBuilder, SetDressingBuilder, WintersCorridorBuilder, FinaleBuilder) |
 
 ## Notices shipped with the game
 `Assets/StreamingAssets/ThirdPartyNotices.txt` (copied into every build) holds the full MIT (WebXR hand) and SIL OFL 1.1 (Inter and Cormorant Garamond) texts; the in-game credits (`credits.body`) point to it. Cormorant Garamond is the font of the main menu title (`Zemheri_Cormorant_SDF.asset`) and of the drawn papers.

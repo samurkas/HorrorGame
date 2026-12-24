@@ -75,6 +75,7 @@ namespace Zemheri.Editor
             Step("Props and papers", PropBuilder.Build);
             Step("Look", LookBuilder.Build);
             Step("Set dressing", SetDressingBuilder.Build);   // tests against everything already standing: keep it last of the object builders
+            Step("Fifteen winters", WintersCorridorBuilder.Build);   // a world of its own; needs the finale, the figures and the materials
             Step("Emission", EmissionFixer.Run);
         }
 

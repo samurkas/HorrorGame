@@ -12,22 +12,17 @@ using UnityEngine.Rendering;
 public static class OpeningBuilder
 {
     private const string RootName = "OpeningTable";
-    private const string ModelRoot = "Assets/ThirdParty/PolyHaven/";
-    private const string ModelMatDir = "Assets/_Project/Materials/PolyHaven/";
     private const string SteamMatPath = "Assets/_Project/Materials/Particle_Soft.mat";
-    private const string BowlId = "wooden_bowl_01";
     private const string StoolId = "wooden_stool_01";
     private const string PulledStoolName = "Shift_Stool_Kitchen";   // scare data refers to this name
     private const string TuckedStoolName = "Opening_Stool";
-
-    private const float BowlDiameter = 0.16f;
 
     // Unscaled plan positions. The rules note lies at (8.95, 2.15) on the line between the bowls; the hand
     // mirror lies at (8.68, 1.90).
     private static readonly Vector2 NorthBowl = new Vector2(8.83f, 2.43f);
     private static readonly Vector2 SouthBowl = new Vector2(9.17f, 1.83f);
     private static readonly Vector2 NorthSpoon = new Vector2(8.70f, 2.43f);
-    private static readonly Vector2 SouthSpoon = new Vector2(9.27f, 1.79f);
+    private static readonly Vector2 SouthSpoon = new Vector2(9.285f, 1.79f);
     private static readonly Vector2 PulledStool = new Vector2(8.96f, 3.04f);
     private static readonly Vector2 TuckedStool = new Vector2(9.10f, 1.50f);
 
@@ -53,17 +48,15 @@ public static class OpeningBuilder
         if (tableCollider == null) { Debug.LogWarning("[Zemheri] Kitchen_Table not found; build 'Player, Props and HUD' first."); return; }
         float top = tableCollider.bounds.max.y;
 
-        Material soup = HouseBlockoutBuilder.Mat("Opening_Soup", new Color(0.55f, 0.34f, 0.13f), 0.72f);
-        Material spoonWood = HouseBlockoutBuilder.Mat("Opening_SpoonWood", new Color(0.36f, 0.24f, 0.13f), 0.25f);
         Material steamMat = AssetDatabase.LoadAssetAtPath<Material>(SteamMatPath);
         if (steamMat == null) Debug.LogWarning("[Zemheri] " + SteamMatPath + " is missing; the soup steam will not draw.");
 
         GameObject root = new GameObject(RootName);
-        ParticleSystem north = BuildSoup(root.transform, "North", NorthBowl, top, soup, spoonWood, steamMat);
-        ParticleSystem south = BuildSoup(root.transform, "South", SouthBowl, top, soup, spoonWood, steamMat);
+        ParticleSystem north = BuildSoup(root.transform, "North", NorthBowl, top, steamMat);
+        ParticleSystem south = BuildSoup(root.transform, "South", SouthBowl, top, steamMat);
         // The spoon on the pushed-back side was put down in a hurry.
-        BuildSpoon(root.transform, "Spoon_North", new Vector3(NorthSpoon.x, top, NorthSpoon.y), 204f, spoonWood);
-        BuildSpoon(root.transform, "Spoon_South", new Vector3(SouthSpoon.x, top, SouthSpoon.y), 0f, spoonWood);
+        BuildSpoon(root.transform, "Spoon_North", new Vector3(NorthSpoon.x, top, NorthSpoon.y), 204f);
+        BuildSpoon(root.transform, "Spoon_South", new Vector3(SouthSpoon.x, top, SouthSpoon.y), 0f);
 
         SoupSteam steam = root.AddComponent<SoupSteam>();
         HouseBlockoutBuilder.SetArray(steam, "_steam", new Object[] { north, south });
@@ -74,68 +67,21 @@ public static class OpeningBuilder
 
     // ---------- Table setting ----------
 
-    private static ParticleSystem BuildSoup(Transform root, string side, Vector2 at, float top, Material soup, Material wood, Material steamMat)
+    private static ParticleSystem BuildSoup(Transform root, string side, Vector2 at, float top, Material steamMat)
     {
-        float height = BuildBowl(root, "Bowl_" + side, new Vector3(at.x, top, at.y), wood);
-        float surface = top + height * 0.68f;
+        TablewareBuilder.Bowl("Bowl_" + side, root).transform.position = new Vector3(at.x, top, at.y);
 
-        GameObject disc = Primitive(PrimitiveType.Cylinder, "Soup_" + side, root, soup);
-        disc.transform.position = new Vector3(at.x, surface, at.y);
-        disc.transform.localScale = new Vector3(BowlDiameter * 0.78f, 0.002f, BowlDiameter * 0.78f);
+        float surface = top + TablewareBuilder.SoupHeight;
+        GameObject soup = TablewareBuilder.Soup("Soup_" + side, root);
+        soup.transform.SetPositionAndRotation(new Vector3(at.x, surface, at.y), Quaternion.Euler(0f, at.x * 900f, 0f));   // not the same swirl twice
 
         return BuildSteam(root, "Steam_" + side, new Vector3(at.x, surface + 0.012f, at.y), steamMat);
     }
 
-    // Returns the bowl's height in metres.
-    private static float BuildBowl(Transform root, string name, Vector3 pos, Material fallback)
-    {
-        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ModelRoot + BowlId + "/" + BowlId + "_1k.fbx");
-        if (prefab == null)
-        {
-            Debug.LogWarning("[Zemheri] " + BowlId + " model missing; using a plain bowl.");
-            GameObject plain = Primitive(PrimitiveType.Cylinder, name, root, fallback);
-            plain.transform.position = pos + Vector3.up * 0.025f;
-            plain.transform.localScale = new Vector3(BowlDiameter, 0.025f, BowlDiameter);
-            return 0.075f;   // keeps the soup disc just above the solid stand-in
-        }
-
-        GameObject bowl = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
-        bowl.name = name;
-        foreach (Renderer r in bowl.GetComponentsInChildren<Renderer>())
-        {
-            Material[] src = r.sharedMaterials;
-            Material[] dst = new Material[src.Length];
-            for (int i = 0; i < src.Length; i++)
-            {
-                // Same file name ModelDecorBuilder gives the Poly Haven materials.
-                string safe = (BowlId + "_" + (src[i] != null ? src[i].name : BowlId)).Replace(' ', '_').Replace('.', '_');
-                Material built = AssetDatabase.LoadAssetAtPath<Material>(ModelMatDir + safe + ".mat");
-                dst[i] = built != null ? built : fallback;
-            }
-            r.sharedMaterials = dst;
-        }
-
-        Bounds b = WorldBounds(bowl);
-        float diameter = Mathf.Max(b.size.x, b.size.z);
-        if (diameter > 0.001f) bowl.transform.localScale *= BowlDiameter / diameter;
-        b = WorldBounds(bowl);
-        bowl.transform.position += new Vector3(pos.x - b.center.x, pos.y - b.min.y, pos.z - b.center.z);
-        return b.size.y;
-    }
-
     // The head is at local +Z.
-    private static void BuildSpoon(Transform root, string name, Vector3 pos, float yaw, Material wood)
+    private static void BuildSpoon(Transform root, string name, Vector3 pos, float yaw)
     {
-        GameObject spoon = new GameObject(name);
-        spoon.transform.SetParent(root, false);
-        spoon.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
-
-        GameObject handle = HouseBlockoutBuilder.Box("Handle", new Vector3(0f, 0.004f, -0.018f), new Vector3(0.011f, 0.006f, 0.11f), wood, spoon.transform);
-        Object.DestroyImmediate(handle.GetComponent<Collider>());
-
-        GameObject head = Primitive(PrimitiveType.Sphere, "Head", spoon.transform, wood);
-        head.transform.localPosition = new Vector3(0f, 0.006f, 0.052f);
-        head.transform.localScale = new Vector3(0.03f, 0.012f, 0.044f);
+        TablewareBuilder.Spoon(name, root).transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
     }
 
     private static ParticleSystem BuildSteam(Transform root, string name, Vector3 pos, Material mat)
@@ -191,16 +137,6 @@ public static class OpeningBuilder
         renderer.shadowCastingMode = ShadowCastingMode.Off;
         renderer.receiveShadows = false;
         return ps;
-    }
-
-    private static GameObject Primitive(PrimitiveType type, string name, Transform parent, Material mat)
-    {
-        GameObject go = GameObject.CreatePrimitive(type);
-        go.name = name;
-        go.transform.SetParent(parent, false);
-        go.GetComponent<MeshRenderer>().sharedMaterial = mat;
-        Object.DestroyImmediate(go.GetComponent<Collider>());
-        return go;
     }
 
     // ---------- Stools ----------

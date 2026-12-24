@@ -603,7 +603,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10940579811346
-    m_Localized: "ZEMHER\u0130\n\nTasar\u0131m, kod ve hik\xE2ye: \u0130smail Samurka\u015F\n\nAnadolu folklorundaki Karakoncolos inan\u0131\u015F\u0131ndan esinlenilmi\u015Ftir.\n\nSesler ve bir\xE7ok ses efekti: Yapay zek\xE2 ile \xFCretilmi\u015Ftir (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nEk dokular: ambientCG.com (CC0)\nYarat\u0131k modeli: HorrorGameMaker.com, OpenGameArt \xFCzerinden (CC0)\nEl modeli: WebXR Input Profiles genel el modeli, \xA9 2019 Amazon (MIT Lisans\u0131)\nYaz\u0131 tipi: Inter, \xA9 The Inter Project Authors (SIL Open Font License 1.1)\nLisans metinlerinin tamam\u0131: oyun klas\xF6r\xFCnde StreamingAssets/ThirdPartyNotices.txt\n\nUnity ile yap\u0131lm\u0131\u015Ft\u0131r.\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
+    m_Localized: "ZEMHER\u0130\n\nTasar\u0131m, kod ve hik\xE2ye: \u0130smail Samurka\u015F\n\nAnadolu folklorundaki Karakoncolos inan\u0131\u015F\u0131ndan esinlenilmi\u015Ftir.\n\nSesler ve bir\xE7ok ses efekti: Yapay zek\xE2 ile \xFCretilmi\u015Ftir (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nEk dokular: ambientCG.com (CC0)\nYarat\u0131k modeli: HorrorGameMaker.com, OpenGameArt \xFCzerinden (CC0)\nEl modeli: WebXR Input Profiles genel el modeli, \xA9 2019 Amazon (MIT Lisans\u0131)\nYaz\u0131 tipleri: Inter, \xA9 The Inter Project Authors; Cormorant Garamond, \xA9 The Cormorant Project Authors (SIL Open Font License 1.1)\nLisans metinlerinin tamam\u0131: oyun klas\xF6r\xFCnde StreamingAssets/ThirdPartyNotices.txt\n\nUnity ile yap\u0131lm\u0131\u015Ft\u0131r.\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
     m_Metadata:
       m_Items: []
   - m_Id: 34108497432576
@@ -2636,6 +2636,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3742960528121857
     m_Localized: "[A / \xD7] Nefesini Tut  \u2022  [B] \xC7\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3791117173645312
+    m_Localized: "Elif duymas\u0131n. \xC7ocuk geri geldi diyece\u011Fiz. ...Geri geldi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3791117211394048
+    m_Localized: "Baba, elleri yine buz gibi. Nefesini de hi\xE7 g\xF6rm\xFCyorum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3791117211394049
+    m_Localized: "Uyurken \xFCst\xFCn\xFC a\xE7t\u0131m. Titremedi bile. Baba... biz kime bak\u0131yoruz?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3791117211394050
+    m_Localized: "Ben gidince kap\u0131 yine \xE7alacak. Bu sefer hangisi i\xE7eri girecek, sen s\xF6yle."
     m_Metadata:
       m_Items: []
   references:

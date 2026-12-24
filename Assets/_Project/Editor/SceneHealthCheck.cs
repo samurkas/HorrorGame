@@ -55,7 +55,7 @@ public static class SceneHealthCheck
 
         // Missing singletons are already reported by the count check.
         Flashback1985Director memory = UnityEngine.Object.FindAnyObjectByType<Flashback1985Director>(FindObjectsInactive.Include);
-        if (memory != null) RequireReferences(memory, problems, "_set", "_doorHinge");
+        if (memory != null) RequireReferences(memory, problems, "_set", "_doorHinge", "_winters");
 
         EndingEpilogue epilogue = UnityEngine.Object.FindAnyObjectByType<EndingEpilogue>(FindObjectsInactive.Include);
         if (epilogue != null) RequireReferences(epilogue, problems, "_frontDoor", "_doorSpill", "_bowl", "_scratchLine");
@@ -102,7 +102,7 @@ public static class SceneHealthCheck
         List<string> paths = new List<string>();
         SerializedProperty it = so.GetIterator();
         while (it.Next(true))
-            if (it.propertyType == SerializedPropertyType.Generic && it.type == nameof(LocalizedVoiceClip)) paths.Add(it.propertyPath);
+            if (it.propertyType == SerializedPropertyType.Generic && !it.isArray && it.type == nameof(LocalizedVoiceClip)) paths.Add(it.propertyPath);
 
         foreach (string path in paths)
         {

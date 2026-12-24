@@ -88,6 +88,8 @@ Oyun **tek gecedir** (23.00-03.00). Bölümler bayraklarla ilerler (`NightManage
 
 **Bölüm 4 — Çocukla Konuşma.** Ahır, bodrum, boş beşik. Hatlar kesikken anneden son arama. Bodrumda çocuk sorar: *"Sen üşümüyor musun?"* Oyuncu cevap verirse kasanın yeri ve sırası gösterilir (`4085`). Kasada kırmızı eldiven teki (içinde anne dikişiyle "DENİZ"), Kaset 5 ve 5. kuralın kâğıt şeridi. Eldiven alınınca **ilk anı** oynanır: karda, ışıklı bir kapıya yürürsün; yaşlı bir adam kapıyı açar ve adını sorar.
 
+**On Beş Kış (ilk anının devamı).** Kapıdan içeri girince oyuncu tek bir uzun koridorda yürür: 2010, 2015, 2020, 2025. Her kapı çerçevesinde birkaç yıl geçer; oyuncunun **boyu uzar**, duvardaki kalem çizgileri yükselir, ev yıpranır. Her kışın penceresinde kırmızı atkılı aynı çocuk durur; her seferinde cama daha yakındır ve **hiç büyümez**. Duvarın ardından dedenin ve annenin konuşmaları duyulur. 2025'te pencere kırıktır, ıslak küçük ayak izleri içeri girer. Koridorun sonundaki boş aynada oyuncunun değil, çocuğun yüzü vardır: *"Benim adım Deniz."* Bu sahnede kaybedilmez; korkusu, oyuncunun kendi büyümesini seyretmesidir.
+
 **Bölüm 5 — Beşinci Kural.** Ön kapının sürgüsü kendiliğinden açılır. Eşikte Karakoncolos, arkasında kırmızı atkılı çocuk. Üç soru.
 
 ## Final: üç soru
@@ -126,6 +128,10 @@ Folklorda koruyan cevap **"kara"**dır. Türkçede *kara* hem "siyah" hem "karı
 | `CHILD_05` | Çocuk | Anne? Ben Deniz. Üşüdüm. | Mom? It's Deniz. I'm cold. |
 | `END_MOTHER_01` | Anne | ...Deniz? | ...Deniz? |
 | `FB_GRANDFATHER_01` | Dede | Gel içeri. Gel... Adın ne senin? | Come inside. Come... What is your name? |
+| `WC_GRANDFATHER_01` | Dede (2010, duvar ardı) | Elif duymasın. Çocuk geri geldi diyeceğiz. ...Geri geldi. | Elif must not hear of it. We will say the child came back. ...Came back. |
+| `WC_MOTHER_01` | Anne (2015) | Baba, elleri yine buz gibi. Nefesini de hiç görmüyorum. | Dad, those hands are like ice again. And I never see a breath. |
+| `WC_MOTHER_02` | Anne (2020) | Uyurken üstünü açtım. Titremedi bile. Baba... biz kime bakıyoruz? | I pulled the covers off while it slept. Not even a shiver. Dad... who have we been raising? |
+| `WC_GRANDFATHER_02` | Dede (2025) | Ben gidince kapı yine çalacak. Bu sefer hangisi içeri girecek, sen söyle. | When I am gone, the door will knock again. This time, you say which one comes in. |
 | `N12_REACT_DENIZ` | Karakoncolos | O ad dolu. | That name is taken. |
 | `N12_REACT_HUSREV` | Karakoncolos | Kırk kış bekledi, bunu duymak için. | Forty winters he waited to hear it. |
 | `N12_REACT_YUSUF` | Karakoncolos | Onu bugün gömdünüz. | You buried that one today. |

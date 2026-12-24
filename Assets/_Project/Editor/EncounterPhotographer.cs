@@ -49,6 +49,156 @@ public static class EncounterPhotographer
         Flow.Push(Hunts());
     }
 
+    /// <summary>Walks the first memory's corridor like a curious player and photographs every winter.</summary>
+    [MenuItem("Zemheri/Debug/Photograph Fifteen Winters (Play mode)")]
+    public static void RunWinters()
+    {
+        Run("-");
+        Flow.Clear();
+        _walkOn = null;
+        Flow.Push(Winters());
+    }
+
+    private static IEnumerator Winters()
+    {
+        if (GameFlags.Has("first_memory_seen"))
+        {
+            // Past the memory the front door is open and the three questions end the night before any picture is taken.
+            Debug.LogWarning("[Zemheri] The save is already past the first memory: start a new game, then photograph the winters.");
+            yield break;
+        }
+        PlayerInputReader input = Object.FindAnyObjectByType<PlayerInputReader>();
+        IntroCinematicPlayer intro = Object.FindAnyObjectByType<IntroCinematicPlayer>();
+        if (intro != null && intro.IsPlaying) intro.RequestSkip();
+        float limit = Time.realtimeSinceStartup + 25f;
+        while (!input.GameplayEnabled && Time.realtimeSinceStartup < limit) yield return 0.2f;
+        EncounterDirector director = Object.FindAnyObjectByType<EncounterDirector>();
+        EncounterContext ctx = Get<EncounterContext>(director, "_ctx");
+        Put(director, "_nextAt", Time.time + 9999f);
+        PlayerLook look = Object.FindAnyObjectByType<PlayerLook>();
+        CharacterController body = ctx.Player.GetComponent<CharacterController>();
+        Flashback1985Director memory = Object.FindAnyObjectByType<Flashback1985Director>();
+        WintersCorridor winters = Object.FindAnyObjectByType<WintersCorridor>();
+
+        Forget("picked_Pickup_Mitten");
+        GameFlags.Set("picked_Pickup_Mitten");
+        while (!Get<bool>(memory, "_inMemory")) yield return 0.1f;
+        yield return 0.5f;
+        Transform snow = Get<Transform>(memory, "_set");
+        float door = Get<float>(memory, "_doorZ");
+        float[] stops = { 1f, door - 15f, door - 8f, door - 4f, door - 2f };
+        for (int i = 0; i < stops.Length; i++)
+        {
+            body.enabled = false;
+            ctx.Player.position = snow.TransformPoint(0f, 0.08f, stops[i]);
+            body.enabled = true;
+            for (float until = Time.time + (i == 0 ? 2.2f : 1.1f); Time.time < until;)
+            {
+                Turn(ctx, look, snow.TransformPoint(i == 1 ? -1.6f : 0f, 1.25f, door));
+                yield return 0f;
+            }
+            Shoot(ctx.Cam, "Memory_" + i);
+        }
+        for (int i = 5; !winters.IsPlaying; i++)
+        {
+            for (float until = Time.time + 1.1f; Time.time < until && !winters.IsPlaying;)
+            {
+                if (i == 7) Turn(ctx, look, snow.TransformPoint(-5f, 1.1f, 6f));
+                yield return 0f;
+            }
+            if (i < 14) Shoot(ctx.Cam, "Memory_" + i);
+        }
+        Report.AppendLine("corridor starts at " + Time.time.ToString("0.0"));
+        yield return 1.4f;
+
+        Transform set = Get<Transform>(winters, "_set");
+        _walkOn = () => winters.IsPlaying;
+        for (int bay = 0; bay < 4 && winters.IsPlaying; bay++)
+        {
+            float z = bay * 9f;
+            string name = "Winters_" + (2010 + bay * 5) + "_";
+            yield return WalkTo(set, ctx, look, body, new Vector3(0.05f, 0f, z + 1.5f), new Vector3(0f, 1.3f, z + 8f));
+            Report.AppendLine(name + " at z " + set.InverseTransformPoint(ctx.Player.position).z.ToString("0.0") + ", bay " + winters.Bay);
+            Shoot(ctx.Cam, name + "a");
+            yield return WalkTo(set, ctx, look, body, new Vector3(0.45f, 0f, z + 3.5f), new Vector3(-1.4f, 1.35f, z + 4.6f));
+            yield return Gaze(set, ctx, look, new Vector3(-1.4f, 1.35f, z + 4.55f), 1.2f);
+            Shoot(ctx.Cam, name + "b");
+            yield return WalkTo(set, ctx, look, body, new Vector3(0.1f, 0f, z + 4.5f), new Vector3(-1.4f, 1.35f, z + 4.5f));
+            yield return Gaze(set, ctx, look, new Vector3(-1.4f, 1.35f, z + 4.5f), 0.8f);
+            Shoot(ctx.Cam, name + "c");
+            if (bay == 3)
+            {
+                for (int turn = 0; turn < 3; turn++)
+                {
+                    yield return Gaze(set, ctx, look, new Vector3(0f, 1.6f, z - 1f), 1.6f);
+                    Shoot(ctx.Cam, name + "back" + turn);
+                    yield return Gaze(set, ctx, look, new Vector3(0f, 1.3f, z + 12f), 1.8f);
+                }
+            }
+            yield return WalkTo(set, ctx, look, body, new Vector3(-0.3f, 0f, z + 6.2f), new Vector3(0.6f, 1.4f, z + 8.6f));
+            yield return Gaze(set, ctx, look, new Vector3(0.6f, 1.4f, z + 8.6f), bay == 2 ? 2.6f : 0.3f);
+            Shoot(ctx.Cam, name + "d");
+        }
+        yield return WalkTo(set, ctx, look, body, new Vector3(0f, 0f, 35f), new Vector3(0f, 1.1f, 39f));
+        Shoot(ctx.Cam, "Winters_mirror_0");
+        limit = Time.time + 6f;
+        while (winters.Bay < 4 && winters.IsPlaying && Time.time < limit)
+        {
+            Step(set, ctx, look, body, new Vector3(0f, 0f, 38f), new Vector3(0f, 1.1f, 39f));
+            yield return 0f;
+        }
+        for (int i = 1; i < 14 && winters.IsPlaying; i++)
+        {
+            Shoot(ctx.Cam, "Winters_mirror_" + i);
+            Report.AppendLine("mirror picture " + i + ", bay " + winters.Bay);
+            yield return 0.45f;
+        }
+        _walkOn = null;
+        while (Flashback1985Director.IsRunning) yield return 0.2f;
+        yield return 2f;
+        Report.AppendLine("back in " + HouseMap.RoomAt(ctx.Player.position) + " at " + Time.time.ToString("0.0") + ", seen flag " + GameFlags.Has("first_memory_seen")
+            + ", ambient mode " + RenderSettings.ambientMode + ", moon " + (RenderSettings.sun != null && RenderSettings.sun.enabled));
+        Shoot(ctx.Cam, "Winters_z_after");
+    }
+
+    // Set while a scripted scene owns the walk: once it is false the tool leaves the player alone.
+    private static System.Func<bool> _walkOn;
+
+    private static bool MayWalk => _walkOn == null || _walkOn();
+
+    private static IEnumerator WalkTo(Transform set, EncounterContext ctx, PlayerLook look, CharacterController body, Vector3 goal, Vector3 gaze)
+    {
+        float limit = Time.time + 9f;
+        while (Time.time < limit && MayWalk && Step(set, ctx, look, body, goal, gaze)) yield return 0f;
+    }
+
+    // One frame of walking; false once there.
+    private static bool Step(Transform set, EncounterContext ctx, PlayerLook look, CharacterController body, Vector3 goal, Vector3 gaze)
+    {
+        Vector3 to = set.TransformPoint(goal) - ctx.Player.position;
+        to.y = 0f;
+        if (to.magnitude < 0.12f) return false;
+        body.Move(to.normalized * (1.6f * Time.deltaTime));
+        Turn(ctx, look, set.TransformPoint(gaze));
+        return true;
+    }
+
+    private static IEnumerator Gaze(Transform set, EncounterContext ctx, PlayerLook look, Vector3 at, float seconds)
+    {
+        for (float until = Time.time + seconds; Time.time < until && MayWalk;)
+        {
+            Turn(ctx, look, set.TransformPoint(at));
+            yield return 0f;
+        }
+    }
+
+    // An older run may have left a flag in the save: forget it for this session only.
+    private static void Forget(string flag)
+    {
+        GameFlags.Has(flag);   // loads the save
+        ((HashSet<string>)typeof(SaveSystem).GetField("_flagSet", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null)).Remove(flag);
+    }
+
     private static IEnumerator Hunts()
     {
         PlayerInputReader input = Object.FindAnyObjectByType<PlayerInputReader>();
@@ -61,6 +211,7 @@ public static class EncounterPhotographer
         Put(director, "_signalChanceMin", 0f);
         Put(director, "_signalChanceMax", 0f);
         // The second time the player is caught the night ends, so the list stops there.
+        Forget("hunt_caught_once");
         yield return HuntOnce(director, ctx, "TestFrozen", HouseRoom.Kitchen, false);
         yield return HuntOnce(director, ctx, "TestKarakoncolos", HouseRoom.Bedroom, true);
     }
@@ -90,6 +241,7 @@ public static class EncounterPhotographer
         int shot = 0;
         while (!HuntDirector.IsHunting && Time.time - began < 20f) yield return 0.2f;
         Report.AppendLine(name + ": started after " + (Time.time - began).ToString("0.0") + " s, hidden " + HideSpot.IsPlayerHidden);
+        bool wasGrabbed = false;
         began = Time.time;
         while ((HuntDirector.IsHunting || Get<bool>(hunt, "_lockHeld")) && Time.time - began < 100f)
         {
@@ -100,12 +252,22 @@ public static class EncounterPhotographer
                 if (g != null && g.activeInHierarchy) figure = g.transform;
             }
             bool grabbed = Get<bool>(hunt, "_catching");
+            if (grabbed && !wasGrabbed) nextShot = 0f;   // the first face is the one that matters
+            wasGrabbed = grabbed;
             if (figure != null)
             {
                 Vector3 head = Head(figure);
                 float away = Vector3.Distance(ctx.Eye, head);
                 bool visible = ctx.CanSee(head, 0f, figure) || ctx.InSight(figure);
                 if (!grabbed && !HideSpot.IsPlayerHidden && ctx.Clear(ctx.Eye, head, figure)) Turn(ctx, look, head);
+                // He may well stop listening and leave; the picture of the grab must not depend on that.
+                if (!hide && !grabbed && Time.time - began > 14f && away > 1.2f && HouseMap.RoomAt(figure.position) != HouseRoom.None)
+                {
+                    Vector3 step = figure.position + figure.forward * 0.95f;
+                    body.enabled = false;
+                    ctx.Player.position = new Vector3(step.x, figure.position.y + 0.06f, step.z);
+                    body.enabled = true;
+                }
                 if (Time.time >= nextLine)
                 {
                     Report.AppendLine("  " + (Time.time - began).ToString("0.0") + " s  " + HouseMap.RoomAt(figure.position) + "  " + away.ToString("0.0")

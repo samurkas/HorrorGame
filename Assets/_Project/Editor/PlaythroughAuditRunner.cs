@@ -723,9 +723,26 @@ public static class PlaythroughAuditRunner
         if (Flashback1985Director.IsRunning && set != null)
             TeleportPlayer(set.TransformPoint(0f, 0.08f, GetField<float>(flashback, "_doorZ") - 2f));
 
+        // The corridor carries a player who stands still from winter to winter, so it must reach its end by itself.
+        WintersCorridor winters = UnityEngine.Object.FindAnyObjectByType<WintersCorridor>();
+        Check(winters != null, "FIND_FIFTEEN_WINTERS", "WintersCorridor not found.");
+        int furthest = -1;
+        WintersCorridor.TestSpeed = 0.1f;
+        if (winters != null)
+        {
+            yield return WaitFor("FIFTEEN_WINTERS_START", () => winters.IsPlaying, 30f, "The memory did not lead into the corridor.");
+            yield return WaitFor("FIFTEEN_WINTERS_END", () =>
+            {
+                if (winters.IsPlaying) furthest = Mathf.Max(furthest, winters.Bay);
+                return !winters.IsPlaying;
+            }, 60f, "The corridor never ended (furthest part: " + furthest + ").");
+            Check(furthest == 4, "FIFTEEN_WINTERS_MIRROR", "The corridor ended before its mirror (furthest part: " + furthest + ").");
+        }
+
         yield return WaitFor("FIRST_MEMORY_SEEN",
             () => GameFlags.Has("first_memory_seen") && !Flashback1985Director.IsRunning, 30f,
             "The first memory never finished.");
+        WintersCorridor.TestSpeed = 1f;
         Time.timeScale = 1f;
 
         // Let the finale still be audited after a failure here.

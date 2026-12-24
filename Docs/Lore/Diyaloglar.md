@@ -141,6 +141,10 @@ Ses kimlikleri: Anne (`6aPWuEzqMuo2yGu0TqKS`), Dede/Muhtar için yeni ses tasar�
 | `N11_MOTHER_01` | Anne | Deniz? Hat bir gelip bir gidiyor... Dinle beni. O geceden sonra ellerin hiç ısınmadı. | Deniz? The line keeps dropping... Listen to me. After that night, your hands never got warm. | Zemheri - Anne (`6aPWuEzqMuo2yGu0TqKS`, `tr` + `en`) |
 | `N11_MOTHER_02` | Anne | On beş yıl bekledim ısınsın diye. Seni yine de sevdim. Bunu bil. | I waited fifteen years for them to. I loved you anyway. I need you to know that. | Zemheri - Anne (`6aPWuEzqMuo2yGu0TqKS`, `tr` + `en`) |
 | `END_MOTHER_01` | Anne | ...Deniz? | ...Deniz? | Zemheri - Anne (`6aPWuEzqMuo2yGu0TqKS`, `tr` ve `en` aynı dosya) |
+| `WC_GRANDFATHER_01` | Dede | Elif duymasın. Çocuk geri geldi diyeceğiz. ...Geri geldi. | Elif must not hear of it. We will say the child came back. ...Came back. | Zemheri - Dede (`iZRtELwCeARaViBN9yS1`, `tr` + `en`) |
+| `WC_MOTHER_01` | Anne | Baba, elleri yine buz gibi. Nefesini de hiç görmüyorum. | Dad, those hands are like ice again. And I never see a breath. | Zemheri - Anne (`6aPWuEzqMuo2yGu0TqKS`, `tr` + `en`) |
+| `WC_MOTHER_02` | Anne | Uyurken üstünü açtım. Titremedi bile. Baba... biz kime bakıyoruz? | I pulled the covers off while it slept. Not even a shiver. Dad... who have we been raising? | Zemheri - Anne (`6aPWuEzqMuo2yGu0TqKS`, `tr` + `en`) |
+| `WC_GRANDFATHER_02` | Dede | Ben gidince kapı yine çalacak. Bu sefer hangisi içeri girecek, sen söyle. | When I am gone, the door will knock again. This time, you say which one comes in. | Zemheri - Dede (`iZRtELwCeARaViBN9yS1`, `tr` + `en`) |
 | `N12_REACT_DENIZ` | Karakoncolos | O ad dolu. | That name is taken. | Zemheri - Karakoncolos (`JtGRvrr1ZYUJcI2n0XbC`, `tr` + `en`) |
 | `N12_REACT_HUSREV` | Karakoncolos | Kırk kış bekledi, bunu duymak için. | Forty winters he waited to hear it. | Zemheri - Karakoncolos (`JtGRvrr1ZYUJcI2n0XbC`, `tr` + `en`) |
 | `N12_REACT_YUSUF` | Karakoncolos | Onu bugün gömdünüz. | You buried that one today. | Zemheri - Karakoncolos (`JtGRvrr1ZYUJcI2n0XbC`, `tr` + `en`) |

@@ -404,6 +404,7 @@ public static class PropBuilder
             }
         }
         Material cloth = HouseBlockoutBuilder.MatTex("Table_Cloth", "fabric_pattern_07", 1f, new Color(0.62f, 0.54f, 0.46f), 0.05f);
+        cloth.SetTextureScale("_BaseMap", Vector2.one * 1.8f);   // a kitchen check, not sackcloth
         cloth.SetFloat("_Cull", 0f);
         cloth.doubleSidedGI = true;
         EditorUtility.SetDirty(cloth);

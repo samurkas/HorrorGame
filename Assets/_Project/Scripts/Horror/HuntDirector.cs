@@ -776,6 +776,8 @@ public class HuntDirector : MonoBehaviour
         glow.shadows = LightShadows.None;
 
         Play(_monsterBreathClose, _player.position + to * 0.5f + Vector3.up * 1.5f, 1f, 2f, 10f);
+        // The old man straightens his bowed neck after this runs, which carries his face back again.
+        float closer = IsFrozenHunting ? 0.27f : 0f;
         const float Snap = 0.17f, Hold = 0.62f;
         for (float t = 0f; t < Snap + Hold; t += Time.deltaTime)
         {
@@ -790,7 +792,7 @@ public class HuntDirector : MonoBehaviour
 
             _body.rotation = Quaternion.Slerp(bodyFrom, bodyTo, k);
             Vector3 eye = _cam.transform.position;
-            float reach = Mathf.Lerp(0.74f, 0.56f, t / (Snap + Hold));
+            float reach = Mathf.Lerp(0.74f, 0.56f, t / (Snap + Hold)) - closer;
             Vector3 face = eye + to * reach + Vector3.down * 0.05f;
             _body.position = Vector3.Lerp(bodyStart, face - (skull.position - _body.position), k);
             glow.transform.position = eye + to * 0.1f + Vector3.down * 0.34f;

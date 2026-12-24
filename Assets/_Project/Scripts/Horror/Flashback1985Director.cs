@@ -45,6 +45,10 @@ public class Flashback1985Director : MonoBehaviour
     [SerializeField] private AudioClip[] _watcherSteps;
     [SerializeField] private FinaleVoice _grandfatherVoice;
 
+    [Header("Afterwards (built by Zemheri/Build/Fifteen Winters)")]
+    [SerializeField, Tooltip("Walked while the screen is still black, before the cellar comes back. Optional.")]
+    private WintersCorridor _winters;
+
     private FirstPersonController _player;
     private CharacterController _cc;
     private PlayerLook _look;
@@ -95,6 +99,7 @@ public class Flashback1985Director : MonoBehaviour
     private void Abort()
     {
         if (_input != null) _input.PopLock("flashback_leadin");
+        if (_winters != null) _winters.Abort();
         if (_inMemory) Restore();
         IsRunning = false;
     }
@@ -183,6 +188,15 @@ public class Flashback1985Director : MonoBehaviour
         // ---------- Back to the cellar ----------
         bool completed = NightEvents.IsRunning;
         if (completed) yield return _hud.FadeTo(1f, 2f);
+
+        // He lets it in: fifteen winters pass before the cellar. The memory's set goes first and Hold() is not called again.
+        if (completed && _winters != null && NightEvents.IsRunning)
+        {
+            _hud.ClearSubtitle();
+            CloseSet();
+            yield return _winters.Play(_player, _cc, _look, _input, _hud, _flashlight);
+            completed = NightEvents.IsRunning;
+        }
         _hud.ClearSubtitle();
         Restore();
 
@@ -244,10 +258,10 @@ public class Flashback1985Director : MonoBehaviour
 
         RenderSettings.fog = true;
         RenderSettings.fogColor = new Color(0.05f, 0.07f, 0.11f);
-        RenderSettings.fogDensity = 0.045f;
-        RenderSettings.ambientSkyColor = new Color(0.10f, 0.13f, 0.20f);
-        RenderSettings.ambientEquatorColor = new Color(0.07f, 0.09f, 0.14f);
-        RenderSettings.ambientGroundColor = new Color(0.05f, 0.06f, 0.09f);
+        RenderSettings.fogDensity = 0.052f;
+        RenderSettings.ambientSkyColor = new Color(0.115f, 0.13f, 0.165f);
+        RenderSettings.ambientEquatorColor = new Color(0.08f, 0.09f, 0.115f);
+        RenderSettings.ambientGroundColor = new Color(0.055f, 0.06f, 0.075f);
 
         Hold(_walkSpeed / 2.1f);
     }
@@ -294,12 +308,17 @@ public class Flashback1985Director : MonoBehaviour
         }
     }
 
-    private void Restore()
+    private void CloseSet()
     {
-        _inMemory = false;
         if (_wind != null) _wind.Stop();
         if (_voice != null) _voice.Stop();
         if (_set != null) _set.gameObject.SetActive(false);
+    }
+
+    private void Restore()
+    {
+        _inMemory = false;
+        CloseSet();
 
         if (_player != null)
         {

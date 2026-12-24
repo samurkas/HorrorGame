@@ -2635,6 +2635,22 @@ MonoBehaviour:
     m_Key: ui.hide_controls.pad
     m_Metadata:
       m_Items: []
+  - m_Id: 3791117173645312
+    m_Key: voice.WC_GRANDFATHER_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3791117211394048
+    m_Key: voice.WC_MOTHER_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3791117211394049
+    m_Key: voice.WC_MOTHER_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3791117211394050
+    m_Key: voice.WC_GRANDFATHER_02
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
