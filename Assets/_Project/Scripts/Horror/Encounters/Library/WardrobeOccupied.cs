@@ -37,7 +37,7 @@ public class WardrobeOccupied : Encounter
     public override EncounterWeight Weight => EncounterWeight.Presence;
 
     // Configured in Reset() only (not Awake()) so EncounterBuilder and Inspector overrides are preserved.
-    private void Reset() => Configure(1, 4, 1, 9999f, 1.2f);
+    private void Reset() => Configure(2, 4, 1, 9999f, 1.2f);
 
     private void Start() => CacheSceneRefs();
 
@@ -306,8 +306,8 @@ public class WardrobeOccupied : Encounter
     {
         id = EncounterActorId.Frozen;
         if (ctx.Actors == null) return false;
-        if (ctx.Actors.Has(EncounterActorId.Frozen)) { id = EncounterActorId.Frozen; return true; }
-        if (ctx.Actors.Has(EncounterActorId.Karakoncolos)) { id = EncounterActorId.Karakoncolos; return true; }
+        if (ctx.Actors.MayAppear(EncounterActorId.Frozen)) { id = EncounterActorId.Frozen; return true; }
+        if (ctx.Actors.MayAppear(EncounterActorId.Karakoncolos)) { id = EncounterActorId.Karakoncolos; return true; }
         return false;
     }
 }

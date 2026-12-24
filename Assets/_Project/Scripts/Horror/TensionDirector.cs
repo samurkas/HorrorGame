@@ -170,7 +170,7 @@ public class TensionDirector : MonoBehaviour
                 break;
             default:
                 if (Quiet() && !IsHush) _calm += Time.deltaTime;
-                if (_calm >= _nextAt) TryPlayPoolEvent();
+                if (_calm >= _nextAt && Quiet()) TryPlayPoolEvent();
                 break;
         }
     }
@@ -182,6 +182,7 @@ public class TensionDirector : MonoBehaviour
         if (_phone != null && _phone.Busy) return false;
         if (_behindDirector != null && _behindDirector.EncounterActive) return false;
         if (_houseMutation != null && _houseMutation.IsHunting) return false;
+        if (EncounterDirector.Busy || HuntDirector.IsHunting || CellarChild.IsPresent) return false;
         if (Flashback1985Director.IsRunning || HideSpot.IsPlayerHidden) return false;
         return true;
     }
@@ -248,7 +249,7 @@ public class TensionDirector : MonoBehaviour
             if (roll <= 0f) { pick = _candidates[i]; break; }
         }
         _poolPick = pick;
-        _director.Fire(pick);
+        _director.Fire(pick, false);
         if (_poolPick != null) { _poolPick = null; ScheduleNext(); }   // Fire refused (stove condition etc.)
     }
 

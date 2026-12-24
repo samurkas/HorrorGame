@@ -172,10 +172,10 @@ public class ScareDirector : MonoBehaviour
     }
 
     /// <summary>Fire a Manual event by id (also usable from other systems).</summary>
-    public void FireById(string id)
+    public void FireById(string id, bool narrate = true)
     {
         for (int i = 0; i < _events.Count; i++)
-            if (_events[i] != null && _events[i].Id == id) Fire(_events[i]);
+            if (_events[i] != null && _events[i].Id == id) Fire(_events[i], narrate);
     }
 
     /// <summary>
@@ -217,7 +217,8 @@ public class ScareDirector : MonoBehaviour
         }
     }
 
-    public void Fire(ScareEventData e)
+    /// <summary>Plays an event. Without narration its on-screen text is left out: a sound that explains itself is not frightening.</summary>
+    public void Fire(ScareEventData e, bool narrate = true)
     {
         if (e == null) return;
         if (e.Once && _fired.Contains(e.Id)) return;
@@ -231,16 +232,16 @@ public class ScareDirector : MonoBehaviour
         }
         _fired.Add(e.Id);
         EventFired?.Invoke(e);
-        StartCoroutine(Run(e));
+        StartCoroutine(Run(e, narrate));
     }
 
-    private IEnumerator Run(ScareEventData e)
+    private IEnumerator Run(ScareEventData e, bool narrate)
     {
         for (int i = 0; i < e.Actions.Count; i++)
         {
             ScareAction a = e.Actions[i];
             if (a.Delay > 0f) yield return new WaitForSeconds(a.Delay);
-            Execute(a);
+            if (narrate || a.Type != ScareActionType.Subtitle) Execute(a);
         }
     }
 

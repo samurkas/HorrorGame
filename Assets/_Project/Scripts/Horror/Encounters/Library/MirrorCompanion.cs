@@ -265,8 +265,8 @@ public class MirrorCompanion : Encounter
 
     private static bool TryPickActor(EncounterContext ctx, out EncounterActorId id)
     {
-        bool hasF = ctx.Actors.Has(EncounterActorId.Frozen);
-        bool hasK = ctx.Actors.Has(EncounterActorId.Karakoncolos);
+        bool hasF = ctx.Actors.MayAppear(EncounterActorId.Frozen);
+        bool hasK = ctx.Actors.MayAppear(EncounterActorId.Karakoncolos);
         if (hasF && hasK)
         {
             id = Random.value < 0.55f ? EncounterActorId.Frozen : EncounterActorId.Karakoncolos;
@@ -274,7 +274,7 @@ public class MirrorCompanion : Encounter
         }
         if (hasF) { id = EncounterActorId.Frozen; return true; }
         if (hasK) { id = EncounterActorId.Karakoncolos; return true; }
-        if (ctx.Actors.Has(EncounterActorId.Child)) { id = EncounterActorId.Child; return true; }
+        if (ctx.Actors.MayAppear(EncounterActorId.Child)) { id = EncounterActorId.Child; return true; }
         id = EncounterActorId.Frozen;
         return false;
     }

@@ -19,6 +19,7 @@ public class TutorialHints : MonoBehaviour
     {
         if (_doorVoice == null) _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
         if (_inventory == null) _inventory = FindAnyObjectByType<Inventory>();
+        _flashlight = FindAnyObjectByType<Flashlight>();
     }
 
     private void OnEnable()
@@ -48,9 +49,12 @@ public class TutorialHints : MonoBehaviour
         _playTime += Time.deltaTime;
 
         UpdateMirrorHint();
-        if (_playTime > 4f) Show("tut_move", "#tut.move");
-        if (_playTime > 16f) Show("tut_flashlight", "#tut.flashlight");
-        if (_playTime > 40f) Show("tut_interact", "#tut.interact");
+        // Only what the player has not found out alone: the first minute belongs to the house, not to the hints.
+        _moved |= _input.Move.sqrMagnitude > 0.2f;
+        if (_flashlight != null) _torchUsed |= _flashlight.IsOn;
+        if (_playTime > 7f && !_moved) Show("tut_move", "#tut.move");
+        if (_playTime > 19f && !_torchUsed) Show("tut_flashlight", "#tut.flashlight");
+        if (_playTime > 55f && !GameFlags.Has(RulesReadFlag)) Show("tut_interact", "#tut.interact");
         if (_cold != null && _cold.Warmth < _coldThreshold) Show("tut_cold", "#tut.cold");
         if (_cold != null && _cold.Warmth < 0.5f && _stove != null && _stove.Fuel < 0.3f) Show("tut_wood", "#tut.wood");
         if (NightEvents.DoorEncounterActive || (_doorVoice != null && _doorVoice.EncounterActive)) Show("tut_door", "#tut.door");
@@ -79,6 +83,9 @@ public class TutorialHints : MonoBehaviour
     private DoorVoiceSystem _doorVoice;
     private Inventory _inventory;
     private bool _inventoryHintPending;
+    private Flashlight _flashlight;
+    private bool _torchUsed;
+    private bool _moved;
     [SerializeField] private Stove _stove;
 
     // One hint at a time: skip if another hint was shown less than 8 seconds ago.

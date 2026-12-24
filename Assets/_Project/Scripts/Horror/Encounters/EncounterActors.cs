@@ -18,6 +18,13 @@ public class EncounterActors : MonoBehaviour
 
     public bool Has(EncounterActorId id) => Get(id) != null;
 
+    /// <summary>
+    /// Whether an encounter may use the figure yet. The real Hüsrev is not seen in the house before the night has let
+    /// him in (act 3): meeting him earlier would give the middle of the story away.
+    /// </summary>
+    public bool MayAppear(EncounterActorId id) =>
+        Has(id) && (id != EncounterActorId.Frozen || GameFlags.Has("beat_frozen_enters"));
+
     private void Awake() => HideAll();
 
     /// <summary>Puts the figure on the floor point, facing a direction (flattened). Returns its transform, or null.</summary>

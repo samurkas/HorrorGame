@@ -20,9 +20,9 @@ public class OutdoorStalker : MonoBehaviour
     [SerializeField] private Door _frontDoor;
 
     [Header("Behaviour")]
-    [SerializeField] private float _delayOutdoors = 2.0f;
+    [SerializeField] private float _delayOutdoors = 5.0f;
     [SerializeField] private float _spawnDistance = 15.5f;
-    [SerializeField] private float _speedUnseen = 2.8f;
+    [SerializeField] private float _speedUnseen = 2.1f;
     [SerializeField] private float _speedSeen = 1.4f;
     [SerializeField] private float _speedFlashlit = 0.7f;
     [SerializeField] private float _vanishDistance = 8.5f;
@@ -138,7 +138,8 @@ public class OutdoorStalker : MonoBehaviour
             if (_outdoorTime >= _delayOutdoors && _cooldown <= 0f) TrySpawn();
             return;
         }
-        Walk();
+        // It stands and waits while the player leans over the well: no blow during a scene that holds them there.
+        if (!WellInteractable.AnyBusy) Walk();
     }
 
     private void TrySpawn()

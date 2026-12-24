@@ -23,11 +23,11 @@ public class EncounterDirector : MonoBehaviour
     [SerializeField] private Vector2 _longGap = new Vector2(62f, 95f);
     [SerializeField, Range(0f, 1f)] private float _quickChance = 0.24f;
     [SerializeField, Range(0f, 1f)] private float _longChance = 0.2f;
-    [SerializeField, Tooltip("Never closer together than this, whatever the player does.")] private float _floorGap = 6f;
+    [SerializeField, Tooltip("Never closer together than this, whatever the player does.")] private float _floorGap = 10f;
 
     [Header("Answering the player")]
     [SerializeField, Range(0f, 1f), Tooltip("Chance that a signal sets one off right after the last encounter.")] private float _signalChanceMin = 0.12f;
-    [SerializeField, Range(0f, 1f), Tooltip("The same chance once nothing has happened for a while.")] private float _signalChanceMax = 0.8f;
+    [SerializeField, Range(0f, 1f), Tooltip("The same chance once nothing has happened for a while.")] private float _signalChanceMax = 0.68f;
     [SerializeField] private float _signalRampSeconds = 55f;
 
     [Header("Figures")]
@@ -207,6 +207,7 @@ public class EncounterDirector : MonoBehaviour
     // Story scenes always win over an encounter.
     private bool MustYield()
     {
+        if (CellarChild.IsPresent) return true;   // it uses the same child
         if (_doorVoice != null && _doorVoice.EncounterActive) return true;
         if (_phone != null && _phone.State == PhoneState.Talking) return true;
         if (_interrogation != null && _interrogation.IsActive) return true;

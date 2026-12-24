@@ -80,7 +80,7 @@ Oyun **tek gecedir** (23.00-03.00). Bölümler bayraklarla ilerler (`NightManage
 
 **Açılış.** Üç kısa kare: kar ve kapı cümlesi; iki mezar (biri adsız); Muhtar'ın uzattığı anahtar. Kural ya da şifre açıklanmaz. Sonra oyuncu evin içindedir: ocak yanıyor, **masa iki kişilik ve çorbalar sıcak**.
 
-**Bölüm 1 — Ocak Sönmeyecek.** Kurallar ve dedenin **el aynası** masadadır; ayna yüzüstü kapatılmıştır. Koridorda koşan küçük ayaklar. Annenin telefonu, sonra kapıda annenin sesi. Çekmecedeki anahtarla kiler açılınca ocak söner; ocak başında bir şey çömelmiştir. Yeniden yakılır.
+**Bölüm 1 — Ocak Sönmeyecek.** Kurallar ve dedenin **el aynası** masadadır; ayna yüzüstü kapatılmıştır. Kâğıdın altında aynanın kuralı yazar: *"Onunla arkana bak, kendine bakma."* (Kendine bakan, camın buğulanmadığını görürdü.) Koridorda koşan küçük ayaklar. Annenin telefonu, sonra kapıda annenin sesi. Çekmecedeki anahtarla kiler açılınca ocak söner; ocak başında bir şey çömelmiştir. Yeniden yakılır.
 
 **Bölüm 2 — Kapıyı Açma.** Koridor aynası (`1401`), kiler kutusu (`0740`). Kutuda anahtar değil bir not vardır: *"Odamın anahtarını kuyuya astım. Kapıyı bir kez aç, bir kez kapa."* Oyuncu avluya çıkar. Karda iki tür iz vardır: büyük ve küçük.
 

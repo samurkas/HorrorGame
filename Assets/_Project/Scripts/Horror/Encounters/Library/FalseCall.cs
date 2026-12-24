@@ -283,8 +283,8 @@ public class FalseCall : Encounter
     private static bool TryPickActor(EncounterContext ctx, out EncounterActorId id)
     {
         if (ctx.Actors == null) { id = EncounterActorId.Frozen; return false; }
-        bool hasF = ctx.Actors.Has(EncounterActorId.Frozen);
-        bool hasK = ctx.Actors.Has(EncounterActorId.Karakoncolos);
+        bool hasF = ctx.Actors.MayAppear(EncounterActorId.Frozen);
+        bool hasK = ctx.Actors.MayAppear(EncounterActorId.Karakoncolos);
         if (hasF && hasK)
         {
             id = Random.value < 0.55f ? EncounterActorId.Frozen : EncounterActorId.Karakoncolos;

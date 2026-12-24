@@ -269,8 +269,8 @@ public class DoorShutBehind : Encounter
     {
         id = EncounterActorId.Karakoncolos;
         if (ctx.Actors == null) return false;
-        if (ctx.Actors.Has(EncounterActorId.Karakoncolos)) { id = EncounterActorId.Karakoncolos; return true; }
-        if (ctx.Actors.Has(EncounterActorId.Frozen)) { id = EncounterActorId.Frozen; return true; }
+        if (ctx.Actors.MayAppear(EncounterActorId.Karakoncolos)) { id = EncounterActorId.Karakoncolos; return true; }
+        if (ctx.Actors.MayAppear(EncounterActorId.Frozen)) { id = EncounterActorId.Frozen; return true; }
         return false;
     }
 }

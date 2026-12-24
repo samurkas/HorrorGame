@@ -9,10 +9,11 @@
   dayanan, birinci şahıs, psikolojik/paranormal korku oyunu.
 - **Hikâye:** Dedesinin cenazesi için Doğu Anadolu – Doğu Karadeniz geçidindeki karlı bir dağ
   köyüne (**Kardere**) dönen şehirli torun (**Deniz**), tipide köy evinde mahsur kalır.
-  Zemherinin on iki gecesinde kapıya gelip sevdiklerinin sesiyle onu çağıran Karakoncolos'tan,
-  dedesinin kırk yıl önceki sırrını çözerek kurtulmaya çalışır. Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md` (v1.0).
+  Zemherinin son gecesinde sevdiklerinin sesiyle kapıya gelen Karakoncolos'a karşı elinde yalnızca dedesinin
+  beş kuralı vardır; beşincisinin üstü çizilmiştir. Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md` (v2.0).
 - **Mekân:** Tek bir köy evi + avlu, ahır, kiler, bodrum. Kapsam dar ve kapalı.
-- **Yapı:** Oyun "geceler" halinde ilerler (Gece 1, 3, 7, 11, 12). Aynı ev her gece değişir.
+- **Yapı:** Tek ve kesintisiz bir gece (23.00–03.00), olaylarla ilerleyen beş bölüm. Her bölüm oyuncuya bir
+  kuralı bozdurur. Teknik tasarım: `Docs/Design/Yeniden_Tasarim.md`.
 - **Süre hedefi:** 1–3 saat. **Tek oyunculu**, ağ kodu yok.
 - **Geliştirici:** Tek kişi (İsmail), Unity'de yeni. Claude kod, sahne kurulumu,
   ışık/atmosfer, oyun sistemleri ve **asset bulma/indirme** işlerinden sorumlu.
@@ -48,7 +49,7 @@ Durum işaretlerini (☐ / ☑) her aşama bitince güncelle.
 **Aşama 3 — İçerik**
 - ☑ Asset'lerle gerçek ev (doku, mobilya, eşya) — Poly Haven CC0 modelleri, `ModelDecorBuilder`
 - ☑ Defter/not sistemi ve hikâye metinleri (TR + EN)
-- ☑ Diyalog metinleri (`Docs/Lore/Diyaloglar.md`) ve ElevenLabs seslendirmesi (TR; EN sesler sonra)
+- ☑ Diyalog metinleri (`Docs/Lore/Diyaloglar.md`) ve ElevenLabs seslendirmesi (TR + EN; çocuk bilerek sessiz, yalnızca yazı)
 - ☑ Bulmacalar ve ritüeller (taraklar, kuymak, ocak)
 - ☑ Final sorgusu ve sonlar
 
@@ -246,6 +247,5 @@ Console ve Play mode kontrol edilir. Küçük işler dağıtılmaz.
 ## Henüz karar verilmedi (Açık işler)
 
 - Steam Direct AppID, mağaza capsule görselleri ve oynanış fragmanı (`Docs/Design/Steam_Sayfasi.md`)
-- İngilizce (`en/`) seslendirme üretimi (mevcut sürüm otantik TR ses + TR/EN altyazı)
-- İleriki sürüm / Faz 7 kapsamı: ara geceler, gündüz bölümleri ve opsiyonel kâbus sahnesi
-- *(Oyun adı **ZEMHERİ**, köy adı **Kardere**, ev planı `Docs/Design/Ev_Plani.md`, kayıt sistemi ve final sorgusu metinleri `Docs/Lore/Zemheri_Hikaye.md` v1.0 ile kesinleşti.)*
+- v2 gecesinin oynanış denemesi: korku temposu, bulmaca ipuçları, zorluk (`Docs/Design/Gece_Raporu.md`)
+- *(Oyun adı **ZEMHERİ**, köy adı **Kardere**, ev planı `Docs/Design/Ev_Plani.md`, kayıt sistemi ve final sorgusu metinleri `Docs/Lore/Zemheri_Hikaye.md` v2.0 ile kesinleşti.)*

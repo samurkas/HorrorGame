@@ -292,12 +292,12 @@ public class CorridorBlackout : Encounter
 
     private static bool TryPickActor(EncounterContext ctx, out EncounterActorId id)
     {
-        if (ctx.Actors.Has(EncounterActorId.Karakoncolos))
+        if (ctx.Actors.MayAppear(EncounterActorId.Karakoncolos))
         {
             id = EncounterActorId.Karakoncolos;
             return true;
         }
-        if (ctx.Actors.Has(EncounterActorId.Frozen))
+        if (ctx.Actors.MayAppear(EncounterActorId.Frozen))
         {
             id = EncounterActorId.Frozen;
             return true;

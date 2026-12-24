@@ -14,6 +14,7 @@ public class NightManager : MonoBehaviour
     public static bool SingleChapterMode => true;
 
     private const string FirstMemoryFlag = "first_memory_seen";
+    private const string RuleFiveFlag = "read_rule_five";
     private const string StoveOutFlag = "beat_stove_out";
     private const string FrozenEntersFlag = "beat_frozen_enters";
     private const float MemoryStallLimit = 45f;
@@ -57,6 +58,7 @@ public class NightManager : MonoBehaviour
     private float _targetProgress;
     private float _pollTimer;
     private float _frozenHuntAt = -1f;
+    private float _relightLeadUntil = -1f;
     private float _memoryStall;
     private int _act = 1;
     private bool _running;
@@ -148,10 +150,11 @@ public class NightManager : MonoBehaviour
         RestoreLastingStoryEffects();   // ScareDirector.Begin() just reset its state: register the cut lights again
         UpdateObjectiveLead();
 
-        // Immediate narrative hook: Mother calls on the corridor landline 10 seconds in (if not already answered).
+        // First hook: Mother calls on the corridor landline. Not at once: the player should reach the table laid for
+        // two in silence, with the act card and the first hint already gone.
         if (BeatOpen("beat_call_mother") && !GameFlags.Has("call_mother_1"))
         {
-            StartCoroutine(DelayedCall("beat_call_mother", _callMother, 10f));
+            StartCoroutine(DelayedCall("beat_call_mother", _callMother, 24f));
         }
     }
 
@@ -234,7 +237,7 @@ public class NightManager : MonoBehaviour
         if (!GameFlags.Has("beat_baby_cry_1") && GameFlags.Has(StoveOutFlag) && !_stoveOutPending && _clock > 35f)
         {
             GameFlags.Set("beat_baby_cry_1");
-            if (_director != null) _director.FireById("N01_BABY");
+            if (_director != null) _director.FireById("N01_BABY", false);
         }
 
         // --- ACT 2 BEAT: Muhtar warning call after solving Pantry Strongbox (0740) or reading Wall Marks ---
@@ -281,7 +284,7 @@ public class NightManager : MonoBehaviour
         if (!GameFlags.Has("beat_cellar_scare") && GameFlags.Has("cellar_opened"))
         {
             GameFlags.Set("beat_cellar_scare");
-            if (_director != null) _director.FireById("N11_TRAPDOOR");
+            if (_director != null) _director.FireById("N11_TRAPDOOR", false);
             return;
         }
 
@@ -334,7 +337,10 @@ public class NightManager : MonoBehaviour
     {
         _stoveOutPending = true;
         yield return new WaitForSeconds(Random.Range(2f, 4f));
-        while (NightEvents.IsRunning && (StoryBusy || !PlayerIsFree))
+        // Not while they are still in the pantry: the breath that takes the fire has to be heard from the corridor.
+        float patience = _clock + 80f;
+        while (NightEvents.IsRunning && (StoryBusy || !PlayerIsFree
+            || (_clock < patience && _player != null && HouseMap.RoomAt(_player.position) == HouseRoom.Pantry)))
             yield return new WaitForSeconds(0.5f);
 
         if (NightEvents.IsRunning)
@@ -342,7 +348,8 @@ public class NightManager : MonoBehaviour
             GameFlags.Set(StoveOutFlag);
             if (_stove != null)
             {
-                AudioRouting.PlayOneShotAt(_candlePuff, _stove.transform.position, AudioRouting.Bus.Sfx, 1f);
+                AudioRouting.PlayOneShotAt(_candlePuff, _stove.transform.position, AudioRouting.Bus.Sfx, 1f, 4f, 30f);
+                _relightLeadUntil = _clock + 100f;
                 float burn = _stove.BurnMultiplier;
                 _stove.DrainFuel(1f);             // DrainFuel stops at a last faint ember...
                 _stove.BurnMultiplier = 400f;     // ...which the same draught takes within a moment
@@ -418,7 +425,7 @@ public class NightManager : MonoBehaviour
     // The memory is played by Flashback1985Director. If it was cut short (quit, reload) the night must still end.
     private void WatchFirstMemory()
     {
-        if (!GameFlags.Has("picked_Pickup_Mitten") || GameFlags.Has(FirstMemoryFlag)
+        if (!GameFlags.Has("picked_Pickup_Mitten") || !GameFlags.Has(RuleFiveFlag) || GameFlags.Has(FirstMemoryFlag)
             || Flashback1985Director.IsRunning || (_input != null && !_input.GameplayEnabled)
             || (_doorVoice != null && _doorVoice.EncounterActive)
             || (_phone != null && _phone.State == PhoneState.Talking))
@@ -514,21 +521,28 @@ public class NightManager : MonoBehaviour
                 key = GameFlags.Has("clock_solved") ? "#lead.pry_cellar" : "#lead.solve_clock";
             else if (!GameFlags.Has("talked_to_child") && GameFlags.Has("child_asked"))
                 key = "#lead.answer_child";
+            else if (GameFlags.Has("cellar_box_open"))
+                key = GameFlags.Has(RuleFiveFlag) ? "#lead.take_mitten" : "#lead.read_rule_five";
             else key = "#lead.cellar_truth";
         }
         else if (GameFlags.Has("unlocked_Door_Grandfather"))
         {
             if (!GameFlags.Has("mirror_uncovered"))
                 key = GameFlags.Has("chest_open") ? "#lead.uncover_mirror" : "#lead.grandfather_chest";
+            else if (!GameFlags.Has("picked_Pickup_BarnKey")) key = "#lead.take_barn_key";
             else key = GameFlags.Has("clock_solved") ? "#lead.pry_cellar" : "#lead.solve_clock";
         }
         else if (GameFlags.Has("unlocked_Door_Pantry"))
         {
-            if (GameFlags.Has("picked_Pickup_GrandfatherKey")) key = "#lead.enter_grandfather";
+            // For a while only: with no wood left in the house the story must still name its next step.
+            if (_clock < _relightLeadUntil && _stove != null && !_stove.IsLit) key = "#lead.relight_stove";
+            else if (GameFlags.Has("picked_Pickup_GrandfatherKey")) key = "#lead.enter_grandfather";
             else key = GameFlags.Has("read_well_key") ? "#lead.fetch_well_key" : "#lead.pantry_mystery";
         }
         else if (!GameFlags.Has("note_Note_Journal_01"))
             key = "#lead.read_journal";
+        else if (!HandMirror.Owned)
+            key = "#lead.take_mirror";
         else
             key = "#lead.open_pantry";
 

@@ -46,13 +46,13 @@ public class UnderFurniture : Encounter
     public override EncounterWeight Weight => EncounterWeight.Presence;
 
     // Configured in Reset() only (not Awake()) so EncounterBuilder and Inspector overrides are preserved.
-    private void Reset() => Configure(1, 4, 3, 135f, 1.1f);
+    private void Reset() => Configure(2, 4, 3, 135f, 1.1f);
 
     private void Start() => CacheFurniture();
 
     public override bool CanRun(EncounterContext ctx)
     {
-        if (ctx.Actors == null || !ctx.Actors.Has(EncounterActorId.Karakoncolos)) return false;
+        if (ctx.Actors == null || !ctx.Actors.MayAppear(EncounterActorId.Karakoncolos)) return false;
         if (ctx.Room == HouseRoom.Yard || ctx.Room == HouseRoom.Attic || ctx.Room == HouseRoom.None) return false;
         if (!_cachedFurniture) CacheFurniture();
         return TryFindNearbyFurniture(ctx, out _, out _, out _);
@@ -60,7 +60,7 @@ public class UnderFurniture : Encounter
 
     public override IEnumerator Run(EncounterContext ctx)
     {
-        if (ctx.Actors == null || !ctx.Actors.Has(EncounterActorId.Karakoncolos)) yield break;
+        if (ctx.Actors == null || !ctx.Actors.MayAppear(EncounterActorId.Karakoncolos)) yield break;
         if (!_cachedFurniture) CacheFurniture();
         if (!TryFindNearbyFurniture(ctx, out FurnitureSpot spot, out Vector3 towardPlayer, out float floorY)) yield break;
 

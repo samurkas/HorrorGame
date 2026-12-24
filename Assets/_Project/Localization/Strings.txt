@@ -57,7 +57,7 @@ night.12.done | The stove is nearly out. | Ocak sönmek üzere.
 
 # --- Notes ---
 note.journal01.title | Five Rules | Beş Kural
-note.journal01.body | Deniz,\n\nIf you mean to spend one night in this house, know these.\n\n1. The stove must not go out.\n2. Do not open the door. Whoever calls.\n3. Leave the covered mirror covered.\n4. If you see a child in the house, do not speak to it. If it tells you its name, do not believe it.\n5. (This line has been scraped off with a knife. The paper is worn almost through.)\n\nThe pantry key is in the drawer.\nDrink your soup before it gets cold. | Deniz,\n\nBu evde bir gece kalacaksan bunları bil.\n\n1. Ocak sönmeyecek.\n2. Kapıyı açma. Kim seslenirse seslensin.\n3. Örtülü aynanın örtüsünü kaldırma.\n4. Evde bir çocuk görürsen konuşma. Adını söylerse inanma.\n5. (Bu satır bıçakla kazınmış. Kâğıt neredeyse delinmiş.)\n\nKilerin anahtarı çekmecede.\nÇorbanı soğutmadan iç.
+note.journal01.body | Deniz,\n\nIf you mean to spend one night in this house, know these.\n\n1. The stove must not go out.\n2. Do not open the door. Whoever calls.\n3. Leave the covered mirror covered.\n4. If you see a child in the house, do not speak to it. If it tells you its name, do not believe it.\n5. (This line has been scraped off with a knife. The paper is worn almost through.)\n\nMy shaving mirror is on the table, face down. Keep it on you. Look behind you with it, never at yourself. What comes at night cannot bear its own face.\n\nThe pantry key is in the drawer.\nDrink your soup before it gets cold. | Deniz,\n\nBu evde bir gece kalacaksan bunları bil.\n\n1. Ocak sönmeyecek.\n2. Kapıyı açma. Kim seslenirse seslensin.\n3. Örtülü aynanın örtüsünü kaldırma.\n4. Evde bir çocuk görürsen konuşma. Adını söylerse inanma.\n5. (Bu satır bıçakla kazınmış. Kâğıt neredeyse delinmiş.)\n\nTıraş aynam masada, yüzüstü. Yanından ayırma. Onunla arkana bak, kendine bakma. Gece gelen, kendi yüzüne dayanamaz.\n\nKilerin anahtarı çekmecede.\nÇorbanı soğutmadan iç.
 note.torn01.title | Torn Page | Yırtık Sayfa
 note.torn01.body | ...forty years ago I gave the wrong answer.\n\nIt asked my name, and I was afraid.\n\n(the rest of the page is torn away) | ...kırk yıl önce yanlış cevabı verdim.\n\nAdımı sordu, korktum.\n\n(sayfanın geri kalanı yırtılmış)
 
@@ -378,9 +378,9 @@ phone.landline_ring | The landline is ringing | Sabit telefon çalıyor
 tut.wood | The stove is dying. Pick up wood (one piece lies near the front room) and feed it with E | Ocak sönüyor. Odun al (ön odanın yakınında bir parça var), E ile ocağa at
 tut.wood.pad | The stove is dying. Pick up wood (one piece lies near the front room) and feed it with A / × | Ocak sönüyor. Odun al (ön odanın yakınında bir parça var), A / × tuşuyla ocağa at
 tut.wood.touch | The stove is dying. Pick up wood (one piece lies near the front room) and feed it with Use | Ocak sönüyor. Odun al (ön odanın yakınında bir parça var), Kullan ile ocağa at
-tut.door | Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with R | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden R ile cevap ver
-tut.door.pad | Someone is at the door. NEVER open it. Stay silent, or answer from where you stand with RB / R1 | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden RB / R1 ile cevap ver
-tut.door.touch | Someone is at the door. NEVER open it. Stay silent, or tap Answer to reply from where you stand | Kapıda biri var. ASLA açma. Sessiz kal ya da olduğun yerden Cevap Ver'e dokunarak cevap ver
+tut.door | R: answer from where you stand. Or stay silent. | R: olduğun yerden cevap ver. Ya da sus.
+tut.door.pad | RB / R1: answer from where you stand. Or stay silent. | RB / R1: olduğun yerden cevap ver. Ya da sus.
+tut.door.touch | Answer: reply from where you stand. Or stay silent. | Cevap Ver: olduğun yerden cevap ver. Ya da sus.
 tut.inventory | Items you find go into your pockets. Tab or I opens the pocket wheel | Bulduğun eşyalar cebine girer. Tab ya da I cep çarkını açar
 tut.inventory.pad | Items you find go into your pockets. Open them with LB | Bulduğun eşyalar cebine girer. LB ile aç
 tut.inventory.touch | Items you find go into your pockets. Tap Items to open them | Bulduğun eşyalar cebine girer. Açmak için Eşyalar'a dokun
@@ -540,14 +540,14 @@ sys.cellar_pried | The rusted nails give way. Cold air rises from the cellar bel
 lock.hint.mirror | "First the day, then the month it began." (DDMM) | "Önce gün, sonra başladığı ay." (GGAA)
 lock.hint.pantry_box | "Forged combs first, then counted winters — two digits each." | "Önce dövülen taraklar, sonra sayılan kışlar — ikişer hane."
 lock.hint.chest | "The year the winter storm took him." | "Tipinin onu aldığı yıl."
-lock.hint.clock | "Set the hands to the hour it comes." (HHMM) | "Akrep ve yelkovanı geldiği vakte ayarla." (SSDD)
+lock.hint.clock | "Set the hands to the hour it comes." | "Akrep ve yelkovanı geldiği vakte ayarla."
 lock.hint.cellar_box | "Counted winters first, then the last two digits of that year." | "Önce sayılan kışlar, sonra o yılın son iki hanesi."
 lead.read_journal | Someone set the kitchen table for two. Read what lies between the bowls. | Mutfak masası iki kişilik kurulmuş. Kâselerin arasında duran kâğıdı oku.
 lead.open_pantry | The pantry key is in the kitchen drawer. | Kilerin anahtarı mutfak çekmecesinde.
-lead.pantry_mystery | The iron box in the pantry wants four digits. Look at the shelf above it, and at the cracked mirror in the corridor. | Kilerdeki demir kutu dört hane istiyor. Üstündeki rafa ve koridordaki çatlak aynaya bak.
+lead.pantry_mystery | The iron box in the pantry wants four digits. Look at the shelf above it. | Kilerdeki demir kutu dört hane istiyor. Üstündeki rafa bak.
 lead.enter_grandfather | Unlock Grandfather's room, at the east end of the corridor. | Koridorun doğu ucundaki dede odasını aç.
 lead.grandfather_chest | The chest in Grandfather's room opens with a year. | Dede odasındaki sandık bir yılla açılıyor.
-lead.solve_clock | The boards over the cellar are nailed down. Set the living-room clock to the hour it comes. | Bodrumun tahtaları çivili. Oturma odasındaki saati onun geldiği vakte getir.
+lead.solve_clock | The boards over the cellar are nailed down. Set the living-room clock to the hour it comes. The wood ledger in the pantry names it. | Bodrumun tahtaları çivili. Oturma odasındaki saati onun geldiği vakte getir. O vakit kilerdeki odun defterinde yazıyor.
 lead.pry_cellar | Unlock the barn from the kitchen and pry up the cellar boards. | Mutfaktan ahırı aç, bodrumun tahtalarını levyeyle sök.
 lead.cellar_truth | Go down to the cellar. | Bodruma in.
 lead.return_front | Go back up. The front door is not locked any more. | Yukarı çık. Ön kapı artık kilitli değil.
@@ -661,9 +661,14 @@ ui.inv_wheel_hint.pad | Stick: choose an item  ·  LB / Y: close | Çubuk: eşya
 ui.inv_wheel_hint.touch | Tap an item to read it  ·  tap the middle to close | Okumak için eşyaya dokun  ·  kapatmak için ortaya dokun
 
 # --- Leads ---
-lead.fetch_well_key | Grandfather hung the key to his room in the well. The well is outside. | Dedem odasının anahtarını kuyuya asmış. Kuyu dışarıda.
+lead.fetch_well_key | Grandfather hung the key to his room in the well. The yard door is at the west end of the corridor. | Dedem odasının anahtarını kuyuya asmış. Avlu kapısı koridorun batı ucunda.
 lead.uncover_mirror | There is a covered mirror in Grandfather's room. The third rule says to leave it. | Dedenin odasında örtülü bir ayna var. Üçüncü kural dokunma diyor.
 lead.answer_child | Someone in the cellar asked you a question. It is still waiting. | Bodrumda biri sana bir soru sordu. Hâlâ bekliyor.
+lead.take_mirror | Grandfather's shaving mirror lies face down on the kitchen table. | Dedemin tıraş aynası mutfak masasında yüzüstü duruyor.
+lead.relight_stove | The stove went out. That was the first rule. | Ocak söndü. Birinci kural buydu.
+lead.take_barn_key | Something hangs beside the uncovered mirror. | Örtüsü inen aynanın yanında bir şey duruyor.
+lead.read_rule_five | There is a strip of paper in the lockbox. The knife marks look familiar. | Kasada bir kâğıt şerit var. Bıçak izleri tanıdık.
+lead.take_mitten | A child's mitten lies in the lockbox. | Kasada bir çocuk eldiveni duruyor.
 
 # --- Notes: rewritten for the new story ---
 note.well_key.title | Slip from the Strongbox | Kutudan Çıkan Pusula
@@ -687,9 +692,9 @@ prompt.take_well_key | Pull up the string | İpi yukarı çek
 prompt.answer_child | [R] Answer | [R] Cevap ver
 prompt.answer_child.pad | [RB / R1] Answer | [RB / R1] Cevap ver
 prompt.answer_child.touch | Tap Answer | Cevap Ver'e dokun
-tut.mirror | Hold the right mouse button to look behind you | Arkana bakmak için sağ fare tuşunu basılı tut
-tut.mirror.pad | Hold LT / L2 to look behind you | Arkana bakmak için LT / L2'yi basılı tut
-tut.mirror.touch | Hold Mirror to look behind you | Arkana bakmak için Ayna'yı basılı tut
+tut.mirror | Hold the right mouse button to raise the mirror and look behind you | Aynayı kaldırıp arkana bakmak için sağ fare tuşunu basılı tut
+tut.mirror.pad | Hold LT / L2 to raise the mirror and look behind you | Aynayı kaldırıp arkana bakmak için LT / L2'yi basılı tut
+tut.mirror.touch | Hold Mirror to raise it and look behind you | Aynayı kaldırıp arkana bakmak için Ayna'yı basılı tut
 speaker.child | A child | Bir çocuk
 
 # --- New lines ---
@@ -716,7 +721,7 @@ voice.N12_REACT_KARA | Come home. | Eve dön.
 # --- Finale ---
 answer.q1.noname | I have no name. | Bir adım yok.
 answer.q2.fromsnow | From the snow. | Kardan.
-answer.q3.kara | Kara. | Kara.
+answer.q3.kara | Kara. Into the snow. | Kara.
 end.kara.title | Kara | Kara
 end.kara.body | You gave the name back to the one it belonged to.\nIn Istanbul a phone rings before dawn. | Adı sahibine geri verdin.\nİstanbul'da sabaha karşı bir telefon çalar.
 end.stay.title | Forty More Winters | Kırk Kış Daha

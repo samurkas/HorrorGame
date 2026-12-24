@@ -71,7 +71,7 @@ public static partial class FinaleBuilder
 
     private static float PathCentre(float z) => Mathf.Sin(z * 0.33f) * 0.12f * Mathf.Clamp01((24f - z) / 6f);
 
-    private static float Ease(float from, float to, float value) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, value));
+    internal static float Ease(float from, float to, float value) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, value));
 
     // Soft fresh snow, a trodden path to the door and deep drifts beyond where the player can walk.
     private static float SnowHeight(float x, float z)
@@ -139,9 +139,8 @@ public static partial class FinaleBuilder
     // Procedural firs: the Poly Haven fir and pine files are 50 to 450 MB each, far over this set's budget.
     private static void BuildFirs(Transform set)
     {
-        Material bark = Textured("Memory_Bark", "bark_brown_02", new Color(0.42f, 0.36f, 0.32f), 0.04f);
-        Material needles = Cutout("Memory_FirNeedles", NeedleTexture(), Color.white);
-        Material snow = Cutout("Memory_FirSnow", FirSnowTexture(), Color.white);
+        Material[] materials = FirMaterials();
+        Material bark = materials[0], needles = materials[1], snow = materials[2];
 
         Mesh nearA = FirMesh("Memory_Fir_NearA", 3, 28, 8, 3);
         Mesh nearB = FirMesh("Memory_Fir_NearB", 17, 24, 8, 3);
@@ -174,8 +173,16 @@ public static partial class FinaleBuilder
         fir.transform.localScale = Vector3.one * (height / 6f);
     }
 
+    // In the order of a fir's submeshes.
+    internal static Material[] FirMaterials() => new[]
+    {
+        Textured("Memory_Bark", "bark_brown_02", new Color(0.42f, 0.36f, 0.32f), 0.04f),
+        Cutout("Memory_FirNeedles", NeedleTexture(), Color.white),
+        Cutout("Memory_FirSnow", FirSnowTexture(), Color.white),
+    };
+
     // Six metres tall at scale 1. Submeshes: bark, needles, the snow lying on them.
-    private static Mesh FirMesh(string name, int seed, int whorls, int branches, int segments)
+    internal static Mesh FirMesh(string name, int seed, int whorls, int branches, int segments)
     {
         var random = new System.Random(seed);
         var mesh = new MemoryMesh();
@@ -328,21 +335,26 @@ public static partial class FinaleBuilder
         foreach (float side in new[] { -1f, 1f })
         {
             for (int course = 0; course < 2; course++)
-            {
-                float at = 0.73f;
-                while (at < 3.98f)
-                {
-                    float width = Mathf.Min(Range(random, 0.3f, 0.58f), 4.02f - at);
-                    Vector3 centre = new Vector3(side * (at + width * 0.5f), 0.175f + course * 0.35f, FrontZ + 0.05f);
-                    Vector3 half = new Vector3(width * 0.5f - 0.006f, 0.17f, Range(random, 0.1f, 0.135f));
-                    mesh.Lump(0, centre, half, 0.4f, 0.014f, random);
-                    at += width;
-                }
-            }
+                StoneCourse(mesh, random, 0.73f, 3.98f, 4.02f, side, 0.175f + course * 0.35f, FrontZ + 0.05f, 0.17f, 0.1f, 0.135f, 0.014f);
             // Mortar in the shadow behind them.
             mesh.Span(0, side < 0f ? -4f : 0.72f, side < 0f ? -0.72f : 4f, 0f, 0.69f, FrontZ + 0.06f, FrontZ + 0.2f);
         }
         Node("FB_House_Stone", set, mesh.Save("Memory_Stones"), stone);
+    }
+
+    // Rough stones in a row along x (mirrored by "side"), started until "until", the last one ending at "end" at the latest.
+    internal static void StoneCourse(MemoryMesh mesh, System.Random random, float from, float until, float end, float side,
+        float y, float z, float halfHeight, float minDepth, float maxDepth, float rough, int rows = 8, int sides = 14)
+    {
+        float at = from;
+        while (at < until)
+        {
+            float width = Mathf.Min(Range(random, 0.3f, 0.58f), end - at);
+            Vector3 centre = new Vector3(side * (at + width * 0.5f), y, z);
+            Vector3 half = new Vector3(width * 0.5f - 0.006f, halfHeight, Range(random, minDepth, maxDepth));
+            mesh.Lump(0, centre, half, 0.4f, rough, random, rows, sides);
+            at += width;
+        }
     }
 
     private static void BuildTimbers(Transform set)
@@ -428,15 +440,21 @@ public static partial class FinaleBuilder
         ice.SetFloat("_Smoothness", 0.92f);
         Blend(ice, false);
 
-        var random = new System.Random(7);
         var mesh = new MemoryMesh();
-        const int count = 22;
+        float y = EaveY - 0.035f, z = EaveZ - 0.04f;
+        Icicles(mesh, new Vector3(-3.9f, y, z), new Vector3(3.9f, y, z), Vector3.forward, 22, new System.Random(7));
+        Node("FB_Icicles", set, mesh.Save("Memory_Icicles"), ice);
+    }
+
+    // Hanging from the line "from" - "to"; "jitter" is the direction they stray in (across the eave).
+    internal static void Icicles(MemoryMesh mesh, Vector3 from, Vector3 to, Vector3 jitter, int count, System.Random random)
+    {
         for (int i = 0; i < count; i++)
         {
-            float x = Mathf.Lerp(-3.9f, 3.9f, (i + Range(random, 0.1f, 0.9f)) / count);
+            Vector3 top = Vector3.Lerp(from, to, (i + Range(random, 0.1f, 0.9f)) / count);
             float length = Range(random, 0.06f, 0.2f) + (i % 5 == 2 ? Range(random, 0.1f, 0.24f) : 0f);
             float radius = 0.008f + length * 0.045f;
-            Vector3 top = new Vector3(x, EaveY - 0.035f, EaveZ - 0.04f + Range(random, -0.02f, 0.02f));
+            top += jitter * Range(random, -0.02f, 0.02f);
             var rings = new List<Vector3[]>
             {
                 Ring(top, radius, radius, 7),
@@ -446,7 +464,6 @@ public static partial class FinaleBuilder
             };
             mesh.Loft(rings, 0);
         }
-        Node("FB_Icicles", set, mesh.Save("Memory_Icicles"), ice);
     }
 
     // Two low stone steps, swept on the side the door opens from and still white on the other.
@@ -469,10 +486,10 @@ public static partial class FinaleBuilder
     }
 
     // A low heap of snow with a flat underside, running along +x from "start".
-    private static void SnowRidge(MemoryMesh mesh, Vector3 start, float length, float halfDepth, float height, float seed)
+    internal static void SnowRidge(MemoryMesh mesh, Vector3 start, float length, float halfDepth, float height, float seed,
+        float step = 0.07f, int arc = 8)
     {
-        const int arc = 8;
-        int steps = Mathf.Max(4, Mathf.CeilToInt(length / 0.07f));
+        int steps = Mathf.Max(4, Mathf.CeilToInt(length / step));
         var rings = new List<Vector3[]>();
         for (int i = 0; i <= steps; i++)
         {
@@ -507,18 +524,7 @@ public static partial class FinaleBuilder
                 float radius = Range(random, 0.052f, 0.072f);
                 Vector3 centre = new Vector3(left + (i + 0.5f + (row % 2) * 0.5f) * pitch, 0.07f + row * 0.115f, 27.29f + Range(random, -0.02f, 0.02f));
                 float turn = Range(random, 0f, 6f);
-                var rings = new List<Vector3[]>();
-                foreach (float end in new[] { -0.15f, 0.15f })
-                {
-                    var ring = new Vector3[9];
-                    for (int k = 0; k < ring.Length; k++)
-                    {
-                        float a = turn + k * Mathf.PI * 2f / ring.Length;
-                        ring[k] = centre + new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius, end);
-                    }
-                    rings.Add(ring);
-                }
-                mesh.Loft(rings, 0, 1, true, true);
+                SplitLog(mesh, centre, radius, turn, 0.15f);
             }
         }
         foreach (float x in new[] { left - 0.06f, right + 0.06f })
@@ -528,6 +534,23 @@ public static partial class FinaleBuilder
         var snow = new MemoryMesh();
         SnowRidge(snow, new Vector3(left - 0.08f, 0.81f, 27.28f), right - left + 0.16f, 0.19f, 0.11f, 9f);
         Node("FB_Firewood_Snow", set, snow.Save("Memory_FirewoodSnow"), SnowCapMaterial());
+    }
+
+    // A log lying along z. Submeshes: bark, the two cut ends.
+    internal static void SplitLog(MemoryMesh mesh, Vector3 centre, float radius, float turn, float halfLength)
+    {
+        var rings = new List<Vector3[]>();
+        foreach (float end in new[] { -halfLength, halfLength })
+        {
+            var ring = new Vector3[9];
+            for (int k = 0; k < ring.Length; k++)
+            {
+                float a = turn + k * Mathf.PI * 2f / ring.Length;
+                ring[k] = centre + new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius, end);
+            }
+            rings.Add(ring);
+        }
+        mesh.Loft(rings, 0, 1, true, true);
     }
 
     // ------------------------------------------------------------------ window
@@ -767,13 +790,13 @@ public static partial class FinaleBuilder
         Node("FB_Lantern_Halo", set, glow.Save("Memory_LanternHalo"), halo);
     }
 
-    private static void HangModel(Transform set, Vector3 foot, float height)
+    internal static void HangModel(Transform set, Vector3 foot, float height, string name = "FB_Porch_Lantern")
     {
         const string path = PolyHaven + "Lantern_01/Lantern_01_1k.fbx";
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
         if (prefab == null) { Debug.LogWarning("[Zemheri] Missing " + path + "; the porch has a flame but no lantern."); return; }
 
-        Transform holder = Group("FB_Porch_Lantern", set, foot);
+        Transform holder = Group(name, set, foot);
         GameObject lantern = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder);
         foreach (Renderer r in lantern.GetComponentsInChildren<Renderer>(true))
         {
@@ -797,7 +820,7 @@ public static partial class FinaleBuilder
         lantern.transform.position += holder.position - new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
     }
 
-    private static Bounds BoundsOf(GameObject go)
+    internal static Bounds BoundsOf(GameObject go)
     {
         Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
         if (renderers.Length == 0) return new Bounds(go.transform.position, Vector3.zero);
@@ -1192,7 +1215,7 @@ public static partial class FinaleBuilder
         Debug.Log("[Zemheri] First memory set: " + total + " triangles.");
     }
 
-    private static long Triangles(Mesh mesh)
+    internal static long Triangles(Mesh mesh)
     {
         long count = 0;
         if (mesh != null)
@@ -1202,7 +1225,7 @@ public static partial class FinaleBuilder
 
     // ------------------------------------------------------------------ materials
 
-    private static Material Asset(string name, string shader)
+    internal static Material Asset(string name, string shader)
     {
         string path = MaterialDir + name + ".mat";
         Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -1216,16 +1239,16 @@ public static partial class FinaleBuilder
         return m;
     }
 
-    private static Material Plain(string name, Color color, float smoothness) => HouseBlockoutBuilder.Mat(name, color, smoothness);
+    internal static Material Plain(string name, Color color, float smoothness) => HouseBlockoutBuilder.Mat(name, color, smoothness);
 
-    private static Material IronMaterial()
+    internal static Material IronMaterial()
     {
         Material m = Plain("Memory_Iron", new Color(0.09f, 0.085f, 0.085f), 0.42f);
         m.SetFloat("_Metallic", 0.75f);
         return m;
     }
 
-    private static Material Textured(string name, string texture, Color tint, float smoothness)
+    internal static Material Textured(string name, string texture, Color tint, float smoothness)
     {
         string diffuse = PolyHaven + texture + "/" + texture + "_diff_2k.jpg";
         if (AssetDatabase.LoadAssetAtPath<Texture2D>(diffuse) == null)
@@ -1237,7 +1260,7 @@ public static partial class FinaleBuilder
     }
 
     // See-through: alpha blended, or added onto what is behind it.
-    private static void Blend(Material m, bool additive)
+    internal static void Blend(Material m, bool additive)
     {
         BlendMode destination = additive ? BlendMode.One : BlendMode.OneMinusSrcAlpha;
         m.SetFloat("_Surface", 1f);
@@ -1256,7 +1279,7 @@ public static partial class FinaleBuilder
         EditorUtility.SetDirty(m);
     }
 
-    private static Material Glow(string name, Texture2D mask, Color color)
+    internal static Material Glow(string name, Texture2D mask, Color color)
     {
         Material m = Unlit(name, color);
         m.SetTexture("_BaseMap", mask);
@@ -1265,7 +1288,7 @@ public static partial class FinaleBuilder
     }
 
     // Foliage: cut out by its picture's alpha, seen from both sides, no glints.
-    private static Material Cutout(string name, Texture2D picture, Color tint)
+    internal static Material Cutout(string name, Texture2D picture, Color tint)
     {
         Material m = Plain(name, tint, 0.02f);
         m.SetTexture("_BaseMap", picture);
@@ -1286,7 +1309,7 @@ public static partial class FinaleBuilder
 
     // ------------------------------------------------------------------ generated textures
 
-    private static Texture2D Paint(string name, int width, int height, System.Func<float, float, Color> at, bool cutout = false)
+    internal static Texture2D Paint(string name, int width, int height, System.Func<float, float, Color> at, bool cutout = false)
     {
         var pixels = new Color[width * height];
         for (int y = 0; y < height; y++)
@@ -1294,7 +1317,7 @@ public static partial class FinaleBuilder
         return SaveTexture(name, width, height, pixels, cutout);
     }
 
-    private static Texture2D SaveTexture(string name, int width, int height, Color[] pixels, bool cutout)
+    internal static Texture2D SaveTexture(string name, int width, int height, Color[] pixels, bool cutout)
     {
         string path = TextureDir + name + ".png";
         var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -1411,10 +1434,10 @@ public static partial class FinaleBuilder
 
     // ------------------------------------------------------------------ meshes
 
-    private static float Range(System.Random random, float from, float to) => from + (float)random.NextDouble() * (to - from);
+    internal static float Range(System.Random random, float from, float to) => from + (float)random.NextDouble() * (to - from);
 
     // A horizontal ellipse.
-    private static Vector3[] Ring(Vector3 centre, float rx, float rz, int sides)
+    internal static Vector3[] Ring(Vector3 centre, float rx, float rz, int sides)
     {
         var ring = new Vector3[sides];
         for (int k = 0; k < sides; k++)
@@ -1426,7 +1449,7 @@ public static partial class FinaleBuilder
     }
 
     // A mesh without a collider.
-    private static GameObject Node(string name, Transform parent, Mesh mesh, params Material[] materials)
+    internal static GameObject Node(string name, Transform parent, Mesh mesh, params Material[] materials)
     {
         Transform t = Group(name, parent, Vector3.zero);
         t.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -1436,7 +1459,7 @@ public static partial class FinaleBuilder
         return t.gameObject;
     }
 
-    private sealed class MemoryMesh
+    internal sealed class MemoryMesh
     {
         private readonly List<Vector3> _vertices = new List<Vector3>();
         private readonly List<Vector2> _uvs = new List<Vector2>();
@@ -1648,9 +1671,12 @@ public static partial class FinaleBuilder
         }
 
         /// <summary>A rounded lump: power 1 is an ellipsoid, toward 0 a box; "rough" jitters its skin in metres.</summary>
-        public void Lump(int sub, Vector3 centre, Vector3 half, float power, float rough, System.Random random)
+        public void Lump(int sub, Vector3 centre, Vector3 half, float power, float rough, System.Random random) =>
+            Lump(sub, centre, half, power, rough, random, 8, 14);
+
+        /// <summary>The same with a chosen fineness, for lumps that are many or far away.</summary>
+        public void Lump(int sub, Vector3 centre, Vector3 half, float power, float rough, System.Random random, int rows, int sides)
         {
-            const int rows = 8, sides = 14;
             float P(float v) => Mathf.Sign(v) * Mathf.Pow(Mathf.Abs(v), power);
             var rings = new List<Vector3[]>();
             for (int i = 0; i <= rows; i++)
@@ -1669,6 +1695,19 @@ public static partial class FinaleBuilder
                 rings.Add(ring);
             }
             Loft(rings, sub);
+        }
+
+        /// <summary>Adds a piece built in its own frame, moved and turned (no mirroring: it would turn the faces inside out).</summary>
+        public void Append(MemoryMesh piece, Matrix4x4 at)
+        {
+            int first = Count;
+            for (int i = 0; i < piece._vertices.Count; i++) Add(at.MultiplyPoint3x4(piece._vertices[i]), piece._uvs[i]);
+            for (int s = 0; s < piece._subs.Count; s++)
+                for (int i = 0; i < piece._subs[s].Count; i += 3)
+                    Triangle(s, first + piece._subs[s][i], first + piece._subs[s][i + 1], first + piece._subs[s][i + 2]);
+            foreach (Vector2Int seam in piece._seams) _seams.Add(new Vector2Int(first + seam.x, first + seam.y));
+            foreach (KeyValuePair<int, Vector3> pair in piece._fixedNormals)
+                _fixedNormals[first + pair.Key] = at.MultiplyVector(pair.Value).normalized;
         }
 
         /// <summary>Writes the mesh asset, reusing the one already there so references survive a rebuild.</summary>

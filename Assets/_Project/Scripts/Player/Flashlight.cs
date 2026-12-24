@@ -66,6 +66,9 @@ public class Flashlight : MonoBehaviour
     /// <summary>0..1 flicker from cold (written by ColdSystem).</summary>
     public float ColdFlicker { get; set; }
 
+    /// <summary>Scales the beam, for a moment when something stands closer than the lens can cope with. 1 = as usual.</summary>
+    public float Dim { get; set; } = 1f;
+
     public bool IsOn => _on;
 
     /// <summary>True while some scare holds the beam down.</summary>
@@ -167,7 +170,7 @@ public class Flashlight : MonoBehaviour
 
         float factor = dip * _warmUp;
         _adapt = Mathf.Lerp(_adapt, AdaptTarget(), 1f - Mathf.Exp(-_adaptSpeed * Time.deltaTime));
-        _light.intensity = _baseIntensity * factor * _adapt;
+        _light.intensity = _baseIntensity * factor * _adapt * Dim;
         UpdateLensEmission(factor);
         if (_beamObject != null) _beamObject.SetActive(factor > 0.08f);
     }

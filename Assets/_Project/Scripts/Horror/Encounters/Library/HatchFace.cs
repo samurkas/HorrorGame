@@ -275,8 +275,8 @@ public class HatchFace : Encounter
 
     private static bool TryPickActor(EncounterContext ctx, out EncounterActorId id)
     {
-        bool hasK = ctx.Actors.Has(EncounterActorId.Karakoncolos);
-        bool hasF = ctx.Actors.Has(EncounterActorId.Frozen);
+        bool hasK = ctx.Actors.MayAppear(EncounterActorId.Karakoncolos);
+        bool hasF = ctx.Actors.MayAppear(EncounterActorId.Frozen);
         if (hasK && hasF)
         {
             id = Random.value < 0.65f ? EncounterActorId.Karakoncolos : EncounterActorId.Frozen;

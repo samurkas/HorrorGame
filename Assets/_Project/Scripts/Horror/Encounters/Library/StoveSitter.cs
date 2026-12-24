@@ -40,7 +40,7 @@ public class StoveSitter : Encounter
     public override EncounterWeight Weight => EncounterWeight.Presence;
 
     // Configured in Reset() only (not Awake()) so EncounterBuilder and Inspector overrides are preserved.
-    private void Reset() => Configure(1, 4, 2, 160f, 1f);
+    private void Reset() => Configure(2, 4, 2, 160f, 1f);
 
     public override bool CanRun(EncounterContext ctx)
     {
@@ -283,8 +283,8 @@ public class StoveSitter : Encounter
         bool early = ctx.Act <= 2;
         EncounterActorId primary = early ? EncounterActorId.Karakoncolos : EncounterActorId.Frozen;
         EncounterActorId secondary = early ? EncounterActorId.Frozen : EncounterActorId.Karakoncolos;
-        if (ctx.Actors.Has(primary)) { id = primary; return true; }
-        if (ctx.Actors.Has(secondary)) { id = secondary; return true; }
+        if (ctx.Actors.MayAppear(primary)) { id = primary; return true; }
+        if (ctx.Actors.MayAppear(secondary)) { id = secondary; return true; }
         return false;
     }
 

@@ -38,7 +38,7 @@ public class ReadingAmbush : Encounter
     public override EncounterWeight Weight => EncounterWeight.Presence;
 
     // Configured in Reset() only (not Awake()) so EncounterBuilder and Inspector overrides are preserved.
-    private void Reset() => Configure(1, 4, 3, 140f, 1f);
+    private void Reset() => Configure(2, 4, 2, 170f, 1f);
 
     private void Start()
     {
@@ -242,8 +242,8 @@ public class ReadingAmbush : Encounter
         bool preferFrozen = ctx.Act >= 3 || (ctx.Act == 2 && Random.value < 0.5f);
         EncounterActorId primary = preferFrozen ? EncounterActorId.Frozen : EncounterActorId.Karakoncolos;
         EncounterActorId secondary = preferFrozen ? EncounterActorId.Karakoncolos : EncounterActorId.Frozen;
-        if (ctx.Actors.Has(primary)) { id = primary; return true; }
-        if (ctx.Actors.Has(secondary)) { id = secondary; return true; }
+        if (ctx.Actors.MayAppear(primary)) { id = primary; return true; }
+        if (ctx.Actors.MayAppear(secondary)) { id = secondary; return true; }
         return false;
     }
 }

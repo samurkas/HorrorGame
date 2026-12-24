@@ -108,7 +108,9 @@ public class Flashback1985Director : MonoBehaviour
     {
         if (_triggered || IsRunning || !NightEvents.IsRunning) return;
         if (GameFlags.Has(DoneFlag)) { _triggered = true; return; }
-        if (!GameFlags.Has(TriggerFlag) || HideSpot.IsPlayerHidden) return;
+        // The mitten and the fifth rule lie in the same box. Whoever takes the mitten first must still read the rule:
+        // two of the three right answers at the end depend on it.
+        if (!GameFlags.Has(TriggerFlag) || !GameFlags.Has("read_rule_five") || HideSpot.IsPlayerHidden) return;
         // Let a note, a call or a voice at the door finish first.
         if (_input != null && !_input.GameplayEnabled) return;
         if (_phone != null && _phone.State == PhoneState.Talking) return;

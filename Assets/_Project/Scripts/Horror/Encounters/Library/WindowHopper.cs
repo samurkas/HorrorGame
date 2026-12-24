@@ -264,8 +264,8 @@ public class WindowHopper : Encounter
         bool pickFrozen = ctx.Act >= 3 ? Random.value < 0.7f : Random.value < 0.35f;
         EncounterActorId primary = pickFrozen ? EncounterActorId.Frozen : EncounterActorId.Karakoncolos;
         EncounterActorId secondary = pickFrozen ? EncounterActorId.Karakoncolos : EncounterActorId.Frozen;
-        if (ctx.Actors.Has(primary)) { id = primary; return true; }
-        if (ctx.Actors.Has(secondary)) { id = secondary; return true; }
+        if (ctx.Actors.MayAppear(primary)) { id = primary; return true; }
+        if (ctx.Actors.MayAppear(secondary)) { id = secondary; return true; }
         return false;
     }
 }

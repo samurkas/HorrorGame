@@ -39,7 +39,7 @@ public class ChildAtWindow : Encounter
     public override bool CanRun(EncounterContext ctx)
     {
         if (ctx == null || ctx.Player == null || ctx.Actors == null) return false;
-        if (!ctx.Actors.Has(EncounterActorId.Child)) return false;
+        if (!ctx.Actors.MayAppear(EncounterActorId.Child)) return false;
 
         _plannedWindowIndex = PickUnseenWindowIndex(ctx);
         return _plannedWindowIndex >= 0;

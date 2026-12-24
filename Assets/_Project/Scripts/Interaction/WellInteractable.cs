@@ -22,6 +22,9 @@ public class WellInteractable : MonoBehaviour, IInteractable
     [SerializeField] private GameObject _hangingKey;
 
     private bool _busy;
+
+    /// <summary>True while the look into the shaft plays.</summary>
+    public static bool AnyBusy { get; private set; }
     private GameObject _wellEyes;
     private Material _eyeMat;
     private HandsRig _activeHands;
@@ -58,11 +61,18 @@ public class WellInteractable : MonoBehaviour, IInteractable
     {
         if (_wellEyes != null) _wellEyes.SetActive(false);
         if (_activeHands != null) { _activeHands.SetFearSource("well_eyes", 0f); _activeHands = null; }
-        _busy = false;
+        SetBusy(false);
+    }
+
+    private void SetBusy(bool busy)
+    {
+        _busy = busy;
+        AnyBusy = busy;
     }
 
     private void OnDestroy()
     {
+        AnyBusy = false;
         if (_eyeMat != null) Destroy(_eyeMat);
     }
 
@@ -91,7 +101,7 @@ public class WellInteractable : MonoBehaviour, IInteractable
 
     private IEnumerator InspectRoutine()
     {
-        _busy = true;
+        SetBusy(true);
         GameFlags.Set("inspected_well_shaft");
         HudMessages hud = FindAnyObjectByType<HudMessages>();
         TensionDirector td = FindAnyObjectByType<TensionDirector>();
@@ -108,7 +118,7 @@ public class WellInteractable : MonoBehaviour, IInteractable
         {
             yield return new WaitForSeconds(2.5f);
             _activeHands = null;
-            _busy = false;
+            SetBusy(false);
             yield break;
         }
 
@@ -120,14 +130,13 @@ public class WellInteractable : MonoBehaviour, IInteractable
         if (_stingClip != null) AudioRouting.PlayOneShotAt(_stingClip, transform.position + Vector3.up * 0.6f, AudioRouting.Bus.Sfx, 0.72f);
         if (hands != null) hands.SetFearSource("well_eyes", 0.75f);
         if (cold != null) cold.ApplyColdShock(0.05f, 0f);
-        if (hud != null) hud.ShowSystemMessage("#sys.well_eyes", 3.8f, true);
 
         yield return new WaitForSeconds(0.75f);
         if (_wellEyes != null) _wellEyes.SetActive(false);
         if (hands != null) hands.SetFearSource("well_eyes", 0f);
         _activeHands = null;
 
-        yield return new WaitForSeconds(1.8f);
-        _busy = false;
+        yield return new WaitForSeconds(0.4f);   // the string to the key is in view: let them grab it and run
+        SetBusy(false);
     }
 }

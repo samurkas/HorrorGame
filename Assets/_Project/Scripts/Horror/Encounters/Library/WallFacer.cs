@@ -54,13 +54,13 @@ public class WallFacer : Encounter
     public override bool CanRun(EncounterContext ctx)
     {
         if (!IsValidRoom(ctx.Room)) return false;
-        if (ctx.Actors == null || !ctx.Actors.Has(EncounterActorId.Frozen)) return false;
+        if (ctx.Actors == null || !ctx.Actors.MayAppear(EncounterActorId.Frozen)) return false;
         return TryPickCorner(ctx, out _, out _);
     }
 
     public override IEnumerator Run(EncounterContext ctx)
     {
-        if (ctx.Actors == null || !ctx.Actors.Has(EncounterActorId.Frozen)) yield break;
+        if (ctx.Actors == null || !ctx.Actors.MayAppear(EncounterActorId.Frozen)) yield break;
         if (!TryPickCorner(ctx, out Vector3 corner, out Vector3 wallFacing)) yield break;
 
         if (ctx.CanSee(corner + Vector3.up * 1.55f) || ctx.CanSee(corner + Vector3.up * 0.85f))

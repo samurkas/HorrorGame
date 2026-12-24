@@ -275,7 +275,8 @@ public class HuntDirector : MonoBehaviour
         }
 
         if (!NightEvents.IsRunning) return;
-        if (_selfStartFrom < 0f) _selfStartFrom = Time.time + Random.Range(_firstGrace.x, _firstGrace.y);
+        // The grace starts with the act that allows hunts, or a slow first act would use it up.
+        if (_selfStartFrom < 0f && NightEvents.CurrentAct >= 2) _selfStartFrom = Time.time + Random.Range(_firstGrace.x, _firstGrace.y);
         UpdatePressure();
 
         if (_pending)
@@ -287,7 +288,7 @@ public class HuntDirector : MonoBehaviour
         }
 
         int act = NightEvents.CurrentAct;
-        if (act < 2 || act > 4 || Time.time < _selfStartFrom || Time.time < _nextAllowedAt) return;
+        if (act < 2 || act > 4 || _selfStartFrom < 0f || Time.time < _selfStartFrom || Time.time < _nextAllowedAt) return;
         bool noisy = _noise >= _noiseThreshold;
         bool dark = _dark >= _darkThreshold;
         if ((!noisy && !dark) || !CanHunt()) return;
@@ -771,7 +772,7 @@ public class HuntDirector : MonoBehaviour
         Light glow = _grabGlow.AddComponent<Light>();
         glow.type = LightType.Point;
         glow.range = 1.8f;
-        glow.intensity = 0.42f;
+        glow.intensity = 0.5f;
         glow.color = new Color(1f, 0.84f, 0.68f);
         glow.shadows = LightShadows.None;
 
@@ -796,6 +797,7 @@ public class HuntDirector : MonoBehaviour
             Vector3 face = eye + to * reach + Vector3.down * 0.05f;
             _body.position = Vector3.Lerp(bodyStart, face - (skull.position - _body.position), k);
             glow.transform.position = eye + to * 0.1f + Vector3.down * 0.34f;
+            if (_flashlight != null) _flashlight.Dim = Mathf.Lerp(1f, 0.22f, k);   // his arm is a hand's breadth from the lens
             yield return null;
         }
         if (_look != null) _look.AdditiveRotation = Vector3.zero;
@@ -806,6 +808,7 @@ public class HuntDirector : MonoBehaviour
     {
         if (_grabGlow != null) Destroy(_grabGlow);
         _grabGlow = null;
+        if (_flashlight != null) _flashlight.Dim = 1f;
     }
 
     // The first time it only throws the player down: they come round on the living-room floor, cold, the stove low.

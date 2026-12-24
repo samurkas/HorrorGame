@@ -128,7 +128,7 @@ public class ChildRunner : Encounter
 
         // Show the Child figure if present; missing actor still plays the moving footsteps cleanly.
         Transform child = null;
-        if (ctx.Actors != null && ctx.Actors.Has(EncounterActorId.Child))
+        if (ctx.Actors != null && ctx.Actors.MayAppear(EncounterActorId.Child))
         {
             child = ctx.Actors.Show(EncounterActorId.Child, startWorld, FlatDirection(startWorld, doorWorld));
             if (child != null)

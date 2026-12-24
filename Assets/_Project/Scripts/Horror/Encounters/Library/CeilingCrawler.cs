@@ -33,13 +33,13 @@ public class CeilingCrawler : Encounter
     public override bool CanRun(EncounterContext ctx)
     {
         if (ctx.Room != HouseRoom.Corridor) return false;
-        if (ctx.Actors == null || !ctx.Actors.Has(EncounterActorId.Karakoncolos)) return false;
+        if (ctx.Actors == null || !ctx.Actors.MayAppear(EncounterActorId.Karakoncolos)) return false;
         return TryBuildPath(ctx, out _, out _);
     }
 
     public override IEnumerator Run(EncounterContext ctx)
     {
-        if (ctx.Actors == null || !ctx.Actors.Has(EncounterActorId.Karakoncolos)) yield break;
+        if (ctx.Actors == null || !ctx.Actors.MayAppear(EncounterActorId.Karakoncolos)) yield break;
         if (!TryBuildPath(ctx, out Vector3 startPos, out Vector3 endPos)) yield break;
 
         Vector3 travelDir = endPos - startPos;

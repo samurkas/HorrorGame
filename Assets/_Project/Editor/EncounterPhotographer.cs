@@ -81,6 +81,7 @@ public static class EncounterPhotographer
         WintersCorridor winters = Object.FindAnyObjectByType<WintersCorridor>();
 
         Forget("picked_Pickup_Mitten");
+        GameFlags.Set("read_rule_five");
         GameFlags.Set("picked_Pickup_Mitten");
         while (!Get<bool>(memory, "_inMemory")) yield return 0.1f;
         yield return 0.5f;
@@ -239,7 +240,11 @@ public static class EncounterPhotographer
 
         float began = Time.time, nextLine = 0f, nextShot = 0f;
         int shot = 0;
-        while (!HuntDirector.IsHunting && Time.time - began < 20f) yield return 0.2f;
+        while (!HuntDirector.IsHunting && Time.time - began < 30f)
+        {
+            yield return 3f;   // the hunt before this one may still be coming to its end: ask again
+            if (!HuntDirector.IsHunting) typeof(HuntDirector).GetMethod(test, Hidden).Invoke(hunt, null);
+        }
         Report.AppendLine(name + ": started after " + (Time.time - began).ToString("0.0") + " s, hidden " + HideSpot.IsPlayerHidden);
         bool wasGrabbed = false;
         began = Time.time;
@@ -326,6 +331,7 @@ public static class EncounterPhotographer
         EncounterDirector director = Object.FindAnyObjectByType<EncounterDirector>();
         HuntDirector hunt = Object.FindAnyObjectByType<HuntDirector>();
         if (hunt != null) hunt.enabled = false;
+        GameFlags.Set("beat_frozen_enters");   // or he would be left out of every picture
         EncounterContext ctx = Get<EncounterContext>(director, "_ctx");
         Put(director, "_signalChanceMin", 0f);
         Put(director, "_signalChanceMax", 0f);

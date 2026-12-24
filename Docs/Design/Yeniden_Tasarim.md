@@ -67,8 +67,11 @@ Corridor runs along x at z 6.25-8.75. Doors are 1.23 wide. Everything goes throu
 Existing sounds (`Assets/_Project/Audio/SFX/`): attic_comb_drag, baby_cry, breath_hold_gasp, candle_puff, clock_gong, clock_tick,
 door_close, door_handle_rattle, door_knock_angry, door_knock_wood, door_locked, door_open, floor_creak, house_creak, mirror_crack,
 monster_breath_close, monster_pass_whoosh, monster_sting_dark, step_snow_1..3, step_stone_1..3, step_wood_1..5, stove_loop,
-tape_hiss_loop, tape_motor_click, tv_static_loop, well_echo_eerie, wind_loop. New ones being made: child_run_wood, child_giggle_far,
+tape_hiss_loop, tape_motor_click, tv_static_loop, well_echo_eerie, wind_loop. New ones being made: child_run_wood,
 child_hum, nail_tap_glass, cloth_drag, wood_knock_inside, breath_shiver_old, bone_crack, heavy_thud_above, whisper_many.
+
+The child has no recorded voice on purpose: the voice service refuses to make a small child's voice, and silence suits it. Its lines are
+text only (`#voice.CHILD_*`), shown while the figure looks at the player. Do not add a voice for it.
 
 Clips are `[SerializeField] private AudioClip _name;` fields. `EncounterBuilder` fills every AudioClip field whose name, without the
 leading underscore and in snake_case, matches a file in the SFX folder (`_nailTapGlass` -> `nail_tap_glass`). So name fields after files.
