@@ -124,7 +124,10 @@ public class WardrobeOccupied : Encounter
             _savedDoorRot = doorLeaf.localRotation;
             _hasSavedDoor = true;
 
-            float halfLeafWidth = Mathf.Max(0.15f, doorLeaf.localScale.z * 0.5f);
+            // The leaf's mesh carries its size, its scale is 1: measure the mesh, or it swings round a point in the air.
+            MeshFilter leaf = doorLeaf.GetComponent<MeshFilter>();
+            float width = (leaf != null && leaf.sharedMesh != null ? leaf.sharedMesh.bounds.size.z : 1f) * doorLeaf.localScale.z;
+            float halfLeafWidth = Mathf.Max(0.1f, width * 0.5f);
             hingeLocal = _savedDoorPos + new Vector3(0f, 0f, sideSign * halfLeafWidth);
             hingeOffset = _savedDoorPos - hingeLocal;
         }

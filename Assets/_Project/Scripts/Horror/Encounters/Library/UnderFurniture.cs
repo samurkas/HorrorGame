@@ -77,6 +77,14 @@ public class UnderFurniture : Encounter
 
         // Place only while the tucked spot under the furniture cannot be seen.
         if (ctx.CanSee(tuckedHorizontal + Vector3.up * 0.16f)) yield break;
+        // A table is open underneath although its collider is a full box: cover the arrival with a blink of the light.
+        bool open = spot.Transform != null && spot.Transform.name.IndexOf("table", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        bool blink = open && ctx.CanSee(tuckedHorizontal + Vector3.up * 0.16f, 0f, spot.Transform);
+        if (blink)
+        {
+            ctx.BeginDip(0.28f);
+            yield return new WaitForSeconds(0.12f);
+        }
 
         _figure = ctx.Actors.Show(EncounterActorId.Karakoncolos, tuckedHorizontal, towardPlayer);
         if (_figure == null) yield break;
@@ -96,6 +104,12 @@ public class UnderFurniture : Encounter
 
         _figure.SetPositionAndRotation(tuckedPos, peekRot);
         ctx.Actors.SetAnimationSpeed(EncounterActorId.Karakoncolos, 0.22f);
+
+        if (blink)
+        {
+            yield return new WaitForSeconds(0.12f);
+            ctx.EndDip();
+        }
 
         // Creep forward from deep under the bed/table into the shadow edge.
         Sound(_clothDrag != null ? _clothDrag : _floorCreak, peekHorizontal + Vector3.up * 0.1f, 0.55f, 0.8f, 10f);

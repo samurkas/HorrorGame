@@ -70,6 +70,7 @@ namespace Zemheri.Editor
             Step("Encounters", EncounterBuilder.Build);
             Step("Finale", FinaleBuilder.Build);
             Step("English voices", VoiceBinder.Run);
+            Step("Furniture", FurnitureBuilder.Build);   // before the material pass, which packs its wood and rust
             Step("Materials", PbrMaterialFixer.Run);
             Step("Candles", CandleBuilder.Build);
             Step("Props and papers", PropBuilder.Build);
