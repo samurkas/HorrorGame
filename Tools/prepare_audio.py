@@ -52,7 +52,7 @@ RULES = {
     "item_pickup_1": Rule(-20, floor=40, fade=0.1), "item_pickup_2": Rule(-20, floor=40, fade=0.1), "item_pickup_3": Rule(-20, floor=40, fade=0.1),
     "iron_set_down_*": Rule(-13), "bowl_set_down_*": Rule(-16, floor=20), "paper_open_*": Rule(-20, floor=22), "paper_close_*": Rule(-21, floor=22),
     "book_open_*": Rule(-21, floor=18), "book_close_*": Rule(-17, floor=22), "strongbox_open_*": Rule(-11), "boards_pry_2": Rule(-10),
-    "log_on_fire_*": Rule(-12), "drawer_open_*": Rule(-19, floor=22), "drawer_shut_*": Rule(-16), "knife_scratch_*": Rule(-17, floor=20),
+    "iron_strike_*": Rule(-7, fade=0.3), "log_on_fire_*": Rule(-12), "drawer_open_*": Rule(-19, floor=22), "drawer_shut_*": Rule(-16), "knife_scratch_*": Rule(-17, floor=20),
     "mirror_lift_*": Rule(-22, floor=20), "cradle_creak_*": Rule(-18, floor=22),
     "pot_boil_loop": Rule(rms=-30, trim=False, wav=True),
 }

@@ -14,7 +14,7 @@ public class RedThread : Encounter
     private const float FollowTriggerMeters = 1.55f;
     private const float IgnoreTimeoutSeconds = 40f;
     private const float HardMaxSeconds = 75f;
-    private const float FloorLift = 0.014f;
+    private const float FloorLift = 0.008f;
 
     [Header("Audio (filled by EncounterBuilder)")]
     [SerializeField] private AudioClip _clothDrag;
@@ -70,6 +70,7 @@ public class RedThread : Encounter
 
     private Transform _player;
     private HideSpot[] _hideSpots;
+    private readonly List<Bounds> _rugs = new List<Bounds>(8);   // rugs have no colliders: without these the wool runs under them
     private float _visitPollTimer;
 
     private GameObject _threadHost;
@@ -89,6 +90,8 @@ public class RedThread : Encounter
         FirstPersonController fpc = FindAnyObjectByType<FirstPersonController>();
         if (fpc != null) _player = fpc.transform;
         _hideSpots = FindObjectsByType<HideSpot>(FindObjectsInactive.Exclude);
+        foreach (Renderer r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
+            if (r.enabled && r.bounds.size.y < 0.09f && (r.name.StartsWith("Rug") || r.name.StartsWith("Runner"))) _rugs.Add(r.bounds);
     }
 
     private void OnDestroy() => DestroyThread();
@@ -492,7 +495,7 @@ public class RedThread : Encounter
         _line.startColor = Color.white;
         _line.endColor = Color.white;
 
-        _line.widthMultiplier = 0.011f;
+        _line.widthMultiplier = 0.015f;
         AnimationCurve width = new AnimationCurve(
             new Keyframe(0f, 0.7f),
             new Keyframe(0.08f, 1.0f),
@@ -589,7 +592,20 @@ public class RedThread : Encounter
         if (IsMainFloor(ctx.PreviousRoom)) _visitedRooms.Add(ctx.PreviousRoom);
     }
 
-    private static float SampleFloorY(Vector3 world, float fallbackY)
+    private float SampleFloorY(Vector3 world, float fallbackY)
+    {
+        float floor = BareFloorY(world, fallbackY);
+        for (int i = 0; i < _rugs.Count; i++)
+        {
+            Bounds b = _rugs[i];
+            if (world.x > b.min.x - 0.02f && world.x < b.max.x + 0.02f && world.z > b.min.z - 0.02f && world.z < b.max.z + 0.02f
+                && Mathf.Abs(b.max.y - fallbackY) < 0.25f)
+                floor = Mathf.Max(floor, b.max.y);
+        }
+        return floor;
+    }
+
+    private static float BareFloorY(Vector3 world, float fallbackY)
     {
         if (Physics.Raycast(new Vector3(world.x, fallbackY + 0.55f, world.z), Vector3.down, out RaycastHit hit, 1.1f, ~0, QueryTriggerInteraction.Ignore))
         {

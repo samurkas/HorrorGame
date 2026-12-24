@@ -396,8 +396,15 @@ public static class EncounterPhotographer
         float nextShot = 0f;
         if (!director.Force(name)) { Report.AppendLine(name + ": could not start"); Time.timeScale = 1f; yield break; }
         string who = "-";
-        while (director.Running == e && Time.time - started < 26f)
+        float patience = IsPlayed(name) ? 45f : 26f;
+        while (director.Running == e && Time.time - started < patience)
         {
+            if (IsPlayed(name))
+            {
+                Play(name, e, ctx, look, Time.time - started, ref shot, ref nextShot);
+                yield return 0f;
+                continue;
+            }
             Transform figure = null;
             foreach (EncounterActorId id in Enum.GetValues(typeof(EncounterActorId)))
             {
@@ -435,8 +442,10 @@ public static class EncounterPhotographer
         Report.AppendLine(name + ": " + where + ", figure " + who + ", after " + (shownAt < 0f ? "never" : (shownAt - started).ToString("0.0") + " s")
             + ", seen " + seen.ToString("0.0") + " s, nearest " + nearest.ToString("0.0") + " m, lasted " + (Time.time - started).ToString("0.0") + " s"
             + (finished ? string.Empty : " (cut)"));
+        ctx.Input.SetTouchMove(Vector2.zero);
         until = Time.time + 6f;
         while (director.Running != null && Time.time < until) yield return 0.1f;
+        if (director.Running != null) typeof(EncounterDirector).GetMethod("Stop", Hidden).Invoke(director, null);   // or the next one cannot start
         Time.timeScale = 1f;
         Prepare(name, ctx, false);
         ctx.Flashlight.SetOn(true);
@@ -445,6 +454,69 @@ public static class EncounterPhotographer
 
     private static float until;
 
+    // These show nobody by themselves: the player has to look away, follow or walk before anything happens.
+    private static bool IsPlayed(string name) => name == "YardWatchers" || name == "DoorCrackEye" || name == "RedThread" || name == "EchoSteps";
+
+    private static void Play(string name, Encounter e, EncounterContext ctx, PlayerLook look, float t, ref int shot, ref float nextShot)
+    {
+        Vector3 at = ctx.Eye + ctx.Player.forward;
+        bool good = false;
+        if (name == "YardWatchers")
+        {
+            GameObject pool = GameObject.Find("YardWatchersPool");
+            Transform one = null;
+            if (pool != null) foreach (Transform c in pool.transform) if (c.gameObject.activeSelf) one = c;
+            if (one == null) return;
+            if (t < 0.5f || shot == 0 && t < 1.5f)   // up to the glass, where the player would stand
+            {
+                Vector3[] spots = Get<Vector3[]>(e, "_stagePos");
+                Vector3 near = spots[10], away = (spots[1] - spots[10]).normalized;
+                CharacterController body = ctx.Player.GetComponent<CharacterController>();
+                body.enabled = false;
+                ctx.Player.position = new Vector3(near.x, HouseMap.FloorY(ctx.Room) + 0.06f, near.z) - away * 2.1f;
+                body.enabled = true;
+            }
+            ctx.Flashlight.SetOn(shot != 1);   // once without the torch
+            bool lookOut = t % 6f < 3f;   // three seconds at the glass, three into the room
+            at = lookOut ? one.position + Vector3.up * 1.3f : 2f * ctx.Eye - one.position;
+            at.y = lookOut ? at.y : ctx.Eye.y;
+            good = lookOut && t % 6f > 2.3f;
+        }
+        else if (name == "DoorCrackEye")
+        {
+            Door door = Get<Door>(e, "_door");
+            if (door == null) return;
+            at = door.transform.position + door.transform.right * 0.9f + Vector3.up * 1.45f;
+            ctx.Flashlight.SetOn(t > 5f);   // first as it is met in the dark, then with the torch that ends it
+            good = ctx.AngleTo(at) < 12f;
+        }
+        else if (name == "RedThread")
+        {
+            LineRenderer line = Get<LineRenderer>(e, "_line");
+            if (line == null || line.positionCount < 2) return;
+            at = line.GetPosition(Mathf.Min(line.positionCount - 1, line.positionCount / 3));
+            good = ctx.AngleTo(at) < 15f;
+        }
+        else
+        {
+            bool walk = t % 7f < 4f;
+            ctx.Input.SetTouchMove(walk ? new Vector2(0f, 0.8f) : Vector2.zero);
+            if (t % 7f < 0.4f) ctx.Player.Rotate(0f, 400f * Time.deltaTime, 0f);   // turn round at the end of the corridor
+            AudioSource steps = Get<AudioSource>(e, "_stepSource");
+            if (steps != null && steps.isPlaying && Time.time >= nextShot)
+            {
+                Report.AppendLine("  " + t.ToString("0.0") + " s  " + (walk ? "walking" : "standing") + "  heard " + (steps.clip != null ? steps.clip.name : "one shot")
+                    + " " + Vector3.Distance(ctx.Eye, steps.transform.position).ToString("0.0") + " m away, " + ctx.AngleTo(steps.transform.position).ToString("0") + " degrees off");
+                nextShot = Time.time + 0.5f;
+            }
+            return;
+        }
+        Turn(ctx, look, at);
+        if (!good || Time.time < nextShot || shot >= 5) return;
+        Shoot(ctx.Cam, name + "_" + shot++);
+        nextShot = Time.time + (name == "YardWatchers" ? 3f : 1.6f);
+    }
+
     private static void Prepare(string name, EncounterContext ctx, bool on)
     {
         if (name == "MirrorCompanion")
@@ -452,6 +524,7 @@ public static class EncounterPhotographer
             if (on) GameFlags.Set(HandMirror.OwnedFlag);
             Put(ctx.Input, "_touchMirror", on);
         }
+        if (name == "EchoSteps") ctx.Input.SetTouchMove(on ? new Vector2(0f, 0.8f) : Vector2.zero);   // it only follows somebody who walks
         if (name == "DoorShutBehind" && on)
             foreach (Door d in ctx.Doors) if (d != null && !d.IsLocked) d.SetOpen(true);
     }

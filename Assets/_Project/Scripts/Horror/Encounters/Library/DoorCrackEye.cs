@@ -34,7 +34,8 @@ public class DoorCrackEye : Encounter
     private Vector3 _savedScale = Vector3.one;
     private bool _hasSavedScale;
     private FrozenPresence _frozenPresence;
-    private bool _frozenPresenceWasEnabled;
+    private Transform _headBone;
+    private bool _settled;
     private MonsterPresence _monsterPresence;
     private bool _monsterPresenceWasEnabled;
 
@@ -125,16 +126,17 @@ public class DoorCrackEye : Encounter
         Vector3 awayDir = playerOnForwardSide ? -doorForward : doorForward;
         // Local +Y rotation of +angle moves +X toward -Z; -angle moves +X toward +Z.
         float swingSign = playerOnForwardSide ? 1f : -1f;
-        float crackAngle = swingSign * Random.Range(19.5f, 23.5f);
+        float crackAngle = swingSign * Random.Range(26f, 30f);   // a hand wide seen from the front: half a face
 
         // Place the figure unseen behind the closed door, clear of the swung leaf, so only a strip of face and one eye show.
         Vector3 slitEdgeClosed = latchJamb - doorRight * 0.07f;
-        Vector3 figureFloor = slitEdgeClosed + awayDir * 0.68f;
+        Vector3 figureFloor = slitEdgeClosed + awayDir * 0.95f;
         figureFloor.y = HouseMap.FloorY(startRoom);
         if (Physics.Raycast(figureFloor + Vector3.up * 0.6f, Vector3.down, out RaycastHit floorHit, 1.4f, ~0, QueryTriggerInteraction.Ignore))
             figureFloor.y = floorHit.point.y;
 
         if (!ShowMotionlessFigure(ctx, figureFloor, -awayDir)) yield break;
+        _settled = false;
 
         // Take quiet ownership of the closed door leaf without changing Door.IsOpen.
         _door = door;
@@ -146,6 +148,16 @@ public class DoorCrackEye : Encounter
 
         // Soft latch click, then ease the door open a hand's width.
         PlayLatchSound(latchJamb + Vector3.up * 1.05f, 0.30f);
+
+        // Two frames for the pose to be written, then he is put right while the door is still shut.
+        yield return null;
+        yield return null;
+        if (_headBone != null)
+        {
+            Vector3 shutGap = latchJamb - doorRight * 0.065f + awayDir * 0.25f;
+            KeepHeadInGap(ctx.Eye, new Vector3(shutGap.x, _headBone.position.y, shutGap.z), _headBone.position, figureFloor);
+        }
+        _settled = true;
 
         float openDur = GameSettings.ReducedMotion ? 1.15f : Random.Range(0.75f, 1.05f);
         for (float t = 0f; t < openDur && Time.time < deadline; t += Time.deltaTime)
@@ -160,8 +172,8 @@ public class DoorCrackEye : Encounter
         {
             _door.transform.localRotation = _doorClosedRot * Quaternion.Euler(0f, crackAngle, 0f);
 
-            Vector3 eyePoint = figureFloor + Vector3.up * 1.54f;
-            Vector3 gapPoint = latchJamb - doorRight * 0.06f + Vector3.up * 1.45f;
+            // The middle of the gap, between the jamb and the edge of the swung leaf.
+            Vector3 gap = latchJamb - doorRight * 0.065f + awayDir * 0.25f;
 
             float torchSeconds = 0f;
             float lookAwaySeconds = 0f;
@@ -174,6 +186,12 @@ public class DoorCrackEye : Encounter
 
                 // Dismiss condition 1: player approaches within 1.8 m.
                 if (FlatDistance(ctx.Player.position, latchJamb) <= CloseApproachMeters) break;
+
+                // His bowed head is far in front of his feet: it is the head that has to stand in the gap, and stay there
+                // when the player steps aside.
+                Vector3 eyePoint = _headBone != null ? _headBone.position : figureFloor + Vector3.up * 1.54f;
+                Vector3 gapPoint = new Vector3(gap.x, eyePoint.y, gap.z);
+                KeepHeadInGap(ctx.Eye, gapPoint, eyePoint, figureFloor);
 
                 // Dismiss condition 2: player shines the torch on the face/gap for about a second.
                 bool torchOnIt = false;
@@ -254,28 +272,38 @@ public class DoorCrackEye : Encounter
         ctx.Actors.SetAnimationSpeed(_actorId, 0f);
 
         _frozenPresence = _figure.GetComponentInChildren<FrozenPresence>(true);
-        if (_frozenPresence != null)
-        {
-            _frozenPresenceWasEnabled = _frozenPresence.enabled;
-            _frozenPresence.HeadYaw = 0f;
-            _frozenPresence.enabled = false;
-        }
+        // Left on: the bowed head comes up, slowly, until the eye behind the door has found the player's.
+        if (_frozenPresence != null) _headBone = _frozenPresence.HeadBone;
 
         _monsterPresence = _figure.GetComponentInChildren<MonsterPresence>(true);
         if (_monsterPresence != null)
         {
             _monsterPresenceWasEnabled = _monsterPresence.enabled;
             _monsterPresence.enabled = false;
+            if (_headBone == null) _headBone = _monsterPresence.Skull;
         }
         return true;
+    }
+
+    // Moves the whole figure so that the head lies on the line from the player's eye through the gap.
+    private void KeepHeadInGap(Vector3 eye, Vector3 gapPoint, Vector3 head, Vector3 stand)
+    {
+        if (_figure == null) return;
+        Vector3 through = gapPoint - eye;
+        through.y = 0f;
+        if (through.sqrMagnitude < 0.01f) return;
+        Vector3 off = gapPoint + through.normalized * 0.42f - head;
+        off.y = 0f;
+        Vector3 to = _figure.position + off - stand;
+        to.y = 0f;
+        Vector3 want = stand + Vector3.ClampMagnitude(to, 0.42f);
+        _figure.position = _settled ? Vector3.MoveTowards(_figure.position, want, 0.07f * Time.deltaTime) : want;
     }
 
     private void HideAndRestoreFigure(EncounterContext ctx)
     {
         if (_frozenPresence != null)
         {
-            _frozenPresence.HeadYaw = null;
-            _frozenPresence.enabled = _frozenPresenceWasEnabled;
             _frozenPresence = null;
         }
         if (_monsterPresence != null)
@@ -293,6 +321,7 @@ public class DoorCrackEye : Encounter
             ctx.Actors.Hide(_actorId);
         }
         _figure = null;
+        _headBone = null;
     }
 
     private void RestoreDoorImmediate()

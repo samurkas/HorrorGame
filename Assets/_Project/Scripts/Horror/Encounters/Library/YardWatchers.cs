@@ -17,6 +17,9 @@ public class YardWatchers : Encounter
     private const float MaxRunSeconds = 95f;
     private const float WaitLookTimeout = 28f;
 
+    // They stand bowed and the sill is higher than their chins: close up they are lifted, their feet are out of sight.
+    private static readonly float[] StageLift = { 0f, 0f, 0.15f, 0.4f };
+
     [Header("Audio (filled by EncounterBuilder)")]
     [SerializeField] private AudioClip _nailTapGlass;
 
@@ -269,12 +272,9 @@ public class YardWatchers : Encounter
             dir.y = 0f;
             if (dir.sqrMagnitude < 0.001f) dir = Vector3.forward;
 
-            clone.transform.SetPositionAndRotation(_stagePos[baseIdx + i], Quaternion.LookRotation(dir.normalized, Vector3.up));
-            if (_presences[i] != null)
-            {
-                _presences[i].HeadYaw = 0f;
-                _presences[i].enabled = false;
-            }
+            clone.transform.SetPositionAndRotation(_stagePos[baseIdx + i] + Vector3.up * StageLift[stage], Quaternion.LookRotation(dir.normalized, Vector3.up));
+            // Motionless out in the snow. At the glass the three bowed heads come up, slowly, to look in.
+            if (_presences[i] != null) _presences[i].enabled = stage == StageCount - 1;
             if (_animators[i] != null) _animators[i].speed = 0f;
             if (!clone.activeSelf) clone.SetActive(true);
         }

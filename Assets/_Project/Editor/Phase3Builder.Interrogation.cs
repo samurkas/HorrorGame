@@ -86,7 +86,7 @@ public static partial class Phase3Builder
         P(sys, "_dim", dim);
         P(sys, "_breathClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/monster_breath_close.wav"));
         P(sys, "_lungeStingClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/monster_sting_dark.wav"));
-        P(sys, "_ironStrikeClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/attic_comb_drag.wav"));
+        P(sys, "_ironStrikeClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/iron_strike_1.mp3"));
         SerializedObject sysSo = new SerializedObject(sys);
         SerializedProperty labels = sysSo.FindProperty("_optionLabels");
         labels.arraySize = 4;

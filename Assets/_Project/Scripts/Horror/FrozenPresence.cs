@@ -53,6 +53,8 @@ public class FrozenPresence : MonoBehaviour
     /// </summary>
     public float? HeadYaw { get; set; }
 
+    public Transform HeadBone => _head;
+
     private readonly Transform[] _bones = new Transform[Count];
     private readonly Quaternion[] _base = new Quaternion[Count];
     private readonly Quaternion[] _written = new Quaternion[Count];

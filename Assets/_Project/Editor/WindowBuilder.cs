@@ -85,6 +85,12 @@ public static class WindowBuilder
         glass.mainTextureScale = new Vector2(1f, 1f / 1.1f);   // box meshes count their UVs in metres from the middle
         glass.mainTextureOffset = new Vector2(0.5f, 0.5f);
         glass.SetColor("_BaseColor", new Color(0.62f, 0.70f, 0.82f, 1f));
+        // Clean glass: the old plaster maps made the torch a white cloud over half the pane instead of a small glint.
+        glass.SetTexture("_MetallicGlossMap", null);
+        glass.SetTexture("_BumpMap", null);
+        glass.DisableKeyword("_METALLICSPECGLOSSMAP");
+        glass.DisableKeyword("_NORMALMAP");
+        glass.SetFloat("_Smoothness", 0.95f);
         glass.SetColor("_EmissionColor", new Color(0.012f, 0.020f, 0.036f));   // the night behind the frost
         EditorUtility.SetDirty(glass);
     }
