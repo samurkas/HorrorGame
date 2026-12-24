@@ -379,7 +379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118635
-    m_Localized: "Eskiden her ev zemheri ba\u015Flarken demir y\xFCn tara\u011F\u0131n\u0131 saklard\u0131. Tarakla vurur; ortada bir tane bulursa seninkini kullan\u0131r.\n\nBu evde sa\u011Flam d\xF6rt tarak kald\u0131 \u2014 ah\u0131ra, kilere, odalara, buldu\u011Fum yere saklad\u0131m. D\xF6rd\xFCn\xFC de topla, mutfaktaki sand\u0131\u011Fa kilitle. Ortada tek tane b\u0131rakma.\n\nYukar\u0131da, tavan aras\u0131nda demir s\xFCrt\xFCn\xFCrse b\u0131rak s\xFCrts\xFCn. Bakmaya \xE7\u0131kma."
+    m_Localized: "Eskiden her ev zemheri ba\u015Flarken demir y\xFCn tara\u011F\u0131n\u0131 saklard\u0131. Tarakla vurur; ortada bir tane bulursa seninkini kullan\u0131r.\n\nBu evde sa\u011Flam d\xF6rt tarak kald\u0131. Kilere, yatak odas\u0131na, telefonun yan\u0131na, \xE7at\u0131n\u0131n alt\u0131na, buldu\u011Fum yere saklad\u0131m. D\xF6rd\xFCn\xFC de topla, mutfaktaki sand\u0131\u011Fa kilitle. Ortada tek tane b\u0131rakma.\n\nYukar\u0131da, tavan aras\u0131nda demir s\xFCrt\xFCn\xFCrse b\u0131rak s\xFCrts\xFCn. Tara\u011F\u0131n\u0131 al, hemen a\u015Fa\u011F\u0131 in."
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118636
@@ -1839,7 +1839,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557853
-    m_Localized: "Yukar\u0131 \xE7\u0131k. \xD6n kap\u0131 art\u0131k kilitli de\u011Fil."
+    m_Localized: "\xD6n kap\u0131 art\u0131k kilitli de\u011Fil."
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557854
@@ -2087,7 +2087,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941089
-    m_Localized: "Eski bir sand\u0131\u011F\u0131n \xFCst\xFCnde yamulmu\u015F, pastan kararm\u0131\u015F iki tarak.\n\nKapa\u011F\u0131na k\xF6m\xFCrle yaz\u0131lm\u0131\u015F: \"D\xF6rd\xFC a\u015Fa\u011F\u0131da sakl\u0131. \u0130kisi burada k\u0131r\u0131ld\u0131, damdan girmeye \xE7al\u0131\u015Ft\u0131\u011F\u0131 k\u0131\u015F. Yedincisi eve hi\xE7 d\xF6nmedi.\""
+    m_Localized: "Eski bir sand\u0131\u011F\u0131n \xFCst\xFCnde yamulmu\u015F, pastan kararm\u0131\u015F iki tarak.\n\nKapa\u011F\u0131na k\xF6m\xFCrle yaz\u0131lm\u0131\u015F: \"D\xF6rd\xFC h\xE2l\xE2 sa\u011Flam. \u0130kisi burada k\u0131r\u0131ld\u0131, damdan girmeye \xE7al\u0131\u015Ft\u0131\u011F\u0131 k\u0131\u015F. Yedincisi eve hi\xE7 d\xF6nmedi.\""
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941090
@@ -2688,6 +2688,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3949003656912898
     m_Localized: "Ta\u015Flar d\xF6k\xFCld\xFC. Arkalar\u0131nda demir bir kasa var."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4067188792090624
+    m_Localized: Dedenin son kaseti daha dinlenmedi. Teyp mutfakta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4067188901142528
+    m_Localized: Dedenin bir kaseti daha bodrumdaki demir kutuda.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4067188905336832
+    m_Localized: "O \xF6rt\xFCy\xFC bo\u015Funa \xE7ivilememi\u015F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4067188905336833
+    m_Localized: "\u0130pi b\u0131rak"
     m_Metadata:
       m_Items: []
   references:

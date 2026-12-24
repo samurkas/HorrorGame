@@ -85,14 +85,17 @@ public static class Phase5Builder
             GameObjectUtility.SetStaticEditorFlags(t, StaticEditorFlags.BatchingStatic);
         }
 
-        // A few far-off village windows glowing through the fog.
+        // A few far-off village windows glowing dimly through the fog. YardBuilder keeps their places and draws
+        // the houses round them.
         const string glowPath = "Assets/_Project/Materials/Exterior_VillageGlow.mat";
         Material glow = AssetDatabase.LoadAssetAtPath<Material>(glowPath);
         if (glow == null)
         {
-            glow = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Exterior_VillageGlow", color = new Color(1f, 0.62f, 0.25f) };
+            glow = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Exterior_VillageGlow" };
             AssetDatabase.CreateAsset(glow, glowPath);
         }
+        glow.SetColor("_BaseColor", new Color(0.45f, 0.27f, 0.10f));
+        EditorUtility.SetDirty(glow);
         Vector3[] lights = { new Vector3(-30f, 3.5f, -22f), new Vector3(-36f, 2.8f, -16f), new Vector3(46f, 3.2f, -28f), new Vector3(52f, 3f, 20f), new Vector3(-34f, 3.2f, 34f), new Vector3(20f, 3f, 48f) };
         for (int i = 0; i < lights.Length; i++)
         {
@@ -100,7 +103,7 @@ public static class Phase5Builder
             q.name = "VillageWindow" + i;
             q.transform.SetParent(root.transform, false);
             q.transform.position = lights[i];
-            q.transform.localScale = new Vector3(1.1f, 0.8f, 1f);
+            q.transform.localScale = new Vector3(0.24f, 0.18f, 1f) / HouseScaler.Factor;   // 0.24 x 0.18 m once the house is scaled
             q.transform.rotation = Quaternion.LookRotation(c - lights[i]) * Quaternion.Euler(0f, 180f, 0f);
             Object.DestroyImmediate(q.GetComponent<Collider>());
             q.GetComponent<MeshRenderer>().sharedMaterial = glow;
@@ -176,12 +179,11 @@ public static class Phase5Builder
             HouseBlockoutBuilder.SetProp(log.AddComponent<PickupItem>(), "_item", woodItem);
         }
 
-        // Presence traces: use alpha-clipped organic footprint decal instead of flat black domino rectangles
-        Material print = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Decal_Footprint.mat")
-            ?? HouseBlockoutBuilder.Mat("Trace_Print", new Color(0.03f, 0.04f, 0.06f), 0.05f);
-        Trail(root, print, new Vector3(-1.6f, 0f, 6.3f), new Vector3(-3.6f, 0f, 8.9f), 3);      // last steps to the door
-        Trail(root, print, new Vector3(-3.6f, 0f, 8.9f), new Vector3(-5.6f, 0f, 14f), 7);      // the full trail out of the forest
-        Trail(root, print, new Vector3(-1.4f, 0f, 5.6f), new Vector3(-3.0f, 0f, 2.6f), 11);    // and on to the well
+        // Presence traces: the prints of heavy boots (the bare feet in the snow are a child's, see YardBuilder)
+        EnsureBootTexture(out Material leftBoot, out Material rightBoot);
+        Trail(root, leftBoot, rightBoot, new Vector3(-1.6f, 0f, 6.3f), new Vector3(-3.6f, 0f, 8.9f), 3, true);      // last steps to the door
+        Trail(root, leftBoot, rightBoot, new Vector3(-3.6f, 0f, 8.9f), new Vector3(-5.6f, 0f, 14f), 7, true);      // the full trail out of the forest
+        Trail(root, leftBoot, rightBoot, new Vector3(-1.4f, 0f, 5.6f), new Vector3(-3.0f, 0f, 2.6f), 11, false);   // and on to the well
 
         GameObject lamp = new GameObject("PorchLight");
         lamp.transform.SetParent(root, false);
@@ -190,8 +192,50 @@ public static class Phase5Builder
         l.type = LightType.Point; l.range = 4.8f; l.intensity = 0.72f; l.color = new Color(1f, 0.52f, 0.18f); l.shadows = LightShadows.None;
     }
 
-    // A line of footprints (alternating left/right) from a to b, present from the given night on.
-    private static void Trail(Transform root, Material mat, Vector3 a, Vector3 b, int fromNight)
+    // Left and right boot, the same painted sole seen mirrored.
+    private static void EnsureBootTexture(out Material left, out Material right)
+    {
+        HouseBlockoutBuilder.EnsureFolder("Assets/_Project/Textures");
+        Texture2D sole = BootTexture();
+        left = BootMaterial("Yard_BootPrint", sole, false);
+        right = BootMaterial("Yard_BootPrint_R", sole, true);
+    }
+
+    private static Material BootMaterial(string name, Texture2D sole, bool mirrored)
+    {
+        Material m = FinaleBuilder.Asset(name, "Universal Render Pipeline/Lit");
+        m.SetTexture("_BaseMap", sole);
+        m.SetTextureScale("_BaseMap", new Vector2(mirrored ? -1f : 1f, 1f));
+        m.SetTextureOffset("_BaseMap", new Vector2(mirrored ? 1f : 0f, 0f));
+        m.SetColor("_BaseColor", Color.white);
+        m.SetFloat("_Smoothness", 0.12f);
+        m.SetFloat("_Metallic", 0f);
+        FinaleBuilder.Blend(m, false);
+        return m;
+    }
+
+    // The sole of a heavy winter boot pressed into snow, toe up: cleated forefoot and heel, a narrow waist between,
+    // shadowed inside, with a pale rim of pushed-up snow.
+    private static Texture2D BootTexture() => FinaleBuilder.Paint("Yard_BootPrint", 128, 256, (u, v) =>
+    {
+        float Blob(float cu, float cv, float ru, float rv, float power) =>
+            Mathf.Pow(Mathf.Pow(Mathf.Abs(u - cu) / ru, power) + Mathf.Pow(Mathf.Abs(v - cv) / rv, power), 1f / power);
+        float ball = Blob(0.52f, 0.63f, 0.29f, 0.21f, 2.6f);
+        float waist = Blob(0.47f, 0.43f, 0.19f, 0.10f, 2f) + 0.1f;
+        float heel = Blob(0.48f, 0.26f, 0.23f, 0.09f, 3f);
+        float r = Mathf.Min(Mathf.Min(ball, heel), waist) + (Mathf.PerlinNoise(u * 9f, v * 17f) - 0.5f) * 0.14f;
+        float inside = 1f - FinaleBuilder.Ease(0.86f, 1.06f, r);
+        float rim = Mathf.Clamp01(1f - Mathf.Abs(r - 1.18f) / 0.18f) * 0.05f;
+        bool cleat = Mathf.Repeat(v * 19f + Mathf.Abs(u - 0.5f) * 3f, 1f) < 0.45f && (ball < 0.82f || heel < 0.8f);
+        Color dent = cleat ? new Color(0.06f, 0.075f, 0.12f) : new Color(0.21f, 0.25f, 0.34f);
+        Color colour = Color.Lerp(new Color(0.86f, 0.9f, 1f), dent, inside * 4f);   // dark right up to its soft edge
+        colour.a = Mathf.Max(inside * 0.85f, rim);
+        return colour;
+    });
+
+    // A line of footprints (alternating left/right) between a and b, present from the given night on.
+    // The toes point from a to b, or back to a when "towardStart" (the walker came from b).
+    private static void Trail(Transform root, Material leftMat, Material rightMat, Vector3 a, Vector3 b, int fromNight, bool towardStart)
     {
         GameObject trail = new GameObject("Trail_N" + fromNight + "_" + (int)(a.x * 10f));
         trail.transform.SetParent(root, false);
@@ -208,9 +252,11 @@ public static class Phase5Builder
             Object.DestroyImmediate(q.GetComponent<Collider>());
             q.transform.SetParent(trail.transform, false);
             q.transform.position = new Vector3(pos.x, 0.012f, pos.z);
-            q.transform.rotation = Quaternion.LookRotation(Vector3.down, dir);
+            q.transform.rotation = Quaternion.LookRotation(Vector3.down, towardStart ? -dir : dir);
             q.transform.localScale = new Vector3(0.2f, 0.42f, 1f);
-            q.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            MeshRenderer renderer = q.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = (i % 2 == 0) != towardStart ? rightMat : leftMat;   // which side of the walker it lies on
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
         NightOnly no = trail.AddComponent<NightOnly>();
         HouseBlockoutBuilder.SetProp(no, "_fromNight", fromNight);

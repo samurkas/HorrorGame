@@ -5,30 +5,35 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Top-left lead pill showing the current act and the active objective in single-chapter mode, plus a
-/// centred banner that announces each new act ("Bölüm 2 · Taraklar" and its opening line) and each new
-/// objective, so the player always knows a chapter turned and what to do next. Everything hides while a
-/// modal, pause menu or fade is active, and the banner's timer only runs during gameplay.
+/// The lead at the top left (act and next step) and the centred banner for the five act titles.
+/// The lead is not a checklist that stays on screen: it shows for a few seconds when it changes, when the journal
+/// is opened or closed, and once more after a long stretch without progress. Otherwise the screen is empty.
+/// Its timers only run during quiet gameplay, so nothing is used up behind a note, a pause or a hunt.
 /// </summary>
 public class ObjectiveHudUI : MonoBehaviour
 {
     private PlayerInputReader _input;
+    private Inventory _inventory;
     private CanvasGroup _group;
     private TextMeshProUGUI _actLabel;
     private TextMeshProUGUI _leadLabel;
     private Image _bg;
-    private float _pulseUntil;
+    private float _leadLeft;            // seconds of gameplay the lead still stays up
+    private float _idle;                // seconds of gameplay since the last progress
+    private bool _journalWasOpen;
 
     private CanvasGroup _banner;
     private TextMeshProUGUI _bannerTitle;
     private TextMeshProUGUI _bannerLine;
     private float _bannerLeft;          // seconds of gameplay the banner still stays up
-    private bool _bannerIsAct;
     private bool _introduced;           // the first act banner was shown after the opening card
     private int _lastAct;
 
     private const float ActBannerSeconds = 6.5f;
-    private const float ObjectiveBannerSeconds = 5f;
+    private const float LeadSeconds = 7f;
+    private const float LeadFadeOutSeconds = 1.5f;
+    private const float IdleReminderSeconds = 150f;
+    private const string JournalLock = "case_journal";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void RegisterSceneHook()
@@ -54,27 +59,54 @@ public class ObjectiveHudUI : MonoBehaviour
     private void Start()
     {
         BuildWidget();
-        NightEvents.ActChanged += OnActOrObjectiveChanged;
+        NightEvents.ActChanged += OnActChanged;
         NightEvents.ObjectiveChanged += OnObjectiveChanged;
+        EncounterSignals.Raised += OnSignal;
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
-        if (_input != null) _input.DeviceChanged += OnDeviceChanged;
+        if (_input != null)
+        {
+            _input.DeviceChanged += OnDeviceChanged;
+            _input.JournalPressed += ShowLead;
+        }
+        _inventory = FindAnyObjectByType<Inventory>();
+        if (_inventory != null)
+        {
+            _inventory.ItemAdded += OnItem;
+            _inventory.ItemRemoved += OnItem;
+        }
         RefreshText();
     }
 
     private void OnDestroy()
     {
-        NightEvents.ActChanged -= OnActOrObjectiveChanged;
+        NightEvents.ActChanged -= OnActChanged;
         NightEvents.ObjectiveChanged -= OnObjectiveChanged;
+        EncounterSignals.Raised -= OnSignal;
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
-        if (_input != null) _input.DeviceChanged -= OnDeviceChanged;
+        if (_input != null)
+        {
+            _input.DeviceChanged -= OnDeviceChanged;
+            _input.JournalPressed -= ShowLead;
+        }
+        if (_inventory != null)
+        {
+            _inventory.ItemAdded -= OnItem;
+            _inventory.ItemRemoved -= OnItem;
+        }
     }
 
     private void OnLocaleChanged(UnityEngine.Localization.Locale _) => RefreshText();
     private void OnDeviceChanged(InputDeviceKind _) => RefreshText();
+    private void OnItem(ItemData _) => _idle = 0f;
 
-    private void OnActOrObjectiveChanged(int act)
+    private void OnSignal(EncounterTrigger trigger, Vector3 _)
     {
-        _pulseUntil = Time.unscaledTime + 2.5f;
+        if (trigger == EncounterTrigger.LockSolved) _idle = 0f;
+    }
+
+    private void OnActChanged(int act)
+    {
+        _idle = 0f;
         RefreshText();
         if (_introduced && act > _lastAct) ShowActBanner(act);
         if (act > _lastAct) _lastAct = act;
@@ -82,10 +114,14 @@ public class ObjectiveHudUI : MonoBehaviour
 
     private void OnObjectiveChanged(string key)
     {
-        _pulseUntil = Time.unscaledTime + 2.5f;
         RefreshText();
-        // A new act already announces itself; otherwise a short "new objective" banner.
-        if (_introduced && !string.IsNullOrEmpty(key) && !(_bannerIsAct && _bannerLeft > 0f)) ShowObjectiveBanner(key);
+        ShowLead();
+    }
+
+    private void ShowLead()
+    {
+        _leadLeft = LeadSeconds;
+        _idle = 0f;
     }
 
     private void ShowActBanner(int act)
@@ -93,17 +129,7 @@ public class ObjectiveHudUI : MonoBehaviour
         if (_banner == null) return;
         _bannerTitle.text = string.Format(Loc.T("#menu.act"), act) + "  \u00B7  " + Loc.T(ActInfo.NameKey(act));
         _bannerLine.text = Loc.T(ActInfo.LineKey(act));
-        _bannerIsAct = true;
         _bannerLeft = ActBannerSeconds;
-    }
-
-    private void ShowObjectiveBanner(string key)
-    {
-        if (_banner == null) return;
-        _bannerTitle.text = Loc.T("#hud.new_objective");
-        _bannerLine.text = Loc.T(key);
-        _bannerIsAct = false;
-        _bannerLeft = ObjectiveBannerSeconds;
     }
 
     private void RefreshText()
@@ -121,40 +147,58 @@ public class ObjectiveHudUI : MonoBehaviour
         if (_group == null) return;
         bool playing = (_input == null || _input.GameplayEnabled) && NightEvents.IsRunning;
         UpdateBanner(playing);
-        bool hasLead = !string.IsNullOrEmpty(NightEvents.CurrentObjectiveKey);
-        bool gameplay = playing && hasLead;
-        if (!gameplay)
+
+        // Read at its table with Interact, the journal never raises JournalPressed: watch its lock instead.
+        bool journalOpen = _input != null && _input.HasLock(JournalLock);
+        if (journalOpen != _journalWasOpen)
+        {
+            _journalWasOpen = journalOpen;
+            ShowLead();
+        }
+
+        // Nothing is written over a hunt or the voice at the door.
+        bool quiet = playing && !HuntDirector.IsHunting && !NightEvents.DoorEncounterActive;
+        if (!quiet || !_introduced || string.IsNullOrEmpty(NightEvents.CurrentObjectiveKey))
         {
             _group.alpha = 0f;
             return;
         }
-        float target = Time.unscaledTime < _pulseUntil ? 1f : 0.9f;
-        _group.alpha = Mathf.MoveTowards(_group.alpha, target, 3.5f * Time.unscaledDeltaTime);
-        if (_bg != null && gameplay)
+
+        _idle += Time.deltaTime;
+        if (_idle >= IdleReminderSeconds) ShowLead();
+
+        float target = 0f;
+        if (_leadLeft > 0f)
         {
-            bool pulse = Time.unscaledTime < _pulseUntil;
-            _bg.color = pulse
+            _leadLeft -= Time.deltaTime;
+            target = Mathf.Clamp01(_leadLeft / LeadFadeOutSeconds);
+        }
+        _group.alpha = Mathf.MoveTowards(_group.alpha, target, 2.5f * Time.unscaledDeltaTime);
+
+        if (_bg != null)
+            _bg.color = _leadLeft > LeadSeconds - 2.5f
                 ? new Color(0.11f, 0.08f, 0.05f, 0.74f)
                 : new Color(0.04f, 0.04f, 0.05f, 0.56f);
-        }
     }
 
     private void UpdateBanner(bool playing)
     {
-        if (_banner == null) return;
         // Right after the opening title card, name the act the player is in (new game or a loaded save).
         if (!_introduced && playing)
         {
             _introduced = true;
             _lastAct = Mathf.Clamp(NightEvents.CurrentAct, ActInfo.FirstAct, ActInfo.LastAct);
             ShowActBanner(_lastAct);
+            RefreshText();   // the first lead was published before this widget was listening
+            ShowLead();
         }
+        if (_banner == null) return;
         if (playing && _bannerLeft > 0f) _bannerLeft -= Time.deltaTime;
         float target = 0f;
         if (playing && _bannerLeft > 0f)
             target = Mathf.Clamp01(_bannerLeft / 1.2f);   // fades out over the last 1.2 s
-        float total = _bannerIsAct ? ActBannerSeconds : ObjectiveBannerSeconds;
-        if (playing && _bannerLeft > total - 0.6f) target = Mathf.Clamp01((total - _bannerLeft) / 0.6f);   // fade in
+        if (playing && _bannerLeft > ActBannerSeconds - 0.6f)
+            target = Mathf.Clamp01((ActBannerSeconds - _bannerLeft) / 0.6f);   // fade in
         _banner.alpha = playing ? Mathf.MoveTowards(_banner.alpha, target, 4f * Time.unscaledDeltaTime) : 0f;
     }
 

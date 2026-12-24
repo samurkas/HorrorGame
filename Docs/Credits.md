@@ -99,6 +99,7 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 ## AI-generated voice: cassette tapes (Dede / Hüsrev)
 | Asset | Path | Source |
 |---|---|---|
+| Hand, floor and menu sounds: torch_click_1..2, phone_lift_1..2, phone_hang_up_1..2, phone_dial_1, lock_wheel_1..3, lock_rattle_1..2, knock_slow_heavy, clock_hand, stove_dies, stove_blown_out, rope_pull_1..2, wardrobe_torn_open, page_turn_1..2, ladder_climb_1..2, match_light_1..2, step_earth_1..4, step_rug_1..3, ui_move_1..2, ui_confirm_1..2 | Assets/_Project/Audio/SFX/*.mp3 | AI: ElevenLabs (Sound Effects v3, 384 credits for 48 takes), generated 2026-12-25 while the paid plan was active; cut and levelled by Tools/prepare_audio.py |
 | TAPE_01..03 (Turkish) | Assets/_Project/Audio/Voice/tr/TAPE_01.mp3 .. TAPE_03.mp3 | AI: ElevenLabs (voice "Zemheri - Dede", eleven_v3), generated 2026-12-13 while the paid plan was active |
 | TAPE_01..03 (English), TAPE_04..05 (Turkish & English) | Assets/_Project/Audio/Voice/en/TAPE_01..05.mp3, Assets/_Project/Audio/Voice/tr/TAPE_04..05.mp3 | AI: ElevenLabs (voice "Zemheri - Dede" `iZRtELwCeARaViBN9yS1`, eleven_v4, 1 take each), generated 2026-12-24 while the paid plan was active |
 | WC_GRANDFATHER_01/02, WC_MOTHER_01/02 (Turkish & English) | Assets/_Project/Audio/Voice/tr/, Assets/_Project/Audio/Voice/en/ | AI: ElevenLabs (voices "Zemheri - Dede" and "Zemheri - Anne", eleven_v4, 1 take each), generated 2026-12-24 while the paid plan was active |

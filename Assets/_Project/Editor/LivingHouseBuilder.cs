@@ -60,7 +60,7 @@ public static class LivingHouseBuilder
         CradleElsewhere();
         Handprints();
         SlippersByTheBed();
-        ClockToTheWall();
+        StickByTheDoor();
         ThirdBowl();
 
         Write(_root.gameObject.AddComponent<LivingHouseChanges>());
@@ -295,23 +295,11 @@ public static class LivingHouseBuilder
             new Vector4(1.86f, 0f, 9.45f, 90f), new Vector4(1.98f, 0f, 9.3f, 90f), new Vector4(2.08f, 0f, 9.6f, 96f));
     }
 
-    // The mantel clock has been turned to the wall.
-    private static void ClockToTheWall()
+    // His stick leaned in his own room. Now it stands inside the front door, as if somebody had come home.
+    private static void StickByTheDoor()
     {
-        Transform clock = Find("Props/Decor/Models/mantel_clock_01");
-        if (clock == null) return;
-
-        Vector3 position = clock.localPosition;
-        Quaternion rotation = clock.localRotation;
-        Vector3 centre = MeshBounds(clock).center;
-        Quaternion half = Quaternion.AngleAxis(180f, Vector3.up);
-        clock.SetPositionAndRotation(centre + half * (clock.position - centre), half * clock.rotation);
-        LivingHouseChanges.TransformMove move = Pose(clock);
-        clock.localPosition = position;
-        clock.localRotation = rotation;
-
-        Release(clock);
-        NewChange("act4_clock_turned", 4).Moves.Add(move);
+        Relocate("act4_stick_at_door", 4, "", Find("SetDressing/Dress_Grandfather_Stick"),
+            new Vector4(3.86f, 0f, 0.17f, 0f), new Vector4(2.14f, 0f, 0.17f, 0f), new Vector4(3.95f, 0f, 0.2f, 0f), new Vector4(2.05f, 0f, 0.2f, 0f));
     }
 
     // ------------------------------------------------------------------ act 5

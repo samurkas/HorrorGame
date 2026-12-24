@@ -29,14 +29,13 @@ public static class ModelDecorBuilder
         Place(d, "WoodenTable_02", new Vector3(4.85f, 0f, 4.35f), 0f, scale: 1.0f);
         Place(d, "wooden_stool_01", new Vector3(1.5f, 0f, 3.65f), 20f);
         Place(d, "wooden_bucket_01", new Vector3(0.55f, 0f, 0.45f), 0f);
-        Place(d, "mantel_clock_01", new Vector3(5.35f, 0.62f, 0.85f), 0f, onSurface: true);
 
         // --- Kitchen (x 6..12, z 0..5)
         GameObject stoolKitchen = Place(d, "wooden_stool_01", new Vector3(8.4f, 0f, 3.05f), 0f);
         if (stoolKitchen != null) stoolKitchen.name = "Shift_Stool_Kitchen";
         Place(d, "wooden_stool_01", new Vector3(9.4f, 0f, 1.2f), 40f);
         Place(d, "brass_pot_01", new Vector3(7.6f, 1.57f, 0.25f), 0f, onSurface: true);
-        Place(d, "jug_01", new Vector3(7.1f, 1.57f, 0.25f), 0f, onSurface: true);
+        CopperJug(d, new Vector3(7.1f, 1.57f, 0.25f), 25f);
         Place(d, "wooden_bowl_01", new Vector3(8.05f, 1.57f, 0.25f), 0f, onSurface: true);
         Place(d, "wicker_basket_01", new Vector3(6.55f, 0f, 4.45f), 0f);
         Place(d, "wooden_broom", new Vector3(6.22f, 0f, 3.65f), 90f, lean: 8f);
@@ -48,7 +47,7 @@ public static class ModelDecorBuilder
         Place(d, "painted_wooden_cabinet", new Vector3(3.55f, 0f, 10.40f), 180f);
 
         // --- Pantry (x 5..8.5, z 7..11) — doorway X=6.25..7.25, Z=7..8 kept 100% clear!
-        Place(d, "Barrel_02", new Vector3(5.55f, 0f, 10.35f), 0f);
+        WoodenBarrel(d, new Vector3(5.55f, 0f, 10.35f), 0.72f, 20f);
         Place(d, "painted_wooden_shelves", new Vector3(7.05f, 0f, 10.55f), 180f);
         Place(d, "wooden_crate_01", new Vector3(5.55f, 0f, 8.85f), 10f);
         Place(d, "wooden_crate_02", new Vector3(5.55f, 0f, 9.55f), -8f);
@@ -59,7 +58,7 @@ public static class ModelDecorBuilder
         Place(d, "Lantern_01", new Vector3(8.85f, 0.8f, 8.45f), 0f, onSurface: true);
 
         // --- Barn (x 6..12, z -5..0) — clear of Door_Barn & Hay/Stall
-        Place(d, "Barrel_02", new Vector3(6.55f, 0f, -0.65f), 0f);
+        WoodenBarrel(d, new Vector3(6.55f, 0f, -0.65f), 0.7f, 105f);
         Place(d, "wooden_crate_02", new Vector3(6.75f, 0f, -4.25f), 15f);
         Place(d, "wooden_axe", new Vector3(8.6f, 0.85f, -0.1f), 90f, lean: 80f);
         Place(d, "wooden_ladder", new Vector3(6.15f, 0f, -1.35f), 90f, lean: 10f);
@@ -117,6 +116,98 @@ public static class ModelDecorBuilder
         return go;
     }
 
+    // The barrel set is a group of casks; one upright cask of it stands here, its foot at "pos", with its own collider.
+    static void WoodenBarrel(Transform parent, Vector3 pos, float height, float yaw)
+    {
+        const string id = "wooden_barrels_01";
+        string fbxPath = FindFbx(id);
+        GameObject prefab = fbxPath != null ? AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath) : null;
+        if (prefab == null) { Debug.LogWarning("Model missing: " + id); return; }
+
+        MeshFilter best = null;
+        bool bestUpright = false;
+        float bestVolume = 0f;
+        foreach (MeshFilter f in prefab.GetComponentsInChildren<MeshFilter>())
+        {
+            if (f.sharedMesh == null || f.GetComponent<MeshRenderer>() == null) continue;
+            Vector3 size = TurnedSize(f.transform, f.sharedMesh.bounds);
+            float wide = Mathf.Max(size.x, size.z), volume = size.x * size.y * size.z;
+            bool upright = wide > 0f && size.y / wide > 0.95f && size.y / wide < 2f;
+            if (best == null || (upright && !bestUpright) || (upright == bestUpright && volume > bestVolume))
+            {
+                best = f;
+                bestUpright = upright;
+                bestVolume = volume;
+            }
+        }
+        if (best == null) { Debug.LogWarning("No mesh in " + id); return; }
+
+        GameObject go = new GameObject("Barrel_Wooden");
+        go.transform.SetParent(parent, false);
+        go.transform.rotation = Quaternion.Euler(0f, yaw, 0f) * best.transform.rotation;
+        go.transform.localScale = best.transform.lossyScale;
+        go.AddComponent<MeshFilter>().sharedMesh = best.sharedMesh;
+        Material[] src = best.GetComponent<MeshRenderer>().sharedMaterials;
+        Material[] dst = new Material[src.Length];
+        for (int i = 0; i < src.Length; i++) dst[i] = GetMaterial(id, src[i] != null ? src[i].name : id);
+        go.AddComponent<MeshRenderer>().sharedMaterials = dst;
+
+        Bounds b = WorldBounds(go);
+        go.transform.localScale *= height / b.size.y;
+        b = WorldBounds(go);
+        go.transform.position += pos - new Vector3(b.center.x, b.min.y, b.center.z);
+        b = WorldBounds(go);
+
+        GameObject col = new GameObject("Barrel_Wooden_Collider");
+        col.transform.SetParent(parent, false);
+        col.transform.position = b.center;
+        col.AddComponent<BoxCollider>().size = new Vector3(b.size.x * 0.9f, b.size.y, b.size.z * 0.9f);
+    }
+
+    static Vector3 TurnedSize(Transform t, Bounds local)
+    {
+        Bounds b = new Bounds(t.TransformPoint(local.center), Vector3.zero);
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 sign = new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f);
+            b.Encapsulate(t.TransformPoint(local.center + Vector3.Scale(local.extents, sign)));
+        }
+        return b.size;
+    }
+
+    // A dark beaten copper water jug: turned body with a hollow neck, and a strap handle.
+    static void CopperJug(Transform parent, Vector3 pos, float yaw)
+    {
+        HouseBlockoutBuilder.EnsureFolder("Assets/_Project/Models/Generated");
+        Material copper = HouseBlockoutBuilder.Mat("Models_DarkCopper", new Color(0.30f, 0.16f, 0.09f), 0.42f);
+        copper.SetFloat("_Metallic", 0.8f);
+        EditorUtility.SetDirty(copper);
+
+        Mesh body = TablewareBuilder.Revolve("Models_CopperJug", new System.Collections.Generic.List<Vector2>
+        {
+            new Vector2(0f, 0.004f), new Vector2(0.046f, 0f), new Vector2(0.052f, 0.008f), new Vector2(0.072f, 0.04f),
+            new Vector2(0.082f, 0.08f), new Vector2(0.072f, 0.125f), new Vector2(0.042f, 0.162f), new Vector2(0.031f, 0.188f),
+            new Vector2(0.034f, 0.215f), new Vector2(0.05f, 0.243f), new Vector2(0.053f, 0.25f), new Vector2(0.047f, 0.25f),
+            new Vector2(0.04f, 0.238f), new Vector2(0.027f, 0.213f), new Vector2(0.025f, 0.19f), new Vector2(0f, 0.186f),
+        });
+        FinaleBuilder.MemoryMesh handle = new FinaleBuilder.MemoryMesh();
+        handle.Tube(0, new[]
+        {
+            new Vector3(0.036f, 0.232f, 0f), new Vector3(0.08f, 0.24f, 0f), new Vector3(0.11f, 0.205f, 0f),
+            new Vector3(0.112f, 0.15f, 0f), new Vector3(0.094f, 0.112f, 0f), new Vector3(0.07f, 0.1f, 0f),
+        }, new[] { 0.009f, 0.009f, 0.009f, 0.009f, 0.009f, 0.009f }, 8);
+
+        Transform root = new GameObject("Jug_Copper").transform;
+        root.SetParent(parent, false);
+        root.position = pos;
+        root.rotation = Quaternion.Euler(0f, yaw, 0f);
+        foreach (Mesh mesh in new[] { body, handle.Save("Models_CopperJugHandle") })
+        {
+            GameObject part = FinaleBuilder.Node(mesh.name, root, mesh, copper);
+            part.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+        }
+    }
+
     static Bounds WorldBounds(GameObject go)
     {
         Renderer[] rs = go.GetComponentsInChildren<Renderer>();
@@ -142,7 +233,7 @@ public static class ModelDecorBuilder
             case "painted_wooden_table": return new Color(0.58f, 0.54f, 0.48f);
             case "painted_wooden_cabinet":
             case "painted_wooden_nightstand": return new Color(0.66f, 0.62f, 0.56f);
-            case "Barrel_02": return new Color(0.42f, 0.46f, 0.50f);
+            case "wooden_barrels_01": return new Color(0.70f, 0.66f, 0.60f);
             default: return Color.white;
         }
     }
@@ -178,7 +269,7 @@ public static class ModelDecorBuilder
             m.EnableKeyword("_NORMALMAP");
             m.SetFloat("_BumpScale", 1f);
         }
-        bool metal = id == "brass_pot_01" || id == "Lantern_01" || id == "jug_01";
+        bool metal = id == "brass_pot_01" || id == "Lantern_01";
         m.SetFloat("_Metallic", metal ? 0.7f : 0f);
         m.SetFloat("_Smoothness", metal ? 0.55f : 0.3f);   // roughness maps are skipped: Lit wants smoothness in an alpha channel
         EditorUtility.SetDirty(m);

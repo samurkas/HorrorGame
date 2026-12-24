@@ -131,13 +131,16 @@ public class Stove : MonoBehaviour, IInteractable
         Inventory inv = interactor != null ? interactor.Inventory : _inventory;
         if (_fuel <= 0.94f && inv != null && inv.Remove(_woodItem))
         {
+            bool wasOut = _fuel <= 0.01f;
             _fuel = Mathf.Min(1f, _fuel + _fuelPerWood);
             FuelChanged?.Invoke(_fuel);
             _flare = 1f;
             // The log has already left the saved inventory, so the fire it made is saved with it.
             _lastSaved = _fuel;
             SaveSystem.SetStoveFuel(_fuel);
-            if (_crackle != null) _crackle.PlayOneShot(_logThump, 0.75f);
+            // Through the bank and not through the fire's own source: that one is silent while the stove is out.
+            AudioRouting.PlayOneShotAt(_logThump, transform.position + Vector3.up * 0.5f, AudioRouting.Bus.Sfx, 0.75f);
+            if (wasOut) FoleyBank.Play(Foley.MatchLight, transform.position + Vector3.up * 0.5f, 0.9f);
         }
     }
 
@@ -149,6 +152,8 @@ public class Stove : MonoBehaviour, IInteractable
         {
             float effectiveBurn = BurnMultiplier * NightEvents.OvertimeMultiplier;
             _fuel = Mathf.Max(0f, _fuel - effectiveBurn * Time.deltaTime / _burnSecondsFromFull);
+            // Blown out (NightManager burns the last ember away in a moment) it has a sound of its own.
+            if (_fuel <= 0f && BurnMultiplier < 50f) FoleyBank.Play(Foley.StoveDies, transform.position + Vector3.up * 0.5f, 0.9f, null, 16f);
             if (Mathf.Abs(_fuel - _lastReported) > 0.005f || _fuel <= 0f) { _lastReported = _fuel; FuelChanged?.Invoke(_fuel); }
         }
         // In steps: each one writes the save file.

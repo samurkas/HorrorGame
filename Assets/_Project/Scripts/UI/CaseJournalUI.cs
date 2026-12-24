@@ -149,7 +149,9 @@ public class CaseJournalUI : MonoBehaviour
     public void SetTab(int index)
     {
         if (_groups == null || _groups.Length == 0) return;
-        _tab = Mathf.Clamp(index, 0, _groups.Length - 1);
+        int tab = Mathf.Clamp(index, 0, _groups.Length - 1);
+        if (_open && tab != _tab) FoleyBank.PlayInHands(Foley.PageTurn, 0.6f);
+        _tab = tab;
         Refresh();
         if (_scrollRect != null) _scrollRect.verticalNormalizedPosition = 1f;
     }

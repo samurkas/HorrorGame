@@ -58,6 +58,9 @@ public static partial class FurnitureBuilder
         new Spec("Bed_Bedroom", "Props", StrawMattress),
         new Spec("Bed_Grandfather", "Props", Bed),
         new Spec("Sedir_Base", "Decor", Sedir),
+        new Spec("Sedir_Cushion", "Decor", SedirCushions),
+        new Spec("Sedir_Back", "Decor", SedirPillows),
+        new Spec("TrayTable", "Decor", SiniStand),
 
         new Spec("Chest_North", "MysteryProps", DowryChest),
         new Spec("ChestLockPlate", "Chest_North", ChestLock, 0f, false),
@@ -131,6 +134,7 @@ public static partial class FurnitureBuilder
             }
             if (found == 0) missing.Add(spec.Parent + "/" + spec.Name);
         }
+        triangles += LayRugs(all, missing);
 
         AssetDatabase.SaveAssets();
         Scene scene = EditorSceneManager.GetActiveScene();
@@ -180,6 +184,109 @@ public static partial class FurnitureBuilder
             for (int i = 0; f != null && i < f.sharedMesh.subMeshCount; i++) count += f.sharedMesh.GetIndexCount(i) / 3;
         }
         return count;
+    }
+
+    // The rugs and the corridor runner keep their own renderer (the thread and the wet prints look for enabled
+    // renderers called Rug... and Runner...): only its mesh and material change. The boxes that were laid on top
+    // of them for borders are switched off, the border being woven into the kilim now.
+    private static long LayRugs(Transform[] all, List<string> missing)
+    {
+        Material fringe = FinaleBuilder.Plain("Furn_Fringe", new Color(0.52f, 0.46f, 0.35f), 0.02f);
+        long triangles = 0;
+        int laid = 0;
+        foreach (Transform t in all)
+        {
+            if (t == null || t.parent == null || t.parent.name != "Decor") continue;
+            switch (t.name)
+            {
+                case "Rug_Outer": triangles += LayKilim(t, fringe, 300, 0.85f); laid++; break;
+                case "Rug_Bedroom": triangles += LayKilim(t, fringe, 320, 0.7f); laid++; break;
+                case "Runner": triangles += LayKilim(t, fringe, 204, 1f); laid++; break;
+                case "Rug_Mid":
+                case "Rug_Inner":
+                case "Runner_Edge":
+                case "Runner_Core":
+                    MeshRenderer band = t.GetComponent<MeshRenderer>();
+                    if (band != null) band.enabled = false;
+                    break;
+            }
+        }
+        if (laid < 3) missing.Add("Decor/rugs (" + laid + " of 3)");
+        return triangles;
+    }
+
+    // The size comes from the box collider, which keeps it however often this runs.
+    private static long LayKilim(Transform rug, Material fringe, int pixelsPerMetre, float wear)
+    {
+        MeshFilter filter = rug.GetComponent<MeshFilter>();
+        MeshRenderer renderer = rug.GetComponent<MeshRenderer>();
+        BoxCollider box = rug.GetComponent<BoxCollider>();
+        if (filter == null || renderer == null || box == null) return 0;
+
+        Vector3 scale = rug.lossyScale;
+        scale = new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+        Vector3 size = Vector3.Scale(box.size, scale);
+        float hl = size.x * 0.5f, hh = size.y * 0.5f, hw = size.z * 0.5f;
+        Vector3 P(float x, float y, float z) => new Vector3(x / scale.x, y / scale.y, z / scale.z);
+
+        string name = "Furn_Kilim_" + rug.name;
+        SetDressingBuilder.KilimTextures(name, size.x, size.z, pixelsPerMetre, wear, out Texture2D albedo, out Texture2D normal);
+        Material kilim = SetDressingBuilder.Cloth(name, new Color(0.9f, 0.86f, 0.82f), 0.02f, albedo, normal, 0.9f, 1f);
+
+        var mesh = new MemoryMesh();
+        mesh.Quad(0, P(-hl, hh, -hw), P(hl, hh, -hw), P(hl, hh, hw), P(-hl, hh, hw), Vector3.up,
+            new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f));
+        foreach (float side in new[] { -1f, 1f })
+        {
+            float v = side < 0f ? 0.008f : 0.992f, u = side < 0f ? 0.003f : 0.997f;
+            mesh.Quad(0, P(-hl, hh, side * hw), P(hl, hh, side * hw), P(hl, -hh, side * hw), P(-hl, -hh, side * hw), new Vector3(0f, 0f, side),
+                new Vector2(0f, v), new Vector2(1f, v), new Vector2(1f, v), new Vector2(0f, v));
+            mesh.Quad(0, P(side * hl, hh, -hw), P(side * hl, hh, hw), P(side * hl, -hh, hw), P(side * hl, -hh, -hw), new Vector3(side, 0f, 0f),
+                new Vector2(u, 0f), new Vector2(u, 1f), new Vector2(u, 1f), new Vector2(u, 0f));
+        }
+
+        var random = new System.Random(Seed(name));
+        foreach (float end in new[] { -1f, 1f })
+            for (float z = -hw + 0.012f; z < hw - 0.008f; z += 0.019f)
+            {
+                float length = FinaleBuilder.Range(random, 0.045f, 0.085f), sway = FinaleBuilder.Range(random, -0.014f, 0.014f);
+                mesh.Quad(1, P(end * hl, hh * 0.4f, z - 0.0045f), P(end * hl, hh * 0.4f, z + 0.0045f),
+                    P(end * (hl + length), -hh + 0.003f, z + sway + 0.003f), P(end * (hl + length), -hh + 0.003f, z + sway - 0.003f), Vector3.up,
+                    Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
+            }
+
+        Mesh saved = mesh.Save(name);
+        filter.sharedMesh = saved;
+        renderer.sharedMaterials = new[] { kilim, fringe };
+        renderer.enabled = true;
+        long count = 0;
+        for (int i = 0; i < saved.subMeshCount; i++) count += saved.GetIndexCount(i) / 3;
+        return count;
+    }
+
+    // Beaten copper: shallow overlapping hammer marks, tileable.
+    private static Texture2D HammerNormal()
+    {
+        const int n = 256, cells = 10;
+        var random = new System.Random(1985);
+        var heights = new float[n * n];
+        float cell = n / (float)cells;
+        for (int i = 0; i < cells; i++)
+            for (int j = 0; j < cells; j++)
+            {
+                float cx = (i + 0.5f * (j % 2) + FinaleBuilder.Range(random, -0.2f, 0.2f)) * cell;
+                float cy = (j + FinaleBuilder.Range(random, -0.2f, 0.2f)) * cell;
+                float radius = cell * FinaleBuilder.Range(random, 0.6f, 0.85f);
+                for (int y = Mathf.FloorToInt(cy - radius); y <= cy + radius; y++)
+                    for (int x = Mathf.FloorToInt(cx - radius); x <= cx + radius; x++)
+                    {
+                        float d = ((x - cx) * (x - cx) + (y - cy) * (y - cy)) / (radius * radius);
+                        if (d >= 1f) continue;
+                        int k = (y % n + n) % n * n + (x % n + n) % n;
+                        heights[k] = Mathf.Min(heights[k], -(1f - d) * 2.2f);
+                    }
+            }
+        return SetDressingBuilder.WriteTexture("Furn_Hammer_nor", n, n, SetDressingBuilder.NormalsFrom(heights, n, n, true), true, true);
     }
 
     // The table bowl, stretched to the outer size of the old box.
@@ -238,9 +345,23 @@ public static partial class FurnitureBuilder
         public readonly Surface Rind = Flat("Furn_Rind", new Color(0.44f, 0.34f, 0.20f), 0.14f);
         public readonly Surface Copper;
         public readonly Surface Tin;
+        public readonly Surface SiniCopper;
+        public readonly Surface SedirCloth;
 
         public Palette()
         {
+            Material sini = SetDressingBuilder.Cloth("Furn_SiniCopper", new Color(0.56f, 0.29f, 0.14f), 0.5f, null, HammerNormal(), 1f, 5f);
+            sini.SetFloat("_Metallic", 0.85f);
+            EditorUtility.SetDirty(sini);
+            SiniCopper = new Surface(sini);
+
+            // Burgundy brown with a band of ochre between two dark threads.
+            Texture2D stripes = SetDressingBuilder.ThreadTexture("Furn_SedirThread", 31, 0.22f, v =>
+                Mathf.Abs(v - 0.3f) < 0.035f ? new Color(0.58f, 0.40f, 0.18f)
+                : Mathf.Abs(v - 0.23f) < 0.014f || Mathf.Abs(v - 0.37f) < 0.014f ? new Color(0.17f, 0.08f, 0.09f)
+                : new Color(0.43f, 0.16f, 0.12f));
+            SedirCloth = new Surface(SetDressingBuilder.Cloth("Furn_SedirCloth", Color.white, 0.03f, stripes, SetDressingBuilder.WovenNormal(), 1.3f, 3f));
+
             // TablewareBuilder keeps its materials to itself: borrow them from a bowl.
             GameObject sample = TablewareBuilder.Bowl("Furn_Sample", null);
             Copper = new Surface(sample.GetComponent<MeshRenderer>().sharedMaterial);

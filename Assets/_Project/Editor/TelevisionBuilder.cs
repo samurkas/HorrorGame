@@ -47,7 +47,8 @@ public static class TelevisionBuilder
 
     private static void BuildTelevision(TVFeedDirector director)
     {
-        Material wood = Mat("TV_CabinetWood", new Color(0.16f, 0.1f, 0.06f), 0.25f);
+        // The scan is dark and nearly pure red: the tint evens the channels out, as on the other dark furniture.
+        Material wood = FinaleBuilder.Textured("TV_CabinetWood", "dark_wood", new Color(0.74f, 1.08f, 1.30f), 0.24f);
         Material lace = Mat("TV_Lace", new Color(0.46f, 0.43f, 0.38f), 0.05f);
         Material rubber = Mat("TV_Cable", new Color(0.02f, 0.02f, 0.02f), 0.3f);
 
@@ -57,11 +58,17 @@ public static class TelevisionBuilder
 
         // Low cabinet with two doors and short legs.
         Transform t = root.transform;
-        Prim(PrimitiveType.Cube, "Cabinet", t, new Vector3(0f, CabinetHeight * 0.5f + 0.04f, 0f), Vector3.zero, new Vector3(0.95f, CabinetHeight - 0.08f, 0.5f), wood);
-        Prim(PrimitiveType.Cube, "Top", t, new Vector3(0f, CabinetHeight - 0.015f, 0.01f), Vector3.zero, new Vector3(1f, 0.03f, 0.53f), wood);
+        WoodBox("Cabinet", t, new Vector3(0f, CabinetHeight * 0.5f + 0.04f, 0f), new Vector3(0.95f, CabinetHeight - 0.08f, 0.5f), wood);
+        WoodBox("Top", t, new Vector3(0f, CabinetHeight - 0.015f, 0.01f), new Vector3(1f, 0.03f, 0.53f), wood);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            WoodBox("Door" + (side < 0f ? "L" : "R"), t, new Vector3(side * 0.232f, 0.3f, 0.253f), new Vector3(0.43f, 0.39f, 0.012f), wood);
+            WoodBox("DoorPanel" + (side < 0f ? "L" : "R"), t, new Vector3(side * 0.232f, 0.3f, 0.261f), new Vector3(0.33f, 0.29f, 0.008f), wood);
+            Prim(PrimitiveType.Sphere, "Knob" + (side < 0f ? "L" : "R"), t, new Vector3(side * 0.04f, 0.33f, 0.268f), Vector3.zero, Vector3.one * 0.022f, rubber);
+        }
         Prim(PrimitiveType.Cube, "DoorSplit", t, new Vector3(0f, 0.3f, 0.252f), Vector3.zero, new Vector3(0.008f, 0.38f, 0.006f), rubber);
         for (int i = 0; i < 4; i++)
-            Prim(PrimitiveType.Cube, "Leg" + i, t, new Vector3(i < 2 ? -0.43f : 0.43f, 0.02f, i % 2 == 0 ? -0.2f : 0.2f), Vector3.zero, new Vector3(0.05f, 0.04f, 0.05f), wood);
+            WoodBox("Leg" + i, t, new Vector3(i < 2 ? -0.43f : 0.43f, 0.02f, i % 2 == 0 ? -0.2f : 0.2f), new Vector3(0.05f, 0.04f, 0.05f), wood);
 
         // The set itself, as the Poly Haven FBX (its own axis fix kept) with a logo-free copy of its texture.
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(TvFbx);
@@ -450,6 +457,14 @@ public static class TelevisionBuilder
         r.sharedMaterial = mat;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         return g;
+    }
+
+    // A box whose texture keeps its size on every face, the grain running along the longer side.
+    private static void WoodBox(string name, Transform parent, Vector3 pos, Vector3 size, Material mat)
+    {
+        GameObject g = Prim(PrimitiveType.Cube, name, parent, pos, Vector3.zero, size, mat);
+        g.GetComponent<MeshFilter>().sharedMesh = HouseBlockoutBuilder.BoxMesh(size, 1f, true);
+        g.transform.localScale = Vector3.one;
     }
 
     private static Material Mat(string name, Color color, float smoothness, bool unlit = false)

@@ -65,10 +65,16 @@ public static partial class Phase3Builder
         BuildBarnAndCellar(annex.transform, wood, plank, wall, furn, hay);
         Physics.SyncTransforms();
 
-        // Single-Chapter Mode: all 4 iron wool combs are continuously discoverable (1 in Pantry, 1 on top of Bedroom cabinet, 2 in Barn)
+        // Single-Chapter Mode: all 4 iron wool combs can be found as soon as the task is given (1 in the pantry, 1 on top of
+        // the bedroom cabinet, 1 on the low table in the attic, 1 on the telephone stand in the corridor). The barn opens too
+        // late for any of them; the two "Barn" object names are kept because the audit looks them up.
         GameObject n3 = new GameObject("Night3Props");
-        Pickup("Pickup_Comb_Barn1", comb, new Vector3(9.55f, 0.48f, -4.45f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform);
-        Pickup("Pickup_Comb_Barn2", comb, new Vector3(8.85f, 0.53f, -0.65f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform);
+        // Attic_Crate is built later (AtticBuilder): its top is at 3.36, and this end of it is free of the note and the candle.
+        Pickup("Pickup_Comb_Barn1", comb, new Vector3(3.44f, 3.375f, 5.27f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform)
+            .transform.localEulerAngles = new Vector3(0f, 98f, 0f);
+        // The telephone stand (Phase6Builder, later) is at x 6, z 5.35 with its top at 0.75; the telephone fills x 5.85..6.15.
+        Pickup("Pickup_Comb_Barn2", comb, new Vector3(6.215f, 0.765f, 5.37f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform)
+            .transform.localEulerAngles = new Vector3(0f, 90f, 0f);
         float bedCabTop = RaySurfaceY(3.55f, 10.40f, 2.2f, 0.95f);
         Pickup("Pickup_Comb_Bedroom", comb, new Vector3(3.55f, bedCabTop + 0.025f, 10.40f), new Vector3(0.25f, 0.03f, 0.08f), combM, n3.transform);
 
@@ -112,9 +118,9 @@ public static partial class Phase3Builder
         // Comb lore sits inside the locked Pantry beside the first iron comb (not in unlocked Bedroom at minute 1!)
         NoteProp("Note_Journal_02", j2, "", new Vector3(8.08f, 0.855f, 8.65f), paper, notes.transform, reader);
         NoteProp("Note_Journal_03", j3, "", new Vector3(9.25f, 0.815f, 8.65f), paper, notes.transform, reader);
-        NoteProp("Note_Torn_02", t2, "", new Vector3(11.35f, 0.57f, 9.15f), paper, notes.transform, reader);
+        NoteProp("Note_Torn_02", t2, "", new Vector3(11.35f, 0.555f, 9.15f), paper, notes.transform, reader);
         // Moved Note_Torn_03 into Grandfather's locked room so Yusuf's fate is never spoiled in minute 1!
-        NoteProp("Note_Torn_03", t3, "", new Vector3(11.35f, 0.57f, 9.85f), paper, notes.transform, reader);
+        NoteProp("Note_Torn_03", t3, "", new Vector3(11.35f, 0.555f, 9.85f), paper, notes.transform, reader);
         float pantryCrateTop = RaySurfaceY(5.55f, 8.85f, 2.0f, 0.42f);
         NoteProp("Note_Torn_04", t4, "", new Vector3(5.55f, pantryCrateTop + 0.015f, 8.85f), paper, notes.transform, reader);
 
@@ -126,7 +132,8 @@ public static partial class Phase3Builder
             GameObject jar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             jar.name = "Pantry_Jar_" + j;
             jar.transform.SetParent(notes.transform, false);
-            jar.transform.position = new Vector3(8.14f, 1.505f, jz);
+            // Standing on Shelf_High (top at 1.19), behind the Doc_PantryJars slip that lies in front of them.
+            jar.transform.position = new Vector3(8.27f, 1.264f, jz);
             jar.transform.localScale = new Vector3(0.085f, 0.075f, 0.085f);
             jar.GetComponent<MeshRenderer>().sharedMaterial = jarGlass;
             Object.DestroyImmediate(jar.GetComponent<Collider>());

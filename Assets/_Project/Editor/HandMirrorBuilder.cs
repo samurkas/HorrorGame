@@ -227,7 +227,7 @@ public static class HandMirrorBuilder
             Metal = metal,
             Handle = HouseBlockoutBuilder.Mat("HandMirror_Handle", new Color(0.17f, 0.10f, 0.06f), 0.35f),
             GlassMat = BuildGlassMaterial(),
-            FogMat = BuildFogMaterial(),
+            FogMat = BuildTarnishMaterial(),
         };
     }
 
@@ -338,13 +338,15 @@ public static class HandMirrorBuilder
         return m;
     }
 
-    // A breath-like haze where the player's own face would be, and tarnish round the edge.
-    private static Material BuildFogMaterial()
+    // Dark tarnish along the rim only. The glass itself stays clear: rule five says that a mirror which does not
+    // mist over is telling you something, so no permanent haze may sit on this one. (The part and asset keep the
+    // name "Fog": MenuDioramaBuilder looks for it.)
+    private static Material BuildTarnishMaterial()
     {
         const int w = 192, h = 256;
+        const float reach = 0.013f;   // metres the tarnish creeps in from the rim
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         Color[] px = new Color[w * h];
-        Color haze = new Color(0.20f, 0.23f, 0.27f);
         Color tarnish = new Color(0.04f, 0.045f, 0.05f);
         for (int y = 0; y < h; y++)
         {
@@ -352,15 +354,17 @@ public static class HandMirrorBuilder
             {
                 float u = x / (float)(w - 1), v = y / (float)(h - 1);
                 float noise = Mathf.PerlinNoise(u * 7f + 2.7f, v * 9f + 5.3f);
-                // u = 1 is the edge nearest the middle of the screen, where the face would be.
-                float du = (u - 0.9f) / 0.42f, dv = (v - 0.36f) / 0.32f;
-                float d = Mathf.Sqrt(du * du + dv * dv) + (noise - 0.5f) * 0.35f;
-                float fog = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 1.05f, d));
-                float edge = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
-                float rot = (1f - Mathf.InverseLerp(0f, 0.09f, edge)) * (0.45f + noise * 0.3f);
-                float alpha = Mathf.Clamp01(Mathf.Max(fog * 0.88f, rot));
-                Color c = Color.Lerp(tarnish, haze, fog);
-                c.a = alpha;
+                float fine = Mathf.PerlinNoise(u * 31f + 8.1f, v * 41f + 1.9f);
+                // Distance in from the rounded outline of the glass, so the corners tarnish like the sides.
+                float qx = Mathf.Abs(u - 0.5f) * GlassWidth - (GlassWidth * 0.5f - CornerRadius);
+                float qy = Mathf.Abs(v - 0.5f) * GlassHeight - (GlassHeight * 0.5f - CornerRadius);
+                float ox = Mathf.Max(qx, 0f), oy = Mathf.Max(qy, 0f);
+                float inside = CornerRadius - Mathf.Sqrt(ox * ox + oy * oy) - Mathf.Min(Mathf.Max(qx, qy), 0f);
+                float rot = (1f - Mathf.InverseLerp(0f, reach, inside + (noise - 0.5f) * 0.008f)) * (0.6f + noise * 0.35f);
+                // A few specks of lost silvering, only close to the rim.
+                float speck = Mathf.InverseLerp(0.66f, 0.8f, fine) * (1f - Mathf.InverseLerp(reach, reach * 1.8f, inside)) * 0.6f;
+                Color c = tarnish;
+                c.a = Mathf.Clamp01(Mathf.Max(rot, speck));
                 px[y * w + x] = c;
             }
         }

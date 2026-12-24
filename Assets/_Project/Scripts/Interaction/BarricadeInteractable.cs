@@ -41,8 +41,7 @@ public class BarricadeInteractable : MonoBehaviour, IInteractable
         Inventory inv = interactor != null ? interactor.Inventory : _inventory;
         if (_requiredTool != null && (inv == null || !inv.Has(_requiredTool)))
         {
-            AudioClip thud = ProceduralAudio.Thump();
-            if (thud != null) AudioRouting.PlayOneShotAt(thud, transform.position, AudioRouting.Bus.Sfx, 0.7f);
+            FoleyBank.Play(Foley.WoodKnockInside, transform.position, 0.7f, ProceduralAudio.Thump());
             if (_hud != null) _hud.ShowSystemMessage(_needToolMessage, 4f, true);
             return;
         }
@@ -51,8 +50,7 @@ public class BarricadeInteractable : MonoBehaviour, IInteractable
         AudioClip clip = _pryClip != null ? _pryClip : FoleyBank.Get(Foley.BoardsPry);
         if (clip == null) clip = ProceduralAudio.Creak();
         AudioRouting.PlayOneShotAt(clip, transform.position, AudioRouting.Bus.Sfx, 1f);
-        AudioClip thump = ProceduralAudio.Thump();
-        if (thump != null) AudioRouting.PlayOneShotAt(thump, transform.position, AudioRouting.Bus.Sfx, 0.9f);
+        FoleyBank.Play(Foley.WoodKnockInside, transform.position, 0.9f, ProceduralAudio.Thump());
 
         if (!string.IsNullOrEmpty(_clearedFlag)) GameFlags.Set(_clearedFlag);
         if (_hud != null) _hud.ShowSystemMessage(_openedMessage, 5f, true);

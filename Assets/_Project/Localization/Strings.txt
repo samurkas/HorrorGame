@@ -120,7 +120,7 @@ sys.n12_door | The front door unlatches itself. | Ön kapının sürgüsü kendi
 
 # --- Notes: night 3, 7 ---
 note.journal02.title | Grandfather's Notebook - 2 | Dedemin Defteri - 2
-note.journal02.body | In the old days every house hid its iron wool combs when zemheri began. It strikes with a comb; if it finds one lying out, it uses yours.\n\nFour intact combs remain in this house — in the barn, the pantry, the rooms, wherever I could hide them. Gather all four and lock them in the kitchen chest. Leave none out.\n\nIf you hear iron scraping in the attic above, let it scrape. Do not climb up to look. | Eskiden her ev zemheri başlarken demir yün tarağını saklardı. Tarakla vurur; ortada bir tane bulursa seninkini kullanır.\n\nBu evde sağlam dört tarak kaldı — ahıra, kilere, odalara, bulduğum yere sakladım. Dördünü de topla, mutfaktaki sandığa kilitle. Ortada tek tane bırakma.\n\nYukarıda, tavan arasında demir sürtünürse bırak sürtsün. Bakmaya çıkma.
+note.journal02.body | In the old days every house hid its iron wool combs when zemheri began. It strikes with a comb; if it finds one lying out, it uses yours.\n\nFour whole combs remain in this house. I hid them in the pantry, the bedroom, by the telephone, up under the roof, wherever I could. Gather all four and lock them in the kitchen chest. Leave none out.\n\nIf you hear iron scraping in the attic above, let it scrape. Take the comb and come straight down. | Eskiden her ev zemheri başlarken demir yün tarağını saklardı. Tarakla vurur; ortada bir tane bulursa seninkini kullanır.\n\nBu evde sağlam dört tarak kaldı. Kilere, yatak odasına, telefonun yanına, çatının altına, bulduğum yere sakladım. Dördünü de topla, mutfaktaki sandığa kilitle. Ortada tek tane bırakma.\n\nYukarıda, tavan arasında demir sürtünürse bırak sürtsün. Tarağını al, hemen aşağı in.
 note.journal03.title | Grandfather's Notebook - 3 | Dedemin Defteri - 3
 note.journal03.body | When the avalanche snaps the lines, power does not return until thaw. Do not mind the dark; the stove, the oil lamps and the battery tape player are enough.\n\nKuymak: cornmeal, butter and cheese from the pantry. Cook it on the stove until it pulls like rope, and set the bowl on the threshold. It takes what is left outside.\n\nIf you hear my voice at the door tonight — do not open it. I am already in the ground. | Çığ hatları kopardı mı karlar eriyene dek elektrik gelmez. Işık gitti diye hayıflanma; ocak, gaz lambaları ve pilli teyp yeter.\n\nKuymak: kilerden mısır unu, tereyağı, peynir. Ocakta ip gibi uzayana dek pişir, kâseyi eşiğe koy. Kapıya konanı alır.\n\nBu gece kapıda sesimi duyarsan açma. Ben çoktan toprağın altındayım.
 note.torn02.title | Torn Page | Yırtık Sayfa
@@ -550,7 +550,9 @@ lead.grandfather_chest | The chest in Grandfather's room opens with a year. | De
 lead.solve_clock | The boards over the cellar are nailed down. Set the living-room clock to the hour it comes. The wood ledger in the pantry names it. | Bodrumun tahtaları çivili. Oturma odasındaki saati onun geldiği vakte getir. O vakit kilerdeki odun defterinde yazıyor.
 lead.pry_cellar | Pry up the boards over the cellar, in the barn. | Ahırda, bodrumun üstündeki tahtaları levyeyle sök.
 lead.cellar_truth | Go down to the cellar. | Bodruma in.
-lead.return_front | Go back up. The front door is not locked any more. | Yukarı çık. Ön kapı artık kilitli değil.
+lead.return_front | The front door is not locked any more. | Ön kapı artık kilitli değil.
+lead.last_tape | Grandfather's last tape is still unheard. The tape player is in the kitchen. | Dedenin son kaseti daha dinlenmedi. Teyp mutfakta.
+lead.take_last_tape | One more of Grandfather's tapes is still in the iron box in the cellar. | Dedenin bir kaseti daha bodrumdaki demir kutuda.
 lead.finale | It is at the front door. | Ön kapıda.
 # ---- Dynamic Behind-the-Player & Psychological Presence Cues ----
 sys.behind_breath | Something cold exhales behind your neck... | Ensende buz gibi bir nefes...
@@ -606,11 +608,12 @@ sys.photo_assembled | All four pieces fit. Turn the photograph over. | Dört par
 ui.well_inspect | Peer down the frozen well | Donmuş kuyuya bak
 sys.well_echo | A breath answers from the icy shaft — late, and lower than yours. | Buzlu kuyudan bir soluk karşılık verir — geç ve seninkinden daha derin.
 sys.well_eyes | Far down under the dark ice, two pale eyes open. | Aşağıda, kara buzun altında iki soluk göz açılır.
+sys.sheet_nailed | He nailed that sheet down for a reason. | O örtüyü boşuna çivilememiş.
 ui.climb_attic | Climb ladder to Attic | Çatı arasına çık
 ui.descend_attic | Climb down to Corridor | Koridora in
 sys.attic_enter | The hatch shuts behind you. Across the rafters, iron scrapes. | Kapak arkandan kapanır. Kirişlerde demir sürtünür.
 note.attic_combs.title | Two Broken Combs | İki Kırık Tarak
-note.attic_combs.body | Two bent, rust-black combs on an old crate.\n\nIn charcoal on the lid: "Four are hidden below. Two broke up here, the winter it tried to come in through the roof. The seventh never came home." | Eski bir sandığın üstünde yamulmuş, pastan kararmış iki tarak.\n\nKapağına kömürle yazılmış: "Dördü aşağıda saklı. İkisi burada kırıldı, damdan girmeye çalıştığı kış. Yedincisi eve hiç dönmedi."
+note.attic_combs.body | Two bent, rust-black combs on an old crate.\n\nIn charcoal on the lid: "Four are still whole. Two broke up here, the winter it tried to come in through the roof. The seventh never came home." | Eski bir sandığın üstünde yamulmuş, pastan kararmış iki tarak.\n\nKapağına kömürle yazılmış: "Dördü hâlâ sağlam. İkisi burada kırıldı, damdan girmeye çalıştığı kış. Yedincisi eve hiç dönmedi."
 case.c35 | Two broken iron combs in the attic. Four are hidden in the house. The seventh never came home. | Tavan arasında iki kırık demir tarak. Dördü evde saklı. Yedincisi eve hiç dönmemiş.
 case.hint.attic | A wooden ladder leans against the north wall of the corridor. | Koridorun kuzey duvarında ahşap bir merdiven yaslı.
 case.c36 | Two pale eyes looked up from the frozen well, and a heavier breath answered from the dark. | Donmuş kuyudan iki soluk göz bana baktı; karanlıktan ağır bir soluk karşılık verdi.
@@ -693,6 +696,7 @@ item.mitten | Red Mitten | Kırmızı Eldiven Teki
 item.mitten.desc | Small enough for a seven-year-old. Inside, in Mother's stitching: DENİZ. | Yedi yaşında bir çocuğun eline göre. İçinde annemin dikişiyle: DENİZ.
 prompt.uncover_mirror | Pull off the sheet | Örtüyü çek
 prompt.take_well_key | Pull up the string | İpi yukarı çek
+prompt.well_let_go | Let go of the string | İpi bırak
 prompt.answer_child | [R] Answer | [R] Cevap ver
 prompt.answer_child.pad | [RB / R1] Answer | [RB / R1] Cevap ver
 prompt.answer_child.touch | Tap Answer | Cevap Ver'e dokun

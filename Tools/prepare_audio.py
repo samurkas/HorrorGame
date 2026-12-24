@@ -3,7 +3,7 @@ Prepares recorded sound effects and voices for the game: cuts the silence in fro
 recording that holds several, brings every file to a common loudness and writes it back under the same name (so Unity
 keeps every reference).
 
-  python prepare_audio.py <pylib with miniaudio + lameenc + numpy> <folder with the untouched files> <Assets/_Project/Audio>
+  python prepare_audio.py <pylib with miniaudio + lameenc + numpy> <folder with the untouched files> <Assets/_Project/Audio> [names,that,begin]
 
 Always reads from the untouched files, so it can be run again after a change in the table below.
 """
@@ -55,6 +55,19 @@ RULES = {
     "iron_strike_*": Rule(-7, fade=0.3), "log_on_fire_*": Rule(-12), "drawer_open_*": Rule(-19, floor=22), "drawer_shut_*": Rule(-16), "knife_scratch_*": Rule(-17, floor=20),
     "mirror_lift_*": Rule(-22, floor=20), "cradle_creak_*": Rule(-18, floor=22),
     "pot_boil_loop": Rule(rms=-30, trim=False, wav=True),
+    "torch_click_*": Rule(-17, floor=34), "page_turn_1": Rule(-24, start=0.10, end=1.60, fade=0.2), "page_turn_2": Rule(-21, start=1.84, fade=0.1),
+    "lock_wheel_*": Rule(-21, floor=20), "lock_rattle_*": Rule(-13, end=1.75, fade=0.2), "clock_hand": Rule(-21),
+    "rope_pull_*": Rule(-15, fade=0.3), "ladder_climb_*": Rule(-14, end=3.6, fade=0.3), "wardrobe_torn_open": Rule(-8),
+    "match_light_*": Rule(-14, floor=60, fade=0.6), "stove_dies": Rule(-17, floor=60, fade=1.2), "stove_blown_out": Rule(-9, floor=44, fade=0.6),
+    # the telephone and the front door
+    "phone_lift_*": Rule(-14, floor=40, fade=0.3), "phone_hang_up_*": Rule(-12, floor=40, fade=0.3), "phone_dial_1": Rule(-19, fade=0.1),
+    "knock_slow_heavy": Rule(-9, start=2.52, end=4.35, fade=0.1),
+    # more floors
+    "step_earth_1": Rule(-20, start=1.68, end=2.10), "step_earth_2": Rule(-20, start=2.19, end=2.56),
+    "step_earth_3": Rule(-20, start=0.22, end=0.80, fade=0.15), "step_earth_4": Rule(-20, start=0.17, end=0.72, fade=0.15),
+    "step_rug_1": Rule(-22, start=0.84, end=1.18, fade=0.1), "step_rug_2": Rule(-22, start=1.35, end=1.62, fade=0.08), "step_rug_3": Rule(-22, start=0.75, end=1.18, fade=0.1),
+    # menus
+    "ui_move_*": Rule(-30, floor=20), "ui_confirm_*": Rule(-20, floor=30),
 }
 # Files cut a second time from the same recording.
 EXTRA = {"door_slam": ("door_close", Rule(-8, start=0.80))}
@@ -124,6 +137,7 @@ def read(path):
 
 def main():
     raw, out = sys.argv[2], sys.argv[3]
+    only = sys.argv[4].split(",") if len(sys.argv) > 4 else None      # names that begin like this, and no voices
     jobs = []
     for pattern, rule in RULES.items():
         files = sorted(glob.glob(os.path.join(raw, "SFX", pattern + ".mp3")))
@@ -131,9 +145,11 @@ def main():
         jobs += [(f, os.path.splitext(os.path.basename(f))[0], rule) for f in files]
     jobs += [(os.path.join(raw, "SFX", src + ".mp3"), name, rule) for name, (src, rule) in EXTRA.items()]
     for src, name, rule in jobs:
+        if only and not name.startswith(tuple(only)): continue
         a = read(src); b, gain = level(cut(a, rule), rule)
         write(os.path.join(out, "SFX", name + (".wav" if rule.wav else ".mp3")), b, rule.wav)
         print(f"{name:24s} {len(a)/RATE:5.2f}s -> {len(b)/RATE:5.2f}s  gain {gain:+5.1f} dB")
+    if only: return
     for f in sorted(glob.glob(os.path.join(raw, "Voice", "*", "*.mp3"))):
         rel = os.path.relpath(f, raw); a = read(f)
         # Breathing and scraping on the telephone line are effects, not speech.

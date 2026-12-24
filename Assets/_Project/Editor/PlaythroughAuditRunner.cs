@@ -491,7 +491,8 @@ public static class PlaythroughAuditRunner
                 "The first look down the well never finished.");
             Check(well.GetPrompt() == "#prompt.take_well_key", "WELL_KEY_PROMPT", "Well does not offer the key: " + well.GetPrompt());
             well.Interact(_interactor);
-            yield return 0.2f;
+            yield return WaitFor("WELL_KEY_PULLED", () => GameFlags.Has("picked_Pickup_GrandfatherKey"), 8f,
+                "The key never came up out of the well.");
             Check(GameFlags.Has("picked_Pickup_GrandfatherKey") && grandfatherKey != null && _inventory.Has(grandfatherKey),
                 "HAVE_GF_KEY", "Grandfather's key was not taken from the well.");
         }
@@ -510,19 +511,12 @@ public static class PlaythroughAuditRunner
 
     private static IEnumerator ActThreeStage()
     {
-        Log("\n--- [STAGE 5] ACT 3: POWER CUT, HUNT LOS, CHEST (1985), CLOCK (03:00), ATTIC & MIRROR ---");
+        Log("\n--- [STAGE 5] ACT 3: HUNT LOS, CHEST (1985), CLOCK (03:00), ATTIC, MIRROR & POWER CUT ---");
         QuietHouse();
         Door doorGf = FindByName<Door>("Door_Grandfather");
         doorGf.Interact(_interactor);
         yield return 0.1f;
         Check(GameFlags.Has("unlocked_Door_Grandfather"), "UNLOCK_DOOR_GF", "Door_Grandfather did not unlock.");
-
-        yield return WaitFor("POWER_CUT_BEAT", () => GameFlags.Has("beat_power_cut"), 6f, "N07_POWER beat never fired.");
-        yield return 0.6f;
-        Light kitchenLight = FindByName<Light>("Kitchen_Light");
-        if (kitchenLight != null)
-            Check(kitchenLight.intensity < 0.05f, "POWER_CUT_ACTUALLY_OFF",
-                "Kitchen_Light intensity is " + kitchenLight.intensity.ToString("F2") + " after N07_POWER! OilLampFlicker overwrote LightsOut.");
 
         // The hunter's sight line must not be stopped by the player's own CharacterController.
         MethodInfo lineClear = typeof(HuntDirector).GetMethod("LineClear", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -597,12 +591,20 @@ public static class PlaythroughAuditRunner
             "Pickup_BarnKey is missing or available before the sheet is pulled.");
         if (mirror != null)
         {
+            // Without the set piece: this checks the plain course that has to carry the night when it is skipped.
+            GameFlags.Set("setpiece_mirror");
             mirror.Interact(_interactor);
             yield return 1f;
             yield return WaitFor("MIRROR_REVEALS", () => barnKey != null && barnKey.gameObject.activeInHierarchy, 3f,
                 "Uncovering the mirror did not reveal the barn key.");
             Check(GameFlags.Has("mirror_uncovered"), "MIRROR_FLAG", "mirror_uncovered not set.");
         }
+        yield return WaitFor("POWER_CUT_BEAT", () => GameFlags.Has("beat_power_cut"), 6f, "N07_POWER beat never fired.");
+        yield return 0.6f;
+        Light kitchenLight = FindByName<Light>("Kitchen_Light");
+        if (kitchenLight != null)
+            Check(kitchenLight.intensity < 0.05f, "POWER_CUT_ACTUALLY_OFF",
+                "Kitchen_Light intensity is " + kitchenLight.intensity.ToString("F2") + " after N07_POWER! OilLampFlicker overwrote LightsOut.");
         PickupByName("Pickup_BarnKey");
         InteractAndCloseNote(FindByName<NoteInteractable>("Tape4"));
         Check(GameFlags.Has("tape_4"), "TAPE_4", "tape_4 not set.");

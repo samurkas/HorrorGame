@@ -3,7 +3,9 @@ using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 /// <summary>
-/// The first memory, played once after the player takes the red mitten out of the cellar lockbox.
+/// The first memory, played once after the player takes the red mitten out of the cellar lockbox. It waits for the
+/// notes to be closed and the fifth rule to be read (or half a minute); in the cellar, <see cref="CellarSetPiece"/>
+/// leads into it with the hand mirror.
 /// The player is small, stands in deep snow at night and walks to one warm doorway. Something tall keeps
 /// pace behind and never attacks; small footprints lead away from the door. An old man with a lamp opens
 /// and asks a name. Nothing here can fail: walking forward is enough. The set is built far from the house
@@ -15,6 +17,8 @@ public class Flashback1985Director : MonoBehaviour
 {
     private const string TriggerFlag = "picked_Pickup_Mitten";
     private const string DoneFlag = "first_memory_seen";
+    private const string RuleFiveFlag = "read_rule_five";
+    private const string TapeFlag = "tape_5";
 
     public static bool IsRunning { get; private set; }
 
@@ -38,6 +42,17 @@ public class Flashback1985Director : MonoBehaviour
     [SerializeField] private float _doorAngle = -100f;
     [SerializeField, Tooltip("A player who stands still is met anyway.")] private float _patienceSeconds = 60f;
 
+    // NightManager drops a memory that has not started after 45 s of free play with the rule read: keep the sum of
+    // the three waits below and the lead-in well under that.
+    [Header("Before it starts (seconds)")]
+    [SerializeField, Tooltip("After the mitten, the longest wait for the note of the fifth rule.")]
+    private float _ruleFiveWait = 30f;
+    [SerializeField, Tooltip("Free play needed after the last note is closed.")] private float _settleSeconds = 1.2f;
+    [SerializeField, Tooltip("Extra free play while tape 5 still lies in the box.")] private float _tapeGraceSeconds = 5f;
+    [SerializeField, Tooltip("The longest wait for a hunt to end.")] private float _huntWaitSeconds = 10f;
+    [SerializeField, Tooltip("Optional lead-in in the cellar; found in the scene when left empty.")]
+    private CellarSetPiece _leadIn;
+
     [Header("Audio (all optional)")]
     [SerializeField] private AudioClip _windClip;
     [SerializeField] private AudioClip _doorClip;
@@ -60,6 +75,9 @@ public class Flashback1985Director : MonoBehaviour
 
     private bool _triggered;
     private bool _inMemory;
+    private float _mittenAt = -1f;
+    private float _freeSince = -1f;
+    private float _huntSince = -1f;
     private AudioSource _wind;
     private AudioSource _voice;
     private AudioSource _steps;
@@ -90,14 +108,20 @@ public class Flashback1985Director : MonoBehaviour
         _phone = FindAnyObjectByType<PhoneSystem>();
         _doorVoice = FindAnyObjectByType<DoorVoiceSystem>();
         _flashlight = FindAnyObjectByType<Flashlight>();
+        if (_leadIn == null) _leadIn = FindAnyObjectByType<CellarSetPiece>();
     }
 
-    private void OnDisable() => Abort();
+    private void OnDisable()
+    {
+        Abort();
+        _triggered = false;   // a lead-in cut off here has to be able to start again
+    }
 
     private void OnDestroy() => Abort();
 
     private void Abort()
     {
+        if (_leadIn != null) _leadIn.EndLeadIn();
         if (_input != null) _input.PopLock("flashback_leadin");
         if (_winters != null) _winters.Abort();
         if (_inMemory) Restore();
@@ -108,13 +132,31 @@ public class Flashback1985Director : MonoBehaviour
     {
         if (_triggered || IsRunning || !NightEvents.IsRunning) return;
         if (GameFlags.Has(DoneFlag)) { _triggered = true; return; }
-        // The mitten and the fifth rule lie in the same box. Whoever takes the mitten first must still read the rule:
-        // two of the three right answers at the end depend on it.
-        if (!GameFlags.Has(TriggerFlag) || !GameFlags.Has("read_rule_five") || HideSpot.IsPlayerHidden) return;
-        // Let a note, a call or a voice at the door finish first.
-        if (_input != null && !_input.GameplayEnabled) return;
-        if (_phone != null && _phone.State == PhoneState.Talking) return;
-        if (_doorVoice != null && _doorVoice.EncounterActive) return;
+        if (!GameFlags.Has(TriggerFlag))
+        {
+            _mittenAt = -1f;
+            return;
+        }
+        if (_mittenAt < 0f) _mittenAt = Time.time;
+        // The mitten and the fifth rule lie in the same box. Whoever takes the mitten first gets time to read the rule
+        // (two of the three right answers at the end depend on it), but not for ever. The note stays takeable.
+        // Let a note, hiding, a call or a voice at the door finish first.
+        if ((!GameFlags.Has(RuleFiveFlag) && Time.time - _mittenAt < _ruleFiveWait)
+            || HideSpot.IsPlayerHidden || (_input != null && !_input.GameplayEnabled)
+            || (_phone != null && _phone.State == PhoneState.Talking)
+            || (_doorVoice != null && _doorVoice.EncounterActive))
+        {
+            _freeSince = -1f;
+            return;
+        }
+        if (_freeSince < 0f) _freeSince = Time.time;
+        float settle = _settleSeconds + (GameFlags.Has(TapeFlag) ? 0f : _tapeGraceSeconds);
+        if (Time.time - _freeSince < settle) return;
+        if (HuntDirector.IsHunting)
+        {
+            if (_huntSince < 0f) _huntSince = Time.time;
+            if (Time.time - _huntSince < _huntWaitSeconds) return;
+        }
 
         _triggered = true;
         if (_set == null || _player == null || _hud == null)
@@ -123,22 +165,48 @@ public class Flashback1985Director : MonoBehaviour
             GameFlags.Set(DoneFlag);
             return;
         }
-        StartCoroutine(MemoryRoutine());
+        StartCoroutine(Sequence());
     }
 
-    private IEnumerator MemoryRoutine()
+    private IEnumerator Sequence()
+    {
+        bool fromDark = false;
+        if (_leadIn != null && _leadIn.CanLeadIn())
+        {
+            yield return _leadIn.LeadIn();
+            fromDark = _leadIn.LeadInReachedDark;
+            if (!fromDark)
+            {
+                // Read, hid or climbed out: wait for free play again, then the plain way (the lead-in is spent).
+                _triggered = false;
+                _freeSince = -1f;
+                yield break;
+            }
+        }
+        yield return MemoryRoutine(fromDark);
+    }
+
+    private IEnumerator MemoryRoutine(bool fromDark)
     {
         IsRunning = true;
         EndingController.ForceCloseActiveModals();
         if (_input != null) _input.PushLock("flashback_leadin");
 
-        yield return new WaitForSeconds(1.1f);
+        if (!fromDark)
+        {
+            yield return new WaitForSeconds(1.1f);
+            if (!NightEvents.IsRunning) { _triggered = false; Abort(); yield break; }
+            if (_stingClip != null) AudioRouting.PlayOneShotAt(_stingClip, _player.transform.position, AudioRouting.Bus.Sfx, 0.6f);
+        }
+        yield return _hud.FadeTo(1f, 1.2f);
         if (!NightEvents.IsRunning) { _triggered = false; Abort(); yield break; }
 
-        if (_stingClip != null) AudioRouting.PlayOneShotAt(_stingClip, _player.transform.position, AudioRouting.Bus.Sfx, 0.6f);
-        yield return _hud.FadeTo(1f, 1.2f);
-
         Enter();
+        if (fromDark && _leadIn != null)
+        {
+            if (_leadIn.LeadInCutTorch) _savedFlashlight = true;   // the lead-in killed it: give it back afterwards
+            _leadIn.EndLeadIn();                                   // behind the black screen
+        }
         yield return _hud.FadeTo(0f, 1.8f);
         if (_input != null) _input.PopLock("flashback_leadin");
 

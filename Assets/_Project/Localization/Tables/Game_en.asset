@@ -419,7 +419,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118635
-    m_Localized: "In the old days every house hid its iron wool combs when zemheri began. It strikes with a comb; if it finds one lying out, it uses yours.\n\nFour intact combs remain in this house \u2014 in the barn, the pantry, the rooms, wherever I could hide them. Gather all four and lock them in the kitchen chest. Leave none out.\n\nIf you hear iron scraping in the attic above, let it scrape. Do not climb up to look."
+    m_Localized: 'In the old days every house hid its iron wool combs when zemheri began. It strikes with a comb; if it finds one lying out, it uses yours.
+
+
+      Four whole combs remain in this house. I hid them in the pantry, the bedroom, by the telephone, up under the roof, wherever I could. Gather all four and lock them in the kitchen chest. Leave none out.
+
+
+      If you hear iron scraping in the attic above, let it scrape. Take the comb and come straight down.'
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118636
@@ -1946,7 +1952,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557853
-    m_Localized: Go back up. The front door is not locked any more.
+    m_Localized: The front door is not locked any more.
     m_Metadata:
       m_Items: []
   - m_Id: 1202193108557854
@@ -2215,7 +2221,7 @@ MonoBehaviour:
     m_Localized: 'Two bent, rust-black combs on an old crate.
 
 
-      In charcoal on the lid: "Four are hidden below. Two broke up here, the winter it tried to come in through the roof. The seventh never came home."'
+      In charcoal on the lid: "Four are still whole. Two broke up here, the winter it tried to come in through the roof. The seventh never came home."'
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941090
@@ -2841,6 +2847,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3949003656912898
     m_Localized: The stones have fallen away. There is an iron box behind them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4067188792090624
+    m_Localized: Grandfather's last tape is still unheard. The tape player is in the kitchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4067188901142528
+    m_Localized: One more of Grandfather's tapes is still in the iron box in the cellar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4067188905336832
+    m_Localized: He nailed that sheet down for a reason.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4067188905336833
+    m_Localized: Let go of the string
     m_Metadata:
       m_Items: []
   references:

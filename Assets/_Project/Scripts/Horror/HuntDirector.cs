@@ -10,14 +10,25 @@ using UnityEngine;
 ///
 /// Movement needs no NavMesh: rooms form a graph through their doorways (plan metres, see HouseBlockoutBuilder);
 /// each straight leg is checked with a capsule, and a small grid search walks round furniture where a leg is blocked.
+///
+/// A hunt that starts on its own is bought with pressure: walking, doors, drawers and locks add to it, a dead stove
+/// and a dark torch make each of them count for more. Standing still, crouching and hiding add nothing.
 /// </summary>
 [NoAutoStaticsCleanup]
+[DefaultExecutionOrder(100)] // after MonsterPresence (animator speed) and FrozenPresence (the head it tilts)
 public class HuntDirector : MonoBehaviour
 {
     private const string CaughtFlag = "hunt_caught_once";
     private const string FrozenEntersFlag = "beat_frozen_enters";
     private const string FlickerId = "house_hunt";
+    private const string MirrorFlickerId = "hunt_mirror";
+    private const string MirrorFearId = "hunt_mirror";
     private const string LockOwner = "hunt_thrown";
+
+    private const float HeldPace = 0.25f;        // how much of its pace is left while the mirror has it
+    private const float HeldStandOff = 1.6f;     // and it does not push closer than this
+    private const float FrozenTiltDegrees = 28f;
+    private const float PressureCap = 2f;
 
     private const float Radius = 0.25f;
     private const float BodyHeight = 1.75f;
@@ -70,8 +81,31 @@ public class HuntDirector : MonoBehaviour
 
     [Header("Tempo (seconds)")]
     [SerializeField, Tooltip("Never less than 90: the minimum quiet after a hunt.")] private Vector2 _gap = new Vector2(95f, 185f);
-    [SerializeField] private Vector2 _firstGrace = new Vector2(70f, 140f);
-    [SerializeField] private Vector2 _darkPatience = new Vector2(45f, 85f);
+    [SerializeField, Tooltip("No hunt starts on its own for this long after act 2 begins.")]
+    private Vector2 _firstQuiet = new Vector2(110f, 150f);
+
+    [Header("Pressure that brings a self-started hunt")]
+    [SerializeField, Tooltip("A hunt starts when the pressure reaches a value picked from this range.")]
+    private Vector2 _pressureThreshold = new Vector2(0.9f, 1.15f);
+    [SerializeField, Range(0.1f, 1f), Tooltip("The first hunt of the night needs only this share of the threshold.")]
+    private float _firstHuntShare = 0.65f;
+    [SerializeField, Tooltip("Per second of ordinary walking. Nothing while crouching, still or hidden.")]
+    private float _walkPressure = 0.006f;
+    [SerializeField, Tooltip("Per second of running.")] private float _runPressure = 0.015f;
+    [SerializeField, Tooltip("Each door the player opens or closes.")] private float _doorPressure = 0.04f;
+    [SerializeField, Tooltip("Each drawer or lid opened or closed.")] private float _drawerPressure = 0.035f;
+    [SerializeField, Tooltip("Each lock opened (code lock or key).")] private float _lockPressure = 0.08f;
+    [SerializeField, Tooltip("Multiplies all of the above while the stove is dead.")] private float _deadStovePressure = 1.6f;
+    [SerializeField, Tooltip("Multiplies all of the above with the torch off in a dark house, away from the fire.")]
+    private float _darkPressure = 1.35f;
+
+    [Header("Announcement (the player has this long to choose a hiding place)")]
+    [SerializeField, Tooltip("From the first sound until the hunter is there.")]
+    private Vector2 _warningSeconds = new Vector2(3.5f, 5.5f);
+    [SerializeField, Tooltip("It stands this long where it appeared before it moves.")]
+    private float _arrivalStillSeconds = 1.2f;
+    [SerializeField, Tooltip("The same for StartHuntAt, where the figure has already been shown.")]
+    private float _placedStillSeconds = 4.5f;
 
     private readonly Link[] _links =
     {
@@ -116,11 +150,29 @@ public class HuntDirector : MonoBehaviour
     private readonly List<Vector3> _legs = new List<Vector3>();
 
     // Pressure that builds up to a hunt.
-    private float _noise;
-    private float _noiseThreshold;
-    private float _dark;
-    private float _darkThreshold;
+    private float _pressure;
+    private float _threshold;
+    private float _dark;          // the part of the pressure gathered in the dark: it favours the Frozen
+    private bool _hunted;
     private float _selfStartFrom = -1f;
+    private Door[] _doors = new Door[0];
+    private Drawer[] _drawers = new Drawer[0];
+    private bool[] _drawerOpen = new bool[0];
+    private Door _triedDoor;
+    private bool _triedDoorWasLocked;
+
+    // What the mirror does to the hunter and to the player's hands.
+    private HandsRig _hands;
+    private AudioSource _mirrorSound;
+    private Transform _shudderPart;
+    private Vector3 _shudderPos;
+    private Quaternion _shudderRot;
+    private bool _mirrorFelt;
+    private bool _frozenShownMirror;
+    private Transform _tiltBone;
+    private Quaternion _tiltUndo;
+    private bool _tiltApplied;
+    private float _tilt;
     private float _nextAllowedAt;
     private bool _pending;
     private float _pendingAt;
@@ -171,9 +223,10 @@ public class HuntDirector : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        _noiseThreshold = Random.Range(0.9f, 1.4f);
-        _darkThreshold = Random.Range(_darkPatience.x, _darkPatience.y);
+        _threshold = NewThreshold();
     }
+
+    private void OnEnable() => EncounterSignals.Raised += OnSignal;
 
     private void Start()
     {
@@ -199,23 +252,33 @@ public class HuntDirector : MonoBehaviour
         _behind = FindAnyObjectByType<BehindYouDirector>();
         _spots = FindObjectsByType<HideSpot>(FindObjectsInactive.Exclude);
         if (_actors == null) _actors = FindAnyObjectByType<EncounterActors>();
+        _hands = FindAnyObjectByType<HandsRig>();
 
-        foreach (Door door in FindObjectsByType<Door>(FindObjectsInactive.Include))
+        _doors = FindObjectsByType<Door>(FindObjectsInactive.Include);
+        foreach (Door door in _doors)
         {
+            door.InteractAttempted += OnDoorTried;
             foreach (Collider c in door.GetComponentsInChildren<Collider>(true)) _doorColliders[c] = door;
             for (int i = 0; i < _links.Length; i++)
                 if (_links[i].DoorName == door.name) _links[i].Door = door;
         }
+
+        _drawers = FindObjectsByType<Drawer>(FindObjectsInactive.Include);
+        _drawerOpen = new bool[_drawers.Length];
+        for (int i = 0; i < _drawers.Length; i++) _drawerOpen[i] = _drawers[i].IsOpen;
     }
 
     private void OnDisable()
     {
+        EncounterSignals.Raised -= OnSignal;
         if (IsHunting) Abort();
     }
 
     private void OnDestroy()
     {
         if (IsHunting) Abort();
+        foreach (Door door in _doors)
+            if (door != null) door.InteractAttempted -= OnDoorTried;
         if (Instance == this) Instance = null;
     }
 
@@ -232,8 +295,45 @@ public class HuntDirector : MonoBehaviour
         _pendingWho = who;
         _pendingFrom = from;
         _pendingAt = Time.time;
-        if (CanHunt()) Begin();
+        if (CanHunt()) Begin(null);
     }
+
+    /// <summary>
+    /// Begins a hunt at once with the figure standing exactly at <paramref name="worldPosition"/> (for a set piece
+    /// that has already shown it there). Returns false, and queues nothing, when a scripted hunt could not start now:
+    /// a hunt is running, hunts are over, the quiet after the last one has not passed, a story scene or an encounter
+    /// is on, the Frozen has not been let in yet, or the spot is not a room the player can be reached from.
+    /// </summary>
+    public bool StartHuntAt(EncounterActorId who, Vector3 worldPosition)
+    {
+        if (!isActiveAndEnabled || !MayScript(who) || !CanHunt()) return false;
+        HouseRoom room = HouseMap.RoomAt(worldPosition);
+        if (!InGraph(room) || !Reachable(room, HouseMap.RoomAt(_player.position))) return false;
+        // Never on top of the player: the announcement must still leave time to act.
+        if (FlatDistance(worldPosition, _player.position) < 2f) return false;
+
+        _pendingWho = who;
+        _pendingFrom = room;
+        Begin(worldPosition);
+        return IsHunting;
+    }
+
+    /// <summary>
+    /// Asks for a scripted hunt after a delay. It starts as soon after that as the moment allows. Returns false when
+    /// a hunt is already running or waiting, or this hunter may not hunt.
+    /// </summary>
+    public bool RequestHunt(EncounterActorId who, float delaySeconds)
+    {
+        if (!MayScript(who) || _pending) return false;
+        _pending = true;
+        _pendingWho = who;
+        _pendingFrom = HouseRoom.None;
+        _pendingAt = Time.time + Mathf.Max(0f, delaySeconds);
+        return true;
+    }
+
+    private bool MayScript(EncounterActorId who) =>
+        !IsHunting && !HuntsOver && who != EncounterActorId.Child && _actors != null && _actors.MayAppear(who);
 
     /// <summary>Something was heard. A dropped mirror is about 0.9, a third wrong code 1.</summary>
     public void ReportNoise(Vector3 where, float loudness01)
@@ -244,7 +344,7 @@ public class HuntDirector : MonoBehaviour
             if (_body != null && FlatDistance(_body.position, where) < Mathf.Lerp(3f, 20f, loud)) _lastKnown = where;
             return;
         }
-        _noise = Mathf.Min(2f, _noise + loud);
+        _pressure = Mathf.Min(PressureCap, _pressure + loud);
     }
 
 #if UNITY_EDITOR
@@ -259,8 +359,10 @@ public class HuntDirector : MonoBehaviour
 
     private void Update()
     {
+        UndoTilt();
         if (_player == null) return;
         if (_cam == null) _cam = Camera.main;
+        float handiwork = ReadHandiwork();
         if (IsHunting)
         {
             if (MustAbort()) { Abort(); return; }
@@ -271,33 +373,38 @@ public class HuntDirector : MonoBehaviour
                 Sense();
                 UpdateBody();
             }
+            UpdateMirrorFeel();
             return;
         }
 
         if (!NightEvents.IsRunning) return;
         // The grace starts with the act that allows hunts, or a slow first act would use it up.
-        if (_selfStartFrom < 0f && NightEvents.CurrentAct >= 2) _selfStartFrom = Time.time + Random.Range(_firstGrace.x, _firstGrace.y);
-        UpdatePressure();
+        if (_selfStartFrom < 0f && NightEvents.CurrentAct >= 2)
+        {
+            _selfStartFrom = Time.time + Random.Range(_firstQuiet.x, _firstQuiet.y);
+            _pressure = 0f;
+            _dark = 0f;
+        }
+        UpdatePressure(handiwork);
 
         if (_pending)
         {
             // A hunt still queued from before the first memory must not walk into the finale.
             if (HuntsOver) _pending = false;
-            else if (Time.time >= _pendingAt && CanHunt()) Begin();
+            else if (Time.time >= _pendingAt && CanHunt()) Begin(null);
             return;
         }
 
         int act = NightEvents.CurrentAct;
         if (act < 2 || act > 4 || _selfStartFrom < 0f || Time.time < _selfStartFrom || Time.time < _nextAllowedAt) return;
-        bool noisy = _noise >= _noiseThreshold;
-        bool dark = _dark >= _darkThreshold;
-        if ((!noisy && !dark) || !CanHunt()) return;
+        if (_pressure < _threshold || !CanHunt()) return;
 
         // He does not hunt on his own before the story has let him in (NightManager's beat).
         bool frozenAllowed = act >= 3 && GameFlags.Has(FrozenEntersFlag) && _actors.Has(EncounterActorId.Frozen);
-        bool frozen = frozenAllowed && Random.value < (dark && !noisy ? 0.7f : 0.25f);
+        float darkShare = _pressure > 0f ? Mathf.Clamp01(_dark / _pressure) : 0f;
+        bool frozen = frozenAllowed && Random.value < Mathf.Lerp(0.25f, 0.7f, darkShare);
         EncounterActorId who = frozen ? EncounterActorId.Frozen : EncounterActorId.Karakoncolos;
-        _noise = 0f;
+        _pressure = 0f;
         _dark = 0f;
         if (!_actors.Has(who)) return;
         _pending = true;
@@ -308,6 +415,12 @@ public class HuntDirector : MonoBehaviour
 
     private void LateUpdate()
     {
+        TiltHead();
+        SlowDoorSwing();
+    }
+
+    private void SlowDoorSwing()
+    {
         if (_swingDoor == null) return;
         float t = (Time.time - _swingStart) / 3.2f;
         if (t >= 1f || !_swingDoor.IsOpen) { _swingDoor = null; return; }
@@ -316,20 +429,69 @@ public class HuntDirector : MonoBehaviour
         leaf.localRotation = Quaternion.Slerp(_swingClosed, leaf.localRotation, Mathf.SmoothStep(0f, 1f, t));
     }
 
-    private void UpdatePressure()
-    {
-        float dt = Time.deltaTime;
-        _noise = Mathf.Max(0f, _noise - dt * 0.02f);
-        bool playing = _input == null || _input.GameplayEnabled;
-        if (!playing) return;
+    private float NewThreshold() =>
+        Random.Range(_pressureThreshold.x, _pressureThreshold.y) * (_hunted ? 1f : _firstHuntShare);
 
-        if (_fpc != null && _fpc.enabled && _fpc.CurrentSpeed > 3f) _noise += dt * 0.11f;
+    private void UpdatePressure(float handiwork)
+    {
+        bool playing = _input == null || _input.GameplayEnabled;
+        if (!playing || HideSpot.IsPlayerHidden) return;
+
+        float gain = handiwork;
+        if (_fpc != null && _fpc.enabled && !_fpc.IsCrouching)
+        {
+            float speed = _fpc.CurrentSpeed;
+            if (speed > 0.5f) gain += Time.deltaTime * (speed > 3f ? _runPressure : _walkPressure);
+        }
+        AddPressure(gain);
+    }
+
+    // Everything the player does counts for more with a dead stove, and in the dark without a torch.
+    private void AddPressure(float amount)
+    {
+        if (amount <= 0f || _player == null) return;
+        bool stoveDead = _stove != null && !_stove.IsLit;
+        if (stoveDead) amount *= _deadStovePressure;
 
         bool lightOff = _flashlight != null && !_flashlight.IsOn;
         bool byFire = _stove != null && _stove.IsLit && FlatDistance(_player.position, _stove.transform.position) < 4.5f;
-        bool darkHouse = NightEvents.CurrentAct >= 3 || (_stove != null && !_stove.IsLit);
-        if (lightOff && !byFire && darkHouse && !HideSpot.IsPlayerHidden) _dark += dt;
-        else _dark = Mathf.Max(0f, _dark - dt * 3f);
+        bool darkHouse = NightEvents.CurrentAct >= 3 || stoveDead;
+        if (lightOff && !byFire && darkHouse)
+        {
+            amount *= _darkPressure;
+            _dark += amount;
+        }
+        _pressure = Mathf.Min(PressureCap, _pressure + amount);
+    }
+
+    // Doors tried and drawers moved since the last frame. Always read, so that nothing is counted late.
+    private float ReadHandiwork()
+    {
+        float sum = 0f;
+        if (_triedDoor != null)
+        {
+            if (!_triedDoor.IsLocked) sum += _triedDoorWasLocked ? _lockPressure + _doorPressure : _doorPressure;
+            _triedDoor = null;
+        }
+        for (int i = 0; i < _drawers.Length; i++)
+        {
+            if (_drawers[i] == null || _drawers[i].IsOpen == _drawerOpen[i]) continue;
+            _drawerOpen[i] = !_drawerOpen[i];
+            sum += _drawerPressure;
+        }
+        return sum;
+    }
+
+    // Raised before the door has answered, so the result is read on the next Update.
+    private void OnDoorTried(Door door)
+    {
+        _triedDoor = door;
+        _triedDoorWasLocked = door.IsLocked;
+    }
+
+    private void OnSignal(EncounterTrigger trigger, Vector3 where)
+    {
+        if (trigger == EncounterTrigger.LockSolved && !IsHunting && NightEvents.IsRunning) AddPressure(_lockPressure);
     }
 
     // Act 5 and the finale belong to the story. The flag covers the moment before the new act is published.
@@ -373,15 +535,17 @@ public class HuntDirector : MonoBehaviour
         float speed = _fpc != null && _fpc.enabled ? _fpc.CurrentSpeed : 0f;
         bool crouched = _fpc != null && _fpc.IsCrouching;
 
-        // The mirror holds Karakoncolos where it stands, then drives it off.
+        // The mirror slows Karakoncolos and then drives it off. The Frozen only tilts his head at it.
         _held = false;
-        if (!IsFrozenHunting && !_repelled)
+        _frozenShownMirror = false;
+        if (!_repelled)
         {
             HandMirror mirror = HandMirror.Instance;
             bool shown = mirror != null && mirror.IsRaised
                 && (mirror.Shows(pos + Vector3.up * 2.2f, _body) || mirror.Shows(pos + Vector3.up * 1.5f, _body)
                     || mirror.Shows(pos + Vector3.up * 0.8f, _body));
-            if (shown)
+            if (IsFrozenHunting) _frozenShownMirror = shown;
+            else if (shown)
             {
                 _held = true;
                 _mirrorSeconds += dt;
@@ -483,9 +647,101 @@ public class HuntDirector : MonoBehaviour
         if (_flashlight != null) _flashlight.SetFlickerSource(FlickerId, Mathf.Clamp01(1f - dist / 9f) * 0.75f);
     }
 
+    // ---------------------------------------------------------------- the mirror
+
+    // Felt from the first moment and growing until it breaks away: the scrape, the torch, the hands, the figure.
+    private void UpdateMirrorFeel()
+    {
+        if (!_present || _catching || !_held || _repelled || Time.timeScale <= 0f || _body == null)
+        {
+            EndMirrorFeel();
+            return;
+        }
+
+        float p = Mathf.Clamp01(_mirrorSeconds / MirrorSecondsNeeded);
+        AudioSource sound = MirrorSound();
+        sound.transform.position = _body.position + Vector3.up * 1.7f;
+        sound.volume = Mathf.Lerp(0.35f, 0.9f, p) * AudioRouting.GetBusVolume(AudioRouting.Bus.Sfx);
+        sound.pitch = Mathf.Lerp(0.55f, 0.75f, p);
+        if (!_mirrorFelt)
+        {
+            _mirrorFelt = true;
+            if (sound.clip != null) sound.Play();
+            Play(_monsterBreathClose != null ? _monsterBreathClose : ProceduralAudio.CloseBreath(), _body.position + Vector3.up * 2f, 1f, 2f, 16f);
+        }
+
+        // Flashlight and HandsRig soften these themselves for reduced flashing and reduced motion.
+        if (_flashlight != null) _flashlight.SetFlickerSource(MirrorFlickerId, Mathf.Lerp(0.3f, 1f, p));
+        if (_hands != null) _hands.SetFearSource(MirrorFearId, Mathf.Lerp(0.35f, 0.9f, p));
+        if (_bodyAnimator != null) _bodyAnimator.speed = Mathf.Lerp(0.5f, 0.15f, p);
+
+        if (_shudderPart != null)
+        {
+            float amount = Mathf.Lerp(0.35f, 1f, p) * (GameSettings.ReducedMotion ? 0.3f : 1f);
+            float t = Time.time * 23f;
+            float a = Mathf.PerlinNoise(t, 0.3f) - 0.5f;
+            float b = Mathf.PerlinNoise(0.7f, t) - 0.5f;
+            _shudderPart.localPosition = _shudderPos + new Vector3(a, 0f, b) * (0.07f * amount);
+            _shudderPart.localRotation = _shudderRot * Quaternion.Euler(0f, a * 12f * amount, b * 9f * amount);
+        }
+    }
+
+    private void EndMirrorFeel()
+    {
+        if (!_mirrorFelt) return;
+        _mirrorFelt = false;
+        if (_mirrorSound != null) _mirrorSound.Stop();
+        if (_flashlight != null) _flashlight.SetFlickerSource(MirrorFlickerId, 0f);
+        if (_hands != null) _hands.SetFearSource(MirrorFearId, 0f);
+        if (_bodyAnimator != null) _bodyAnimator.speed = 1f;
+        if (_shudderPart != null)
+        {
+            _shudderPart.localPosition = _shudderPos;
+            _shudderPart.localRotation = _shudderRot;
+        }
+    }
+
+    private AudioSource MirrorSound()
+    {
+        if (_mirrorSound != null) return _mirrorSound;
+        GameObject host = new GameObject("HuntMirrorScrape");
+        host.transform.SetParent(transform, false);
+        _mirrorSound = host.AddComponent<AudioSource>();
+        _mirrorSound.playOnAwake = false;
+        _mirrorSound.loop = true;
+        _mirrorSound.spatialBlend = 1f;
+        _mirrorSound.rolloffMode = AudioRolloffMode.Linear;
+        _mirrorSound.minDistance = 2f;
+        _mirrorSound.maxDistance = 18f;
+        AudioRouting.Route(_mirrorSound, AudioRouting.Bus.Sfx);
+        _mirrorSound.clip = _atticCombDrag != null ? _atticCombDrag : ProceduralAudio.Scratch();
+        return _mirrorSound;
+    }
+
+    // Layered on top of FrozenPresence's head for one frame; UndoTilt takes it off again before the next pose.
+    private void TiltHead()
+    {
+        if (_tiltBone == null || Time.deltaTime <= 0f) return;
+        bool wanted = IsHunting && _present && !_catching && _frozenShownMirror;
+        _tilt = Mathf.MoveTowards(_tilt, wanted ? 1f : 0f, Time.deltaTime / 0.7f);
+        if (_tilt <= 0f || _body == null) return;
+        _tiltUndo = _tiltBone.localRotation;
+        _tiltBone.rotation = Quaternion.AngleAxis(FrozenTiltDegrees * Mathf.SmoothStep(0f, 1f, _tilt), _body.forward) * _tiltBone.rotation;
+        _tiltApplied = true;
+    }
+
+    private void UndoTilt()
+    {
+        // While paused nothing poses the figure again, so the tilt stays where it is.
+        if (!_tiltApplied || Time.deltaTime <= 0f) return;
+        _tiltApplied = false;
+        if (_tiltBone != null) _tiltBone.localRotation = _tiltUndo;
+    }
+
     // ---------------------------------------------------------------- the hunt
 
-    private void Begin()
+    // placedAt: the figure has already been shown there (StartHuntAt); otherwise a spot out of sight is chosen.
+    private void Begin(Vector3? placedAt)
     {
         _pending = false;
         _who = _pendingWho;
@@ -512,38 +768,67 @@ public class HuntDirector : MonoBehaviour
         _burstFlipAt = 0f;
         _lastKnown = _player.position;
         _lastSensedAt = -10f;
-        StartCoroutine(Hunt(_pendingFrom));
-    }
 
-    private IEnumerator Hunt(HouseRoom from)
-    {
-        Vector3 spawn;
-        if (!TrySpawnPoint(from, out spawn)) { Finish(true); yield break; }
-
-        // The first sound, then a wait of no fixed length before anything is there to see.
+        _frozenShownMirror = false;
+        _tilt = 0f;
+        _tiltBone = null;
         if (IsFrozenHunting)
         {
-            if (_ambient != null) _ambient.DuckForScare(8f);
-            Play(_floorCreak, spawn + Vector3.up * 0.2f, 0.6f, 2f, 20f);
+            FrozenPresence frozen = figure.GetComponentInChildren<FrozenPresence>(true);
+            _tiltBone = frozen != null ? frozen.HeadBone : null;
+            if (frozen != null) frozen.HeadYaw = null;   // a set piece may have left him looking elsewhere
         }
+        _shudderPart = null;
+        if (!IsFrozenHunting)
+        {
+            _shudderPart = _bodyAnimator != null && _bodyAnimator.transform != _body ? _bodyAnimator.transform
+                : _body.childCount > 0 ? _body.GetChild(0) : null;
+            if (_shudderPart != null)
+            {
+                _shudderPos = _shudderPart.localPosition;
+                _shudderRot = _shudderPart.localRotation;
+            }
+        }
+        StartCoroutine(Hunt(_pendingFrom, placedAt));
+    }
+
+    private IEnumerator Hunt(HouseRoom from, Vector3? placedAt)
+    {
+        Vector3 spawn;
+        if (placedAt.HasValue) spawn = placedAt.Value;
         else
         {
-            AudioClip thud = _heavyThudAbove != null ? _heavyThudAbove : _atticCombDrag;
-            Play(thud != null ? thud : ProceduralAudio.Thump(), spawn + Vector3.up * 2.8f, 1f, 3f, 30f);
-            if (_ambient != null) _ambient.DuckForScare(4f);
-        }
-        yield return new WaitForSeconds(Random.Range(1.5f, 5.5f));
+            if (!TrySpawnPoint(from, out spawn)) { Finish(true); yield break; }
 
-        // The player may have walked round to look, or right up to the spot without looking; choose again if so.
-        if ((PlayerSees(spawn) || FlatDistance(spawn, _player.position) < MinSpawnDistance)
-            && !TrySpawnPoint(from, out spawn)) { Finish(true); yield break; }
+            // Two sounds, the second one nearer in kind, before anything is there to see.
+            float warning = Random.Range(_warningSeconds.x, _warningSeconds.y);
+            Announce(spawn, false);
+            yield return new WaitForSeconds(warning * 0.5f);
+            Announce(spawn, true);
+            yield return new WaitForSeconds(warning * 0.5f);
+
+            // The player may have walked round to look, or right up to the spot without looking; choose again if so.
+            if ((PlayerSees(spawn) || FlatDistance(spawn, _player.position) < MinSpawnDistance)
+                && !TrySpawnPoint(from, out spawn)) { Finish(true); yield break; }
+        }
 
         _actors.Show(_who, spawn, _player.position - spawn);
         _lastBodyPos = spawn;
         _present = true;
+        if (_flashlight != null && IsFrozenHunting) _flashlight.SetFlickerSource(FlickerId, 0f);
         // The story beat counts only once he is really in the house (a queued or aborted hunt is asked for again).
         if (IsFrozenHunting) GameFlags.Set(FrozenEntersFlag);
         PlaytestLog.Write("hunt_start", NightEvents.CurrentAct, NightEvents.NightSeconds, _who + " in " + HouseMap.RoomAt(spawn));
+
+        // It stands a moment before it comes, so that there is still time to choose a hiding place.
+        if (placedAt.HasValue)
+        {
+            Announce(spawn, false);
+            yield return Listen(_placedStillSeconds * 0.5f, null);
+            if (!Interrupted) Announce(spawn, true);
+            yield return Listen(_placedStillSeconds * 0.5f, null);
+        }
+        else yield return Listen(_arrivalStillSeconds, null);
 
         while (!_caught && !_repelled)
         {
@@ -563,6 +848,30 @@ public class HuntDirector : MonoBehaviour
         if (_repelled) yield return Retreat();
         else if (_caught) yield return Caught();
         Finish(false);
+    }
+
+    private void Announce(Vector3 at, bool second)
+    {
+        if (IsFrozenHunting)
+        {
+            if (!second)
+            {
+                if (_ambient != null) _ambient.DuckForScare(8f);
+                Play(_floorCreak != null ? _floorCreak : ProceduralAudio.Creak(), at + Vector3.up * 0.2f, 0.85f, 3f, 30f);
+            }
+            else Play(_breathShiverOld != null ? _breathShiverOld : ProceduralAudio.CloseBreath(), at + Vector3.up * 1.6f, 0.75f, 3f, 24f);
+        }
+        else if (!second)
+        {
+            AudioClip thud = _heavyThudAbove != null ? _heavyThudAbove : _atticCombDrag;
+            Play(thud != null ? thud : ProceduralAudio.Thump(), at + Vector3.up * 2.8f, 1f, 3f, 30f);
+            if (_ambient != null) _ambient.DuckForScare(4f);
+        }
+        else Play(_atticCombDrag != null ? _atticCombDrag : ProceduralAudio.Scratch(), at + Vector3.up * 1.6f, 1f, 3f, 30f);
+
+        if (!second && _tension != null) _tension.AddFright(0.2f);
+        // The torch notices too. Flashlight softens this for reduced flashing.
+        if (_flashlight != null) _flashlight.SetFlickerSource(FlickerId, second ? 0.3f : 0.18f);
     }
 
     private IEnumerator KarakoncolosSearch()
@@ -907,7 +1216,13 @@ public class HuntDirector : MonoBehaviour
         IsHunting = false;
         _present = false;
         _catching = false;
+        _held = false;
+        _frozenShownMirror = false;
         _swingDoor = null;
+        EndMirrorFeel();
+        if (_tiltApplied && _tiltBone != null) _tiltBone.localRotation = _tiltUndo;
+        _tiltApplied = false;
+        _tiltBone = null;
         if (_body != null) _body.gameObject.SetActive(false);
         if (_bodyAnimator != null && !IsFrozenHunting && _karakoncolosIdle != null) _bodyAnimator.runtimeAnimatorController = _karakoncolosIdle;
         if (_flashlight != null) _flashlight.SetFlickerSource(FlickerId, 0f);
@@ -919,10 +1234,10 @@ public class HuntDirector : MonoBehaviour
         // Nowhere unseen to come from: the request stays queued (a story hunt must not get lost).
         _pending = neverAppeared;
         _pendingAt = Time.time;
-        _noise = 0f;
+        _pressure = 0f;
         _dark = 0f;
-        _noiseThreshold = Random.Range(0.9f, 1.4f);
-        _darkThreshold = Random.Range(_darkPatience.x, _darkPatience.y);
+        if (!neverAppeared) _hunted = true;
+        _threshold = NewThreshold();
         PlaytestLog.Write("hunt_end", NightEvents.CurrentAct, NightEvents.NightSeconds, _who.ToString());
     }
 
@@ -936,7 +1251,8 @@ public class HuntDirector : MonoBehaviour
         while (i < _path.Count)
         {
             if (Interrupted || (stop != null && stop())) yield break;
-            if (_held && !_repelled) { yield return null; continue; }
+            bool slowed = _held && !_repelled;
+            if (slowed && FlatDistance(_body.position, _player.position) < HeldStandOff) { yield return null; continue; }
 
             float pace = speed;
             if (pace < 0f)
@@ -953,7 +1269,7 @@ public class HuntDirector : MonoBehaviour
             Vector3 to = _path[i] - pos;
             to.y = 0f;
             float dist = to.magnitude;
-            float step = pace * Time.deltaTime;
+            float step = pace * (slowed ? HeldPace : 1f) * Time.deltaTime;
             Vector3 next = dist <= step ? _path[i] : pos + to / dist * step;
 
             Link closed = ClosedDoorAt(next);

@@ -50,10 +50,11 @@ public static class AudioFixBuilder
         {
             HouseBlockoutBuilder.SetArray(steps, "_wood", woodSteps);
             HouseBlockoutBuilder.SetArray(steps, "_snow", snowSteps);
-            // Stone (cellar) and dirt (barn) stay empty: FootstepSystem plays the wood recordings pitched down
-            // through a low-pass filter. The synthesized step_stone_*.wav clicks sounded fake and too loud.
+            // Stone (cellar) stays empty: FootstepSystem plays the packed-earth steps lower and through a low-pass
+            // filter. The synthesized step_stone_*.wav clicks sounded fake and too loud.
             HouseBlockoutBuilder.SetArray(steps, "_stone", new AudioClip[0]);
-            HouseBlockoutBuilder.SetArray(steps, "_dirt", new AudioClip[0]);
+            HouseBlockoutBuilder.SetArray(steps, "_dirt", LoadSet("step_earth_", 4, ".mp3"));
+            HouseBlockoutBuilder.SetArray(steps, "_rug", LoadSet("step_rug_", 3, ".mp3"));
             HouseBlockoutBuilder.SetProp(steps, "_floorCreak", floorCreak);
         }
 
@@ -161,7 +162,29 @@ public static class AudioFixBuilder
         };
     }
 
-    private static AudioClip[] LoadSet(string prefix, int count, string ext = ".mp3")
+    /// <summary>Tells the footsteps where the rugs lie. Runs once every room is dressed.</summary>
+    public static void WireRugs()
+    {
+        FootstepSystem steps = Object.FindAnyObjectByType<FootstepSystem>();
+        if (steps == null) return;
+        var areas = new System.Collections.Generic.List<Rect>();
+        foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+        {
+            if (!r.enabled || r.name.IndexOf("Rug") < 0 && r.name.IndexOf("Kilim") < 0) continue;
+            Bounds b = r.bounds;
+            if (b.size.y > 0.08f || b.max.y > 0.3f || b.min.y < -0.3f || b.size.x < 0.5f || b.size.z < 0.5f) continue;   // rolled up, hung up or elsewhere
+            areas.Add(new Rect(b.min.x, b.min.z, b.size.x, b.size.z));
+        }
+        SerializedObject so = new SerializedObject(steps);
+        SerializedProperty list = so.FindProperty("_rugAreas");
+        list.arraySize = areas.Count;
+        for (int i = 0; i < areas.Count; i++) list.GetArrayElementAtIndex(i).rectValue = areas[i];
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorSceneManager.MarkSceneDirty(steps.gameObject.scene);
+        Debug.Log("[Zemheri] Footsteps: " + areas.Count + " rugs.");
+    }
+
+    public static AudioClip[] LoadSet(string prefix, int count, string ext = ".mp3")
     {
         var list = new System.Collections.Generic.List<AudioClip>();
         for (int i = 1; i <= count; i++) { AudioClip c = Load(prefix + i + ext); if (c != null) list.Add(c); }

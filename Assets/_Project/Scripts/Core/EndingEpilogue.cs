@@ -229,7 +229,8 @@ public class EndingEpilogue : MonoBehaviour
         phone.Play();
         yield return new WaitForSeconds(4.2f);
         phone.Stop();
-        phone.PlayOneShot(ProceduralAudio.SwitchClick());
+        AudioClip lift = FoleyBank.Get(Foley.PhoneLift);
+        phone.PlayOneShot(lift != null ? lift : ProceduralAudio.SwitchClick());
         yield return new WaitForSeconds(0.6f);
 
         AudioSource line = FinaleAudio.CreateSource(transform, "EpilogueLine", AudioRouting.Bus.Sfx, 0f, 0.08f);

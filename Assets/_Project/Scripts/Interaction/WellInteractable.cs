@@ -1,13 +1,15 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 /// <summary>
 /// Interactive snowy exterior well (Yard_Well):
 /// Leaning over the dark frozen shaft triggers an eerie cavern echo of the player's own breath.
-/// The first time (per act snapshot) two pale sunken eyes flash up from the bottom, matching the case
-/// file entry it unlocks; later looks only bring back the echo, so the scare is not cheapened by repeats.
-/// Grandfather hung the key to his room here: once the slip from the strongbox has been read and the
-/// player has looked down once, the string can be pulled up.
+/// Once the slip from the strongbox has told of the key, the first look also brings up two pale sunken eyes from
+/// the bottom; before that there is only the echo, so an early walk for firewood does not waste them.
+/// Grandfather hung the key to his room here: after that look the string can be pulled up. It takes a few seconds
+/// of creaking rope, and the player may let go (Interact again, or step away).
 /// </summary>
 public class WellInteractable : MonoBehaviour, IInteractable
 {
@@ -16,15 +18,30 @@ public class WellInteractable : MonoBehaviour, IInteractable
     // Same flag a PickupItem of this name would set, so objective leads and tools can read it.
     private const string KeyTakenFlag = "picked_Pickup_GrandfatherKey";
 
+    private const float PullSeconds = 3f;
+    private const float LetGoDistance = 1.2f;   // metres stepped away from where the pull began
+
     [SerializeField] private AudioClip _echoClip;
     [SerializeField] private AudioClip _stingClip;
     [SerializeField] private ItemData _keyItem;
     [SerializeField] private GameObject _hangingKey;
 
     private bool _busy;
+    private Coroutine _pull;
 
     /// <summary>True while the look into the shaft plays.</summary>
     public static bool AnyBusy { get; private set; }
+
+    /// <summary>Raised when the player has the key.</summary>
+    public static event Action KeyTaken;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetDomain()
+    {
+        KeyTaken = null;
+        AnyBusy = false;
+    }
+
     private GameObject _wellEyes;
     private Material _eyeMat;
     private HandsRig _activeHands;
@@ -70,6 +87,7 @@ public class WellInteractable : MonoBehaviour, IInteractable
     {
         if (_wellEyes != null) _wellEyes.SetActive(false);
         if (_activeHands != null) { _activeHands.SetFearSource("well_eyes", 0f); _activeHands = null; }
+        LetGo();
         SetBusy(false);
     }
 
@@ -87,43 +105,107 @@ public class WellInteractable : MonoBehaviour, IInteractable
 
     public string GetPrompt()
     {
+        if (_pull != null) return "#prompt.well_let_go";
         if (_busy) return string.Empty;
         return KeyWaiting && GameFlags.Has(EyesSeenFlag) ? "#prompt.take_well_key" : "#ui.well_inspect";
     }
 
     public void Interact(PlayerInteractor interactor)
     {
+        if (_pull != null) { LetGo(); return; }
         if (_busy) return;
         // The first look down always comes before the key; after that the string can be pulled at once.
-        if (KeyWaiting && GameFlags.Has(EyesSeenFlag)) TakeKey(interactor);
+        if (KeyWaiting && GameFlags.Has(EyesSeenFlag))
+        {
+            if (interactor != null && interactor.Inventory != null) _pull = StartCoroutine(PullRoutine(interactor));
+        }
         else StartCoroutine(InspectRoutine());
+    }
+
+    private AudioSource _rope;
+
+    private void LetGo()
+    {
+        if (_pull == null) return;
+        StopCoroutine(_pull);
+        _pull = null;
+        StopRope();
+    }
+
+    private IEnumerator PullRoutine(PlayerInteractor interactor)
+    {
+        Transform player = interactor.transform;
+        Vector3 from = player.position;
+        HandsRig hands = FindAnyObjectByType<HandsRig>();
+        float nextCreak = 0.5f;
+        StartRope();
+        for (float t = 0f; t < PullSeconds; t += Time.deltaTime)
+        {
+            if (!NightEvents.IsRunning || (player.position - from).sqrMagnitude > LetGoDistance * LetGoDistance)
+            {
+                _pull = null;
+                StopRope();
+                yield break;
+            }
+            if (t >= nextCreak)
+            {
+                nextCreak = t + Random.Range(0.45f, 0.75f);
+                if (_rope == null || !_rope.isPlaying)
+                    FoleyBank.Play(Foley.CradleCreak, transform.position + Vector3.up, Random.Range(0.4f, 0.65f), ProceduralAudio.Creak());
+                if (hands != null) hands.ShowFor(1f);
+            }
+            yield return null;
+        }
+        _pull = null;
+        TakeKey(interactor);
     }
 
     private void TakeKey(PlayerInteractor interactor)
     {
-        if (interactor == null || interactor.Inventory == null) return;
         GameFlags.Set(KeyTakenFlag);
         interactor.Inventory.Add(_keyItem);
         if (_hangingKey != null) _hangingKey.SetActive(false);
-        AudioRouting.PlayOneShotAt(ProceduralAudio.Creak(), transform.position + Vector3.up, AudioRouting.Bus.Sfx, 0.5f);
+        FoleyBank.Play(Foley.IronSetDown, transform.position + Vector3.up, 0.6f, ProceduralAudio.Creak());
+        KeyTaken?.Invoke();
+    }
+
+    // A source of its own, so letting go of the string silences it.
+    private void StartRope()
+    {
+        AudioClip rope = FoleyBank.Get(Foley.RopePull);
+        if (rope == null) return;
+        if (_rope == null)
+        {
+            _rope = gameObject.AddComponent<AudioSource>();
+            _rope.playOnAwake = false;
+            _rope.spatialBlend = 1f;
+            _rope.minDistance = 1.5f;
+            _rope.maxDistance = 18f;
+            AudioRouting.Route(_rope, AudioRouting.Bus.Sfx);
+        }
+        _rope.clip = rope;
+        _rope.Play();
+    }
+
+    private void StopRope()
+    {
+        if (_rope != null) _rope.Stop();
     }
 
     private IEnumerator InspectRoutine()
     {
         SetBusy(true);
         GameFlags.Set("inspected_well_shaft");
-        HudMessages hud = FindAnyObjectByType<HudMessages>();
         TensionDirector td = FindAnyObjectByType<TensionDirector>();
         HandsRig hands = FindAnyObjectByType<HandsRig>();
         _activeHands = hands;
         ColdSystem cold = FindAnyObjectByType<ColdSystem>();
 
-        bool firstLook = !GameFlags.Has(EyesSeenFlag);
+        bool showEyes = !GameFlags.Has(EyesSeenFlag) && GameFlags.Has(KeyNoteFlag);
         if (_echoClip != null) AudioRouting.PlayOneShotAt(_echoClip, transform.position + Vector3.up * 0.8f, AudioRouting.Bus.Sfx, 0.92f);
-        if (hud != null) hud.ShowSystemMessage("#sys.well_echo", 4.6f, true);
-        if (td != null) td.AddFright(firstLook ? 0.32f : 0.12f);
+        if (td != null) td.AddFright(showEyes ? 0.32f : 0.12f);
 
-        if (!firstLook)
+        if (!showEyes)
         {
             yield return new WaitForSeconds(2.5f);
             _activeHands = null;

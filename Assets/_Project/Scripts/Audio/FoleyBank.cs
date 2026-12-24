@@ -5,7 +5,9 @@ using UnityEngine;
 public enum Foley
 {
     ItemPickup, IronSetDown, BowlSetDown, PaperOpen, PaperClose, BookOpen, BookClose, StrongboxOpen, BoardsPry,
-    LogOnFire, DrawerOpen, DrawerShut, KnifeScratch, MirrorLift, CradleCreak, PotBoilLoop, DoorSlam
+    LogOnFire, DrawerOpen, DrawerShut, KnifeScratch, MirrorLift, CradleCreak, PotBoilLoop, DoorSlam,
+    TorchClick, PhoneLift, PhoneHangUp, PhoneDial, LockWheel, LockRattle, KnockSlowHeavy, ClockHand, StoveDies, StoveBlownOut,
+    RopePull, WardrobeTornOpen, PageTurn, LadderClimb, MatchLight, WoodKnockInside, StonesFall
 }
 
 /// <summary>

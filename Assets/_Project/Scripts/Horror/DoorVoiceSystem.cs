@@ -156,7 +156,7 @@ public class DoorVoiceSystem : MonoBehaviour
         PlaytestLog.Write("door_answered", nightTag, NightEvents.NightSeconds);
         if (_routine != null) StopCoroutine(_routine);
         if (_voiceSource != null) _voiceSource.Stop();
-        if (_hud != null) _hud.ShowSystemMessage(_data.AnsweredSubtitle, 4f, true);
+        if (_hud != null) _hud.ClearSubtitle();   // the voice stops mid-line; its words go with it
         _routine = StartCoroutine(Aftermath());
     }
 
@@ -212,7 +212,6 @@ public class DoorVoiceSystem : MonoBehaviour
         int nightTag = EncounterNightTag();
         if (nightTag > 0) GameFlags.Set("silent_door_n" + nightTag);
         NightEvents.SetDoorEncounterState(false, true);
-        if (_hud != null) _hud.ShowSystemMessage(_data.ResolvedSubtitle, 5f, true);
         if (_director != null) _director.PlayAt("Door_Front", _scratchClip, ProceduralSound.Scratch, 0.55f);
     }
 }

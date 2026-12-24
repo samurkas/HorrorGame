@@ -63,8 +63,7 @@ public class CodeLockUI : MonoBehaviour
         for (int i = 0; i < 4; i++) _d[i] = 0;
         _pos = 0;
         if (_title != null) _title.text = Loc.T(l.TitleKey);
-        if (_hintLabel != null)
-            _hintLabel.text = !string.IsNullOrEmpty(l.HintKey) ? Loc.T(l.HintKey) : string.Empty;
+        ShowHint();
         if (_submitLabel != null) _submitLabel.text = Loc.T("#ui.unlock_btn");
         if (_closeLabel != null) _closeLabel.text = Loc.T("#ui.close");
         if (_footer != null) _footer.SetKey(Loc.ForDevice("#lock.footer", _input.ActiveDevice));   // keys, pad buttons or taps
@@ -114,6 +113,7 @@ public class CodeLockUI : MonoBehaviour
     {
         if (!_open || Time.frameCount == _openedFrame) return;
         _d[_pos] = Mathf.Clamp(n, 0, 9);
+        TurnSound();
         _pos = Mathf.Min(3, _pos + 1);
         Draw();
     }
@@ -123,6 +123,7 @@ public class CodeLockUI : MonoBehaviour
         if (!_open || index < 0 || index >= 4) return;
         _pos = index;
         _d[index] = (_d[index] + delta + 10) % 10;
+        TurnSound();
         Draw();
     }
 
@@ -130,8 +131,11 @@ public class CodeLockUI : MonoBehaviour
     {
         if (!_open || Time.frameCount == _openedFrame) return;
         _d[_pos] = (_d[_pos] + delta + 10) % 10;
+        TurnSound();
         Draw();
     }
+
+    private void TurnSound() => FoleyBank.Play(Foley.LockWheel, _lock.transform.position, 0.8f);
 
     public void MoveCursor(int delta)
     {
@@ -170,9 +174,11 @@ public class CodeLockUI : MonoBehaviour
         }
         else
         {
-            AudioClip thud = ProceduralAudio.Knock(1, 0.15f);
-            if (thud != null) AudioRouting.PlayOneShotAt(thud, Camera.main != null ? Camera.main.transform.position : Vector3.zero, AudioRouting.Bus.Sfx, 0.6f);
+            FoleyBank.Play(Foley.LockRattle, _lock.transform.position, 0.9f, ProceduralAudio.Knock(1, 0.15f));
+            if (HuntDirector.Instance != null) HuntDirector.Instance.ReportNoise(_lock.transform.position, 0.06f);
             if (_hud != null) _hud.ShowSubtitle("#ui.code_wrong", 2.4f, true);
+            GameFlags.Set(_lock.TriedFlag);
+            ShowHint();
             // Rattling a lock again and again carries through the whole house.
             if (++_wrong >= 3)
             {
@@ -186,6 +192,14 @@ public class CodeLockUI : MonoBehaviour
     }
 
     private int _wrong;
+
+    // The riddle comes up only after a wrong try: until then the panel shows the lock and nothing else.
+    private void ShowHint()
+    {
+        if (_hintLabel == null || _lock == null) return;
+        bool show = !string.IsNullOrEmpty(_lock.HintKey) && GameFlags.Has(_lock.TriedFlag);
+        _hintLabel.text = show ? Loc.T(_lock.HintKey) : string.Empty;
+    }
 
     private void Draw()
     {

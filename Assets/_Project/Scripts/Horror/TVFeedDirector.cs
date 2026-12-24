@@ -9,8 +9,8 @@ using UnityEngine;
 /// 14 January 1985, in order, the way the house remembers it:
 ///   1  The doorstep at 02:12. Empty. Between two losses of signal something tall stands at the edge of the light.
 ///   2  02:41. The door opens; two brothers go out into the storm with a lantern, the younger one behind.
-///   3  03:00. One of them comes back alone, running. The tall thing follows him, closer each time the picture
-///      returns, and is standing at the door when it shuts behind him.
+///   3  03:00. One of them comes back alone, running: the short one, Yusuf, with the lantern. The tall thing
+///      follows him, closer each time the picture returns, and is standing at the door when it shuts behind him.
 ///   4  No date, only 03:00. It is still at the door. It knocks (and the real front door is knocked on with it),
 ///      then turns to the camera and walks into the lens.
 /// Later power-ons in an act are short glimpses: mostly snow, the doorstep through it, sometimes not empty.
@@ -32,6 +32,12 @@ public class TVFeedDirector : MonoBehaviour
     [SerializeField] private Transform _yusuf;
     [SerializeField] private Animator _yusufAnim;
     [SerializeField] private Transform _thing;
+
+    [Header("The brothers' heights (the whole story turns on which of them is short)")]
+    [SerializeField, Tooltip("Hüsrev, the elder: his head comes near the lintel.")]
+    private float _elderHeight = 1.07f;
+    [SerializeField, Tooltip("Yusuf, the younger: a head lower against the same door frame.")]
+    private float _youngerHeight = 0.91f;
 
     [Header("Marks")]
     [SerializeField] private Transform _markInside;   // just behind the door
@@ -67,6 +73,13 @@ public class TVFeedDirector : MonoBehaviour
     private MaterialPropertyBlock _mpb;
     private TensionDirector _tension;
 
+    // Where the lantern normally hangs (Hüsrev's hand), while episode 3 has lent it to Yusuf.
+    private Transform _lanternBody;
+    private Transform _lanternHome;
+    private Vector3 _lanternHomePosition;
+    private Quaternion _lanternHomeRotation;
+    private Vector3 _lanternHomeScale;
+
     /// <summary>0 = only snow, 1 = a clear picture.</summary>
     public float Signal { get; private set; }
     public float Tear { get; private set; }
@@ -85,6 +98,8 @@ public class TVFeedDirector : MonoBehaviour
             _cam.enabled = false;
         }
         if (_windowLight != null) _windowBase = _windowLight.intensity;
+        if (_husrev != null) _husrev.localScale *= _elderHeight;
+        if (_yusuf != null) _yusuf.localScale *= _youngerHeight;
         _mpb = new MaterialPropertyBlock();
         if (_set != null) _set.SetActive(false);
         _tension = FindAnyObjectByType<TensionDirector>();
@@ -119,6 +134,7 @@ public class TVFeedDirector : MonoBehaviour
                 default: yield return Episode4(); break;
             }
         }
+        ReturnLantern();
         _playing = false;
     }
 
@@ -127,6 +143,7 @@ public class TVFeedDirector : MonoBehaviour
     {
         StopAllCoroutines();
         _playing = false;
+        ReturnLantern();
         if (_set != null) _set.SetActive(false);
     }
 
@@ -134,11 +151,13 @@ public class TVFeedDirector : MonoBehaviour
     public void Park()
     {
         _playing = false;
+        ReturnLantern();
         if (_set != null) _set.SetActive(false);
     }
 
     private void ResetStage()
     {
+        ReturnLantern();
         HardCut = false;
         _base = 1f;
         _unstable = true;
@@ -208,14 +227,16 @@ public class TVFeedDirector : MonoBehaviour
         _base = 0.9f;
         yield return Wait(2f);
         yield return Door(1f, 0.9f);
-        // Hüsrev first with the lantern, Yusuf a step behind.
+        // Hüsrev first with the lantern, Yusuf a step behind. They stop side by side before the door, so that
+        // the frame shows which of them is the short one.
+        Vector3 side = _markDoor.right * 0.36f;
         Place(_husrev, _markInside, true, _markOut.position);
         if (_lantern != null) _lantern.enabled = true;
-        StartCoroutine(Move(_husrev, _husrevAnim, _markDoor.position, 1.1f, Walk));
+        StartCoroutine(Move(_husrev, _husrevAnim, _markDoor.position + side, 1.1f, Walk));
         yield return Wait(1.1f);
         Place(_yusuf, _markInside, true, _markOut.position);
-        StartCoroutine(Move(_yusuf, _yusufAnim, _markDoor.position, 1.1f, Walk));
-        yield return Wait(1.8f);
+        StartCoroutine(Move(_yusuf, _yusufAnim, _markDoor.position - side, 1.1f, Walk));
+        yield return Wait(2.6f);
         yield return Door(0f, 1.2f);
         // Out into the storm, toward the pasture. Hüsrev looks back at the house once.
         StartCoroutine(Move(_husrev, _husrevAnim, _markOut.position, 1.05f, Walk));
@@ -234,28 +255,32 @@ public class TVFeedDirector : MonoBehaviour
     {
         Stamp("14.01.1985  03:00");
         _base = 0.8f;
-        // One lantern comes back out of the dark, fast.
-        Place(_husrev, _markOut, true, _markDoor.position);
+        // One lantern comes back out of the dark, fast. It is the short one who carries it.
+        Place(_yusuf, _markOut, true, _markDoor.position);
+        LendLantern();
         if (_lantern != null) _lantern.enabled = true;
         Place(_thing, _markFar, true, _markDoor.position);
-        Coroutine run = StartCoroutine(Move(_husrev, _husrevAnim, Vector3.Lerp(_markOut.position, _markDoor.position, 0.55f), 2.3f, Jog));
+        Coroutine run = StartCoroutine(Move(_yusuf, _yusufAnim, Vector3.Lerp(_markOut.position, _markDoor.position, 0.55f), 2.3f, Jog));
         yield return Wait(2.4f);
         StopCoroutine(run);
         // He stops and looks back at what is following him.
-        if (_husrevAnim != null) _husrevAnim.CrossFade(Idle, 0.15f);
-        yield return Turn(_husrev, _markFar.position, 0.35f);
+        if (_yusufAnim != null) _yusufAnim.CrossFade(Idle, 0.15f);
+        yield return Turn(_yusuf, _markFar.position, 0.35f);
         yield return Wait(1.1f);
         Fright(0.1f);
         Dip(0.55f, 1f);
         yield return Wait(0.4f);
         Place(_thing, _markMid, true, _markDoor.position);
-        StartCoroutine(Move(_husrev, _husrevAnim, _markDoor.position, 2.4f, Jog));
-        yield return Wait(1.4f);
+        yield return Move(_yusuf, _yusufAnim, _markDoor.position, 2.4f, Jog);
+        // For a moment he stands against the closed door, far under the lintel.
+        yield return Turn(_yusuf, _cam.transform.position, 0.3f);
+        yield return Wait(0.8f);
         yield return Door(1f, 0.35f);
-        StartCoroutine(Move(_husrev, _husrevAnim, _markInside.position, 2f, Jog));
+        StartCoroutine(Move(_yusuf, _yusufAnim, _markInside.position, 2f, Jog));
         yield return Wait(0.7f);
         if (_lantern != null) _lantern.enabled = false;
-        Place(_husrev, _markInside, false);
+        Place(_yusuf, _markInside, false);
+        ReturnLantern();
         yield return Door(0f, 0.3f);
         yield return Wait(1.2f);
         SetWindow(0f);
@@ -315,6 +340,51 @@ public class TVFeedDirector : MonoBehaviour
             _base = Random.value < 0.45f ? Random.Range(0.6f, 0.9f) : Random.Range(0.05f, 0.3f);
             yield return Wait(Random.Range(0.6f, 1.8f));
         }
+    }
+
+    // ---------------------------------------------------------------- the lantern
+
+    // The lantern (with its light) hangs from Hüsrev's hand. The two men share a rig, so the same local pose fits
+    // Yusuf's hand; only the difference in their size has to be taken out again.
+    private void LendLantern()
+    {
+        if (_lanternBody != null || _lantern == null || _yusuf == null) return;
+        Transform body = _lantern.transform.parent;
+        if (body == null || body.parent == null) return;
+        Transform home = body.parent;
+        Transform hand = FindChild(_yusuf, home.name) ?? _yusuf;
+
+        _lanternBody = body;
+        _lanternHome = home;
+        _lanternHomePosition = body.localPosition;
+        _lanternHomeRotation = body.localRotation;
+        _lanternHomeScale = body.localScale;
+
+        float ratio = home.lossyScale.x / Mathf.Max(0.0001f, hand.lossyScale.x);
+        body.SetParent(hand, false);
+        body.localPosition = _lanternHomePosition * ratio;
+        body.localRotation = _lanternHomeRotation;
+        body.localScale = _lanternHomeScale * ratio;
+    }
+
+    private void ReturnLantern()
+    {
+        if (_lanternBody == null) return;
+        if (_lanternHome != null)
+        {
+            _lanternBody.SetParent(_lanternHome, false);
+            _lanternBody.localPosition = _lanternHomePosition;
+            _lanternBody.localRotation = _lanternHomeRotation;
+            _lanternBody.localScale = _lanternHomeScale;
+        }
+        _lanternBody = null;
+    }
+
+    private static Transform FindChild(Transform root, string childName)
+    {
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            if (t.name == childName) return t;
+        return null;
     }
 
     // ---------------------------------------------------------------- helpers

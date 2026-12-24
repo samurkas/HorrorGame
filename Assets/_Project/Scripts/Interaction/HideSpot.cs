@@ -218,8 +218,7 @@ public class HideSpot : MonoBehaviour, IInteractable
     {
         if (ActiveSpot != this) return;
         AudioClip creak = _doorCreakClip != null ? _doorCreakClip : ProceduralAudio.Creak();
-        AudioRouting.PlayOneShotAt(creak, transform.position + Vector3.up, AudioRouting.Bus.Sfx, 1f);
-        AudioRouting.PlayOneShotAt(ProceduralAudio.Thump(), transform.position + Vector3.up, AudioRouting.Bus.Sfx, 1f);
+        FoleyBank.Play(Foley.WardrobeTornOpen, transform.position + Vector3.up, 1f, creak);
         ExitHide();
     }
 

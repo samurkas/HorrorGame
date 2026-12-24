@@ -10,10 +10,12 @@ using UnityEngine.UI;
 /// The finale. The one at the door asks three questions; the player picks answers with Move (up/down)
 /// and Interact. Options whose flag is missing show as "..." and cannot be chosen (or stay hidden when
 /// marked HideWhenLocked). Each question presses: the longer the player hesitates, the closer it leans,
-/// the darker it gets and the louder it breathes; running out of time counts as answering "Deniz".
+/// the darker it gets and the louder it breathes; running out of time on the first question counts as
+/// answering "Deniz", on the second or third as a wrong answer.
 /// "Deniz" and "Yusuf" end the questions at once. Otherwise all three are asked: a wrong 2nd or 3rd
 /// answer is the comb ending, "Husrev" with both right is the elder brother's, no name with both right
-/// is the true one. <see cref="EndingEpilogue"/> plays the closing before the card.
+/// is the true one. <see cref="EndingEpilogue"/> plays the closing before the card; "Yusuf" has its own
+/// short one here: the door slams, the lights go and the storm rises.
 /// </summary>
 [NoAutoStaticsCleanup]
 public class InterrogationSystem : MonoBehaviour
@@ -552,13 +554,15 @@ public class InterrogationSystem : MonoBehaviour
     /// <param name="chosen">Null when the time ran out.</param>
     private IEnumerator Resolve(InterrogationOption chosen)
     {
-        bool timedOut = chosen == null;
-        if (timedOut)
+        AnswerOutcome outcome;
+        if (chosen == null)
         {
-            chosen = FindOption(AnswerOutcome.Self);   // silence is heard as your own name
+            // Silence to the first question is heard as your own name; later it is simply a wrong answer.
+            if (_questionIndex == 0) chosen = FindOption(AnswerOutcome.Self);
+            outcome = _questionIndex == 0 ? AnswerOutcome.Self : AnswerOutcome.Wrong;
             PlaytestLog.Write("interrogation_timeout", NightEvents.CurrentAct, NightEvents.NightSeconds);
         }
-        AnswerOutcome outcome = timedOut ? AnswerOutcome.Self : chosen.Outcome;
+        else outcome = chosen.Outcome;
         if (chosen != null && !string.IsNullOrEmpty(chosen.FlagOnChoose)) GameFlags.Set(chosen.FlagOnChoose);
 
         yield return Speak(chosen);
@@ -570,6 +574,7 @@ public class InterrogationSystem : MonoBehaviour
                 Finish(_data.Stay, true, "ENDING_DENIZ");
                 yield break;
             case AnswerOutcome.Yusuf:
+                yield return StormBreaks();
                 Finish(_data.Yusuf, true, "ENDING_YUSUF");
                 yield break;
             case AnswerOutcome.Husrev:
@@ -643,6 +648,64 @@ public class InterrogationSystem : MonoBehaviour
             _input.PopLock("interrogation");
         }
         yield return _epilogue.Play(kind, _figureDoor != null ? _figureDoor.gameObject : null);
+    }
+
+    // "Yusuf": about three seconds of the house answering before the card. Nothing is restored: a reload follows.
+    private IEnumerator StormBreaks()
+    {
+        ReleasePressure();
+        if (_panel != null) _panel.SetActive(false);
+        IsDawnPlaying = true;   // fog and light are this scene's now
+        if (_input != null)
+        {
+            _input.PushLock("ending");
+            _input.PopLock("interrogation");
+        }
+
+        Door front = null;
+        foreach (Door door in FindObjectsByType<Door>(FindObjectsInactive.Include))
+            if (door.name == "Door_Front") { front = door; break; }
+        Vector3 at = front != null ? front.transform.position + Vector3.up : transform.position;
+        if (front != null)
+        {
+            front.HoldOpen = false;
+            front.SlamShut(9f);
+        }
+        AudioRouting.PlayOneShotAt(ProceduralAudio.Thump(), at, AudioRouting.Bus.Sfx, 1f, 3f, 30f);
+        yield return new WaitForSeconds(0.45f);
+
+        // Every lamp and the torch. The stove redraws its own light each frame: that fire stays.
+        foreach (Light lamp in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+        {
+            if (lamp.type == LightType.Directional) continue;
+            if (lamp.TryGetComponent(out OilLampFlicker flicker)) flicker.SetExtinguished(true);
+            lamp.intensity = 0f;
+        }
+        if (_flashlight != null) _flashlight.Suppress(10f);
+
+        AmbientAudio ambient = FindAnyObjectByType<AmbientAudio>();
+        if (ambient != null) ambient.Storm = 1f;
+        AudioSource gale = FinaleAudio.CreateSource(transform, "FinaleGale", AudioRouting.Bus.Ambience, 0f, 1f);
+        gale.clip = ProceduralAudio.Wind();
+        gale.loop = true;
+        gale.volume = 0f;
+        gale.Play();
+
+        Color sky = RenderSettings.ambientSkyColor;
+        Color equator = RenderSettings.ambientEquatorColor;
+        Color ground = RenderSettings.ambientGroundColor;
+        float bus = AudioRouting.GetBusVolume(AudioRouting.Bus.Ambience);
+        const float seconds = 3f;
+        for (float t = 0f; t < seconds; t += Time.deltaTime)
+        {
+            float k = t / seconds;
+            gale.volume = Mathf.Lerp(0.15f, 1f, k) * bus;
+            float light = Mathf.Lerp(0.4f, 0.08f, k);
+            RenderSettings.ambientSkyColor = sky * light;
+            RenderSettings.ambientEquatorColor = equator * light;
+            RenderSettings.ambientGroundColor = ground * light;
+            yield return null;
+        }
     }
 
     private IEnumerator PlayLungeAttackRoutine()

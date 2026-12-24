@@ -339,7 +339,7 @@ public static partial class FinaleBuilder
             // Mortar in the shadow behind them.
             mesh.Span(0, side < 0f ? -4f : 0.72f, side < 0f ? -0.72f : 4f, 0f, 0.69f, FrontZ + 0.06f, FrontZ + 0.2f);
         }
-        Node("FB_House_Stone", set, mesh.Save("Memory_Stones"), stone);
+        Node("FB_House_Stone", set, mesh.BoxMap().Save("Memory_Stones"), stone);
     }
 
     // Rough stones in a row along x (mirrored by "side"), started until "until", the last one ending at "end" at the latest.
@@ -1709,6 +1709,78 @@ public static partial class FinaleBuilder
             foreach (Vector2Int seam in piece._seams) _seams.Add(new Vector2Int(first + seam.x, first + seam.y));
             foreach (KeyValuePair<int, Vector3> pair in piece._fixedNormals)
                 _fixedNormals[first + pair.Key] = at.MultiplyVector(pair.Value).normalized;
+        }
+
+        /// <summary>
+        /// Lays the picture on from the six sides instead of along the rings. For stones, clods and heaped snow: a lump's
+        /// rings close at its top and bottom, where a picture that follows them turns into a target.
+        /// </summary>
+        public MemoryMesh BoxMap(float tilesPerMetre = 1f)
+        {
+            var smooth = new Vector3[_vertices.Count];
+            foreach (List<int> sub in _subs)
+                for (int i = 0; i < sub.Count; i += 3)
+                {
+                    int a = sub[i], b = sub[i + 1], c = sub[i + 2];
+                    Vector3 face = Vector3.Cross(_vertices[b] - _vertices[a], _vertices[c] - _vertices[a]);
+                    smooth[a] += face;
+                    smooth[b] += face;
+                    smooth[c] += face;
+                }
+            foreach (Vector2Int seam in _seams) smooth[seam.x] = smooth[seam.y] = smooth[seam.x] + smooth[seam.y];
+            foreach (KeyValuePair<int, Vector3> pair in _fixedNormals) smooth[pair.Key] = pair.Value;
+
+            var copies = new Dictionary<Vector2Int, int>();   // one vertex for each side it is seen from
+            int Copy(int vertex, int axis)
+            {
+                var key = new Vector2Int(vertex, axis);
+                if (copies.TryGetValue(key, out int index)) return index;
+                Vector3 p = _vertices[vertex];
+                Vector2 uv = axis == 0 ? new Vector2(p.z, p.y) : axis == 1 ? new Vector2(p.x, p.z) : new Vector2(p.x, p.y);
+                index = Add(p, uv * tilesPerMetre, smooth[vertex].normalized);
+                copies.Add(key, index);
+                return index;
+            }
+            foreach (List<int> sub in _subs)
+                for (int i = 0; i < sub.Count; i += 3)
+                {
+                    Vector3 face = smooth[sub[i]].normalized + smooth[sub[i + 1]].normalized + smooth[sub[i + 2]].normalized;
+                    int axis = 1;
+                    if (Mathf.Abs(face.x) > Mathf.Abs(face[axis])) axis = 0;
+                    if (Mathf.Abs(face.z) > Mathf.Abs(face[axis])) axis = 2;
+                    for (int k = 0; k < 3; k++) sub[i + k] = Copy(sub[i + k], axis);
+                }
+            _seams.Clear();
+            DropUnused();
+            return this;
+        }
+
+        private void DropUnused()
+        {
+            var moved = new int[_vertices.Count];
+            for (int i = 0; i < moved.Length; i++) moved[i] = -1;
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var normals = new Dictionary<int, Vector3>();
+            foreach (List<int> sub in _subs)
+                for (int i = 0; i < sub.Count; i++)
+                {
+                    int old = sub[i];
+                    if (moved[old] < 0)
+                    {
+                        moved[old] = vertices.Count;
+                        vertices.Add(_vertices[old]);
+                        uvs.Add(_uvs[old]);
+                        if (_fixedNormals.TryGetValue(old, out Vector3 n)) normals.Add(moved[old], n);
+                    }
+                    sub[i] = moved[old];
+                }
+            _vertices.Clear();
+            _vertices.AddRange(vertices);
+            _uvs.Clear();
+            _uvs.AddRange(uvs);
+            _fixedNormals.Clear();
+            foreach (KeyValuePair<int, Vector3> pair in normals) _fixedNormals.Add(pair.Key, pair.Value);
         }
 
         /// <summary>Writes the mesh asset, reusing the one already there so references survive a rebuild.</summary>

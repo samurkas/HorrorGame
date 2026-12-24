@@ -81,7 +81,9 @@ namespace Zemheri.Editor
             Step("Stove and barn", StoveAndBarnBuilder.Build);   // gives the old boxes a face; needs the set dressing's webs and sheets
             Step("Fifteen winters", WintersCorridorBuilder.Build);   // a world of its own; needs the finale, the figures and the materials
             Step("Living house", LivingHouseBuilder.Build);   // points at finished objects and tests against everything standing
+            Step("Set pieces", SetPieceBuilder.Build);
             Step("Encounter props", EncounterBuilder.WireProps);   // the coats hang only now
+            Step("Rugs underfoot", AudioFixBuilder.WireRugs);
             Step("Emission", EmissionFixer.Run);
         }
 

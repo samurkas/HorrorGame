@@ -32,6 +32,9 @@ public class CassettePlayer : MonoBehaviour, IInteractable
     private PlayerInputReader _input;
     private readonly List<int> _queue = new List<int>();
 
+    /// <summary>True while a tape runs. The finale waits for it (NightManager).</summary>
+    public bool IsPlaying => _playing;
+
     private void Awake()
     {
         if (_source != null) AudioRouting.Route(_source, AudioRouting.Bus.Voice);

@@ -63,6 +63,12 @@ public class ScareDirector : MonoBehaviour
         public float Intensity;
     }
 
+    // Lines that only explained what had just been heard or seen. Older event assets still carry them.
+    private static readonly HashSet<string> SilentSubtitles = new HashSet<string>
+    {
+        "#sys.pantry_scratch", "#sys.n07_power", "#sys.n11_trapdoor", "#sys.n12_door"
+    };
+
     private const float StrobeStep = 0.07f;
     private const float CalmSagDepth = 0.25f;   // reduced flashing: never below 0.75
     private const float CalmSagPeriod = 2f;     // one second down, one second back up
@@ -316,7 +322,7 @@ public class ScareDirector : MonoBehaviour
                 StartCoroutine(Tremble(a.Intensity, a.Duration));
                 break;
             case ScareActionType.Subtitle:
-                if (_hud != null) _hud.ShowSubtitle(a.Text, a.Duration, true);
+                if (_hud != null && !SilentSubtitles.Contains(a.Text ?? string.Empty)) _hud.ShowSubtitle(a.Text, a.Duration, true);
                 break;
             case ScareActionType.StartDoorVoice:
                 if (_doorVoice != null && a.Voice != null) _doorVoice.Begin(a.Voice);

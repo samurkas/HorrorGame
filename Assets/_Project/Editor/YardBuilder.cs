@@ -6,7 +6,8 @@ using UnityEngine.Rendering;
 using YardMesh = FinaleBuilder.MemoryMesh;
 
 /// <summary>
-/// Dresses the present-day yard: snow with drifts, the house from outside, well, woodpile, graves, fence, firs.
+/// Dresses the present-day yard: snow with drifts, the house from outside, well, woodpile, graves, fence, firs,
+/// the child's footprints, and far off the village and the mountains across the valley.
 /// Runs after the house is scaled and works in world metres. The old blockout objects keep their names, colliders
 /// and components; only their renderers are switched off and better meshes are put in the same place under
 /// "YardDressing". Repeatable: every run first brings the old look back, then measures and builds again.
@@ -18,6 +19,13 @@ public static class YardBuilder
     private const string PickupLook = "Yard_LogLook";
     private const string GeneratedDir = "Assets/_Project/Models/Generated";
     private const float WindowHalf = 0.47f, WindowSill = 0.98f, WindowHead = 2.02f;   // plan metres, as WindowBuilder cuts them
+
+    // Metres of one snow picture, and of the soft patches laid over it (no whole fraction, so the two never line up).
+    private const float SnowTile = 5.5f, SnowDetailTile = 8.3f;
+
+    // The quad of one bare child's print; the foot in the picture is 0.62 of its length.
+    private const float ChildPrintWidth = 0.135f, ChildPrintLength = 0.27f, ChildStride = 0.36f;
+    private const string ChildTrailFlag = "read_well_key";
 
     private static readonly string[] Slabs = { "Snow_W", "Snow_E", "Snow_S", "Snow_N", "Snow_Front" };
     private static readonly string[] Stones =
@@ -35,14 +43,56 @@ public static class YardBuilder
         public readonly List<Vector2[]> Paths = new List<Vector2[]>();
         public readonly List<Vector3> Prints = new List<Vector3>();
         public readonly List<Vector3> Clear = new List<Vector3>();   // x, z, radius: no snow banked against the wall here
+
+        public Vector2 EmptyGrave;
+        public bool HasEmptyGrave, HasMound;
+        public Vector3 MoundCentre, Spade;   // both on the ground
+        public Quaternion MoundTurn = Quaternion.identity;
+        public Vector2 MoundHalf;            // half width and half length of the heap
+        public float MoundHeight;
+        public readonly List<Footstep> Child = new List<Footstep>();
+    }
+
+    private struct Footstep
+    {
+        public Vector2 At, Facing;
+        public bool Right;
+    }
+
+    // Single stones: the wall picture carries its own joints, which on one stone read as cracks round smaller stones.
+    private static Material Rock(string name, Color tint)
+    {
+        const string rock = "Assets/ThirdParty/AmbientCG/Rock035/Rock035_2K-JPG_";
+        Material m = FinaleBuilder.Textured(name, "stone_wall", tint, 0.12f);
+        SetMaps(m, rock + "Color.jpg", rock + "NormalGL.jpg", 1.1f);
+        return m;
+    }
+
+    // The cellar floor's trodden earth, darker for being dug from under the frost.
+    private static Material DugEarth()
+    {
+        Material m = FinaleBuilder.Textured("Yard_Earth", "bark_brown_02", new Color(0.62f, 0.54f, 0.47f), 0.03f);
+        SetMaps(m, "Assets/_Project/Textures/Cellar_Earth_diff.png", "Assets/_Project/Textures/Cellar_Earth_nor.png", 1.4f);
+        return m;
+    }
+
+    private static void SetMaps(Material m, string colour, string normal, float bump)
+    {
+        Texture2D picture = AssetDatabase.LoadAssetAtPath<Texture2D>(colour);
+        if (picture == null) return;   // keeps the fallback it was made with
+        m.SetTexture("_BaseMap", picture);
+        m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normal));
+        m.SetFloat("_BumpScale", bump);
+        m.EnableKeyword("_NORMALMAP");
+        EditorUtility.SetDirty(m);
     }
 
     private sealed class Palette
     {
-        public readonly Material Snow = FinaleBuilder.Textured("Yard_Snow", "snow_02", new Color(0.66f, 0.70f, 0.78f), 0.1f);
+        public readonly Material Snow = SnowMaterial();
         public readonly Material Trodden = Shade();
-        public readonly Material Earth = FinaleBuilder.Textured("Yard_Earth", "bark_brown_02", new Color(0.52f, 0.40f, 0.31f), 0.03f);
-        public readonly Material FieldStone = FinaleBuilder.Textured("Yard_FieldStone", "stone_wall", new Color(0.6f, 0.6f, 0.65f), 0.12f);
+        public readonly Material Earth = DugEarth();
+        public readonly Material FieldStone = Rock("Yard_FieldStone", new Color(0.62f, 0.62f, 0.67f));
         public readonly Material GraveStone = FinaleBuilder.Textured("Yard_GraveStone", "plaster_grey_04", new Color(0.42f, 0.44f, 0.48f), 0.1f);
         public readonly Material Timber = FinaleBuilder.Textured("Yard_Timber", "dark_wood", new Color(0.52f, 0.42f, 0.34f), 0.14f);
         public readonly Material Weathered = FinaleBuilder.Textured("Yard_FenceWood", "weathered_planks", new Color(0.46f, 0.41f, 0.36f), 0.08f);
@@ -98,8 +148,10 @@ public static class YardBuilder
         BuildGate(Child(root, "Yard_Gate"), site, palette);
         BuildProps(Child(root, "Yard_Props"), site, palette);
         BuildForest(Child(root, "Yard_Trees"), site);
+        BuildRidges(Child(root, "Yard_Ridges"), site);
         BuildBackdrop(Child(root, "Yard_Backdrop"), site);
-        MoveVillageWindows(Child(root, "Yard_Village"), exterior, site);
+        BuildVillage(Child(root, "Yard_Village"), exterior, site);
+        BuildChildTrail(root, site);
 
         long triangles = 0;
         foreach (MeshFilter f in root.GetComponentsInChildren<MeshFilter>(true)) triangles += FinaleBuilder.Triangles(f.sharedMesh);
@@ -205,9 +257,81 @@ public static class YardBuilder
             if (child.name.StartsWith("Trail_"))
                 foreach (Transform print in child) site.Prints.Add(print.position);
 
+        MeasureGraves(site, graves);
         TracePaths(site);
         KeepClear(site, graves);
+        TraceChild(site);
         return site;
+    }
+
+    // The empty grave where the child's way begins, the fresh mound and the spade's mark beside it.
+    private static void MeasureGraves(Site s, Transform graves)
+    {
+        if (graves == null) return;
+        Transform empty = graves.Find("Grave_Yusuf_Empty");
+        if (empty != null) { s.EmptyGrave = new Vector2(empty.position.x, empty.position.z); s.HasEmptyGrave = true; }
+
+        Transform mound = graves.Find("Grave_Husrev_Mound");
+        if (mound == null || !mound.TryGetComponent(out BoxCollider box)) return;
+        Vector3 size = Vector3.Scale(box.size, mound.lossyScale), centre = mound.TransformPoint(box.center);
+        s.HasMound = true;
+        s.MoundCentre = new Vector3(centre.x, 0f, centre.z);
+        s.MoundTurn = Quaternion.Euler(0f, mound.eulerAngles.y, 0f);
+        s.MoundHalf = new Vector2(size.x * 0.56f, size.z * 0.53f);
+        s.MoundHeight = size.y;
+        s.Spade = InMound(s, s.MoundHalf.x + 0.35f, -1.25f);
+        s.Prints.Add(s.Spade);   // the ground is kept flat under it
+    }
+
+    // A point on the ground given across (x) and along (z) the fresh grave.
+    private static Vector3 InMound(Site s, float x, float z) => s.MoundCentre + s.MoundTurn * new Vector3(x, 0f, z);
+
+    // From the empty grave through the gate, past the well, to the yard door's sill, where it stops.
+    private static void TraceChild(Site s)
+    {
+        if (!s.HasEmptyGrave) return;
+        Vector2 gate = GateAt(s), door = new Vector2(s.YardDoor.x, s.YardDoor.z), well = new Vector2(s.Well.center.x, s.Well.center.z);
+        Vector2 sill = new Vector2(s.House.xMin - 0.17f, door.y);
+        var way = new[]
+        {
+            s.EmptyGrave + new Vector2(0.15f, -0.35f), s.EmptyGrave + new Vector2(0.6f, -1.25f), gate + new Vector2(0f, 0.1f),
+            gate + new Vector2(1.4f, -1.6f), well + new Vector2(-0.95f, 1.2f), well + new Vector2(0.1f, 1.05f), well + new Vector2(1.25f, 1.5f),
+            door + new Vector2(-2.2f, -2.6f), door + new Vector2(-1.2f, -1.1f), door + new Vector2(-0.75f, -0.2f), sill,
+        };
+
+        float length = 0f;
+        for (int i = 0; i + 1 < way.Length; i++) length += Vector2.Distance(way[i], way[i + 1]);
+
+        Vector2 At(float along)
+        {
+            for (int i = 0; i + 1 < way.Length; i++)
+            {
+                float part = Vector2.Distance(way[i], way[i + 1]);
+                if (along <= part) return Vector2.Lerp(way[i], way[i + 1], along / Mathf.Max(part, 0.001f));
+                along -= part;
+            }
+            return way[way.Length - 1];
+        }
+
+        void Add(Vector2 at, Vector2 facing, bool right)
+        {
+            s.Child.Add(new Footstep { At = at, Facing = facing, Right = right });
+            s.Prints.Add(new Vector3(at.x, 0f, at.y));
+        }
+
+        var random = new System.Random(141);
+        int step = 0;
+        for (float along = 0f; along < length - 0.3f; along += ChildStride, step++)
+        {
+            Vector2 facing = (At(along + 0.25f) - At(Mathf.Max(0f, along - 0.25f))).normalized;
+            bool right = step % 2 == 0;
+            Vector2 side = new Vector2(facing.y, -facing.x) * (right ? 0.065f : -0.065f);
+            Add(At(along) + side + new Vector2(FinaleBuilder.Range(random, -0.012f, 0.012f), FinaleBuilder.Range(random, -0.012f, 0.012f)), facing, right);
+        }
+
+        // Both feet together on the sill, toes to the door.
+        Add(sill + new Vector2(0f, 0.07f), Vector2.right, false);
+        Add(sill + new Vector2(0f, -0.07f), Vector2.right, true);
     }
 
     // Outer faces of the walls: every "Wall_" box under the root (cellar walls are named otherwise).
@@ -288,19 +412,19 @@ public static class YardBuilder
         return Mathf.Sqrt(best);
     }
 
-    // Top of the snow at a world position. Inside the fences it stays within 4 cm of the ground that is walked on.
+    // Top of the snow at a world position. In the open it stays within 4 cm of the ground that is walked on; it drifts
+    // up only against walls, fence and woodpile.
     private static float Height(Site s, float x, float z)
     {
+        float path = PathDistance(s, x, z);
         float lie = Mathf.Clamp(0.012f + 0.03f * (Mathf.PerlinNoise(x * 0.7f + 31f, z * 0.7f + 7f) - 0.2f), 0.008f, 0.038f);
         float trodden = 0.003f + 0.007f * Mathf.Clamp01(Mathf.PerlinNoise(x * 5f + 3f, z * 5f + 11f));
-        float h = Mathf.Lerp(trodden, lie, FinaleBuilder.Ease(0.35f, 0.95f, PathDistance(s, x, z)));
-        foreach (Vector3 print in s.Prints)
-            if ((print.x - x) * (print.x - x) + (print.z - z) * (print.z - z) < 0.3f) { h = Mathf.Min(h, 0.006f); break; }   // the footprint quads lie at 1.2 cm
+        float h = Mathf.Lerp(trodden, lie, FinaleBuilder.Ease(0.35f, 0.95f, path));
 
         float wall = Mathf.Min(Outside(s.House, x, z), Outside(s.Annex, x, z));
-        if (wall < 0.5f)
+        if (wall < 0.75f)
         {
-            float banked = 0.25f * (1f - FinaleBuilder.Ease(0.05f, 0.5f, wall)) * Mathf.Clamp01(0.35f + Mathf.PerlinNoise(x * 0.9f, z * 0.9f));
+            float banked = 0.28f * (1f - FinaleBuilder.Ease(0.05f, 0.75f, wall)) * Mathf.Clamp01(0.35f + Mathf.PerlinNoise(x * 0.9f, z * 0.9f));
             foreach (Vector3 spot in s.Clear)
                 banked *= FinaleBuilder.Ease(spot.z, spot.z + 0.4f, Vector2.Distance(new Vector2(x, z), new Vector2(spot.x, spot.y)));
             h = Mathf.Max(h, banked);
@@ -318,7 +442,93 @@ public static class YardBuilder
             if (z < s.Walk.yMin) open = Mathf.Lerp(0.1f, 1f, FinaleBuilder.Ease(0f, 2f, Mathf.Abs(x - s.Digger.x) - 5.5f));
             h += (bank + dune) * open;
         }
+        h = Mathf.Max(h, Drift(s, x, z, path));
+        foreach (Vector3 print in s.Prints)   // the footprint quads lie at 1.4 cm, no drift may bury them
+        {
+            float near = (print.x - x) * (print.x - x) + (print.z - z) * (print.z - z);
+            if (near < 0.73f) h = Mathf.Min(h, Mathf.Lerp(0.006f, h, FinaleBuilder.Ease(0.55f, 0.85f, Mathf.Sqrt(near))));
+        }
         return Mathf.Lerp(0.004f, h, FinaleBuilder.Ease(2.2f, 3.4f, Vector2.Distance(new Vector2(x, z), s.Digger)));
+    }
+
+    // Low, ragged wind drifts lying against the fence and round the woodpile, never on a trodden path.
+    private static float Drift(Site s, float x, float z, float path)
+    {
+        Rect w = s.Walk;
+        float fence = w.Contains(new Vector2(x, z))
+            ? Mathf.Min(x - w.xMin, w.xMax - x, Mathf.Min(z - w.yMin, w.yMax - z))
+            : Outside(w, x, z);
+        float drift = 0f;
+        if (fence < 0.9f)
+            drift = 0.22f * (1f - FinaleBuilder.Ease(0.05f, 0.9f, fence))
+                * Mathf.Clamp01(Mathf.PerlinNoise(x * 0.6f + 19f, z * 0.6f + 3f) * 1.8f - 0.2f);
+        if (z < w.yMin + 1f) drift *= Mathf.Lerp(0.1f, 1f, FinaleBuilder.Ease(0f, 2f, Mathf.Abs(x - s.Digger.x) - 5.5f));
+
+        if (s.HasPile)
+        {
+            float pile = Outside(Rect.MinMaxRect(s.Pile.min.x, s.Pile.min.z, s.Pile.max.x, s.Pile.max.z), x, z);
+            if (pile < 0.6f)
+                drift = Mathf.Max(drift, 0.22f * (1f - FinaleBuilder.Ease(0f, 0.6f, pile))
+                    * (0.45f + 0.55f * Mathf.PerlinNoise(x * 1.9f + 7f, z * 1.9f + 29f)));
+        }
+        return drift * FinaleBuilder.Ease(0.5f, 1.3f, path);
+    }
+
+    // How far the snow is heaped up round the fresh grave, so that no edge of the earth can show a gap.
+    private static float Collar(Site s, float x, float z)
+    {
+        if (!s.HasMound) return 0f;
+        Vector3 local = Quaternion.Inverse(s.MoundTurn) * (new Vector3(x, 0f, z) - s.MoundCentre);
+        float rho = Mathf.Pow(Mathf.Pow(Mathf.Abs(local.x) / s.MoundHalf.x, 2.667f) + Mathf.Pow(Mathf.Abs(local.z) / s.MoundHalf.y, 2.667f), 0.375f);
+        float off = (rho - 1.02f) / 0.24f;
+        return (0.1f + 0.06f * Mathf.PerlinNoise(x * 3f + 5f, z * 3f + 9f)) * Mathf.Exp(-off * off);
+    }
+
+    // The ground's picture is bent and turned, so its ruts never line up into a grid.
+    private static Vector2 SnowUv(float x, float z)
+    {
+        float bentX = x + (Mathf.PerlinNoise(x * 0.13f + 40f, z * 0.13f + 17f) - 0.5f) * 2.8f;
+        float bentZ = z + (Mathf.PerlinNoise(x * 0.13f + 71f, z * 0.13f + 53f) - 0.5f) * 2.8f;
+        const float cos = 0.857f, sin = 0.515f;   // turned 31 degrees against the walls
+        return new Vector2(bentX * cos - bentZ * sin, bentX * sin + bentZ * cos) / SnowTile;
+    }
+
+    // Fresh snow with a second layer of soft wind-packed patches at a period of its own.
+    private static Material SnowMaterial()
+    {
+        Material m = FinaleBuilder.Textured("Yard_Snow", "snow_02", new Color(0.66f, 0.70f, 0.78f), 0.1f);
+        m.SetTexture("_DetailAlbedoMap", SnowDetailTexture());
+        m.SetTextureScale("_DetailAlbedoMap", Vector2.one * (SnowTile / SnowDetailTile));
+        m.SetTextureOffset("_DetailAlbedoMap", new Vector2(0.37f, 0.61f));
+        m.SetFloat("_DetailAlbedoMapScale", 1f);
+        m.EnableKeyword("_DETAIL_MULX2");
+        m.SetFloat("_BumpScale", 0.7f);   // the boot ruts of the picture, softened
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    // Grey that repeats without a seam; linear, so that 0.5 leaves the snow as it is.
+    private static Texture2D SnowDetailTexture()
+    {
+        Texture2D painted = FinaleBuilder.Paint("Yard_SnowDetail", 256, 256, (u, v) =>
+        {
+            float n = Seamless(u, v, 3f, 31f) * 0.6f + Seamless(u, v, 9f, 57f) * 0.3f + Seamless(u, v, 27f, 83f) * 0.1f;
+            float grey = 0.5f + (n - 0.5f) * 0.4f;
+            return new Color(grey, grey, grey, 1f);
+        });
+        string file = AssetDatabase.GetAssetPath(painted);
+        TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(file);
+        importer.wrapMode = TextureWrapMode.Repeat;
+        importer.sRGBTexture = false;
+        importer.alphaIsTransparency = false;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(file);
+    }
+
+    private static float Seamless(float u, float v, float cells, float seed)
+    {
+        float Noise(float a, float b) => Mathf.PerlinNoise(a * cells + seed, b * cells + seed);
+        return Mathf.Lerp(Mathf.Lerp(Noise(u, v), Noise(u - 1f, v), u), Mathf.Lerp(Noise(u, v - 1f), Noise(u - 1f, v - 1f), u), v);
     }
 
     // Grid lines: fine over the yard, coarse far away, with the building edges exactly on a line so the cut is clean.
@@ -363,7 +573,7 @@ public static class YardBuilder
             float x = xs[i], z = zs[j];
             const float e = 0.12f;
             Vector3 normal = new Vector3(Height(s, x - e, z) - Height(s, x + e, z), 2f * e, Height(s, x, z - e) - Height(s, x, z + e)).normalized;
-            index = meshes[chunk].Add(new Vector3(x, Height(s, x, z), z), new Vector2(x, z) * 0.4f, normal);
+            index = meshes[chunk].Add(new Vector3(x, Height(s, x, z), z), SnowUv(x, z), normal);
             shared[chunk].Add(key, index);
             return index;
         }
@@ -532,7 +742,7 @@ public static class YardBuilder
             timberPiece.Span(0, 0f, face.Length, 3.12f, 3.24f, -0.05f, 0.04f);
             foreach (Vector2 window in face.Windows) WindowSurround(timberPiece, snowPiece, random, window);
 
-            stone.Append(stonePiece, face.Frame);
+            stone.Append(stonePiece.BoxMap(1.3f), face.Frame);
             timber.Append(timberPiece, face.Frame);
             snow.Append(snowPiece, face.Frame);
             CornerPost(timber, s, face.Name);
@@ -719,7 +929,7 @@ public static class YardBuilder
         // A low inner curb that takes in the edges of the dark water.
         float inner = water.extents.x + 0.006f, curb = water.extents.x * 1.4f, top = water.max.y + 0.015f;
         StoneRing(stone, random, axis, (inner + curb) * 0.5f, (top + rim - 0.01f) * 0.5f, (top - rim + 0.01f) * 0.5f, (curb - inner) * 0.5f, 10, 0f, 0.004f);
-        Shadowed(FinaleBuilder.Node("Yard_Well_Stones", group, stone.Save("Yard_WellStones"), m.FieldStone));
+        Shadowed(FinaleBuilder.Node("Yard_Well_Stones", group, stone.BoxMap(1.3f).Save("Yard_WellStones"), m.FieldStone));
 
         var mortar = new YardMesh();
         mortar.Loft(new List<Vector3[]> { FinaleBuilder.Ring(axis, outer - 0.17f, outer - 0.17f, 16),
@@ -735,7 +945,7 @@ public static class YardBuilder
         }
 
         BuildWellFrame(group, exterior, snow, axis, m);
-        Shadowed(FinaleBuilder.Node("Yard_Well_Snow", group, snow.Save("Yard_WellSnow"), m.Snow));
+        Shadowed(FinaleBuilder.Node("Yard_Well_Snow", group, snow.BoxMap().Save("Yard_WellSnow"), m.Snow));
         BuildBucket(group, axis + new Vector3(0.36f, water.max.y + 0.23f, 0f), FrameTop(exterior) - 0.5f, m);
 
         SetVisible(well, false);   // the dark water is a child with its own renderer and stays
@@ -894,7 +1104,7 @@ public static class YardBuilder
         foreach (float x in new[] { -0.7f, 0.7f })
             snow.Lump(0, new Vector3(pile.center.x + pile.extents.x * x, pile.max.y - 0.005f, pile.max.z + 0.05f),
                 new Vector3(0.05f, 0.035f, 0.05f), 1f, 0.004f, random, 4, 8);
-        Shadowed(FinaleBuilder.Node("Yard_Woodpile_Snow", group, snow.Save("Yard_WoodpileSnow"), m.Snow));
+        Shadowed(FinaleBuilder.Node("Yard_Woodpile_Snow", group, snow.BoxMap().Save("Yard_WoodpileSnow"), m.Snow));
 
         for (int i = 0; i < 3; i++)
             for (int j = 0; j < 4; j++) SetVisible(exterior.Find("Log_" + i + "_" + j), false);
@@ -985,7 +1195,7 @@ public static class YardBuilder
             Grave(graves, "Grave_Husrev_Headstone", wood, snow, false, 1f);
             Grave(graves, "Grave_Husrev_Footstone", wood, snow, false, 2f);
             Grave(graves, "Grave_Yusuf_Empty", stone, snow, false, 3f);
-            Mound(group, graves, snow, random, m.Earth);
+            Mound(group, graves, snow, random, s, m);
             LanternPost(group, graves, wood, m);
         }
 
@@ -999,9 +1209,9 @@ public static class YardBuilder
             SetStone(stone, snow, Matrix4x4.TRS(new Vector3(x, Height(s, x, z) + size.y * 0.5f - 0.25f, z), lean, Vector3.one), size, i % 2 == 0, i + 4f);
         }
 
-        Shadowed(FinaleBuilder.Node("Yard_Grave_Stones", group, stone.Save("Yard_GraveStones"), m.GraveStone));
+        Shadowed(FinaleBuilder.Node("Yard_Grave_Stones", group, stone.BoxMap().Save("Yard_GraveStones"), m.GraveStone));
         if (wood.Count > 0) Shadowed(FinaleBuilder.Node("Yard_Grave_Wood", group, wood.Save("Yard_GraveWood"), m.Weathered));
-        Shadowed(FinaleBuilder.Node("Yard_Grave_Snow", group, snow.Save("Yard_GraveSnow"), m.Snow));
+        Shadowed(FinaleBuilder.Node("Yard_Grave_Snow", group, snow.BoxMap().Save("Yard_GraveSnow"), m.Snow));
     }
 
     // Same place, turn and size as the old box.
@@ -1014,41 +1224,205 @@ public static class YardBuilder
         SetVisible(t, false);
     }
 
-    private static void Mound(Transform group, Transform graves, YardMesh snow, System.Random random, Material soil)
+    // A point of the heap's rounded outline; rho 1 is its foot. Returned on the ground.
+    private static Vector3 MoundPoint(Site s, float angle, float rho)
+    {
+        float c = Mathf.Cos(angle), n = Mathf.Sin(angle);
+        return InMound(s, s.MoundHalf.x * rho * Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 0.75f),
+            s.MoundHalf.y * rho * Mathf.Sign(n) * Mathf.Pow(Mathf.Abs(n), 0.75f));
+    }
+
+    // Height of the earth: its foot lies 7 cm under the ground.
+    private static float Earth(Site s, float rho) => (s.MoundHeight + 0.07f) * Mathf.Pow(Mathf.Clamp01(1f - rho * rho), 0.75f) - 0.07f;
+
+    // Top of the snow including what is heaped round the grave.
+    private static float SnowTop(Site s, float x, float z) => Height(s, x, z) + Collar(s, x, z);
+
+    private static void Mound(Transform group, Transform graves, YardMesh snow, System.Random random, Site s, Palette m)
     {
         Transform t = Old(graves, "Grave_Husrev_Mound");
-        if (t == null || !t.TryGetComponent(out BoxCollider box)) return;
-        Vector3 size = Vector3.Scale(box.size, t.lossyScale), centre = t.TransformPoint(box.center);
-        Matrix4x4 at = Matrix4x4.TRS(new Vector3(centre.x, 0f, centre.z), t.rotation, Vector3.one);
+        if (t == null || !s.HasMound) return;
+        float a = s.MoundHalf.x, b = s.MoundHalf.y;
 
-        var heap = new YardMesh();
-        FinaleBuilder.SnowRidge(heap, new Vector3(-size.z * 0.5f, 0f, 0f), size.z, size.x * 0.5f, size.y * 0.8f, 4f);
-        var turned = new YardMesh();
-        turned.Append(heap, Matrix4x4.Rotate(Quaternion.Euler(0f, 90f, 0f)));
         var earth = new YardMesh();
-        earth.Append(turned, at);
+        var rings = new List<Vector3[]>();
+        foreach (float rho in new[] { 1f, 0.93f, 0.84f, 0.72f, 0.56f, 0.38f, 0.2f, 0f })   // the last ring is the crown itself
+        {
+            var ring = new Vector3[28];
+            for (int i = 0; i < ring.Length; i++)
+            {
+                float angle = i * Mathf.PI * 2f / ring.Length;
+                float ragged = 1f + (Mathf.PerlinNoise(Mathf.Cos(angle) * 2.3f + 11f, Mathf.Sin(angle) * 2.3f + 4f) - 0.5f) * 0.14f;
+                Vector3 p = MoundPoint(s, angle, rho * ragged);
+                p.y = Earth(s, rho) + (Mathf.PerlinNoise(p.x * 5.3f, p.z * 5.3f) - 0.5f) * 0.11f * (1f - rho * rho);
+                ring[i] = p;
+            }
+            rings.Add(ring);
+        }
+        earth.Loft(rings, 0);
 
         // Frozen clods: dug two days ago with a pickaxe, so nothing about it is smooth.
-        for (int i = 0; i < 110; i++)
+        for (int i = 0; i < 70; i++)
         {
-            float across = FinaleBuilder.Range(random, -1f, 1f), along = FinaleBuilder.Range(random, -0.5f, 0.5f);
-            float big = FinaleBuilder.Range(random, 0.035f, 0.1f);
-            float top = size.y * 0.72f * Mathf.Sqrt(Mathf.Max(0f, 1f - across * across)) * (1f - 0.5f * Mathf.Pow(Mathf.Abs(along) * 2f, 4f));
-            earth.Lump(0, at.MultiplyPoint3x4(new Vector3(across * size.x * 0.52f, top, along * size.z * 1.02f)),
-                new Vector3(big, big * FinaleBuilder.Range(random, 0.5f, 0.85f), big * FinaleBuilder.Range(random, 0.7f, 1.2f)),
+            float rho = Mathf.Sqrt(FinaleBuilder.Range(random, 0f, 1f)) * 0.86f;
+            Vector3 p = MoundPoint(s, FinaleBuilder.Range(random, 0f, Mathf.PI * 2f), rho);
+            float big = FinaleBuilder.Range(random, 0.035f, 0.095f);
+            p.y = Earth(s, rho) + big * 0.15f;
+            earth.Lump(0, p, new Vector3(big, big * FinaleBuilder.Range(random, 0.5f, 0.85f), big * FinaleBuilder.Range(random, 0.7f, 1.2f)),
                 0.75f, big * 0.22f, random, 4, 7);
         }
-        Shadowed(FinaleBuilder.Node("Yard_Grave_Mound", group, earth.Save("Yard_GraveMound"), soil));
+        Shadowed(FinaleBuilder.Node("Yard_Grave_Mound", group, earth.BoxMap(0.8f).Save("Yard_GraveMound"), m.Earth));
 
         // Fresh earth: snow has only begun to settle on it.
         for (int i = 0; i < 22; i++)
         {
-            Vector3 local = new Vector3(FinaleBuilder.Range(random, -0.3f, 0.3f), size.y * FinaleBuilder.Range(random, 0.5f, 0.75f),
-                (i / 21f - 0.5f) * size.z * 0.86f);
-            snow.Lump(0, at.MultiplyPoint3x4(local), new Vector3(FinaleBuilder.Range(random, 0.09f, 0.2f), 0.035f, FinaleBuilder.Range(random, 0.07f, 0.16f)),
+            float x = FinaleBuilder.Range(random, -0.3f, 0.3f), z = (i / 21f - 0.5f) * b * 1.45f;
+            float rho = Mathf.Clamp(Mathf.Sqrt(x * x / (a * a) + z * z / (b * b)), 0f, 0.85f);
+            Vector3 p = InMound(s, x, z);
+            p.y = Earth(s, rho) - 0.008f;
+            snow.Lump(0, p, new Vector3(FinaleBuilder.Range(random, 0.09f, 0.2f), 0.035f, FinaleBuilder.Range(random, 0.07f, 0.16f)),
                 1f, 0.012f, random, 4, 9);
         }
         SetVisible(t, false);
+
+        SnowCollar(group, s, m.Snow);
+        ThrownEarth(group, s, random, m);
+    }
+
+    // Snow banked round the foot of the heap: finer than the ground mesh, so earth and snow meet without a gap.
+    private static void SnowCollar(Transform group, Site s, Material snow)
+    {
+        float[] rhos = { 0.66f, 0.82f, 0.96f, 1.08f, 1.24f, 1.45f, 1.7f };
+        const int sides = 44;
+        const float e = 0.07f;
+        var mesh = new YardMesh();
+        for (int j = 0; j < rhos.Length; j++)
+            for (int i = 0; i < sides; i++)
+            {
+                Vector3 p = MoundPoint(s, i * Mathf.PI * 2f / sides, rhos[j]);
+                p.y = SnowTop(s, p.x, p.z) - (j == rhos.Length - 1 ? 0.012f : 0f);   // the outer edge dips under the ground
+                Vector3 normal = new Vector3(SnowTop(s, p.x - e, p.z) - SnowTop(s, p.x + e, p.z), 2f * e,
+                    SnowTop(s, p.x, p.z - e) - SnowTop(s, p.x, p.z + e)).normalized;
+                mesh.Add(p, SnowUv(p.x, p.z), normal);
+            }
+        for (int j = 0; j + 1 < rhos.Length; j++)
+            for (int i = 0; i < sides; i++)
+            {
+                int first = j * sides + i, next = j * sides + (i + 1) % sides;
+                mesh.Triangle(0, first, next, first + sides);        // the angle runs from x to z, the rings outward: faces up
+                mesh.Triangle(0, next, next + sides, first + sides);
+            }
+        // Baked like the ground it lies on: lit by probes alone it stands out as a paler patch.
+        Mesh collar = mesh.Save("Yard_GraveCollar");
+        Lightmapped(FinaleBuilder.Node("Yard_Grave_Collar", group, collar, snow), collar);
+    }
+
+    // Loose earth flung on the snow to one side, its dirt on the snow round it, and the mark of the spade.
+    private static void ThrownEarth(Transform group, Site s, System.Random random, Palette m)
+    {
+        Vector3 centre = InMound(s, s.MoundHalf.x + 0.5f, -0.6f);
+        Vector3 along = s.MoundTurn * new Vector3(1f, 0f, -0.45f).normalized, side = Vector3.Cross(Vector3.up, along);
+
+        var clods = new YardMesh();
+        for (int i = 0; i < 55; i++)
+        {
+            float t = FinaleBuilder.Range(random, -0.45f, 0.75f), thick = Mathf.Clamp01(1f - Mathf.Abs(t));
+            float across = (FinaleBuilder.Range(random, 0f, 1f) - FinaleBuilder.Range(random, 0f, 1f)) * (0.16f + 0.26f * thick);
+            float big = FinaleBuilder.Range(random, 0.012f, 0.028f) + FinaleBuilder.Range(random, 0f, 0.035f) * thick * thick;
+            Vector3 p = centre + along * t + side * across;
+            if ((p - s.Spade).sqrMagnitude < 0.05f) continue;
+            p.y = SnowTop(s, p.x, p.z) + big * 0.15f;
+            clods.Lump(0, p, new Vector3(big, big * 0.6f, big * FinaleBuilder.Range(random, 0.7f, 1.2f)), 0.75f, big * 0.22f, random, 3, 6);
+        }
+        Shadowed(FinaleBuilder.Node("Yard_Grave_Spill", group, clods.BoxMap(0.8f).Save("Yard_GraveSpill"), m.Earth));
+
+        const int sides = 14;
+        float[] rings = { 0f, 0.5f, 1f }, alphas = { 0.75f, 0.5f, 0f };
+        var stain = new YardMesh();
+        var shades = new List<Color>();
+        for (int j = 0; j < rings.Length; j++)
+            for (int i = 0; i < sides; i++)
+            {
+                float angle = i * Mathf.PI * 2f / sides, ragged = 0.75f + 0.5f * Mathf.PerlinNoise(i * 0.83f + 3f, j + 0.5f);
+                Vector3 p = centre + (along * (Mathf.Cos(angle) * 0.85f) + side * (Mathf.Sin(angle) * 0.5f)) * rings[j] * ragged;
+                p.y = SnowTop(s, p.x, p.z) + 0.007f;
+                stain.Add(p, Vector2.zero, Vector3.up);
+                shades.Add(new Color(0.022f, 0.012f, 0.006f, alphas[j]));   // linear, as vertex colours are
+            }
+        for (int j = 0; j + 1 < rings.Length; j++)
+            for (int i = 0; i < sides; i++)
+            {
+                int first = j * sides + i, next = j * sides + (i + 1) % sides;
+                stain.Triangle(0, first, first + sides, next);        // "side" turns the other way round: flipped to face up
+                stain.Triangle(0, next, first + sides, next + sides);
+            }
+        Mesh dirt = stain.Save("Yard_GraveStain");
+        dirt.colors = shades.ToArray();
+        EditorUtility.SetDirty(dirt);
+        Still(FinaleBuilder.Node("Yard_Grave_SpillStain", group, dirt, m.Trodden));
+
+        Vector3 toward = s.MoundTurn * new Vector3(-1f, 0f, 0.35f).normalized;
+        var spade = new YardMesh();
+        Print(spade, new Vector2(s.Spade.x, s.Spade.z), new Vector2(toward.x, toward.z), 0.24f, 0.32f, SnowTop(s, s.Spade.x, s.Spade.z) + 0.012f);
+        Still(FinaleBuilder.Node("Yard_Grave_SpadePrint", group, spade.Save("Yard_GraveSpadePrint"), SpadeMaterial()));
+    }
+
+    // A flat picture pressed into the snow, its top toward "facing".
+    private static void Print(YardMesh mesh, Vector2 at, Vector2 facing, float width, float length, float y)
+    {
+        Vector3 centre = new Vector3(at.x, y, at.y), ahead = new Vector3(facing.x, 0f, facing.y).normalized;
+        Vector3 right = Vector3.Cross(Vector3.up, ahead) * (width * 0.5f);
+        ahead *= length * 0.5f;
+        mesh.Quad(0, centre - right - ahead, centre + right - ahead, centre + right + ahead, centre - right + ahead, Vector3.up,
+            Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
+    }
+
+    private static Material SpadeMaterial()
+    {
+        Texture2D picture = FinaleBuilder.Paint("Yard_SpadePrint", 64, 96, (u, v) =>
+        {
+            // Straight sides, a rounded tip toward the top, deepest where the blade went in.
+            float tip = Mathf.Clamp01((v - 0.6f) / 0.24f);
+            float half = 0.3f * Mathf.Sqrt(Mathf.Clamp01(1f - tip * tip * 0.85f));
+            float off = Mathf.Max(Mathf.Abs(u - 0.5f) - half, Mathf.Max(0.18f - v, v - 0.84f))
+                + (Mathf.PerlinNoise(u * 11f, v * 15f) - 0.5f) * 0.05f;
+            float inside = 1f - FinaleBuilder.Ease(-0.02f, 0.025f, off);
+            float rim = Mathf.Clamp01(1f - Mathf.Abs(off - 0.055f) / 0.045f) * 0.22f;
+            Color dent = Color.Lerp(new Color(0.24f, 0.28f, 0.37f), new Color(0.05f, 0.065f, 0.11f), FinaleBuilder.Ease(0.5f, 0.8f, v));
+            Color colour = Color.Lerp(new Color(0.86f, 0.9f, 1f), dent, inside);
+            colour.a = Mathf.Max(inside * 0.82f, rim);
+            return colour;
+        });
+        Material m = FinaleBuilder.Asset("Yard_SpadePrint", "Universal Render Pipeline/Lit");
+        m.SetTexture("_BaseMap", picture);
+        m.SetColor("_BaseColor", Color.white);
+        m.SetFloat("_Smoothness", 0.1f);
+        m.SetFloat("_Metallic", 0f);
+        FinaleBuilder.Blend(m, false);
+        return m;
+    }
+
+    // ------------------------------------------------------------------ the child's way
+
+    // Small bare feet from the empty grave to the yard door; hidden until the slip in the strongbox is read.
+    private static void BuildChildTrail(Transform root, Site s)
+    {
+        if (s.Child.Count == 0) { Debug.LogWarning("[Zemheri] Yard: no empty grave, no child's footprints."); return; }
+        Material left = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Decal_Footprint.mat");
+        Material right = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Decal_Footprint_R.mat");
+        if (left == null || right == null) { Debug.LogWarning("[Zemheri] Yard: the footprint decals are missing, build the gore decor first."); return; }
+
+        var lefts = new YardMesh();
+        var rights = new YardMesh();
+        foreach (Footstep step in s.Child)
+            Print(step.Right ? rights : lefts, step.At, step.Facing, ChildPrintWidth, ChildPrintLength, 0.014f);
+
+        Transform trail = Child(root, "Trail_Child");
+        Still(FinaleBuilder.Node("Trail_Child_Left", trail, lefts.Save("Yard_TrailChildLeft"), left));
+        Still(FinaleBuilder.Node("Trail_Child_Right", trail, rights.Save("Yard_TrailChildRight"), right));
+        NightOnly gate = trail.gameObject.AddComponent<NightOnly>();   // NightManager also polls inactive ones
+        HouseBlockoutBuilder.SetProp(gate, "_requiredFlag", ChildTrailFlag);
+        trail.gameObject.SetActive(false);
     }
 
     // A rough post with an iron cage round the glass that already glows there.
@@ -1218,25 +1592,38 @@ public static class YardBuilder
         Shadowed(FinaleBuilder.Node("Yard_Chopping_Bark", group, bark.Save("Yard_ChoppingBark"), m.Bark, m.CutWood));
         Shadowed(FinaleBuilder.Node("Yard_Props_Wood", group, wood.Save("Yard_PropsWood"), m.Weathered));
         Still(FinaleBuilder.Node("Yard_Props_Iron", group, iron.Save("Yard_PropsIron"), m.Iron));
-        Shadowed(FinaleBuilder.Node("Yard_Props_Snow", group, snow.Save("Yard_PropsSnow"), m.Snow));
+        Shadowed(FinaleBuilder.Node("Yard_Props_Snow", group, snow.BoxMap().Save("Yard_PropsSnow"), m.Snow));
     }
 
     // ------------------------------------------------------------------ forest
 
     // Side (0 west, 1 north, 2 east, 3 south), how far along it (0-1), how far beyond the fence, height.
+    // They stand in twos and threes. A trunk is at least a third of its height past the fence, and none stands in
+    // front of the panes where something appears (north: along 0.39-0.56 and 0.66-0.82 close by), before the grave
+    // digger (south 0.31-0.73) or on the way the old trail comes out of the forest (north 0.15-0.25).
     private static readonly Vector4[] NearFirs =
     {
-        new Vector4(0, -0.06f, 1.8f, 8f), new Vector4(0, 0.17f, 2.4f, 8.5f), new Vector4(0, 0.42f, 3.4f, 9f), new Vector4(0, 0.76f, 2.6f, 7f),
-        new Vector4(0, 0.97f, 2.2f, 9f), new Vector4(1, 0.12f, 2.6f, 8f), new Vector4(1, 0.36f, 3f, 6.5f), new Vector4(1, 0.55f, 2.2f, 7.5f),
-        new Vector4(1, 0.8f, 3f, 8.5f), new Vector4(2, 0.87f, 2.5f, 8f), new Vector4(2, 0.55f, 2.1f, 6.5f), new Vector4(2, 0.23f, 2.8f, 9f),
-        new Vector4(3, 0.15f, 2.8f, 7.5f), new Vector4(3, 0.85f, 2.6f, 7f),
+        new Vector4(0, 0.40f, 6.6f, 12.5f), new Vector4(0, 0.80f, 3.4f, 9f), new Vector4(0, -0.05f, 3.8f, 10f),
+        new Vector4(1, 0.03f, 4.6f, 12f), new Vector4(1, 0.31f, 3.4f, 9.5f), new Vector4(1, 0.60f, 6.8f, 11f),
+        new Vector4(1, 0.91f, 3.4f, 8f), new Vector4(1, 0.965f, 5.4f, 13f),
+        new Vector4(2, 0.79f, 3.8f, 10.5f), new Vector4(2, 0.84f, 5.8f, 13f), new Vector4(2, 0.41f, 4.8f, 11.5f),
+        new Vector4(3, 0.13f, 4.2f, 10.5f), new Vector4(3, 0.85f, 3.2f, 7.5f), new Vector4(3, 0.90f, 5.2f, 12f),
+    };
+
+    // The smaller companions of the near ones: the cheap mesh is enough beside a big neighbour.
+    private static readonly Vector4[] YoungFirs =
+    {
+        new Vector4(0, 0.48f, 8f, 8.5f), new Vector4(0, 0.35f, 8.4f, 6f), new Vector4(0, 0.86f, 4.2f, 5.5f), new Vector4(0, -0.10f, 2.8f, 6f),
+        new Vector4(1, 0.09f, 3f, 7f), new Vector4(1, 0.345f, 5.6f, 6f), new Vector4(2, 0.73f, 2.8f, 6f), new Vector4(2, 0.36f, 3f, 8f),
+        new Vector4(3, 0.19f, 2.8f, 6.5f),
     };
 
     private static readonly Vector4[] FarFirs =
     {
-        new Vector4(0, 0.26f, 8.6f, 10f), new Vector4(0, 0.65f, 10f, 11f), new Vector4(0, 1.08f, 8f, 9f), new Vector4(1, 0.15f, 9f, 10f),
-        new Vector4(1, 0.45f, 10f, 11f), new Vector4(1, 0.75f, 9f, 9f), new Vector4(1, 1.05f, 8f, 10f), new Vector4(2, 0.7f, 8.5f, 11f),
-        new Vector4(2, 0.1f, 7.5f, 9f), new Vector4(3, 0.9f, 9f, 9f), new Vector4(3, 0.22f, 12f, 10f), new Vector4(3, -0.05f, 9f, 11f),
+        new Vector4(0, 0.62f, 9.5f, 11f), new Vector4(0, 0.68f, 11.5f, 8f), new Vector4(0, 1.06f, 8.5f, 10f),
+        new Vector4(1, 0.14f, 10f, 12f), new Vector4(1, 0.45f, 11f, 13f), new Vector4(1, 0.51f, 9.5f, 8f), new Vector4(1, 1.04f, 9f, 10f),
+        new Vector4(2, 0.62f, 9f, 11f), new Vector4(2, 0.12f, 9f, 12f),
+        new Vector4(3, 0.93f, 9.5f, 10f), new Vector4(3, 0.22f, 11f, 9f), new Vector4(3, -0.03f, 9f, 12f),
     };
 
     private static Matrix4x4 FirAt(Site s, Vector4 spot, int index)
@@ -1267,12 +1654,14 @@ public static class YardBuilder
             var trees = new List<CombineInstance>();
             for (int i = 0; i < NearFirs.Length; i++)
                 if ((int)NearFirs[i].x == side) trees.Add(new CombineInstance { mesh = i % 2 == 0 ? nearA : nearB, transform = FirAt(s, NearFirs[i], i) });
+            for (int i = 0; i < YoungFirs.Length; i++)
+                if ((int)YoungFirs[i].x == side) trees.Add(new CombineInstance { mesh = far, transform = FirAt(s, YoungFirs[i], i + NearFirs.Length) });
             Mesh grove = Grove("Yard_Grove_" + names[side], trees);
             Shadowed(FinaleBuilder.Node("Yard_Firs_" + names[side], group, grove, materials));
         }
 
         var distant = new List<CombineInstance>();
-        for (int i = 0; i < FarFirs.Length; i++) distant.Add(new CombineInstance { mesh = far, transform = FirAt(s, FarFirs[i], i + NearFirs.Length) });
+        for (int i = 0; i < FarFirs.Length; i++) distant.Add(new CombineInstance { mesh = far, transform = FirAt(s, FarFirs[i], i + NearFirs.Length + YoungFirs.Length) });
         Still(FinaleBuilder.Node("Yard_Firs_Far", group, Grove("Yard_Grove_Far", distant), materials));
 
         // The old cone silhouettes: switched off as objects, since RoomLightBudget turns their renderers on again.
@@ -1381,28 +1770,202 @@ public static class YardBuilder
         });
     }
 
-    // The far village windows would be hidden behind the painted wood: show them just inside it, as small as they looked.
-    private static void MoveVillageWindows(Transform group, Transform exterior, Site s)
+    // ------------------------------------------------------------------ across the valley
+
+    // The far scenery takes no light and no fog (at this distance the storm's fog would wipe it out), so its colours
+    // carry the haze themselves. They are linear: vertex colours are not gamma converted.
+    private static readonly Color StormFoot = new Color(0.0120f, 0.0170f, 0.0310f, 1f);
+    private static readonly Color StormMiddle = new Color(0.0085f, 0.0125f, 0.0240f, 0.8f);
+    private static readonly Color StormTop = new Color(0.0040f, 0.0060f, 0.0120f, 0f);
+    private static readonly Color Murk = new Color(0.0040f, 0.0058f, 0.0112f, 1f);       // where the ridges stand in the fog
+    private static readonly Color FarRock = new Color(0.0046f, 0.0068f, 0.0135f, 1f);
+    private static readonly Color FarSnow = new Color(0.0160f, 0.0225f, 0.0410f, 1f);
+    private static readonly Color NearRock = new Color(0.0017f, 0.0026f, 0.0054f, 1f);
+    private static readonly Color HouseWall = new Color(0.0010f, 0.0014f, 0.0028f, 1f);
+    private static readonly Color RoofSnow = new Color(0.0160f, 0.0220f, 0.0400f, 1f);
+    private static readonly Color RoofShade = new Color(0.0085f, 0.0125f, 0.0245f, 1f);
+    private static readonly Color HillTop = new Color(0.0040f, 0.0058f, 0.0110f, 1f);
+    private static readonly Color HillFoot = new Color(0.0015f, 0.0022f, 0.0044f, 1f);
+    private static readonly Color Amber = new Color(0.30f, 0.13f, 0.028f, 1f);
+    private static readonly Color DimAmber = new Color(0.16f, 0.07f, 0.017f, 1f);
+
+    // Flat shapes coloured by their corners, drawn in the order they are added.
+    private sealed class Painted
     {
-        const float inside = 42.5f;
+        private readonly YardMesh _mesh = new YardMesh();
+        private readonly List<Color> _colours = new List<Color>();
+
+        public int Count => _mesh.Count;
+
+        public int Add(Vector3 p, Color colour)
+        {
+            _colours.Add(colour);
+            return _mesh.Add(p, Vector2.zero, Vector3.up);
+        }
+
+        public void Triangle(int a, int b, int c) => _mesh.Triangle(0, a, b, c);
+
+        public void Triangle(Vector3 a, Vector3 b, Vector3 c, Color colour) => Triangle(Add(a, colour), Add(b, colour), Add(c, colour));
+
+        // Corners in order round the shape; a and b take "low", c and d "high".
+        public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color low, Color high)
+        {
+            int i = Add(a, low);
+            Add(b, low);
+            Add(c, high);
+            Add(d, high);
+            Triangle(i, i + 1, i + 2);
+            Triangle(i, i + 2, i + 3);
+        }
+
+        public Mesh Save(string name)
+        {
+            Mesh mesh = _mesh.Save(name);
+            mesh.colors = _colours.ToArray();
+            EditorUtility.SetDirty(mesh);
+            return mesh;
+        }
+    }
+
+    // Sprites/Default: unlit, without fog, both sides, depth tested but not written.
+    private static Material Distant(string name, int queue)
+    {
+        Material m = FinaleBuilder.Asset(name, "Sprites/Default");
+        m.SetColor("_Color", Color.white);
+        m.renderQueue = queue;
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    // Storm glow and two steep ridges of the eastern Black Sea mountains, painted back to front.
+    private static void BuildRidges(Transform group, Site s)
+    {
+        var paint = new Painted();
         Vector3 centre = new Vector3(s.Walk.center.x, 0f, s.Walk.center.y);
-        var mesh = new YardMesh();
-        Material glow = null;
+
+        Curtain(paint, centre, 72f, 64,
+            (angle, row) => row == 0 ? -1f : row == 1 ? 17f : 40f,
+            (angle, row) => row == 0 ? StormFoot : row == 1 ? StormMiddle : StormTop);
+
+        Curtain(paint, centre, 68f, 144,
+            (angle, row) => row == 0 ? -1f : Crest(angle, 11f, 14f, 30f) * (row == 1 ? 0.62f : 1f),
+            (angle, row) =>
+            {
+                if (row == 0) return Murk;
+                if (row == 1)
+                {
+                    Color flank = FarRock * (0.85f + 0.3f * Mathf.PerlinNoise(angle * 9f + 4f, 2f));   // gullies and spurs
+                    flank.a = 1f;
+                    return flank;
+                }
+                Color crest = Color.Lerp(FarRock, FarSnow, Mathf.Clamp01((Crest(angle, 11f, 14f, 30f) - 18f) / 8f));
+                crest.a = 0.85f;   // the summits are half lost in the storm
+                return crest;
+            });
+
+        Curtain(paint, centre, 58f, 144,
+            (angle, row) => row == 0 ? -1f : Crest(angle, 47f, 7f, 19f) * (row == 1 ? 0.6f : 1f),
+            (angle, row) =>
+            {
+                if (row == 0) return Murk;
+                Color rock = NearRock * (0.75f + 0.5f * Mathf.PerlinNoise(angle * 13f + row, 7f));
+                rock.a = row == 1 ? 1f : 0.93f;
+                return rock;
+            });
+
+        Still(FinaleBuilder.Node("Yard_Ridges_Curtain", group, paint.Save("Yard_Ridges"), Distant("Yard_Distant_Ridges", 2850)));
+    }
+
+    // A ridge line round the whole horizon: sharp summits where the noise folds, spurs and teeth between.
+    private static float Crest(float angle, float seed, float low, float high)
+    {
+        float x = Mathf.Cos(angle), z = Mathf.Sin(angle);
+        float Fold(float scale, float shift) =>
+            Mathf.Clamp01(1f - Mathf.Abs(Mathf.PerlinNoise(x * scale + seed + shift, z * scale + seed + shift) - 0.5f) * 3.2f);
+        float summit = Fold(2.4f, 0f), spur = Fold(6.3f, 9f);
+        float tooth = Mathf.PerlinNoise(x * 19f + seed, z * 19f + seed) - 0.5f;
+        return low + (high - low) * Mathf.Clamp01(summit * summit * 0.75f + spur * 0.28f - 0.03f) + tooth * 2.2f;
+    }
+
+    // A standing ring in three rows, seen from inside.
+    private static void Curtain(Painted paint, Vector3 centre, float radius, int segments,
+        System.Func<float, int, float> height, System.Func<float, int, Color> colour)
+    {
+        const int rows = 3;
+        int first = paint.Count;
+        for (int i = 0; i <= segments; i++)
+        {
+            float angle = (i % segments) * Mathf.PI * 2f / segments;
+            for (int row = 0; row < rows; row++)
+                paint.Add(centre + new Vector3(Mathf.Sin(angle) * radius, height(angle, row), Mathf.Cos(angle) * radius), colour(angle, row));
+        }
+        for (int i = 0; i < segments; i++)
+            for (int row = 0; row + 1 < rows; row++)
+            {
+                int low = first + i * rows + row, next = low + rows;
+                paint.Triangle(low, low + 1, next);
+                paint.Triangle(next, low + 1, next + 1);
+            }
+    }
+
+    // The far windows become a village: each pair of small dim panes in a dark low house under a snowy gable roof,
+    // just inside the painted wood, on a shoulder of the hill opposite.
+    private static void BuildVillage(Transform group, Transform exterior, Site s)
+    {
+        const float radius = 42.5f;
+        Vector3 centre = new Vector3(s.Walk.center.x, 0f, s.Walk.center.y);
+        var paint = new Painted();
+        var random = new System.Random(131);
         for (int i = 0; i < 6; i++)
         {
             Transform old = exterior.Find("VillageWindow" + i);
             if (old == null || !old.TryGetComponent(out MeshRenderer renderer)) continue;
             Vector3 away = new Vector3(old.position.x - centre.x, 0f, old.position.z - centre.z);
-            if (away.magnitude <= inside) continue;
-            float shrink = inside / away.magnitude;
+            if (away.sqrMagnitude < 1f) continue;
+            float window = old.position.y * Mathf.Min(1f, radius / away.magnitude);
             away.Normalize();
-            Vector3 at = centre + away * inside + Vector3.up * (old.position.y * shrink);
-            Vector3 x = Vector3.Cross(Vector3.up, away) * (old.lossyScale.x * shrink * 0.5f), y = Vector3.up * (old.lossyScale.y * shrink * 0.5f);
-            mesh.Quad(0, at - x - y, at + x - y, at + x + y, at - x + y, -away, Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
-            glow = renderer.sharedMaterial;
             renderer.enabled = false;
+
+            // A dark neighbour a little higher up beside every other one.
+            if (i % 2 == 0)
+            {
+                Vector3 beside = Quaternion.Euler(0f, i == 2 ? -8f : 8f, 0f) * away;
+                FarHouse(paint, centre + beside * (radius + 0.5f), beside, window + 1.1f, i % 4 != 0, false, Amber, random);
+            }
+            FarHouse(paint, centre + away * radius, away, window, i % 3 != 1, true, i % 3 == 2 ? DimAmber : Amber, random);
         }
-        if (mesh.Count > 0) Still(FinaleBuilder.Node("Yard_Village_Windows", group, mesh.Save("Yard_VillageWindows"), glow));
+        if (paint.Count > 0)
+            Still(FinaleBuilder.Node("Yard_Village_Houses", group, paint.Save("Yard_Village"), Distant("Yard_Distant_Village", 2910)));
+    }
+
+    // "window" is the height of the panes; "gableEnd" turns the house so that its gable faces the yard.
+    private static void FarHouse(Painted paint, Vector3 at, Vector3 away, float window, bool gableEnd, bool lit, Color light,
+        System.Random random)
+    {
+        Vector3 right = Vector3.Cross(Vector3.up, away);
+        Vector3 P(float x, float y) => at + right * x + Vector3.up * y;
+        float half = FinaleBuilder.Range(random, 1.4f, 1.9f), foot = window - 0.65f, top = foot + 1.35f, ridge = top + 0.85f;
+
+        paint.Quad(P(-half * 3f, -0.5f), P(half * 3f, -0.5f), P(half * 1.3f, foot), P(-half * 1.3f, foot), HillFoot, HillTop);
+        paint.Quad(P(-half, foot), P(half, foot), P(half, top), P(-half, top), HouseWall, HouseWall);
+        if (gableEnd)
+        {
+            paint.Triangle(P(-half, top), P(half, top), P(0f, ridge), HouseWall);
+            foreach (float side in new[] { -1f, 1f })
+                paint.Quad(P(side * (half + 0.3f), top - 0.16f), P(0f, ridge), P(0f, ridge + 0.24f), P(side * (half + 0.3f), top + 0.05f),
+                    RoofShade, RoofSnow);
+        }
+        else
+        {
+            paint.Quad(P(-half - 0.3f, top - 0.08f), P(half + 0.3f, top - 0.08f), P(half - 0.25f, ridge), P(-half + 0.25f, ridge),
+                RoofShade, RoofSnow);
+            paint.Quad(P(half * 0.4f, ridge - 0.05f), P(half * 0.4f + 0.26f, ridge - 0.05f), P(half * 0.4f + 0.26f, ridge + 0.32f),
+                P(half * 0.4f, ridge + 0.32f), HouseWall, HouseWall);
+        }
+        if (!lit) return;
+        foreach (float x in new[] { -0.45f, 0.45f })   // two panes of 0.24 x 0.18 m
+            paint.Quad(P(x - 0.12f, window - 0.09f), P(x + 0.12f, window - 0.09f), P(x + 0.12f, window + 0.09f), P(x - 0.12f, window + 0.09f),
+                light, light);
     }
 
     // ------------------------------------------------------------------ small helpers

@@ -18,8 +18,24 @@ public class NightManager : MonoBehaviour
     private const string RuleFiveFlag = "read_rule_five";
     private const string StoveOutFlag = "beat_stove_out";
     private const string FrozenEntersFlag = "beat_frozen_enters";
+    private const string PowerCutFlag = "beat_power_cut";
+    private const string GrandfatherDoorFlag = "beat_door_grandfather";
+    private const string LastTapeFoundFlag = "tape_5";
+    private const string LastTapePlayedFlag = "tape_5_played";
     private const float MemoryStallLimit = 45f;
     private const float StoveSitterPatience = 180f;
+
+    /// <summary>
+    /// Set by the covered-mirror set piece while it runs. The voice at the door, the power cut and the Frozen's
+    /// entry then wait to be asked for (see the Request methods). Cleared when the scene is left.
+    /// </summary>
+    public static bool MirrorPieceOwnsAct3 { get; set; }
+
+    /// <summary>
+    /// Set by the well set piece while it runs. The stove is then not blown out, and nobody is put in front of
+    /// it, unless asked for. Cleared when the scene is left.
+    /// </summary>
+    public static bool WellPieceOwnsReturn { get; set; }
 
     [SerializeField] private List<NightData> _nights = new List<NightData>();
     [SerializeField] private HudMessages _hud;
@@ -44,6 +60,7 @@ public class NightManager : MonoBehaviour
     private EncounterDirector _encounters;
     private HuntDirector _hunt;
     private Stove _stove;
+    private CassettePlayer _tapes;
     private PlayerInputReader _input;
     private Transform _player;
     private Door _frontDoor;
@@ -68,7 +85,10 @@ public class NightManager : MonoBehaviour
     private int _act = 1;
     private bool _running;
     private bool _stoveOutPending;
+    private bool _snuffingStove;
     private bool _grandfatherVoicePending;
+    private bool _voiceHeardThisSession;
+    private bool _beenOutsideLiving;
     private bool _finaleTriggered;
     private bool _finaleDoorOpening;
     private bool _finaleDoorOpened;
@@ -78,6 +98,15 @@ public class NightManager : MonoBehaviour
     public bool IsRunning => _running;
     public float NightProgress => _displayProgress;
     public int CurrentAct => _act;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetDomain() => ReleaseSetPieces();
+
+    private static void ReleaseSetPieces()
+    {
+        MirrorPieceOwnsAct3 = false;
+        WellPieceOwnsReturn = false;
+    }
 
     private void Start()
     {
@@ -89,6 +118,7 @@ public class NightManager : MonoBehaviour
         _encounters = FindAnyObjectByType<EncounterDirector>();
         _hunt = FindAnyObjectByType<HuntDirector>();
         _stove = FindAnyObjectByType<Stove>();
+        _tapes = FindAnyObjectByType<CassettePlayer>();
         _input = FindAnyObjectByType<PlayerInputReader>();
         FirstPersonController fpc = FindAnyObjectByType<FirstPersonController>();
         if (fpc != null) _player = fpc.transform;
@@ -122,6 +152,7 @@ public class NightManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        ReleaseSetPieces();   // before the next scene wakes, so a set piece may claim its part again there
         NightEvents.ClearState();
     }
 
@@ -219,7 +250,7 @@ public class NightManager : MonoBehaviour
     private void EvaluateBeats()
     {
         // --- ACT 1 -> 2: the pantry is open, so somebody blows the stove out (rule one) ---
-        if (!_stoveOutPending && !GameFlags.Has(StoveOutFlag) && GameFlags.Has("unlocked_Door_Pantry"))
+        if (!WellPieceOwnsReturn && !_stoveOutPending && !GameFlags.Has(StoveOutFlag) && GameFlags.Has("unlocked_Door_Pantry"))
             StartCoroutine(BlowOutStoveRoutine());
 
         bool busy = StoryBusy;
@@ -231,6 +262,15 @@ public class NightManager : MonoBehaviour
     // One beat per poll at most for the big ones (each returns), so two voices never start on the same tick.
     private void EvaluateStoryBeats()
     {
+        // --- ACT 3 PIVOT: the sheet is off the mirror, and Grandfather's voice is at Door_Front at once ---
+        if (!MirrorPieceOwnsAct3 && !_grandfatherVoicePending && BeatOpen(GrandfatherDoorFlag)
+            && GameFlags.Has(CoveredMirror.UncoveredFlag))
+        {
+            // Right after Continue the player gets a moment to find their feet first.
+            StartCoroutine(GrandfatherVoiceRoutine(_clock > 5f ? 2.5f : 9f));
+            return;
+        }
+
         // --- ACT 1 BEAT: Mother's mimicked voice knocks on Door_Front, after her phone call ---
         bool motherCalled = _callMother != null
             && (GameFlags.Has(_callMother.DoneFlag) || GameFlags.Has("missed_" + _callMother.Id));
@@ -258,26 +298,22 @@ public class NightManager : MonoBehaviour
             return;
         }
 
-        // --- ACT 3 BEAT: Power surge + Kitchen light dies when unlocking Grandfather's Room ---
-        if (!GameFlags.Has("beat_power_cut") && GameFlags.Has("unlocked_Door_Grandfather"))
+        // --- ACT 3 BEAT: the electric light dies once the sheet is off the mirror. The mirror set piece asks for this
+        // itself as the player walks out; this is the way without it (skipped, or cut short by a reload) ---
+        if (!MirrorPieceOwnsAct3 && !GameFlags.Has(PowerCutFlag) && GameFlags.Has(CoveredMirror.UncoveredFlag))
         {
-            GameFlags.Set("beat_power_cut");
-            if (_director != null) _director.FireById("N07_POWER");
+            RequestPowerCut();
             return;
         }
 
-        // --- ACT 3 BEAT: Fake Mother phone call (when lines are dead!) after opening Chest (1985) or Clock (0300) ---
-        if (_callFakeMother != null && BeatOpen("beat_call_fake") && !GameFlags.Has("call_fake_7")
-            && (GameFlags.Has("chest_open") || GameFlags.Has("clock_solved")))
+        // --- ACT 3 BEAT: Fake Mother phone call (when lines are dead!) after the Clock (0300), or after the Chest ---
+        // Once the chest is open the sheet may come off at any moment, and a ringing phone would hold the voice at
+        // the door back: after the chest the line rings only when that voice has been heard.
+        bool fakeCallDue = GameFlags.Has(GrandfatherDoorFlag)
+            || (GameFlags.Has("clock_solved") && !GameFlags.Has("chest_open"));
+        if (_callFakeMother != null && BeatOpen("beat_call_fake") && !GameFlags.Has("call_fake_7") && fakeCallDue)
         {
             StartCoroutine(DelayedCall("beat_call_fake", _callFakeMother, 5f));
-            return;
-        }
-
-        // --- ACT 3 BEAT: the sheet is off the mirror, and Grandfather's voice is at Door_Front ---
-        if (BeatOpen("beat_door_grandfather") && GameFlags.Has("mirror_uncovered"))
-        {
-            StartCoroutine(GrandfatherVoiceRoutine());
             return;
         }
 
@@ -305,9 +341,11 @@ public class NightManager : MonoBehaviour
             return;
         }
 
-        // --- ACT 4 BEAT: Window apparition + Behind scare as truth pieces come together ---
+        // --- ACT 4 BEAT: Window apparition as truth pieces come together, only where its window can be seen ---
         if (!GameFlags.Has("beat_apparition_window")
-            && GameFlags.Has("cellar_opened") && (GameFlags.Has("clue_from") || GameFlags.Has("clue_to")))
+            && GameFlags.Has("cellar_opened") && (GameFlags.Has("clue_from") || GameFlags.Has("clue_to"))
+            && !_finaleDoorOpening && !_finaleDoorOpened
+            && _player != null && HouseMap.RoomAt(_player.position) == HouseRoom.Living)
         {
             GameFlags.Set("beat_apparition_window");
             if (_director != null) _director.FireById("N07_WINDOW");
@@ -341,6 +379,38 @@ public class NightManager : MonoBehaviour
         }
     }
 
+    // ---------- Requests from the set pieces ----------
+
+    /// <summary>Starts Grandfather's voice at the front door now (or as soon as the line is free), once.</summary>
+    public void RequestGrandfatherVoice()
+    {
+        if (!NightEvents.IsRunning || _grandfatherVoicePending || !BeatOpen(GrandfatherDoorFlag)) return;
+        StartCoroutine(GrandfatherVoiceRoutine(0f));
+    }
+
+    /// <summary>The act 3 power cut, once.</summary>
+    public void RequestPowerCut()
+    {
+        if (GameFlags.Has(PowerCutFlag)) return;
+        GameFlags.Set(PowerCutFlag);
+        if (_director != null) _director.FireById("N07_POWER", false);
+    }
+
+    /// <summary>The Frozen is in the house from now on. No hunt is started.</summary>
+    public void RequestFrozenEntry()
+    {
+        if (GameFlags.Has(FrozenEntersFlag)) return;
+        GameFlags.Set(FrozenEntersFlag);
+        PlaytestLog.Write("frozen_entered", _act, _clock);
+    }
+
+    /// <summary>A breath takes the fire, with its usual sound. Does nothing while one is already doing so.</summary>
+    public void RequestStoveOut()
+    {
+        if (!NightEvents.IsRunning || _snuffingStove) return;
+        StartCoroutine(SnuffStoveRoutine());
+    }
+
     // A draught takes the fire: a short wait after the pantry opens, never over a story scene or a modal.
     private IEnumerator BlowOutStoveRoutine()
     {
@@ -352,24 +422,32 @@ public class NightManager : MonoBehaviour
             || (_clock < patience && _player != null && HouseMap.RoomAt(_player.position) == HouseRoom.Pantry)))
             yield return new WaitForSeconds(0.5f);
 
-        if (NightEvents.IsRunning)
+        if (NightEvents.IsRunning && !WellPieceOwnsReturn && !_snuffingStove && !GameFlags.Has(StoveOutFlag))
         {
-            GameFlags.Set(StoveOutFlag);
-            if (_stove != null)
-            {
-                SaveSystem.SetStoveFuel(0f);      // flag and fire go together, whenever the player quits
-                AudioRouting.PlayOneShotAt(_candlePuff, _stove.transform.position, AudioRouting.Bus.Sfx, 1f, 4f, 30f);
-                _relightLeadUntil = _clock + 100f;
-                float burn = _stove.BurnMultiplier;
-                _stove.DrainFuel(1f);             // DrainFuel stops at a last faint ember...
-                _stove.BurnMultiplier = 400f;     // ...which the same draught takes within a moment
-                float until = Time.time + 1f;
-                while (_stove.Fuel > 0f && Time.time < until) yield return null;
-                _stove.BurnMultiplier = burn;
-                StartCoroutine(StoveSitterRoutine());
-            }
+            yield return SnuffStoveRoutine();
+            if (_stove != null) StartCoroutine(StoveSitterRoutine());
         }
         _stoveOutPending = false;
+    }
+
+    private IEnumerator SnuffStoveRoutine()
+    {
+        _snuffingStove = true;
+        GameFlags.Set(StoveOutFlag);
+        if (_stove != null)
+        {
+            SaveSystem.SetStoveFuel(0f);      // flag and fire go together, whenever the player quits
+            AudioClip gust = FoleyBank.Get(Foley.StoveBlownOut);
+            AudioRouting.PlayOneShotAt(gust != null ? gust : _candlePuff, _stove.transform.position, AudioRouting.Bus.Sfx, 1f, 4f, 30f);
+            _relightLeadUntil = _clock + 100f;
+            float burn = _stove.BurnMultiplier;
+            _stove.DrainFuel(1f);             // DrainFuel stops at a last faint ember...
+            _stove.BurnMultiplier = 400f;     // ...which the same draught takes within a moment
+            float until = Time.time + 1f;
+            while (_stove.Fuel > 0f && Time.time < until) yield return null;
+            _stove.BurnMultiplier = burn;
+        }
+        _snuffingStove = false;
     }
 
     // Someone sits down in front of the dead stove, but only once the player is back in the living room and
@@ -382,7 +460,7 @@ public class NightManager : MonoBehaviour
         while (NightEvents.IsRunning && Time.time < until && !GameFlags.Has(FirstMemoryFlag))
         {
             yield return poll;
-            if (!StoveSitterMayAppear() || !_encounters.Force("StoveSitter")) continue;
+            if (WellPieceOwnsReturn || !StoveSitterMayAppear() || !_encounters.Force("StoveSitter")) continue;
             // The encounter backs out at once when the spot is in view after all: then try again later.
             yield return new WaitForSeconds(0.8f);
             if (!(_encounters.Running is StoveSitter)) continue;
@@ -410,23 +488,26 @@ public class NightManager : MonoBehaviour
         return v.z > 0f && v.x >= 0f && v.x <= 1f && v.y >= 0f && v.y <= 1f;
     }
 
-    private IEnumerator GrandfatherVoiceRoutine()
+    private IEnumerator GrandfatherVoiceRoutine(float delay)
     {
         _grandfatherVoicePending = true;
-        yield return FireDoorVoiceAfterDelay("beat_door_grandfather", _doorGrandfather, 9f);
+        yield return FireDoorVoiceAfterDelay(GrandfatherDoorFlag, _doorGrandfather, delay);
         while (NightEvents.IsRunning && _doorVoice != null && _doorVoice.EncounterActive)
             yield return new WaitForSeconds(0.5f);
+        _voiceHeardThisSession = true;
         _grandfatherVoicePending = false;
     }
 
     // Once the voice at the door has gone, the real Hüsrev comes in. Also picks up after a reload.
     private void UpdateFrozenEntry(bool busy)
     {
-        if (_grandfatherVoicePending || GameFlags.Has(FrozenEntersFlag) || !GameFlags.Has("beat_door_grandfather")) return;
+        if (MirrorPieceOwnsAct3) { _frozenHuntAt = -1f; return; }
+        if (_grandfatherVoicePending || GameFlags.Has(FrozenEntersFlag) || !GameFlags.Has(GrandfatherDoorFlag)) return;
         if (GameFlags.Has(FirstMemoryFlag)) return;
         if (_frozenHuntAt < 0f)
         {
-            _frozenHuntAt = _clock + Random.Range(20f, 40f);
+            // Straight after the voice. A loaded game has not just heard it, and gets time to settle.
+            _frozenHuntAt = _clock + (_voiceHeardThisSession ? Random.Range(2f, 5f) : Random.Range(20f, 40f));
             return;
         }
         if (_clock < _frozenHuntAt || busy || _hunt == null || !PlayerIsFree || !PlayerOnMainFloor()) return;
@@ -458,15 +539,22 @@ public class NightManager : MonoBehaviour
 
     private void EvaluateFinale()
     {
-        // --- ACT 5 CLIMAX: after the first memory, back on the main floor, the front door opens by itself ---
+        bool inLiving = _player != null && HouseMap.RoomAt(_player.position) == HouseRoom.Living;
+        if (_player != null && !inLiving) _beenOutsideLiving = true;
+
+        // --- ACT 5 CLIMAX: after the first memory, the front door opens by itself ---
+        // Tape 5 lies in the same box as the glove and must not be cut off: the door waits until the player
+        // walks into the living room, or has heard that tape out and is on the main floor.
         if (!_finaleDoorOpening && !_finaleDoorOpened && GameFlags.Has(FirstMemoryFlag)
-            && !Flashback1985Director.IsRunning && PlayerOnMainFloor() && _clock > FinaleSettleSeconds)
+            && !Flashback1985Director.IsRunning && PlayerOnMainFloor() && _clock > FinaleSettleSeconds
+            && (GameFlags.Has(LastTapePlayedFlag) || (inLiving && _beenOutsideLiving)))
         {
             // Never let an unanswered ringing landline stall the Act 5 front-door climax.
             if (_phone != null && _phone.State == PhoneState.Ringing) _phone.CancelRinging();
             bool climaxBlocked = (_doorVoice != null && _doorVoice.EncounterActive)
                 || (_phone != null && _phone.State == PhoneState.Talking)
                 || (_interrogation != null && _interrogation.IsActive)
+                || (_tapes != null && _tapes.IsPlaying)
                 || HuntActive;
             if (!climaxBlocked)
             {
@@ -481,7 +569,7 @@ public class NightManager : MonoBehaviour
             && !Flashback1985Director.IsRunning && (_input == null || _input.GameplayEnabled))
         {
             float distToFront = Vector3.Distance(_player.position, _frontDoor.transform.position);
-            if (distToFront < 4.5f && _player.position.y > -0.5f && HouseMap.RoomAt(_player.position) == HouseRoom.Living)
+            if (distToFront < 4.5f && _player.position.y > -0.5f && inLiving)
             {
                 _finaleTriggered = true;
                 if (_interrogation != null) _interrogation.Begin();
@@ -526,7 +614,12 @@ public class NightManager : MonoBehaviour
     {
         string key;
         if (_finaleDoorOpened) key = "#lead.finale";
-        else if (GameFlags.Has(FirstMemoryFlag)) key = "#lead.return_front";
+        else if (GameFlags.Has(FirstMemoryFlag))
+        {
+            // The last tape first (the player in the kitchen), then the front door.
+            if (GameFlags.Has(LastTapePlayedFlag)) key = "#lead.return_front";
+            else key = GameFlags.Has(LastTapeFoundFlag) ? "#lead.last_tape" : "#lead.take_last_tape";
+        }
         else if (GameFlags.Has("unlocked_Door_Barn"))
         {
             if (!GameFlags.Has("cellar_opened"))
@@ -540,7 +633,8 @@ public class NightManager : MonoBehaviour
         }
         else if (GameFlags.Has("unlocked_Door_Grandfather"))
         {
-            if (!GameFlags.Has("mirror_uncovered"))
+            // Chest first: the sheet stays nailed down until it has been opened (CoveredMirror).
+            if (!GameFlags.Has(CoveredMirror.UncoveredFlag))
                 key = GameFlags.Has("chest_open") ? "#lead.uncover_mirror" : "#lead.grandfather_chest";
             else if (!GameFlags.Has("picked_Pickup_BarnKey")) key = "#lead.take_barn_key";
             else key = "#lead.open_barn";
@@ -623,14 +717,15 @@ public class NightManager : MonoBehaviour
     /// </summary>
     private void RestoreLastingStoryEffects()
     {
-        if (_director != null && GameFlags.Has("beat_power_cut")) _director.RestoreLastingEffects("N07_POWER");
+        if (_director != null && GameFlags.Has(PowerCutFlag)) _director.RestoreLastingEffects("N07_POWER");
     }
 
     private IEnumerator OpenFinaleDoorRoutine()
     {
         if (_director != null)
         {
-            _director.PlayAt("Door_Front", ProceduralAudio.Knock(3, 0.55f), ProceduralSound.None, 1f);
+            AudioClip knock = FoleyBank.Get(Foley.KnockSlowHeavy);
+            _director.PlayAt("Door_Front", knock != null ? knock : ProceduralAudio.Knock(3, 0.55f), ProceduralSound.None, 1f);
             _director.FireById("N12_FLICKER");
         }
         yield return new WaitForSeconds(2.2f);
@@ -639,7 +734,6 @@ public class NightManager : MonoBehaviour
             _finaleDoorOpening = false;
             yield break;
         }
-        if (_hud != null) _hud.ShowSystemMessage("#sys.n12_door", 5.5f, true);
         if (_frontDoor != null)
         {
             _frontDoor.Unlock(remember: false);   // after Continue it is locked again until this scene replays

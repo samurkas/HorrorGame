@@ -401,6 +401,8 @@ public static class Phase4Builder
         MenuButtonFx fx = go.AddComponent<MenuButtonFx>();
         P(fx, "_label", label);
         P(fx, "_mark", markImage);
+        HouseBlockoutBuilder.SetArray(fx, "_moveClips", AudioFixBuilder.LoadSet("ui_move_", 2));
+        HouseBlockoutBuilder.SetArray(fx, "_confirmClips", AudioFixBuilder.LoadSet("ui_confirm_", 2));
         return button;
     }
 

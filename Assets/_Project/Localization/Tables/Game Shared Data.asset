@@ -2687,6 +2687,22 @@ MonoBehaviour:
     m_Key: lead.open_cellar_box
     m_Metadata:
       m_Items: []
+  - m_Id: 4067188792090624
+    m_Key: lead.last_tape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4067188901142528
+    m_Key: lead.take_last_tape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4067188905336832
+    m_Key: sys.sheet_nailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4067188905336833
+    m_Key: prompt.well_let_go
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

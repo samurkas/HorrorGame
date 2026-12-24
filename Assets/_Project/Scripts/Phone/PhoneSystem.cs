@@ -101,6 +101,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         {
             case PhoneState.Ringing:
                 _ringSource.Stop();
+                FoleyBank.Play(Foley.PhoneLift, transform.position, 0.9f);
                 BeginCall(_current);
                 break;
             case PhoneState.Talking:
@@ -108,7 +109,10 @@ public class PhoneSystem : MonoBehaviour, IInteractable
                 if (Time.time - _answeredAt >= 1.1f) HangUp();
                 break;
             default:
-                if (CanDialCheck()) { _current = _checkCall; BeginCall(_checkCall); }
+                if (!CanDialCheck()) break;
+                FoleyBank.Play(Foley.PhoneLift, transform.position, 0.9f);
+                _current = _checkCall;
+                BeginCall(_checkCall);
                 break;
         }
     }
@@ -239,6 +243,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         if (_routine != null) { StopCoroutine(_routine); _routine = null; }
         if (_voiceSource != null) _voiceSource.Stop();
         if (_hud != null) _hud.ClearSubtitle();
+        FoleyBank.Play(Foley.PhoneHangUp, transform.position, 0.9f);
         // Record DoneFlag when hanging up an answered call so story progression doesn't stall permanently.
         if (ended != null && !string.IsNullOrEmpty(ended.DoneFlag)) GameFlags.Set(ended.DoneFlag);
         _state = PhoneState.Idle;
@@ -248,6 +253,13 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     private IEnumerator CallRoutine(PhoneCallData call)
     {
         yield return new WaitForSeconds(0.6f);   // line connects
+        AudioClip dial = call == _checkCall ? FoleyBank.Get(Foley.PhoneDial) : null;
+        if (dial != null && _voiceSource != null)
+        {
+            // On the voice source, so hanging up cuts it off.
+            _voiceSource.PlayOneShot(dial, 0.8f);
+            yield return new WaitForSeconds(dial.length + 0.8f);
+        }
         for (int i = 0; i < call.Lines.Count; i++)
         {
             if (!NightEvents.IsRunning || Flashback1985Director.IsRunning)
@@ -283,6 +295,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         {
             _cold.Comfort(0.2f);
         }
+        FoleyBank.Play(Foley.PhoneHangUp, transform.position, 0.8f);
         _state = PhoneState.Idle;
         _current = null;
     }

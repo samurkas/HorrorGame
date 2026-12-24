@@ -4,11 +4,19 @@ using UnityEngine;
 /// <summary>
 /// The tall mirror under a sheet in Grandfather's room (Covered_Mirror). Pulling the sheet off breaks the third
 /// rule: the cloth slides to the floor, the glass starts reflecting and what was behind it becomes available.
+/// The sheet stays nailed down until the chest in the same room has been opened.
 /// The object's -Z axis faces into the room. The sheet is generated here and animated vertex by vertex.
 /// </summary>
 public class CoveredMirror : MonoBehaviour, IInteractable
 {
     public const string UncoveredFlag = "mirror_uncovered";
+    private const string ChestFlag = "chest_open";
+
+    /// <summary>Raised when the sheet starts to fall (never for a mirror restored from a save).</summary>
+    public static event System.Action<CoveredMirror> Uncovered;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetDomain() => Uncovered = null;
 
     private const int Columns = 16;
     private const int Rows = 24;
@@ -30,6 +38,7 @@ public class CoveredMirror : MonoBehaviour, IInteractable
     private Transform _player;
     private float _checkTimer;
     private bool _uncovered;
+    private HudMessages _hud;
 
     public string GetPrompt() => _uncovered ? string.Empty : "#prompt.uncover_mirror";
 
@@ -42,6 +51,7 @@ public class CoveredMirror : MonoBehaviour, IInteractable
 
         FirstPersonController fpc = FindAnyObjectByType<FirstPersonController>();
         if (fpc != null) _player = fpc.transform;
+        _hud = FindAnyObjectByType<HudMessages>();
 
         _uncovered = GameFlags.Has(UncoveredFlag);
         BuildSheet();
@@ -58,9 +68,16 @@ public class CoveredMirror : MonoBehaviour, IInteractable
     public void Interact(PlayerInteractor interactor)
     {
         if (_uncovered) return;
+        if (!GameFlags.Has(ChestFlag))
+        {
+            AudioRouting.PlayOneShotAt(ProceduralAudio.Creak(), transform.position, AudioRouting.Bus.Sfx, 0.25f);
+            if (_hud != null) _hud.ShowSystemMessage("#sys.sheet_nailed", 3.5f, true);
+            return;
+        }
         _uncovered = true;
         GameFlags.Set(UncoveredFlag);
         StartCoroutine(UncoverRoutine());
+        Uncovered?.Invoke(this);
     }
 
     private IEnumerator UncoverRoutine()

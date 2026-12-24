@@ -1,11 +1,10 @@
-using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// First-person natural anatomical hands (posed MIT WebXR hand base + sculpted knitted winter wool coat sleeve)
-/// and detailed vintage 1980s metal flashlight rig for PlayerAndPropsBuilder.
+/// First-person natural anatomical hands (posed MIT WebXR hand base, baked winter skin, knitted wool cuff and coat
+/// sleeve; see HandDetailBuilder) and detailed vintage 1980s metal flashlight rig for PlayerAndPropsBuilder.
 /// </summary>
 public static partial class PlayerAndPropsBuilder
 {
@@ -25,8 +24,9 @@ public static partial class PlayerAndPropsBuilder
 
     public static void BuildHands(Transform camRoot, out Transform handsRoot, out Transform lightMount, out Renderer lensRenderer, out GameObject beamObject)
     {
-        Material skin = BuildSkinMaterial();
         Material sleeve = BuildSleeveMaterial();
+        Material cuffWool = BuildCuffMaterial("Hands_Cuff", Color.white);
+        Material cuffEdge = BuildCuffMaterial("Hands_CuffEdge", new Color(0.84f, 0.83f, 0.82f));   // rolled edge, grubbier
         Material metal = BuildFlashlightMetalMaterial();
         Material brass = BuildBrassMaterial();
         Material chrome = BuildChromeMaterial();
@@ -44,7 +44,7 @@ public static partial class PlayerAndPropsBuilder
         r.transform.SetParent(root.transform, false);
         r.transform.localPosition = new Vector3(0.21f, -0.22f, 0.36f);
         r.transform.localEulerAngles = new Vector3(-3f, -6f, 0f);
-        BuildNaturalArm(r.transform, skin, sleeve, true);
+        BuildNaturalArm(r.transform, sleeve, cuffWool, cuffEdge, true);
 
         lensRenderer = BuildRetroFlashlight(r.transform, metal, brass, chrome, lens);
 
@@ -64,12 +64,13 @@ public static partial class PlayerAndPropsBuilder
         l.transform.SetParent(root.transform, false);
         l.transform.localPosition = new Vector3(-0.23f, -0.24f, 0.34f);
         l.transform.localEulerAngles = new Vector3(-6f, 10f, 0f);
-        BuildNaturalArm(l.transform, skin, sleeve, false);
+        BuildNaturalArm(l.transform, sleeve, cuffWool, cuffEdge, false);
     }
 
-    private static void BuildNaturalArm(Transform hand, Material skin, Material sleeve, bool isRight)
+    private static void BuildNaturalArm(Transform hand, Material sleeve, Material cuffWool, Material cuffEdge, bool isRight)
     {
         string path = "Assets/_Project/Models/" + (isRight ? "Hand_R" : "Hand_L") + ".fbx";
+        HandDetailBuilder.PrepareModel(path);
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
         if (prefab == null)
         {
@@ -84,6 +85,9 @@ public static partial class PlayerAndPropsBuilder
         model.transform.localRotation = Quaternion.identity;
         model.transform.localScale = Vector3.one;
 
+        Mesh mesh = HandDetailBuilder.FitHandMesh(model, isRight);
+        Material skin = BuildSkinMaterial(mesh, isRight);   // one bake per hand: the textures follow its mesh
+
         foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
         {
             Material[] src = r.sharedMaterials;
@@ -97,6 +101,9 @@ public static partial class PlayerAndPropsBuilder
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = true;
         }
+
+        // After the loop above, so that the cuff keeps its own materials.
+        HandDetailBuilder.BuildCuff(model, mesh, isRight, cuffWool, cuffEdge);
     }
 
     private static Renderer BuildRetroFlashlight(Transform handR, Material metal, Material brass, Material chrome, Material lens)
@@ -206,108 +213,45 @@ public static partial class PlayerAndPropsBuilder
         return m;
     }
 
-    private static Material BuildSkinMaterial()
+    private static Material BuildSkinMaterial(Mesh mesh, bool isRight)
     {
-        EnsureSkinTextures(out Texture2D albedo, out Texture2D normal);
-        Material m = HouseBlockoutBuilder.Mat("Hands_Skin_v2", new Color(0.84f, 0.72f, 0.65f), 0.26f);
-        if (albedo != null) m.SetTexture("_BaseMap", albedo);
-        if (normal != null)
-        {
-            m.SetTexture("_BumpMap", normal);
-            m.SetFloat("_BumpScale", 0.35f);
-            m.EnableKeyword("_NORMALMAP");
-        }
-        m.SetFloat("_Metallic", 0f);
-        m.SetFloat("_Smoothness", 0.28f);
-        EditorUtility.SetDirty(m);
+        // Colour and smoothness (alpha) come from the baked maps, so the tint stays white.
+        Material m = HouseBlockoutBuilder.Mat(isRight ? "Hands_Skin_v2" : "Hands_Skin_L", Color.white, 1f);
+        HandDetailBuilder.ApplySkin(m, mesh, isRight);
         return m;
-    }
-
-    private static void EnsureSkinTextures(out Texture2D albedo, out Texture2D normal)
-    {
-        const string albPath = "Assets/_Project/Textures/Hands_WinterSkin_Albedo.png";
-        const string norPath = "Assets/_Project/Textures/Hands_WinterSkin_Normal.png";
-
-        if (!File.Exists(albPath) || !File.Exists(norPath))
-        {
-            const int n = 256;
-            Texture2D aTex = new Texture2D(n, n, TextureFormat.RGB24, true, false);
-            Texture2D nTex = new Texture2D(n, n, TextureFormat.RGB24, true, true);
-            Color[] aPx = new Color[n * n];
-            float[] hField = new float[n * n];
-
-            for (int y = 0; y < n; y++)
-            {
-                for (int x = 0; x < n; x++)
-                {
-                    float u = x / (float)n, v = y / (float)n;
-                    float pore = Mathf.PerlinNoise(u * 48f + 3.1f, v * 48f + 7.4f);
-                    float fine = Mathf.PerlinNoise(u * 18f + 11.2f, v * 18f + 2.3f);
-                    float blotch = Mathf.PerlinNoise(u * 6f + 19.7f, v * 6f + 5.1f);
-                    float crease = Mathf.Sin(v * 26f + fine * 2.2f) * 0.5f + 0.5f;
-
-                    // Natural cold-chilled winter skin: pale olive-peach with subtle chilly rosy mottling on joints
-                    Color baseSkin = new Color(0.76f, 0.59f, 0.50f);
-                    Color coldFlush = new Color(0.70f, 0.48f, 0.44f);
-                    Color paleTone = new Color(0.81f, 0.67f, 0.58f);
-                    Color c = Color.Lerp(baseSkin, coldFlush, Mathf.SmoothStep(0.45f, 0.85f, blotch) * 0.45f);
-                    c = Color.Lerp(c, paleTone, (fine - 0.5f) * 0.25f);
-                    c *= 0.92f + pore * 0.10f;
-                    aPx[y * n + x] = c;
-                    hField[y * n + x] = pore * 0.55f + fine * 0.30f + crease * 0.15f;
-                }
-            }
-            aTex.SetPixels(aPx); aTex.Apply();
-            File.WriteAllBytes(albPath, aTex.EncodeToPNG());
-            Object.DestroyImmediate(aTex);
-
-            Color[] nPx = new Color[n * n];
-            for (int y = 0; y < n; y++)
-            {
-                for (int x = 0; x < n; x++)
-                {
-                    int xm = (x - 1 + n) % n, xp = (x + 1) % n;
-                    int ym = (y - 1 + n) % n, yp = (y + 1) % n;
-                    float dx = (hField[y * n + xp] - hField[y * n + xm]) * 1.4f;
-                    float dy = (hField[yp * n + x] - hField[ym * n + x]) * 1.4f;
-                    Vector3 nv = new Vector3(-dx, -dy, 1f).normalized;
-                    nPx[y * n + x] = new Color(nv.x * 0.5f + 0.5f, nv.y * 0.5f + 0.5f, nv.z * 0.5f + 0.5f, 1f);
-                }
-            }
-            nTex.SetPixels(nPx); nTex.Apply();
-            File.WriteAllBytes(norPath, nTex.EncodeToPNG());
-            Object.DestroyImmediate(nTex);
-
-            AssetDatabase.ImportAsset(albPath, ImportAssetOptions.ForceUpdate);
-            AssetDatabase.ImportAsset(norPath, ImportAssetOptions.ForceUpdate);
-            TextureImporter tiA = AssetImporter.GetAtPath(albPath) as TextureImporter;
-            if (tiA != null) { tiA.sRGBTexture = true; tiA.wrapMode = TextureWrapMode.Repeat; tiA.SaveAndReimport(); }
-            TextureImporter tiN = AssetImporter.GetAtPath(norPath) as TextureImporter;
-            if (tiN != null) { tiN.textureType = TextureImporterType.NormalMap; tiN.wrapMode = TextureWrapMode.Repeat; tiN.SaveAndReimport(); }
-        }
-
-        albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(albPath);
-        normal = AssetDatabase.LoadAssetAtPath<Texture2D>(norPath);
     }
 
     private static Material BuildSleeveMaterial()
     {
-        Material m = HouseBlockoutBuilder.Mat("Hands_Sleeve", new Color(0.24f, 0.22f, 0.20f), 0.08f);
+        // Worn dark canvas and wool. Sleeve uv: u 0..2 round the arm, v 2.6 per metre along it,
+        // so these keep the weave about square; 2 * tiling.x must stay a whole number.
+        Vector2 tiling = new Vector2(1.5f, 4.1f);
+        Color32 coat = new Color32(74, 68, 60, 255);   // wanted average of texture x colour
+
+        Material m = HouseBlockoutBuilder.Mat("Hands_Sleeve", Color.white, 0.12f);
         Texture2D col = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ThirdParty/AmbientCG/Fabric030/Fabric030_2K-JPG_Color.jpg");
         Texture2D nor = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ThirdParty/AmbientCG/Fabric030/Fabric030_2K-JPG_NormalGL.jpg");
-        if (col != null) { m.SetTexture("_BaseMap", col); m.SetTextureScale("_BaseMap", new Vector2(2.5f, 2.5f)); }
+        m.SetColor("_BaseColor", HandDetailBuilder.TintFor(col, coat));
+        if (col != null) m.SetTexture("_BaseMap", col);
+        m.SetTextureScale("_BaseMap", tiling);   // URP Lit samples the normal map with the same uv
         if (nor != null)
         {
             TextureImporter ti = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(nor)) as TextureImporter;
             if (ti != null && ti.textureType != TextureImporterType.NormalMap) { ti.textureType = TextureImporterType.NormalMap; ti.SaveAndReimport(); }
             m.SetTexture("_BumpMap", nor);
-            m.SetTextureScale("_BumpMap", new Vector2(2.5f, 2.5f));
-            m.SetFloat("_BumpScale", 1.15f);
+            m.SetFloat("_BumpScale", 1.2f);
             m.EnableKeyword("_NORMALMAP");
         }
         m.SetFloat("_Metallic", 0f);
-        m.SetFloat("_Smoothness", 0.08f);
+        HandDetailBuilder.ApplyFolds(m, tiling);
         EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    private static Material BuildCuffMaterial(string name, Color tint)
+    {
+        Material m = HouseBlockoutBuilder.Mat(name, tint, 0.07f);
+        HandDetailBuilder.ApplyWool(m);
         return m;
     }
 

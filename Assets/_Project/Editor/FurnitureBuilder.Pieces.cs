@@ -426,6 +426,108 @@ public static partial class FurnitureBuilder
         j.Sheet(j.P.Valance, cloth, outward);
     }
 
+    // A stuffed cushion: two swelling faces over an outline with soft corners, joined by a narrow band and piped.
+    // "u" and "v" are its half sides, "n" the way it swells; "thick" and "seam" are half thicknesses.
+    private static void Pillow(Joinery j, Surface s, Vector3 centre, Vector3 u, Vector3 v, Vector3 n, float thick, float seam)
+    {
+        const int across = 14, down = 10;
+        Vector3 Point(float a, float b, float face)
+        {
+            float a4 = a * a * a * a, b4 = b * b * b * b;
+            float swell = Mathf.Pow(Mathf.Max(0f, (1f - a4) * (1f - b4)), 0.4f);
+            float sag = 1f - 0.12f * Mathf.Max(0f, 1f - 3f * (a * a + b * b));   // sat on for years
+            return centre + u * (a * (1f - 0.05f * b4)) + v * (b * (1f - 0.08f * a4)) + n * (face * (seam + (thick - seam) * swell * sag));
+        }
+
+        foreach (float face in new[] { -1f, 1f })
+        {
+            var skin = new Vector3[across + 1, down + 1];
+            for (int i = 0; i <= across; i++)
+                for (int k = 0; k <= down; k++) skin[i, k] = Point(i / (float)across * 2f - 1f, k / (float)down * 2f - 1f, face);
+            j.Sheet(s, skin, n * face);
+        }
+        foreach (float edge in new[] { -1f, 1f })
+        {
+            var long0 = new Vector3[across + 1, 2];
+            for (int i = 0; i <= across; i++)
+                for (int k = 0; k < 2; k++) long0[i, k] = Point(i / (float)across * 2f - 1f, edge, k * 2f - 1f);
+            j.Sheet(s, long0, v * edge);
+            var short0 = new Vector3[down + 1, 2];
+            for (int i = 0; i <= down; i++)
+                for (int k = 0; k < 2; k++) short0[i, k] = Point(edge, i / (float)down * 2f - 1f, k * 2f - 1f);
+            j.Sheet(s, short0, u * edge);
+        }
+
+        foreach (float face in new[] { -1f, 1f })
+        {
+            var piping = new List<Vector3>();
+            for (int i = 0; i < across; i++) piping.Add(Point(i / (float)across * 2f - 1f, -1f, face));
+            for (int i = 0; i < down; i++) piping.Add(Point(1f, i / (float)down * 2f - 1f, face));
+            for (int i = 0; i < across; i++) piping.Add(Point(1f - i / (float)across * 2f, 1f, face));
+            for (int i = 0; i <= down; i++) piping.Add(Point(-1f, 1f - i / (float)down * 2f, face));
+            j.Tube(s, 0.0042f, 4, piping.ToArray());
+        }
+    }
+
+    // Three seat cushions along the sedir.
+    private static void SedirCushions(Joinery j, Vector3 s)
+    {
+        float hw = s.x * 0.5f, hh = s.y * 0.5f, hd = s.z * 0.5f, third = s.x / 3f;
+        for (int i = 0; i < 3; i++)
+            Pillow(j, j.P.SedirCloth, V(-hw + third * (i + 0.5f), j.Random(-0.004f, 0f), 0f), V(third * 0.5f - 0.004f, 0f, 0f),
+                V(0f, 0f, hd - 0.004f), Vector3.up, hh, hh * 0.5f);
+    }
+
+    // And three to lean against, not quite straight.
+    private static void SedirPillows(Joinery j, Vector3 s)
+    {
+        float hw = s.x * 0.5f, hh = s.y * 0.5f, hd = s.z * 0.5f, third = s.x / 3f;
+        for (int i = 0; i < 3; i++)
+        {
+            Vector3 centre = V(-hw + third * (i + 0.5f), j.Random(-0.012f, -0.006f), 0f);
+            j.Push(centre, Quaternion.Euler(0f, 0f, j.Random(-2.2f, 2.2f)));
+            Pillow(j, j.P.SedirCloth, centre, V(third * 0.5f - 0.014f, 0f, 0f), V(0f, hh - 0.03f, 0f), Vector3.back, hd - 0.005f, 0.014f);
+            j.Pop();
+        }
+    }
+
+    // A sini: a hammered copper tray on a folding wooden stand. The box is the tray's part of it; the stand's legs
+    // go on below it to the floor, as far again as the box is high.
+    private static void SiniStand(Joinery j, Vector3 s)
+    {
+        float r = s.x * 0.5f, hh = s.y * 0.5f, floor = -hh - s.y * 0.5f, under = hh - 0.03f;
+
+        j.Turned(j.P.SiniCopper, V(0f, under, 0f), Vector3.up, 48, Vector2.one,
+            new Vector2(0f, 0f), new Vector2(r - 0.028f, 0f), new Vector2(r - 0.008f, 0.012f), new Vector2(r, 0.028f),
+            new Vector2(r - 0.004f, 0.03f), new Vector2(r - 0.013f, 0.027f), new Vector2(r - 0.032f, 0.016f), new Vector2(0f, 0.016f));
+        foreach (float ring in new[] { r * 0.72f, r * 0.34f })
+            j.Torus(j.P.SiniCopper, V(0f, under + 0.016f, 0f), Vector3.right, Vector3.forward, ring, 0.0028f, 48, 5);
+
+        const float wide = 0.046f, thick = 0.022f;
+        float top = under - 0.018f, cross = Mathf.Lerp(floor, top, 0.535f);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            float z = 0.2f * side, inner = 0.17f * side;
+            Slat(j, j.P.Dark, V(-0.23f, floor + 0.008f, z), V(0.2f, top, z), wide, thick);
+            Slat(j, j.P.Dark, V(0.23f, floor + 0.008f, inner), V(-0.2f, top, inner), wide, thick);
+        }
+        // The rails that carry the tray and stand on the floor, and the pin the two halves turn on.
+        j.Board(j.P.Dark, V(0.175f, top - 0.012f, -0.225f), V(0.225f, under, 0.225f), 0.006f, 2);
+        j.Board(j.P.Dark, V(-0.225f, top - 0.012f, -0.195f), V(-0.175f, under, 0.195f), 0.006f, 2);
+        j.Board(j.P.Dark, V(-0.255f, floor, -0.225f), V(-0.205f, floor + 0.022f, 0.225f), 0.006f, 2);
+        j.Board(j.P.Dark, V(0.205f, floor, -0.195f), V(0.255f, floor + 0.022f, 0.195f), 0.006f, 2);
+        j.Tube(j.P.Iron, 0.007f, 6, V(0f, cross, -0.215f), V(0f, cross, 0.215f));
+    }
+
+    // A flat bar from "a" to "b", its wide face in the plane they share with the vertical.
+    private static void Slat(Joinery j, Surface s, Vector3 a, Vector3 b, float wide, float thick)
+    {
+        Vector3 middle = (a + b) * 0.5f, half = V(wide * 0.5f, (b - a).magnitude * 0.5f, thick * 0.5f);
+        j.Push(middle, Quaternion.FromToRotation(Vector3.up, b - a));
+        j.Board(s, middle - half, middle + half, 0.006f, 1);
+        j.Pop();
+    }
+
     private static void Sedir(Joinery j, Vector3 s)
     {
         float hw = s.x * 0.5f, hh = s.y * 0.5f, hd = s.z * 0.5f;

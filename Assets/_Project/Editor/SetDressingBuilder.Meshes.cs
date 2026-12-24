@@ -21,6 +21,10 @@ public static partial class SetDressingBuilder
 
     private static Material _bark, _cutWood, _sackCloth, _hay, _coatWool, _rugRed, _rugCream, _rugDark, _iron, _wool;
     private static Material _cord, _pepper, _garlic, _onion, _sheet, _scarf, _hollow, _leather, _rubber, _childShoe, _rawWool, _dirt, _web;
+    private static Material _curtain, _darkWood, _jarGlass, _pickle, _jam, _oilTin, _oilPaint, _copper, _enamel, _enamelRim;
+    private static Material _bookRed, _bookGreen, _bookBlue, _paper, _radioCase, _radioCloth, _wallKilim, _calendar;
+
+    private const string WovenNormalPath = "Assets/ThirdParty/AmbientCG/Fabric030/Fabric030_2K-JPG_NormalGL.jpg";
 
     // ------------------------------------------------------------------ materials
 
@@ -34,7 +38,11 @@ public static partial class SetDressingBuilder
         _bark = Reuse("Wood_Log", new Color(0.3f, 0.2f, 0.12f), 0.1f);
         _sackCloth = Reuse("Sack", new Color(0.45f, 0.38f, 0.26f), 0.03f);
         _hay = Reuse("Hay", new Color(0.55f, 0.46f, 0.22f), 0.05f);
-        _coatWool = Reuse("Yusuf_WoolCoat", new Color(0.14f, 0.12f, 0.11f), 0.08f);
+        Texture2D weave = WovenNormal();
+        Texture2D wool = ThreadTexture("Dress_WoolThread", 11, 0.34f, null);
+        Texture2D linen = ThreadTexture("Dress_LinenThread", 23, 0.26f, null);
+        _coatWool = Cloth("Dress_CoatWool", new Color(0.215f, 0.175f, 0.14f), 0.04f, wool, weave, 1.4f, 1f);
+
         _rugRed = Reuse("Rug_Red", new Color(0.34f, 0.07f, 0.06f), 0.05f);
         _rugCream = Reuse("Rug_Cream", new Color(0.55f, 0.46f, 0.32f), 0.05f);
         _rugDark = Reuse("Rug_Dark", new Color(0.16f, 0.07f, 0.09f), 0.05f);
@@ -46,8 +54,9 @@ public static partial class SetDressingBuilder
         _pepper = New("Dress_PepperDried", new Color(0.25f, 0.035f, 0.02f), 0.22f);
         _garlic = New("Dress_Garlic", new Color(0.45f, 0.41f, 0.33f), 0.12f);
         _onion = New("Dress_Onion", new Color(0.32f, 0.17f, 0.07f), 0.2f);
-        _sheet = New("Dress_Sheet", new Color(0.40f, 0.38f, 0.34f), 0.02f);
-        _scarf = New("Dress_Scarf", new Color(0.12f, 0.14f, 0.17f), 0.03f);
+        _sheet = Cloth("Dress_Sheet", new Color(0.47f, 0.44f, 0.37f), 0.02f, linen, weave, 1.2f, 1f);
+        _scarf = Cloth("Dress_Scarf", new Color(0.19f, 0.21f, 0.27f), 0.03f, wool, weave, 0.9f, 1f);
+        _curtain = Cloth("Dress_Curtain", new Color(0.52f, 0.46f, 0.35f), 0.02f, linen, weave, 0.7f, 1f);
         _hollow = New("Dress_Shadow", new Color(0.012f, 0.01f, 0.009f), 0f);
         _leather = New("Dress_Leather", new Color(0.12f, 0.07f, 0.04f), 0.2f);
         _rubber = New("Dress_Rubber", new Color(0.03f, 0.03f, 0.032f), 0.3f);
@@ -55,6 +64,247 @@ public static partial class SetDressingBuilder
         _rawWool = New("Dress_RawWool", new Color(0.40f, 0.37f, 0.30f), 0.02f);
         _dirt = StoveAndBarnBuilder.Stain("Dress_DirtStain", new Color(0.05f, 0.038f, 0.026f, 0.72f), 0.02f, StoveAndBarnBuilder.StainTexture());
         _web = CobwebMaterial();
+
+        _darkWood = Reuse("Furn_DarkWood", new Color(0.13f, 0.08f, 0.05f), 0.22f);
+        _copper = Reuse("Models_DarkCopper", new Color(0.30f, 0.16f, 0.09f), 0.42f);
+        _jarGlass = Reuse("Pantry_JarGlass", new Color(0.42f, 0.34f, 0.20f), 0.72f);
+        _pickle = New("Dress_JarPickle", new Color(0.22f, 0.24f, 0.07f), 0.7f);
+        _jam = New("Dress_JarJam", new Color(0.22f, 0.04f, 0.03f), 0.7f);
+        _oilTin = Metallic(New("Dress_OilTin", new Color(0.34f, 0.33f, 0.29f), 0.45f), 0.7f);
+        _oilPaint = New("Dress_OilPaint", new Color(0.34f, 0.24f, 0.06f), 0.35f);
+        _enamel = New("Dress_Enamel", new Color(0.56f, 0.55f, 0.49f), 0.62f);
+        _enamelRim = New("Dress_EnamelRim", new Color(0.05f, 0.08f, 0.19f), 0.62f);
+        _bookRed = New("Dress_BookRed", new Color(0.24f, 0.055f, 0.04f), 0.12f);
+        _bookGreen = New("Dress_BookGreen", new Color(0.09f, 0.13f, 0.08f), 0.12f);
+        _bookBlue = New("Dress_BookBlue", new Color(0.07f, 0.09f, 0.16f), 0.12f);
+        _paper = New("Dress_Paper", new Color(0.56f, 0.50f, 0.37f), 0.03f);
+        _radioCase = New("Dress_RadioCase", new Color(0.19f, 0.105f, 0.055f), 0.36f);
+        _radioCloth = Cloth("Dress_RadioCloth", new Color(0.22f, 0.18f, 0.12f), 0.02f, linen, weave, 1.5f, 6f);
+        _calendar = Cloth("Dress_Calendar", new Color(0.85f, 0.83f, 0.78f), 0.02f, CalendarTexture(), null, 0f, 1f);
+        KilimTextures("Dress_WallKilim", 1.45f, 1.0f, 300, 0.2f, out Texture2D kilim, out Texture2D kilimNormal);
+        _wallKilim = Cloth("Dress_WallKilim", new Color(0.84f, 0.80f, 0.76f), 0.02f, kilim, kilimNormal, 0.8f, 1f);
+    }
+
+    private static Material Metallic(Material m, float metallic)
+    {
+        m.SetFloat("_Metallic", metallic);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    // ------------------------------------------------------------------ woven things (FurnitureBuilder uses these too)
+
+    internal static Texture2D WovenNormal() => HouseBlockoutBuilder.ImportTexture(WovenNormalPath, true);
+
+    /// <summary>A Lit cloth material: albedo times tint, with a normal map that shares its tiling.</summary>
+    internal static Material Cloth(string name, Color tint, float smooth, Texture2D albedo, Texture2D normal, float bump, float tiling)
+    {
+        Material m = HouseBlockoutBuilder.Mat(name, tint, smooth);
+        m.SetTexture("_BaseMap", albedo);
+        m.SetTextureScale("_BaseMap", Vector2.one * tiling);
+        if (normal != null)
+        {
+            m.SetTexture("_BumpMap", normal);
+            m.SetFloat("_BumpScale", bump);
+            m.EnableKeyword("_NORMALMAP");
+        }
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    internal static Texture2D WriteTexture(string name, int width, int height, Color[] pixels, bool normal, bool repeat)
+    {
+        HouseBlockoutBuilder.EnsureFolder(TextureDir);
+        string path = TextureDir + "/" + name + ".png";
+        Texture2D tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        tex.SetPixels(pixels);
+        tex.Apply();
+        File.WriteAllBytes(path, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+        TextureImporter ti = (TextureImporter)AssetImporter.GetAtPath(path);
+        ti.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+        ti.wrapMode = repeat ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+        ti.mipmapEnabled = true;
+        ti.anisoLevel = 8;
+        ti.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    /// <summary>A tangent space normal map from a height field (heights in pixels).</summary>
+    internal static Color[] NormalsFrom(float[] heights, int width, int height, bool repeat)
+    {
+        Color[] pixels = new Color[width * height];
+        int At(int i, int n) => repeat ? (i + n) % n : Mathf.Clamp(i, 0, n - 1);
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                float dx = heights[y * width + At(x + 1, width)] - heights[y * width + At(x - 1, width)];
+                float dy = heights[At(y + 1, height) * width + x] - heights[At(y - 1, height) * width + x];
+                Vector3 n = new Vector3(-dx * 0.5f, -dy * 0.5f, 1f).normalized;
+                pixels[y * width + x] = new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
+            }
+        return pixels;
+    }
+
+    private static float Hash(int x, int y, int seed)
+    {
+        unchecked
+        {
+            int h = x * 374761393 + y * 668265263 + seed * 1442695041;
+            h = (h ^ (h >> 13)) * 1274126177;
+            return ((h ^ (h >> 16)) & 0xffff) / 65535f;
+        }
+    }
+
+    // Value noise on a lattice of "cells" by "cells" that wraps, so the texture tiles.
+    private static float Wrapped(float u, float v, int cells, int seed)
+    {
+        float x = u * cells, y = v * cells;
+        int x0 = Mathf.FloorToInt(x), y0 = Mathf.FloorToInt(y);
+        float fx = Mathf.SmoothStep(0f, 1f, x - x0), fy = Mathf.SmoothStep(0f, 1f, y - y0);
+        float Corner(int i, int j) => Hash((i % cells + cells) % cells, (j % cells + cells) % cells, seed);
+        return Mathf.Lerp(Mathf.Lerp(Corner(x0, y0), Corner(x0 + 1, y0), fx), Mathf.Lerp(Corner(x0, y0 + 1), Corner(x0 + 1, y0 + 1), fx), fy);
+    }
+
+    /// <summary>
+    /// Tileable woven threads, near white so that the material's colour is the dye: uneven yarns, soiled and faded
+    /// patches. "dye" may tint it by height in the tile (stripes).
+    /// </summary>
+    internal static Texture2D ThreadTexture(string name, int seed, float mottle, Func<float, Color> dye)
+    {
+        const int n = 256;
+        Color[] pixels = new Color[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = x / (float)n, v = y / (float)n;
+                float yarn = (((x / 2) + (y / 2)) & 1) == 0 ? Hash(0, y / 2, seed) : Hash(x / 2, 0, seed + 1);
+                float patch = Wrapped(u, v, 4, seed + 2) * 0.65f + Wrapped(u, v, 11, seed + 3) * 0.35f;
+                float k = 0.93f + (yarn - 0.5f) * 0.2f + (patch - 0.55f) * mottle * 1.6f;
+                Color c = dye != null ? dye(v) : Color.white;
+                pixels[y * n + x] = new Color(Mathf.Clamp01(c.r * k), Mathf.Clamp01(c.g * k), Mathf.Clamp01(c.b * k * 0.98f), 1f);
+            }
+        return WriteTexture(name, n, n, pixels, false, true);
+    }
+
+    // Undyed wool, madder red, indigo and walnut brown.
+    private static readonly Color[] Dyes =
+    {
+        new Color(0.70f, 0.62f, 0.47f), new Color(0.50f, 0.15f, 0.10f), new Color(0.13f, 0.18f, 0.33f), new Color(0.24f, 0.15f, 0.09f),
+    };
+
+    /// <summary>
+    /// A flat-woven kilim, "length" by "width" metres: guard stripes, a saw-tooth border and stepped diamonds, drawn in
+    /// knots so that every edge steps. X runs along the rug; it is faded all over and worn thin down the middle.
+    /// </summary>
+    internal static void KilimTextures(string name, float length, float width, int pixelsPerMetre, float wear, out Texture2D albedo, out Texture2D normal)
+    {
+        int w = Mathf.RoundToInt(length * pixelsPerMetre), h = Mathf.RoundToInt(width * pixelsPerMetre);
+        Color[] pixels = new Color[w * h];
+        float[] heights = new float[w * h];
+        const float knot = 0.015f;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float mx = (x + 0.5f) / pixelsPerMetre, my = (y + 0.5f) / pixelsPerMetre;
+                int kx = Mathf.FloorToInt(mx / knot), ky = Mathf.FloorToInt(my / knot);
+                Color c = Dyes[KilimDye((kx + 0.5f) * knot, (ky + 0.5f) * knot, length, width)];
+
+                // Dye lots change from weft to weft, and forty years have greyed all of them.
+                c *= 0.86f + 0.26f * Mathf.PerlinNoise(mx * 11f + 3f, 0.37f) + (Hash(kx, ky, 5) - 0.5f) * 0.12f;
+                c = Color.Lerp(c, new Color(0.45f, 0.39f, 0.31f), 0.2f);
+
+                float middle = 1f - Mathf.Clamp01(Mathf.Abs(my - width * 0.5f) / (width * 0.4f));
+                float ends = Mathf.Clamp01(Mathf.Min(mx, length - mx) / (length * 0.2f));
+                float patch = Mathf.PerlinNoise(mx * 3.1f + 3f, my * 3.1f + 11f) * 0.7f + Mathf.PerlinNoise(mx * 17f, my * 17f) * 0.3f;
+                float worn = Mathf.Clamp01(middle * ends * 1.8f) * Mathf.Clamp01(patch * 2.2f - 0.55f) * wear * 1.4f;
+                c = Color.Lerp(c, (y / 3) % 2 == 0 ? new Color(0.53f, 0.46f, 0.35f) : new Color(0.36f, 0.30f, 0.23f), Mathf.Clamp01(worn));
+
+                // Weft ribs, five pixels apart; a slit where one knot's colour ends.
+                float rib = Mathf.Sin(x * Mathf.PI * 2f / 5f);
+                heights[y * w + x] = rib * 0.8f * (1f - Mathf.Clamp01(worn) * 0.7f) + Hash(x / 2, y / 3, 9) * 0.6f;
+                c *= 0.93f + 0.07f * rib;
+                c.a = 1f;
+                pixels[y * w + x] = c;
+            }
+        albedo = WriteTexture(name + "_diff", w, h, pixels, false, false);
+        normal = WriteTexture(name + "_nor", w, h, NormalsFrom(heights, w, h, false), true, false);
+    }
+
+    // Which dye the knot at (x, y) has; see Dyes.
+    private static int KilimDye(float x, float y, float length, float width)
+    {
+        float side = Mathf.Min(y, width - y), end = Mathf.Min(x, length - x), border = Mathf.Min(side, end);
+        if (border < 0.035f) return 3;
+        if (border < 0.07f) return 2;
+        if (border < 0.165f)
+        {
+            float tooth = Mathf.Abs(Mathf.Repeat(side <= end ? x : y, 0.12f) / 0.12f - 0.5f) * 2f;
+            return (border - 0.07f) / 0.095f < tooth ? 1 : 0;
+        }
+        if (border < 0.19f) return 2;
+        const float edge = 0.215f;
+        if (border < edge) return 3;
+
+        float inW = width - edge * 2f, inL = length - edge * 2f;
+        float cellY = inW / Mathf.Max(1, Mathf.RoundToInt(inW / 0.62f));
+        float cellX = inL / Mathf.Max(1, Mathf.RoundToInt(inL / (cellY * 1.1f)));
+        float fx = (x - edge) / cellX, fy = (y - edge) / cellY;
+        bool odd = ((Mathf.FloorToInt(fx) + Mathf.FloorToInt(fy)) & 1) != 0;
+        float a = Mathf.Abs(Mathf.Repeat(fx, 1f) - 0.5f) * 2f, b = Mathf.Abs(Mathf.Repeat(fy, 1f) - 0.5f) * 2f, d = a + b;
+        if (d < 0.2f) return 0;
+        if (d < 0.4f) return odd ? 1 : 2;
+        if (d < 0.54f) return 0;
+        if (d < 0.84f) return odd ? 2 : 3;
+        if (d < 1.04f && (Mathf.FloorToInt((a - b + 2f) * 7f) & 1) == 0) return 0;   // hooked teeth
+        float ca = 1f - a, cb = 1f - b;
+        if ((ca < 0.08f && cb < 0.3f) || (cb < 0.08f && ca < 0.3f)) return 0;         // small crosses between
+        return 1;
+    }
+
+    // A month's page: a snowy ridge above a grid of little numerals, no words.
+    private static Texture2D CalendarTexture()
+    {
+        const int w = 220, h = 312;
+        Color paper = new Color(0.74f, 0.68f, 0.53f), ink = new Color(0.13f, 0.11f, 0.09f), red = new Color(0.45f, 0.10f, 0.07f);
+        Color[] pixels = new Color[w * h];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                Color c = paper * (0.9f + 0.14f * Mathf.PerlinNoise(x * 0.03f + 2f, y * 0.03f + 5f));
+                if (x > 14 && x < w - 14 && y > 196 && y < h - 16)
+                {
+                    float ridge = 225f + 50f * Mathf.PerlinNoise(x * 0.022f + 4f, 0.5f) + 12f * Mathf.PerlinNoise(x * 0.11f, 2.5f);
+                    c = y < ridge ? Color.Lerp(new Color(0.20f, 0.23f, 0.24f), paper, y > ridge - 9f ? 0.75f : 0f) : new Color(0.38f, 0.44f, 0.50f);
+                }
+                if (y > 178 && y < 190 && x > 14 && x < w - 14) c = red;
+                c.a = 1f;
+                pixels[y * w + x] = c;
+            }
+
+        // 3 x 5 numerals, one bit to a dot, top row first.
+        int[] glyphs = { 31599, 11415, 29671, 29647, 23497, 31183, 31215, 29257, 31727, 31695 };
+        void Digit(int digit, int left, int top, Color colour)
+        {
+            for (int row = 0; row < 5; row++)
+                for (int col = 0; col < 3; col++)
+                {
+                    if ((glyphs[digit] & (1 << (14 - row * 3 - col))) == 0) continue;
+                    for (int dy = 0; dy < 2; dy++)
+                        for (int dx = 0; dx < 2; dx++) pixels[(top - row * 2 - dy) * w + left + col * 2 + dx] = colour;
+                }
+        }
+        for (int day = 1; day <= 31; day++)
+        {
+            int cell = day + 1;   // the month begins on a Wednesday, weeks on Monday
+            int column = cell % 7, line = cell / 7;
+            int left = 18 + column * 28, top = 154 - line * 30;
+            Color colour = column == 6 ? red : ink;
+            if (day >= 10) Digit(day / 10, left, top, colour);
+            Digit(day % 10, left + 8, top, colour);
+        }
+        return WriteTexture("Dress_CalendarPage", w, h, pixels, false, false);
     }
 
     // Mat() overwrites colours, so an existing project material is only loaded, never passed through it.
@@ -376,96 +626,480 @@ public static partial class SetDressingBuilder
         Part(root, "", s, _iron);
     }
 
-    // A wool coat on a nail (the origin), with a scarf over the collar: shoulders and a head in poor light.
-    private static void Coat(Transform root, bool withScarf)
+    // The coat's cross sections: y, half width, half depth, sideways drift. The shoulders fall in from the collar.
+    private static readonly float[,] CoatShape =
     {
-        float[,] body =   // y, half width, half depth
-        {
-            { -0.02f, 0.03f, 0.025f }, { -0.07f, 0.085f, 0.05f }, { -0.14f, 0.195f, 0.065f }, { -0.21f, 0.232f, 0.072f },
-            { -0.36f, 0.208f, 0.078f }, { -0.55f, 0.196f, 0.072f }, { -0.72f, 0.218f, 0.075f }, { -0.92f, 0.248f, 0.082f }, { -1.12f, 0.272f, 0.074f },
-        };
-        Shape s = new Shape();
-        const int sides = 22;
+        { -0.012f, 0.038f, 0.022f, 0.000f }, { -0.055f, 0.080f, 0.038f, 0.000f }, { -0.125f, 0.142f, 0.046f, -0.004f },
+        { -0.215f, 0.208f, 0.052f, -0.007f }, { -0.300f, 0.200f, 0.060f, -0.004f }, { -0.450f, 0.164f, 0.064f, 0.004f },
+        { -0.620f, 0.166f, 0.062f, 0.012f }, { -0.800f, 0.194f, 0.066f, 0.016f }, { -0.960f, 0.214f, 0.070f, 0.012f },
+        { -1.100f, 0.234f, 0.060f, 0.005f },
+    };
+
+    // A point of the coat's cloth at height y; angle 90 degrees is the middle of the front.
+    private static Vector3 CoatCloth(float angle, float y)
+    {
+        int rows = CoatShape.GetLength(0), i = 0;
+        while (i < rows - 2 && y < CoatShape[i + 1, 0]) i++;
+        float t = Mathf.InverseLerp(CoatShape[i, 0], CoatShape[i + 1, 0], y);
+        float wide = Mathf.Lerp(CoatShape[i, 1], CoatShape[i + 1, 1], t);
+        float deep = Mathf.Lerp(CoatShape[i, 2], CoatShape[i + 1, 2], t);
+        float drift = Mathf.Lerp(CoatShape[i, 3], CoatShape[i + 1, 3], t);
+
+        // Two sets of folds that wander as they fall, so no two sides of the coat hang alike.
+        float hang = Mathf.Clamp01((-y - 0.06f) / 0.45f);
+        float fold = hang * (0.32f * Mathf.Sin(angle * 5f + y * 3.1f + 0.7f) + 0.18f * Mathf.Sin(angle * 9f - y * 5.3f));
+        float z = Mathf.Sin(angle) * deep * (1f + fold);
+        return new Vector3(drift + Mathf.Cos(angle) * wide * (1f + 0.13f * fold), y, 0.075f + (z < 0f ? z * 0.5f : z));
+    }
+
+    // An old wool coat hung from a peg (the origin) by its collar: pinched shoulders, limp sleeves, a narrow scarf
+    // thrown over the peg and, with "withCap", the flat cap above it. From across a room it still looks like someone.
+    private static void Coat(Transform root, bool withCap)
+    {
+        Shape s = new Shape { Tile = 0.3f };
+        const int sides = 40, rows = 24;
         List<Vector3[]> rings = new List<Vector3[]>();
-        for (int i = 0; i < body.GetLength(0); i++)
+        for (int i = 0; i <= rows; i++)
         {
-            float y = body[i, 0], loose = Mathf.Clamp01(-y - 0.2f);
+            float y = Mathf.Lerp(CoatShape[0, 0], CoatShape[CoatShape.GetLength(0) - 1, 0], i / (float)rows);
             Vector3[] ring = new Vector3[sides];
             for (int k = 0; k < sides; k++)
             {
                 float a = k * Mathf.PI * 2f / sides;
-                float fold = 1f + 0.17f * loose * Mathf.Sin(a * 7f + y * 5f);
-                float z = Mathf.Sin(a) * body[i, 2] * fold;
-                ring[k] = new Vector3(Mathf.Cos(a) * body[i, 1] * fold, y, 0.085f + (z < 0f ? z * 0.6f : z));
+                ring[k] = CoatCloth(a, y);
+                if (i == rows) ring[k].y += Mathf.Sin(a * 2f + 0.6f) * 0.032f + Mathf.Sin(a * 5f) * 0.012f;   // the hem has dropped
             }
             rings.Add(ring);
         }
         s.Loft(rings, null, 0, 1);
 
+        // Sleeves hang empty and flat, one a little lower than the other.
         foreach (float side in new[] { -1f, 1f })
         {
-            float[] radius = { 0.06f, 0.058f, 0.048f, 0.044f };
-            s.Tube(new[]
+            float longer = side < 0f ? -0.045f : 0f;
+            float[,] sleeve =   // x, y, z, half width, half depth
             {
-                new Vector3(side * 0.18f, -0.16f, 0.085f), new Vector3(side * 0.252f, -0.42f, 0.085f),
-                new Vector3(side * 0.268f, -0.66f, 0.095f), new Vector3(side * 0.255f, -0.85f, 0.11f),
-            }, k => radius[k], 8, 0, true);
-        }
-        // The front opening and its horn buttons.
-        s.Tube(new[] { new Vector3(0f, -0.1f, 0.14f), new Vector3(0.004f, -0.36f, 0.168f), new Vector3(-0.004f, -0.72f, 0.166f), new Vector3(0.006f, -1.11f, 0.162f) },
-            k => 0.007f, 4, 1, true);
-        for (int i = 0; i < 4; i++)
-            s.Box(new Vector3(0.028f, -0.36f - i * 0.13f, 0.163f), new Vector3(0.02f, 0.02f, 0.012f), Quaternion.identity, 1);
-        s.Box(new Vector3(0f, 0f, 0.03f), new Vector3(0.018f, 0.018f, 0.06f), Quaternion.identity, 2);
-        Part(root, "_Wool", s, _coatWool, _hollow, _iron);
-        if (withScarf) Hood(root);
-    }
-
-    // The headscarf hung over the collar; its front falls into a dark hollow where a face would be.
-    private static void Hood(Transform root)
-    {
-        float[,] shape =   // y, half width, half depth, centre z
-        {
-            { 0.175f, 0.015f, 0.015f, 0.07f }, { 0.15f, 0.072f, 0.06f, 0.075f }, { 0.095f, 0.108f, 0.09f, 0.085f }, { 0.02f, 0.114f, 0.095f, 0.09f },
-            { -0.05f, 0.094f, 0.085f, 0.09f }, { -0.11f, 0.118f, 0.08f, 0.1f }, { -0.19f, 0.168f, 0.075f, 0.105f }, { -0.27f, 0.075f, 0.035f, 0.15f },
-            { -0.37f, 0.006f, 0.006f, 0.16f },
-        };
-        const int sides = 16;
-        List<Vector3[]> rings = new List<Vector3[]>();
-        for (int i = 0; i < shape.GetLength(0); i++)
-        {
-            Vector3[] ring = new Vector3[sides];
-            for (int k = 0; k < sides; k++)
+                { 0.135f, -0.13f, 0.072f, 0.050f, 0.034f }, { 0.205f, -0.25f, 0.076f, 0.052f, 0.036f }, { 0.228f, -0.40f, 0.084f, 0.044f, 0.030f },
+                { 0.232f, -0.56f, 0.090f, 0.040f, 0.028f }, { 0.224f, -0.70f, 0.104f, 0.047f, 0.030f }, { 0.214f, -0.85f + longer, 0.112f, 0.036f, 0.021f },
+            };
+            List<Vector3[]> arm = new List<Vector3[]>();
+            for (int i = 0; i < sleeve.GetLength(0); i++)
             {
-                float a = k * Mathf.PI * 2f / sides;
-                float z = shape[i, 3] + Mathf.Sin(a) * shape[i, 2];
-                if (i >= 2 && i <= 4 && Mathf.Sin(a) > 0.7f) z -= 0.085f;
-                ring[k] = new Vector3(Mathf.Cos(a) * shape[i, 1], shape[i, 0], z);
+                Vector3[] ring = new Vector3[12];
+                for (int k = 0; k < ring.Length; k++)
+                {
+                    float a = k * Mathf.PI * 2f / ring.Length, crease = 1f + 0.16f * Mathf.Sin(a * 3f + i * 2.3f + side);
+                    ring[k] = new Vector3(side * sleeve[i, 0] + Mathf.Cos(a) * sleeve[i, 3] * crease, sleeve[i, 1] + Mathf.Sin(a) * 0.008f,
+                        sleeve[i, 2] + Mathf.Sin(a) * sleeve[i, 4] * crease);
+                }
+                arm.Add(ring);
             }
-            rings.Add(ring);
+            s.Loft(arm, null, 0, 1);
+
+            // The lapel folded back from the collar.
+            Vector3[,] lapel = new Vector3[2, 9];
+            for (int j = 0; j <= 8; j++)
+            {
+                float t = j / 8f, y = Mathf.Lerp(-0.03f, -0.43f, t);
+                float inner = Mathf.PI * 0.5f - side * 0.06f, outer = Mathf.PI * 0.5f - side * (0.12f + 0.55f * Mathf.Sin(t * Mathf.PI));
+                lapel[0, j] = CoatCloth(inner, y) + Vector3.forward * 0.006f;
+                lapel[1, j] = CoatCloth(outer, y) + Vector3.forward * 0.016f;
+            }
+            Vector2[,] uv = Unrolled(lapel, 0.3f);
+            s.Grid(lapel, Vector3.forward, 0, (i, j) => uv[i, j]);
         }
-        Shape s = new Shape();
-        s.Loft(rings, (i, k) => i >= 1 && i <= 4 && k >= 2 && k <= 5 ? 1 : 0, -1, -1);
-        Part(root, "_Scarf", s, _scarf, _hollow);
+
+        // The opening down the front and its horn buttons.
+        List<Vector3> placket = new List<Vector3>();
+        for (int j = 0; j <= 14; j++) placket.Add(CoatCloth(Mathf.PI * 0.5f, Mathf.Lerp(-0.1f, -1.09f, j / 14f)) + Vector3.forward * 0.002f);
+        s.Tube(placket, k => 0.006f, 4, 1, true);
+        for (int i = 0; i < 4; i++)
+            s.Box(CoatCloth(Mathf.PI * 0.5f - 0.16f, -0.47f - i * 0.13f) + Vector3.forward * 0.004f, new Vector3(0.022f, 0.022f, 0.01f),
+                Quaternion.Euler(0f, 0f, i * 17f), 1);
+        s.Box(new Vector3(0f, 0f, 0.035f), new Vector3(0.022f, 0.022f, 0.07f), Quaternion.identity, 2);   // the peg
+        Part(root, "_Wool", s, _coatWool, _hollow, _iron);
+
+        Shape scarf = new Shape { Tile = 0.3f };
+        float[,] bunch =   // y, half width, half depth
+        {
+            { 0.042f, 0.018f, 0.018f }, { 0.022f, 0.062f, 0.040f }, { -0.012f, 0.082f, 0.052f }, { -0.052f, 0.066f, 0.060f }, { -0.095f, 0.040f, 0.040f },
+        };
+        List<Vector3[]> knot = new List<Vector3[]>();
+        for (int i = 0; i < bunch.GetLength(0); i++)
+        {
+            Vector3[] ring = new Vector3[18];
+            for (int k = 0; k < ring.Length; k++)
+            {
+                float a = k * Mathf.PI * 2f / ring.Length, wrinkle = 1f + 0.22f * Mathf.Sin(a * 4f + i * 1.9f);
+                ring[k] = new Vector3(Mathf.Cos(a) * bunch[i, 1] * wrinkle, bunch[i, 0] + 0.012f * Mathf.Sin(a * 3f + i),
+                    0.092f + Mathf.Sin(a) * bunch[i, 2] * wrinkle);
+            }
+            knot.Add(ring);
+        }
+        scarf.Loft(knot, null, 0, 0);
+        Tail(scarf, -0.045f, 0.5f, 0.4f);
+        Tail(scarf, 0.052f, 0.36f, 2.3f);
+        Part(root, "_Scarf", scarf, _scarf);
+
+        if (!withCap) return;
+        Shape cap = new Shape { Tile = 0.3f };
+        cap.Matrix = Matrix4x4.TRS(new Vector3(0.014f, 0.085f, 0.085f), Quaternion.Euler(18f, 0f, -21f), Vector3.one);
+        cap.Ball(new Vector3(0f, 0.006f, 0f), new Vector3(0.096f, 0.043f, 0.074f), 6, 16, 0, 0.16f);
+        cap.Box(new Vector3(0f, -0.022f, 0.072f), new Vector3(0.1f, 0.012f, 0.052f), Quaternion.Euler(9f, 0f, 0f), 0);
+        cap.Matrix = Matrix4x4.identity;
+        Part(root, "_Cap", cap, _coatWool);
     }
 
-    private static void Headscarf(Transform root)
+    // One end of the scarf, lying down the front of the coat.
+    private static void Tail(Shape s, float x, float length, float phase)
     {
-        const int across = 12, down = 14;
+        const int across = 8, down = 14;
         Vector3[,] p = new Vector3[across + 1, down + 1];
         for (int i = 0; i <= across; i++)
             for (int j = 0; j <= down; j++)
             {
-                float u = i / (float)across * 2f - 1f, t = j / (float)down;
-                float half = t < 0.45f ? Mathf.Lerp(0.015f, 0.19f, t / 0.45f) : Mathf.Lerp(0.19f, 0.008f, (t - 0.45f) / 0.55f);
-                float fold = Mathf.Sin(u * 8f + t * 2f) * 0.022f * Mathf.Min(1f, t * 3f);
-                p[i, j] = new Vector3(u * half + Mathf.Sin(t * 3f) * 0.025f, -0.6f * t + u * u * 0.04f * t, 0.035f + fold);
+                float u = i / (float)across * 2f - 1f, t = j / (float)down, y = -0.05f - length * t;
+                float half = Mathf.Lerp(0.022f, 0.038f, t);
+                float front = CoatCloth(Mathf.PI * 0.5f - x * 4f, Mathf.Min(y, -0.012f)).z;
+                float z = Mathf.Max(front, 0.13f - t * 0.05f) + 0.02f + Mathf.Sin(u * 5f + phase) * 0.008f;
+                p[i, j] = new Vector3(x * (1f + 0.4f * t) + u * half + Mathf.Sin(t * 4f + phase) * 0.01f, y, z);
+            }
+        TwoSided(s, p, 0, 0.3f);
+    }
+
+    // A narrow headscarf folded over a nail: two lengths of cloth falling in upright folds.
+    private static void Headscarf(Transform root)
+    {
+        Shape s = new Shape();
+        const int across = 14, down = 18;
+        foreach (bool front in new[] { false, true })
+        {
+            float length = front ? 0.5f : 0.64f;
+            Vector3[,] p = new Vector3[across + 1, down + 1];
+            for (int i = 0; i <= across; i++)
+                for (int j = 0; j <= down; j++)
+                {
+                    float u = i / (float)across * 2f - 1f, t = j / (float)down;
+                    float open = Mathf.Clamp01(t * 3f);
+                    float half = Mathf.Lerp(0.018f, front ? 0.055f : 0.064f, open);
+                    float fold = Mathf.Sin(u * 8f + (front ? 0.3f : 2.1f)) * Mathf.Lerp(0.004f, 0.013f, open);
+                    float z = front ? Mathf.Lerp(0.052f, 0.044f, open) : Mathf.Lerp(0.04f, 0.018f, open);
+                    p[i, j] = new Vector3(u * half + (front ? -0.012f : 0.02f) * open, 0.012f - length * t + u * 0.018f * t, z + fold);
+                }
+            TwoSided(s, p, 0, 0.3f);
+        }
+        s.Box(new Vector3(0f, 0.012f, 0.026f), new Vector3(0.036f, 0.012f, 0.056f), Quaternion.identity, 0);   // over the nail
+        s.Box(new Vector3(0f, 0f, 0.03f), new Vector3(0.016f, 0.016f, 0.06f), Quaternion.identity, 1);
+        Part(root, "", s, _scarf, _iron);
+    }
+
+    // Cloth seen from both sides, its texture unrolled in metres.
+    private static void TwoSided(Shape s, Vector3[,] p, int sub, float tile)
+    {
+        Vector2[,] uv = Unrolled(p, tile);
+        s.Grid(p, Vector3.forward, sub, (i, j) => uv[i, j]);
+        s.Grid(p, Vector3.back, sub, (i, j) => uv[i, j]);
+    }
+
+    // Texture coordinates that follow the cloth: the distance along it in each direction, "tile" metres to the tile.
+    private static Vector2[,] Unrolled(Vector3[,] p, float tile)
+    {
+        int nx = p.GetLength(0), ny = p.GetLength(1);
+        Vector2[,] uv = new Vector2[nx, ny];
+        for (int i = 1; i < nx; i++)
+            for (int j = 0; j < ny; j++) uv[i, j].x = uv[i - 1, j].x + Vector3.Distance(p[i, j], p[i - 1, j]) / tile;
+        for (int j = 1; j < ny; j++)
+            for (int i = 0; i < nx; i++) uv[i, j].y = uv[i, j - 1].y + Vector3.Distance(p[i, j], p[i, j - 1]) / tile;
+        return uv;
+    }
+
+    // ------------------------------------------------------------------ pantry, kitchen, grandfather's room
+
+    // Preserve jars of different heights in a row, cloth lids tied on. Stands on the origin.
+    private static void Jars(Transform root, float width, float depth, float clearance)
+    {
+        float r = Mathf.Min(0.055f, Mathf.Min(width / 6.6f, depth * 0.42f));
+        float[] heights = { 0.21f, 0.14f, 0.175f };
+        float[] thick = { 1f, 0.92f, 0.8f };
+        Shape s = new Shape();
+        for (int n = 0; n < 3; n++)
+        {
+            float h = Mathf.Min(heights[n], clearance - 0.03f), rad = r * thick[n];
+            Vector3 at = new Vector3((n - 1) * r * 2.25f, 0f, n == 1 ? r * 0.25f : -r * 0.1f);
+            float[,] profile = { { 0f, 0.82f }, { 0.04f, 1f }, { 0.68f, 1f }, { 0.82f, 0.66f }, { 0.94f, 0.68f } };
+            List<Vector3[]> rings = new List<Vector3[]>();
+            for (int i = 0; i < profile.GetLength(0); i++)
+                rings.Add(Ring(at + Vector3.up * (profile[i, 0] * h), rad * profile[i, 1], rad * profile[i, 1], 16));
+            int content = n == 1 ? 2 : 1;
+            s.Loft(rings, (i, k) => i < 2 ? content : 0, 0, -1);
+            float top = h * 0.94f;
+            s.Loft(new List<Vector3[]>
+            {
+                Ring(at + Vector3.up * (top - 0.018f), rad * 0.9f, rad * 0.9f, 16),
+                Ring(at + Vector3.up * top, rad * 0.74f, rad * 0.74f, 16),
+                Ring(at + Vector3.up * (top + 0.016f), rad * 0.5f, rad * 0.5f, 16),
+            }, (i, k) => 3, -1, 3);
+            s.Tube(Circle(at + Vector3.up * (top - 0.004f), Vector3.right, Vector3.forward, rad * 0.77f, rad * 0.77f, 14), k => 0.0035f, 4, 4, false);
+        }
+        Part(root, "", s, _jarGlass, _pickle, _jam, _sheet, _cord);
+    }
+
+    // Two square oil tins with their caps and carrying wires.
+    private static void OilTins(Transform root, float width, float depth, float clearance)
+    {
+        float w = Mathf.Min(0.13f, width * 0.45f), d = Mathf.Min(0.09f, depth * 0.8f), h = Mathf.Min(0.2f, clearance - 0.05f);
+        Shape s = new Shape();
+        foreach (float side in new[] { -1f, 1f })
+        {
+            float tall = side < 0f ? h : h * 0.86f;
+            s.Matrix = Matrix4x4.TRS(new Vector3(side * (w * 0.5f + 0.012f), 0f, 0f), Quaternion.Euler(0f, side * 6f, 0f), Vector3.one);
+            s.Box(new Vector3(0f, tall * 0.5f, 0f), new Vector3(w, tall, d), Quaternion.identity, 0);
+            s.Box(new Vector3(0f, tall * 0.45f, 0f), new Vector3(w + 0.003f, tall * 0.42f, d + 0.003f), Quaternion.identity, 1);
+            s.Box(new Vector3(0f, tall + 0.002f, 0f), new Vector3(w * 1.03f, 0.006f, d * 1.05f), Quaternion.identity, 0);
+            s.Tube(new[] { new Vector3(w * 0.26f, tall, 0f), new Vector3(w * 0.26f, tall + 0.022f, 0f) }, k => 0.014f, 10, 2, true);
+            s.Tube(new[]
+            {
+                new Vector3(-w * 0.3f, tall, 0f), new Vector3(-w * 0.22f, tall + 0.026f, 0f),
+                new Vector3(0f, tall + 0.028f, 0f), new Vector3(w * 0.06f, tall, 0f),
+            }, k => 0.003f, 4, 2, false);
+        }
+        s.Matrix = Matrix4x4.identity;
+        Part(root, "", s, _oilTin, _oilPaint, _iron);
+    }
+
+    // Cloths folded and laid one on another.
+    private static void FoldedCloth(Transform root, float width, float depth, float clearance)
+    {
+        float w = Mathf.Min(0.26f, width * 0.85f), d = Mathf.Min(0.17f, depth * 0.85f);
+        int count = Mathf.Clamp(Mathf.FloorToInt((clearance - 0.02f) / 0.03f), 1, 4);
+        Shape s = new Shape();
+        for (int i = 0; i < count; i++)
+        {
+            float shrink = 1f - i * 0.07f, y = 0.013f + i * 0.028f;
+            Quaternion turn = Quaternion.Euler(0f, Range(-6f, 6f), 0f);
+            Vector3 centre = new Vector3(Range(-0.012f, 0.012f), y, 0f);
+            s.Box(centre, new Vector3(w * shrink, 0.026f, d * shrink - 0.02f), turn, i % 2);
+            // The rounded fold along the front.
+            Vector3 front = centre + turn * Vector3.forward * (d * shrink * 0.5f - 0.012f);
+            s.Tube(new[] { front - turn * Vector3.right * w * shrink * 0.5f, front + turn * Vector3.right * w * shrink * 0.5f }, k => 0.013f, 8, i % 2, true);
+        }
+        Part(root, "", s, _sheet, _scarf);
+    }
+
+    // A wall rack: copper trays stood on the upper shelf, enamel below it, cups and a pan on hooks. Origin: its middle.
+    private static void PlateRack(Transform root)
+    {
+        const float half = 0.415f, low = -0.17f, high = 0.13f;
+        Shape s = new Shape { Tile = 0.6f };
+        foreach (float x in new[] { -half, half })
+            s.Plank(new Vector3(x, 0.05f, 0.065f), new Vector3(0.03f, 0.64f, 0.13f), 0);
+        foreach (float y in new[] { low, high })
+        {
+            s.Plank(new Vector3(0f, y, 0.065f), new Vector3(half * 2f - 0.02f, 0.022f, 0.13f), 0);
+            s.Tube(new[] { new Vector3(-half, y + 0.07f, 0.125f), new Vector3(half, y + 0.07f, 0.125f) }, k => 0.007f, 6, 0, true);
+        }
+        s.Plank(new Vector3(0f, 0.345f, 0.012f), new Vector3(half * 2f + 0.03f, 0.055f, 0.022f), 0);
+
+        Dish(s, new Vector3(-0.24f, high + 0.156f, 0.055f), 0.145f, 1, 1);
+        Dish(s, new Vector3(0.05f, high + 0.136f, 0.06f), 0.125f, 1, 1);
+        Dish(s, new Vector3(0.28f, high + 0.111f, 0.062f), 0.1f, 1, 1);
+        Dish(s, new Vector3(-0.27f, low + 0.111f, 0.07f), 0.1f, 2, 3);
+        Dish(s, new Vector3(-0.06f, low + 0.111f, 0.074f), 0.1f, 2, 3);
+        Vessel(s, new Vector3(0.2f, low + 0.011f, 0.072f), 0.06f, 0.07f, 2, 3);
+
+        foreach (float x in new[] { -0.28f, -0.14f, 0f })
+        {
+            Vector3 hook = new Vector3(x, low - 0.012f, 0.09f);
+            s.Tube(new[] { hook, hook + new Vector3(0f, -0.03f, 0f), hook + new Vector3(0f, -0.038f, 0.01f) }, k => 0.0028f, 4, 4, false);
+            s.Tube(Circle(hook + new Vector3(0f, -0.048f, 0f), Vector3.right, Vector3.up, 0.018f, 0.022f, 12), k => 0.004f, 4, 2, false);
+            Vessel(s, hook + new Vector3(0f, -0.145f, 0f), 0.034f, 0.075f, 2, 3);
+        }
+        Vector3 pan = new Vector3(0.25f, low - 0.012f, 0.08f);
+        s.Tube(new[] { pan, pan + Vector3.down * 0.16f }, k => 0.009f, 6, 1, true);
+        Dish(s, pan + new Vector3(0f, -0.27f, 0f), 0.115f, 1, 1);
+        Part(root, "", s, _darkWood, _copper, _enamel, _enamelRim, _iron);
+    }
+
+    // A shallow dish standing on edge, its hollow toward +z, leaning back a little.
+    private static void Dish(Shape s, Vector3 centre, float radius, int sub, int rimSub)
+    {
+        const int around = 24;
+        float[] at = { 0f, 0.62f, 0.7f, 0.93f, 1f };
+        float[] deep = { 0f, 0f, 0.012f, 0.017f, 0.015f };
+        s.Matrix = Matrix4x4.TRS(centre, Quaternion.Euler(-7f, 0f, 0f), Vector3.one);
+        foreach (float face in new[] { 1f, -1f })
+        {
+            Vector3[,] p = new Vector3[around + 1, at.Length];
+            for (int i = 0; i <= around; i++)
+            {
+                float a = (i % around) * Mathf.PI * 2f / around;
+                for (int j = 0; j < at.Length; j++)
+                    p[i, j] = new Vector3(Mathf.Cos(a) * radius * at[j], Mathf.Sin(a) * radius * at[j], deep[j] - (face < 0f ? 0.006f : 0f));
+            }
+            s.Grid(p, Vector3.forward * face, sub, null);
+        }
+        s.Tube(Circle(new Vector3(0f, 0f, 0.012f), Vector3.right, Vector3.up, radius, radius, around), k => 0.0055f, 5, rimSub, false);
+        s.Matrix = Matrix4x4.identity;
+    }
+
+    // An enamel cup or bowl standing on "foot".
+    private static void Vessel(Shape s, Vector3 foot, float radius, float height, int sub, int rimSub)
+    {
+        const int sides = 16;
+        s.Loft(new List<Vector3[]>
+        {
+            Ring(foot, radius * 0.72f, radius * 0.72f, sides),
+            Ring(foot + Vector3.up * (height * 0.25f), radius * 0.95f, radius * 0.95f, sides),
+            Ring(foot + Vector3.up * height, radius, radius, sides),
+        }, (i, k) => sub, sub, -1);
+        // Inside, facing inward.
+        Vector3[,] p = new Vector3[sides + 1, 3];
+        for (int i = 0; i <= sides; i++)
+        {
+            float a = (i % sides) * Mathf.PI * 2f / sides;
+            Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            p[i, 0] = foot + Vector3.up * (height * 0.96f) + d * (radius * 0.94f);
+            p[i, 1] = foot + Vector3.up * (height * 0.2f) + d * (radius * 0.7f);
+            p[i, 2] = foot + Vector3.up * (height * 0.14f);
+        }
+        s.Grid(p, Vector3.up, sub, null);
+        s.Tube(Circle(foot + Vector3.up * height, Vector3.right, Vector3.forward, radius, radius, sides), k => 0.0035f, 4, rimSub, false);
+    }
+
+    // A kilim on a rod (the origin), hanging flat with a little sway and a fringe at the foot.
+    private static void WallKilim(Transform root)
+    {
+        const float width = 1f, length = 1.45f;
+        const int across = 20, down = 24;
+        Vector3[,] p = new Vector3[across + 1, down + 1];
+        Vector2[,] uv = new Vector2[across + 1, down + 1];
+        for (int i = 0; i <= across; i++)
+            for (int j = 0; j <= down; j++)
+            {
+                float u = i / (float)across, t = j / (float)down;
+                float sag = Mathf.Sin(u * Mathf.PI * 3f) * 0.006f * (1f - t);
+                float z = 0.022f + Mathf.Sin(u * 11f + t * 2f) * 0.004f * Mathf.Min(1f, t * 3f);
+                p[i, j] = new Vector3((u - 0.5f) * width, -length * t - Mathf.Abs(sag), z);
+                uv[i, j] = new Vector2(t, u);   // the warp runs down the wall
             }
         Shape s = new Shape();
-        s.Grid(p, Vector3.forward, 0, null);
-        s.Grid(p, Vector3.back, 0, null);
-        s.Box(new Vector3(0f, 0f, 0.03f), new Vector3(0.018f, 0.018f, 0.06f), Quaternion.identity, 1);
-        Part(root, "", s, _scarf, _iron);
+        s.Grid(p, Vector3.forward, 0, (i, j) => uv[i, j]);
+        s.Tube(new[] { new Vector3(-width * 0.55f, 0.008f, 0.022f), new Vector3(width * 0.55f, 0.008f, 0.022f) }, k => 0.012f, 8, 1, true);
+        foreach (float x in new[] { -width * 0.52f, width * 0.52f })
+            s.Box(new Vector3(x, 0.008f, 0.011f), new Vector3(0.018f, 0.018f, 0.022f), Quaternion.identity, 2);
+        for (float x = -width * 0.5f + 0.008f; x < width * 0.5f; x += 0.022f)
+        {
+            float y = -length, sway = Range(-0.008f, 0.008f), drop = Range(0.055f, 0.085f);
+            s.Face(Vector3.forward, 3, new Vector3(x - 0.003f, y, 0.022f), new Vector3(x + 0.003f, y, 0.022f),
+                new Vector3(x + sway + 0.002f, y - drop, 0.02f), new Vector3(x + sway - 0.002f, y - drop, 0.02f));
+        }
+        Part(root, "", s, _wallKilim, _darkWood, _iron, _wool);
+    }
+
+    // The month's page on its nail (the origin).
+    private static void Calendar(Transform root)
+    {
+        const float w = 0.11f, h = 0.312f;
+        Quaternion lean = Quaternion.Euler(0f, 0f, 2.5f);
+        Vector3[,] p = new Vector3[2, 2];
+        p[0, 0] = lean * new Vector3(-w, -h, 0f) + Vector3.forward * 0.012f;
+        p[1, 0] = lean * new Vector3(w, -h, 0f) + Vector3.forward * 0.012f;
+        p[0, 1] = lean * new Vector3(-w, -0.012f, 0f) + Vector3.forward * 0.008f;
+        p[1, 1] = lean * new Vector3(w, -0.012f, 0f) + Vector3.forward * 0.008f;
+        Shape s = new Shape();
+        s.Grid(p, Vector3.forward, 0, (i, j) => new Vector2(1 - i, j));   // the reader's right is -x
+        s.Tube(new[] { new Vector3(-0.05f, -0.014f, 0.01f), new Vector3(0f, 0.006f, 0.012f), new Vector3(0.05f, -0.014f, 0.01f) }, k => 0.0018f, 4, 1, false);
+        s.Box(new Vector3(0f, 0.006f, 0.008f), new Vector3(0.012f, 0.012f, 0.016f), Quaternion.identity, 2);
+        Part(root, "", s, _calendar, _cord, _iron);
+    }
+
+    // A plank on two brackets with three books and his radio. Origin: the middle of the plank's back edge.
+    private static void RadioShelf(Transform root)
+    {
+        Shape s = new Shape { Tile = 0.6f };
+        s.Plank(new Vector3(0f, -0.011f, 0.095f), new Vector3(0.7f, 0.022f, 0.19f), 0);
+        foreach (float x in new[] { -0.27f, 0.27f })
+        {
+            s.Plank(new Vector3(x, -0.087f, 0.012f), new Vector3(0.028f, 0.13f, 0.024f), 0);
+            s.Tube(new[] { new Vector3(x, -0.14f, 0.02f), new Vector3(x, -0.026f, 0.15f) }, k => 0.011f, 6, 0, true);
+        }
+        Part(root, "", s, _darkWood);
+
+        Shape books = new Shape();
+        Book(books, new Vector3(-0.3f, 0f, 0.09f), 0.036f, 0.205f, 0.14f, 0f, 0);
+        Book(books, new Vector3(-0.258f, 0f, 0.092f), 0.03f, 0.18f, 0.13f, 0f, 2);
+        Book(books, new Vector3(-0.176f, 0f, 0.088f), 0.042f, 0.19f, 0.135f, 14f, 4);
+        Part(root, "_Books", books, _bookRed, _paper, _bookGreen, _paper, _bookBlue);
+
+        Shape radio = new Shape();
+        const float cx = 0.14f, w = 0.3f, h = 0.175f, d = 0.095f, front = 0.09f + d * 0.5f;
+        radio.Box(new Vector3(cx, h * 0.5f + 0.006f, 0.09f), new Vector3(w, h, d), Quaternion.identity, 0);
+        radio.Box(new Vector3(cx - 0.055f, h * 0.5f + 0.006f, front + 0.002f), new Vector3(0.16f, h - 0.035f, 0.005f), Quaternion.identity, 1);
+        radio.Box(new Vector3(cx + 0.082f, h * 0.68f, front + 0.002f), new Vector3(0.095f, 0.045f, 0.005f), Quaternion.identity, 2);
+        radio.Box(new Vector3(cx + 0.07f, h * 0.68f, front + 0.005f), new Vector3(0.003f, 0.038f, 0.002f), Quaternion.identity, 3);
+        foreach (float x in new[] { 0.058f, 0.108f })
+            radio.Tube(new[] { new Vector3(cx + x, h * 0.3f, front), new Vector3(cx + x, h * 0.3f, front + 0.018f) }, k => 0.017f, 12, 3, true);
+        foreach (float x in new[] { -0.12f, 0.12f })
+            radio.Box(new Vector3(cx + x, 0.003f, 0.09f), new Vector3(0.025f, 0.008f, d * 0.8f), Quaternion.identity, 3);
+        radio.Tube(new[] { new Vector3(cx + 0.12f, h, 0.06f), new Vector3(cx + 0.19f, h + 0.2f, 0.05f) }, k => 0.0028f, 5, 3, true);
+        Part(root, "_Radio", radio, _radioCase, _radioCloth, _paper, _iron);
+    }
+
+    // A book standing on "foot", leaning toward -x; its covers are "sub", its pages the next submesh.
+    private static void Book(Shape s, Vector3 foot, float thick, float tall, float deep, float lean, int sub)
+    {
+        s.Matrix = Matrix4x4.TRS(foot, Quaternion.Euler(0f, 0f, lean), Vector3.one);
+        foreach (float side in new[] { -1f, 1f })
+            s.Box(new Vector3(side * (thick * 0.5f - 0.003f), tall * 0.5f, 0f), new Vector3(0.006f, tall, deep), Quaternion.identity, sub);
+        s.Box(new Vector3(0f, tall * 0.5f, deep * 0.5f - 0.004f), new Vector3(thick, tall, 0.008f), Quaternion.identity, sub);       // spine
+        s.Box(new Vector3(0f, tall * 0.5f, -0.004f), new Vector3(thick - 0.011f, tall - 0.012f, deep - 0.012f), Quaternion.identity, sub == 4 ? 1 : sub + 1);
+        s.Matrix = Matrix4x4.identity;
+    }
+
+    // His stick, the foot out on the floor and the crook against the wall (-z).
+    private static void WalkingStick(Transform root)
+    {
+        Shape s = new Shape { Tile = 0.6f };
+        s.Tube(new[]
+        {
+            new Vector3(0f, 0.02f, 0.17f), new Vector3(0.004f, 0.45f, 0.095f), new Vector3(0f, 0.84f, 0.028f), new Vector3(0.006f, 0.895f, 0.022f),
+            new Vector3(0.04f, 0.925f, 0.022f), new Vector3(0.082f, 0.912f, 0.022f), new Vector3(0.096f, 0.868f, 0.022f),
+        }, k => 0.015f, 9, 0, true);
+        s.Tube(new[] { new Vector3(0f, 0f, 0.1735f), new Vector3(0f, 0.045f, 0.1655f) }, k => 0.018f, 9, 1, true);
+        Part(root, "", s, _darkWood, _iron);
+    }
+
+    // ------------------------------------------------------------------ skirting and curtains (built in world metres)
+
+    // Short thin cotton curtains, pushed open to the sides of a window. Local: x across, y up from the floor, +z into
+    // the room. The middle of the glass, where things appear, stays clear.
+    private static void CurtainPair(Transform root)
+    {
+        const float inner = 0.45f, outer = 0.76f, top = 2.68f, bottom = 1.19f;
+        Shape s = new Shape();
+        const int across = 18, down = 14;
+        foreach (float side in new[] { -1f, 1f })
+        {
+            Vector3[,] p = new Vector3[across + 1, down + 1];
+            for (int i = 0; i <= across; i++)
+                for (int j = 0; j <= down; j++)
+                {
+                    float u = i / (float)across, t = j / (float)down;
+                    float free = Mathf.Lerp(inner + 0.03f, inner, t) + Mathf.Sin(t * 5f + side) * 0.008f;
+                    float x = Mathf.Lerp(free, outer, u);
+                    float fold = Mathf.Sin(u * 31f + side * 1.3f + t * 1.4f) * Mathf.Lerp(0.012f, 0.028f, t) + Mathf.Sin(u * 13f - t * 3f) * 0.006f * t;
+                    float y = Mathf.Lerp(top, bottom, t) + (j == down ? Mathf.Sin(u * 17f + side) * 0.012f : 0f);
+                    p[i, j] = new Vector3(side * x, y, 0.14f + fold);
+                }
+            TwoSided(s, p, 0, 0.35f);
+            for (int i = 0; i <= 5; i++)
+                s.Tube(Circle(new Vector3(side * Mathf.Lerp(inner + 0.04f, outer - 0.015f, i / 5f), top + 0.012f, 0.14f), Vector3.forward, Vector3.up, 0.018f, 0.02f, 10),
+                    k => 0.0028f, 4, 1, false);
+        }
+        s.Tube(new[] { new Vector3(-0.83f, top + 0.014f, 0.14f), new Vector3(0.83f, top + 0.014f, 0.14f) }, k => 0.0085f, 8, 1, true);
+        foreach (float x in new[] { -0.8f, 0f, 0.8f })
+            s.Box(new Vector3(x, top + 0.014f, 0.07f), new Vector3(0.012f, 0.012f, 0.14f), Quaternion.identity, 1);
+        Part(root, "", s, _curtain, _iron);
     }
 
     // A woven double bag (heybe) hung by its band.
@@ -768,7 +1402,7 @@ public static partial class SetDressingBuilder
     // A sheet thrown over something: a height field over the footprint, softened, with folds toward the floor.
     private static void Drape(Transform root, float width, float depth, float phase, Func<float, float, float> support)
     {
-        const int nx = 30, nz = 26;
+        const int nx = 40, nz = 34;
         float[,] raw = new float[nx + 1, nz + 1];
         for (int i = 1; i < nx; i++)
             for (int j = 1; j < nz; j++)
@@ -794,13 +1428,17 @@ public static partial class SetDressingBuilder
             {
                 float u = i / (float)nx * 2f - 1f, v = j / (float)nz * 2f - 1f;
                 float low = 1f - Mathf.Clamp01(h[i, j] / 0.55f);
-                float fold = Mathf.Sin(Mathf.Atan2(v, u) * 13f + phase) * 0.014f * low;
+                float around = Mathf.Atan2(v, u);
+                float fold = (Mathf.Sin(around * 13f + phase) * 0.02f + Mathf.Sin(around * 7f - phase * 2f) * 0.01f) * low;
                 float x = u * width * 0.5f * (1f - 0.14f * v * v * v * v) + u * fold;
                 float z = v * depth * 0.5f * (1f - 0.14f * u * u * u * u) + v * fold;
-                p[i, j] = new Vector3(x, Mathf.Max(0.003f, h[i, j] + (Mathf.PerlinNoise(x * 14f + phase, z * 14f) - 0.5f) * 0.03f), z);
+                // Creases running across the stretched top, besides the general unevenness of the cloth.
+                float crease = Mathf.Abs(Mathf.Sin(x * 17f + z * 9f + phase)) * 0.012f * Mathf.Clamp01(h[i, j] * 4f);
+                p[i, j] = new Vector3(x, Mathf.Max(0.003f, h[i, j] + (Mathf.PerlinNoise(x * 14f + phase, z * 14f) - 0.5f) * 0.035f - crease), z);
             }
+        Vector2[,] uv = Unrolled(p, 0.4f);
         Shape s = new Shape();
-        s.Grid(p, Vector3.up, 0, null);
+        s.Grid(p, Vector3.up, 0, (i, j) => uv[i, j]);
         Part(root, "", s, _sheet);
     }
 
@@ -899,6 +1537,7 @@ public static partial class SetDressingBuilder
     private sealed class Shape
     {
         public Matrix4x4 Matrix = Matrix4x4.identity;
+        public float Tile;   // when set, lofted skins are textured in metres, this many to the tile
         private readonly List<Vector3> _v = new List<Vector3>();
         private readonly List<Vector2> _uv = new List<Vector2>();
         private readonly List<List<int>> _tris = new List<List<int>>();
@@ -954,12 +1593,19 @@ public static partial class SetDressingBuilder
         {
             int n = rings[0].Length, row = n + 1, first = _v.Count;
             Vector3[] centre = new Vector3[rings.Count];
+            float down = 0f;
             for (int i = 0; i < rings.Count; i++)
             {
                 Vector3 c = Vector3.zero;
                 for (int s = 0; s < n; s++) c += rings[i][s];
                 centre[i] = Matrix.MultiplyPoint3x4(c / n);
-                for (int s = 0; s <= n; s++) Add(rings[i][s % n], new Vector2((float)s / n, i * 0.25f));
+                if (i > 0) down += Vector3.Distance(centre[i], centre[i - 1]);
+                float round = 0f;
+                for (int s = 0; s <= n; s++)
+                {
+                    if (s > 0) round += Vector3.Distance(rings[i][s % n], rings[i][s - 1]);
+                    Add(rings[i][s % n], Tile > 0f ? new Vector2(round, down) / Tile : new Vector2((float)s / n, i * 0.25f));
+                }
             }
 
             // One decision for the whole skin: the winding that faces away from the axis.
@@ -1035,6 +1681,29 @@ public static partial class SetDressingBuilder
                 {
                     Vector3 n = axes[i] * sign, u = axes[(i + 1) % 3], v = axes[(i + 2) % 3];
                     Face(n, sub, centre + n - u - v, centre + n + u - v, centre + n + u + v, centre + n - u + v);
+                }
+        }
+
+        // A box along the axes whose texture runs along its longer side on every face, one tile to the metre.
+        public void Plank(Vector3 centre, Vector3 size, int sub)
+        {
+            Vector3 half = size * 0.5f;
+            for (int axis = 0; axis < 3; axis++)
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    int a = (axis + 1) % 3, b = (axis + 2) % 3;
+                    if (size[b] > size[a]) (a, b) = (b, a);
+                    Vector3 n = Vector3.zero, u = Vector3.zero, v = Vector3.zero;
+                    n[axis] = sign;
+                    u[a] = half[a];
+                    v[b] = half[b];
+                    Vector3 mid = centre + n * half[axis];
+                    Vector3[] corners = { mid - u - v, mid + u - v, mid + u + v, mid - u + v };
+                    int first = _v.Count;
+                    foreach (Vector3 c in corners) Add(c, new Vector2(c[a], c[b]));
+                    bool flip = Facing(first, first + 1, first + 2, Matrix.MultiplyVector(n)) < 0f;
+                    Triangle(sub, first, first + 1, first + 2, flip);
+                    Triangle(sub, first, first + 2, first + 3, flip);
                 }
         }
 

@@ -1,5 +1,6 @@
 using UnityEditor;
 using UnityEngine;
+using MemoryMesh = FinaleBuilder.MemoryMesh;
 
 /// <summary>
 /// Barn and cellar annex geometry plus Karakoncolos figure instantiation for Phase3Builder.
@@ -124,33 +125,16 @@ public static partial class Phase3Builder
 
         Material cloth = HouseBlockoutBuilder.Mat("Crib_Swaddle", new Color(0.72f, 0.68f, 0.60f), 0.08f);
         Material stain = HouseBlockoutBuilder.Mat("Crib_BloodStain", new Color(0.22f, 0.03f, 0.025f), 0.12f);
+        Material ticking = FinaleBuilder.Textured("Crib_Ticking", "fabric_pattern_07", new Color(0.56f, 0.46f, 0.32f), 0.03f);
+        ticking.SetTextureScale("_BaseMap", Vector2.one * 3f);
+        EditorUtility.SetDirty(ticking);
+        Material straw = HouseBlockoutBuilder.Mat("Crib_Straw", new Color(0.52f, 0.40f, 0.18f), 0.05f);
 
-        // Two angled rocking runners at bottom
-        Part(body.transform, "RockerN", new Vector3(0f, -0.10f, 0.44f), new Vector3(0.68f, 0.045f, 0.05f), wood);
-        Part(body.transform, "RockerS", new Vector3(0f, -0.10f, -0.44f), new Vector3(0.68f, 0.045f, 0.05f), wood);
-        // Base bed & 4 corner posts
-        Part(body.transform, "Base", new Vector3(0f, 0.06f, 0f), new Vector3(0.56f, 0.04f, 0.94f), wood);
-        foreach (float sx in new[] { -0.26f, 0.26f })
-            foreach (float sz in new[] { -0.45f, 0.45f })
-                Part(body.transform, "Post", new Vector3(sx, 0.28f, sz), new Vector3(0.045f, 0.62f, 0.045f), wood);
-        // Headboard, footboard & top rails
-        Part(body.transform, "Headboard", new Vector3(0f, 0.30f, 0.45f), new Vector3(0.56f, 0.42f, 0.035f), wood);
-        Part(body.transform, "Footboard", new Vector3(0f, 0.28f, -0.45f), new Vector3(0.56f, 0.38f, 0.035f), wood);
-        Part(body.transform, "RailL", new Vector3(-0.26f, 0.46f, 0f), new Vector3(0.035f, 0.035f, 0.92f), wood);
-        Part(body.transform, "RailR", new Vector3(0.26f, 0.46f, 0f), new Vector3(0.035f, 0.035f, 0.92f), wood);
-        // Side slats
-        for (int i = -3; i <= 3; i++)
-        {
-            float sz = i * 0.115f;
-            Part(body.transform, "SlatL_" + i, new Vector3(-0.26f, 0.26f, sz), new Vector3(0.022f, 0.36f, 0.022f), wood);
-            Part(body.transform, "SlatR_" + i, new Vector3(0.26f, 0.26f, sz), new Vector3(0.022f, 0.36f, 0.022f), wood);
-        }
-        // Overhead wooden rocker handle bar (classic Anatolian cradle)
-        Part(body.transform, "TopArch", new Vector3(0f, 0.62f, 0f), new Vector3(0.035f, 0.035f, 0.94f), wood);
-        // Folded swaddle blanket & faint crimson stain inside the empty cradle
-        Part(body.transform, "Mattress", new Vector3(0f, 0.11f, 0f), new Vector3(0.48f, 0.07f, 0.84f), cloth);
-        Part(body.transform, "SwaddleFold", new Vector3(0.02f, 0.16f, 0.08f), new Vector3(0.32f, 0.055f, 0.42f), cloth, new Vector3(0f, 12f, 0f));
-        Part(body.transform, "SwaddleStain", new Vector3(0.03f, 0.19f, 0.05f), new Vector3(0.14f, 0.012f, 0.18f), stain, new Vector3(0f, -18f, 0f));
+        HouseBlockoutBuilder.EnsureFolder("Assets/_Project/Models");
+        HouseBlockoutBuilder.EnsureFolder("Assets/_Project/Models/Generated");
+        CribPart(body.transform, "CribFrame", CribFrame().Save("Crib_Frame"), wood);
+        CribPart(body.transform, "Mattress", CribMattress().Save("Crib_Mattress"), ticking, straw);
+        CribPart(body.transform, "Swaddle", CribSwaddle().Save("Crib_Swaddle"), cloth, stain);
 
         // Add subtle bounding collider on root so player can't walk through the cradle
         BoxCollider bc = root.AddComponent<BoxCollider>();
@@ -160,5 +144,151 @@ public static partial class Phase3Builder
         CribRocker rocker = body.AddComponent<CribRocker>();
         P(rocker, "_alwaysRock", alwaysRock);
         return root;
+    }
+
+    private static void CribPart(Transform parent, string name, Mesh mesh, params Material[] materials)
+    {
+        GameObject g = FinaleBuilder.Node(name, parent, mesh, materials);
+        g.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+    }
+
+    // In the space of CribBody: the floor is 0.14 below it, the head is toward +z.
+    private static MemoryMesh CribFrame()
+    {
+        MemoryMesh m = new MemoryMesh();
+        void Rod(float radius, int sides, params Vector3[] path)
+        {
+            float[] radii = new float[path.Length];
+            for (int i = 0; i < radii.Length; i++) radii[i] = radius;
+            m.Tube(0, path, radii, sides);
+        }
+        void Plank(Vector3 centre, Vector3 size, float roll) =>
+            m.Box(0, centre, size, Quaternion.Euler(0f, 0f, roll), new Vector2(centre.x + centre.z, centre.y));
+
+        // Two bowed runners.
+        foreach (float z in new[] { -0.43f, 0.43f })
+        {
+            Vector3[] path = new Vector3[11];
+            for (int i = 0; i < path.Length; i++)
+            {
+                float u = i / 5f - 1f;
+                path[i] = new Vector3(u * 0.37f, -0.115f + 0.075f * u * u, z);
+            }
+            Rod(0.024f, 8, path);
+        }
+
+        // Turned corner posts with knobs.
+        foreach (float x in new[] { -0.26f, 0.26f })
+            foreach (float z in new[] { -0.45f, 0.45f })
+            {
+                m.Tube(0, new[] { new Vector3(x, -0.1f, z), new Vector3(x, 0.04f, z), new Vector3(x, 0.09f, z), new Vector3(x, 0.45f, z), new Vector3(x, 0.5f, z), new Vector3(x, 0.565f, z) },
+                    new[] { 0.028f, 0.028f, 0.021f, 0.021f, 0.028f, 0.017f }, 10);
+                m.Lump(0, new Vector3(x, 0.59f, z), new Vector3(0.028f, 0.032f, 0.028f), 1f, 0f, new System.Random(3), 6, 10);
+            }
+
+        // The floor of the cradle, and head and foot boards with an arched top cut from narrow strips.
+        for (int i = -2; i <= 2; i++) Plank(new Vector3(i * 0.103f, 0.055f, 0f), new Vector3(0.098f, 0.028f, 0.9f), 0f);
+        foreach (float end in new[] { -0.45f, 0.45f })
+        {
+            float crown = end > 0f ? 0.52f : 0.46f;
+            for (int i = -5; i <= 5; i++)
+            {
+                float u = i / 5.6f, top = crown - 0.11f * u * u;
+                Plank(new Vector3(i * 0.044f, (0.05f + top) * 0.5f, end), new Vector3(0.045f, top - 0.05f, 0.026f), 0f);
+            }
+        }
+
+        // Rails and spindles down both sides; one spindle has slipped.
+        foreach (float x in new[] { -0.26f, 0.26f })
+        {
+            Rod(0.019f, 8, new Vector3(x, 0.43f, -0.45f), new Vector3(x, 0.43f, 0.45f));
+            Rod(0.015f, 6, new Vector3(x, 0.1f, -0.45f), new Vector3(x, 0.1f, 0.45f));
+            for (int i = -3; i <= 3; i++)
+            {
+                float z = i * 0.11f;
+                float slip = x > 0f && i == 1 ? 0.055f : 0f;
+                m.Tube(0, new[] { new Vector3(x, 0.1f, z), new Vector3(x, 0.18f, z + slip * 0.25f), new Vector3(x, 0.265f, z + slip * 0.5f),
+                    new Vector3(x, 0.35f, z + slip * 0.75f), new Vector3(x, 0.43f, z + slip) }, new[] { 0.008f, 0.012f, 0.0085f, 0.012f, 0.008f }, 7);
+            }
+        }
+
+        // The bar the mother rocked it by, from head board to foot board.
+        Rod(0.018f, 8, new Vector3(0f, 0.5f, -0.45f), new Vector3(0f, 0.6f, -0.41f), new Vector3(0f, 0.625f, -0.3f),
+            new Vector3(0f, 0.63f, 0.3f), new Vector3(0f, 0.615f, 0.41f), new Vector3(0f, 0.53f, 0.45f));
+        return m;
+    }
+
+    // The height of the straw mattress: sagging in the middle where something lay for a long time, lumpy, down at the edges.
+    private static float CribBed(float x, float z)
+    {
+        float u = Mathf.Clamp(x / 0.232f, -1f, 1f), v = Mathf.Clamp(z / 0.42f, -1f, 1f);
+        float swell = Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow(u, 6f))) * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow(v, 6f)));
+        float sag = 0.04f * Mathf.Exp(-(u * u * 3f + v * v * 4f));
+        float lumps = (Mathf.PerlinNoise(x * 17f + 4f, z * 17f + 9f) - 0.5f) * 0.022f;
+        return 0.073f + swell * (0.062f + lumps) - sag;
+    }
+
+    // A patch of cloth: rows along +z, faces up.
+    private static void CribCloth(MemoryMesh m, int sub, int nx, int nz, System.Func<float, float, Vector3> at)
+    {
+        int first = m.Count;
+        for (int j = 0; j < nz; j++)
+            for (int i = 0; i < nx; i++)
+            {
+                Vector3 p = at(i / (nx - 1f), j / (nz - 1f));
+                m.Add(p, new Vector2(p.x, p.z));
+            }
+        for (int j = 0; j < nz - 1; j++)
+            for (int i = 0; i < nx - 1; i++)
+            {
+                int a = first + j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+                m.Triangle(sub, a, c, b);
+                m.Triangle(sub, b, c, d);
+            }
+    }
+
+    private static MemoryMesh CribMattress()
+    {
+        MemoryMesh m = new MemoryMesh();
+        CribCloth(m, 0, 17, 29, (u, v) =>
+        {
+            float x = Mathf.Lerp(-0.232f, 0.232f, u), z = Mathf.Lerp(-0.42f, 0.42f, v);
+            return new Vector3(x, CribBed(x, z), z);
+        });
+
+        // Straw working out of the seams.
+        System.Random random = new System.Random(11);
+        float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
+        for (int i = 0; i < 60; i++)
+        {
+            float side = i % 2 == 0 ? -1f : 1f, z = Next(-0.4f, 0.4f);
+            Vector3 from = new Vector3(side * 0.21f, Next(0.077f, 0.095f), z);
+            Vector3 to = new Vector3(side * Next(0.235f, 0.285f), from.y + Next(-0.012f, 0.045f), z + Next(-0.045f, 0.045f));
+            m.Tube(1, new[] { from, to }, new[] { 0.0022f, 0.0006f }, 3);
+        }
+        return m;
+    }
+
+    // A thin cloth left rumpled over the middle, with the dark mark on it.
+    private static MemoryMesh CribSwaddle()
+    {
+        MemoryMesh m = new MemoryMesh();
+        float Fold(float x, float z) => CribBed(x, z) + 0.006f + Mathf.Abs(Mathf.Sin(x * 31f + z * 12f)) * 0.014f
+            + Mathf.PerlinNoise(x * 23f, z * 19f) * 0.012f;
+        CribCloth(m, 0, 19, 23, (u, v) =>
+        {
+            float x = Mathf.Lerp(-0.165f, 0.17f, u) + Mathf.Sin(v * 7f) * 0.014f, z = Mathf.Lerp(-0.13f, 0.27f, v) + (u - 0.5f) * 0.07f;
+            float edge = Mathf.Clamp01(Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)) * 8f);
+            return new Vector3(x, Mathf.Lerp(CribBed(x, z) + 0.002f, Fold(x, z), edge), z);
+        });
+        CribCloth(m, 1, 9, 9, (u, v) =>
+        {
+            float a = u * 2f - 1f, b = v * 2f - 1f;
+            // The square is pulled in to a ragged blot.
+            float ragged = 0.75f + 0.4f * Mathf.PerlinNoise(a * 2.1f + 7f, b * 2.1f + 2f);
+            float x = 0.02f + a * Mathf.Sqrt(1f - b * b * 0.5f) * 0.065f * ragged, z = 0.06f + b * Mathf.Sqrt(1f - a * a * 0.5f) * 0.085f * ragged;
+            return new Vector3(x, Fold(x, z) + 0.0025f, z);
+        });
+        return m;
     }
 }

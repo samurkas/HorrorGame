@@ -112,7 +112,7 @@ public class MirrorEye : MonoBehaviour
         Apply(0f);
 
         float t = 0f;
-        bool whispered = false, blinked = false, lookedAway = false, thought = false, interrupted = false;
+        bool whispered = false, blinked = false, lookedAway = false, interrupted = false;
         float awayFor = 0f;
         while (t < 8f)
         {
@@ -134,12 +134,6 @@ public class MirrorEye : MonoBehaviour
                 if (_hud != null) _hud.ShowSubtitle(Loc.T("#voice.N01_DOOR_MOTHER_03"), 3.2f);
                 if (_tension != null) _tension.AddFright(0.15f);
             }
-            if (!thought && t > 6.3f)
-            {
-                thought = true;
-                if (_hud != null) _hud.ShowSubtitle(Loc.T("#mirror.eye_thought"), 3.5f);
-            }
-
             // Look away and it is gone when you look back.
             if (t > 2f && !Staring(40f)) { awayFor += Time.deltaTime; if (awayFor > 0.35f) { lookedAway = true; break; } }
             else awayFor = 0f;

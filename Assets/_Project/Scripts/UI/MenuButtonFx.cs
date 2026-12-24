@@ -8,7 +8,8 @@ using UnityEngine.UI;
 /// Highlighting follows the EventSystem selection only, and hovering selects, so mouse, keyboard and gamepad can
 /// never light two items at once. Set up by Phase4Builder.
 /// </summary>
-public class MenuButtonFx : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler
+public class MenuButtonFx : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler,
+    ISubmitHandler, IPointerClickHandler
 {
     [SerializeField] private TMP_Text _label;
     [SerializeField] private Graphic _mark;
@@ -16,7 +17,13 @@ public class MenuButtonFx : MonoBehaviour, ISelectHandler, IDeselectHandler, IPo
     [SerializeField] private float _duration = 0.15f;
     [SerializeField, Range(0f, 1f)] private float _idleAlpha = 0.62f;
 
+    [SerializeField] private AudioClip[] _moveClips;
+    [SerializeField] private AudioClip[] _confirmClips;
+
+    private static AudioSource _voice;
+
     private Selectable _selectable;
+    private float _enabledAt;
     private Vector2 _home;
     private float _amount;
     private bool _selected;
@@ -32,6 +39,7 @@ public class MenuButtonFx : MonoBehaviour, ISelectHandler, IDeselectHandler, IPo
         EventSystem events = EventSystem.current;
         _selected = events != null && events.currentSelectedGameObject == gameObject;
         _amount = _selected ? 1f : 0f;
+        _enabledAt = Time.unscaledTime;
         Apply();
     }
 
@@ -43,7 +51,40 @@ public class MenuButtonFx : MonoBehaviour, ISelectHandler, IDeselectHandler, IPo
         Apply();
     }
 
-    public void OnSelect(BaseEventData eventData) => _selected = true;
+    public void OnSelect(BaseEventData eventData)
+    {
+        // Not for the item a menu selects by itself as it opens.
+        if (!_selected && Time.unscaledTime - _enabledAt > 0.2f) Sound(_moveClips, 0.7f);
+        _selected = true;
+    }
+
+    public void OnSubmit(BaseEventData eventData) => Confirm();
+
+    public void OnPointerClick(PointerEventData eventData) => Confirm();
+
+    private void Confirm()
+    {
+        if (_selectable == null || _selectable.IsInteractable()) Sound(_confirmClips, 0.8f);
+    }
+
+    // One source for every menu: it goes on through a pause and through the loading of the next scene.
+    private static void Sound(AudioClip[] takes, float volume)
+    {
+        if (takes == null || takes.Length == 0) return;
+        AudioClip clip = takes[Random.Range(0, takes.Length)];
+        if (clip == null) return;
+        if (_voice == null)
+        {
+            GameObject host = new GameObject("MenuSounds");
+            DontDestroyOnLoad(host);
+            _voice = host.AddComponent<AudioSource>();
+            _voice.playOnAwake = false;
+            _voice.spatialBlend = 0f;
+            _voice.ignoreListenerPause = true;
+            AudioRouting.Route(_voice, AudioRouting.Bus.Sfx);
+        }
+        _voice.PlayOneShot(clip, volume);
+    }
 
     public void OnDeselect(BaseEventData eventData) => _selected = false;
 

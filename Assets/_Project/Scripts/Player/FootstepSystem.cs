@@ -3,9 +3,9 @@ using UnityEngine;
 /// <summary>
 /// Plays footsteps based on distance walked. Surface comes from ColdSystem (outdoors = snow),
 /// elevation (cellar = stone), downward surface inspection (barn/dirt vs stone vs snow), and wood
-/// inside the house. Stone (cellar) and dirt (barn) reuse the real wood recordings, pitched down and
-/// played through a low-pass filter, unless clips of their own are assigned: a dull, close step on packed
-/// earth instead of a synthetic click.
+/// inside the house, felted where a rug lies on it. Without clips of its own the cellar reuses the barn's packed-earth
+/// steps (or the wood ones), pitched down and played through a low-pass filter: a dull, close step instead of a
+/// synthetic click.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
 public class FootstepSystem : MonoBehaviour
@@ -18,9 +18,11 @@ public class FootstepSystem : MonoBehaviour
     [SerializeField] private float _walkVolume = 0.42f;
     [SerializeField] private float _sprintVolume = 0.6f;
     [SerializeField, Tooltip("Optional real clips; empty = procedural placeholder.")] private AudioClip[] _wood;
-    [SerializeField, Tooltip("Optional; empty = muffled, pitched-down wood steps.")] private AudioClip[] _stone;
+    [SerializeField, Tooltip("Optional; empty = muffled, pitched-down earth or wood steps.")] private AudioClip[] _stone;
     [SerializeField, Tooltip("Optional; empty = muffled, pitched-down wood steps.")] private AudioClip[] _dirt;
     [SerializeField] private AudioClip[] _snow;
+    [SerializeField, Tooltip("Optional; empty = rugs sound like the boards under them.")] private AudioClip[] _rug;
+    [SerializeField, Tooltip("Where rugs lie, in world space. Filled by the builder.")] private Rect[] _rugAreas;
     [SerializeField, Tooltip("Rare extra creak on wooden floors.")] private AudioClip _floorCreak;
     [SerializeField, Range(0f, 0.3f)] private float _creakChance = 0.07f;
 
@@ -41,7 +43,7 @@ public class FootstepSystem : MonoBehaviour
         _clips = new[]
         {
             wood,
-            _stone != null && _stone.Length > 0 ? _stone : (realWood ? wood : Build(null, FootstepSurface.Stone)),
+            _stone != null && _stone.Length > 0 ? _stone : (_dirt != null && _dirt.Length > 0 ? _dirt : (realWood ? wood : Build(null, FootstepSurface.Stone))),
             _dirt != null && _dirt.Length > 0 ? _dirt : (realWood ? wood : Build(null, FootstepSurface.Dirt)),
             Build(_snow, FootstepSurface.Snow),
         };
@@ -104,7 +106,8 @@ public class FootstepSystem : MonoBehaviour
         _walked = 0f;
 
         FootstepSurface surface = CurrentSurface();
-        AudioClip[] set = _clips[(int)surface];
+        bool onRug = surface == FootstepSurface.Wood && _rug != null && _rug.Length > 0 && OnRug();
+        AudioClip[] set = onRug ? _rug : _clips[(int)surface];
         int i = Random.Range(0, set.Length);
         if (i == _last) i = (i + 1) % set.Length;
         _last = i;
@@ -115,14 +118,24 @@ public class FootstepSystem : MonoBehaviour
         {
             // Packed earth in the cellar is duller and lower than the barn floor.
             bool cellar = surface == FootstepSurface.Stone;
-            _muffledFilter.cutoffFrequency = cellar ? 900f : 1500f;
+            bool earth = _dirt != null && _dirt.Length > 0;
+            _muffledFilter.cutoffFrequency = cellar ? (earth ? 2200f : 900f) : 1500f;
             _muffled.pitch = cellar ? Random.Range(0.78f, 0.86f) : Random.Range(0.85f, 0.93f);
-            _muffled.PlayOneShot(set[i], vol * (cellar ? 0.6f : 0.75f));
+            _muffled.PlayOneShot(set[i], vol * (cellar && !earth ? 0.6f : 0.75f));
             return;
         }
         _source.pitch = Random.Range(0.92f, 1.08f);
         _source.PlayOneShot(set[i], vol);
         if (_floorCreak != null && surface == FootstepSurface.Wood && Random.value < _creakChance)
             _source.PlayOneShot(_floorCreak, vol * 0.6f);
+    }
+
+    private bool OnRug()
+    {
+        if (_rugAreas == null) return false;
+        Vector2 p = new Vector2(transform.position.x, transform.position.z);
+        foreach (Rect area in _rugAreas)
+            if (area.Contains(p)) return transform.position.y < 1.5f;   // the attic lies over the same spots
+        return false;
     }
 }

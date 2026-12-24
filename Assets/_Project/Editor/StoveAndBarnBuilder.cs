@@ -28,6 +28,7 @@ public static partial class StoveAndBarnBuilder
 
     private static Material _iron, _steel, _rust, _soot, _tin, _sootStain;
     private static Material _beam, _plank, _furn, _hay, _twine, _leather, _stone, _stoneDark, _damp, _wet, _rootWood, _sheet, _leaf, _web;
+    private static Material _straw, _earth;
 
     [MenuItem("Zemheri/Build/Stove And Barn")]
     public static void Build()
@@ -68,6 +69,8 @@ public static partial class StoveAndBarnBuilder
         Do("cellar beams", BuildCellarBeams);
         Do("drain and damp", BuildDrainAndDamp);
         Do("roots", BuildRoots);
+        Do("cellar floor", BuildCellarFloor);
+        Do("board walls", BuildBoardWalls);
         Do("attic roof", BuildAtticRoof);
         Do("attic things", BuildAtticThings);
 
@@ -213,22 +216,53 @@ public static partial class StoveAndBarnBuilder
         Transform stove = Target("Ocak_Stove");
         if (stove == null) return;
 
+        // Stove.cs sets the emission colour of the coals; this map, never brighter than 0.75, keeps the glow orange-red
+        // and gives every coal its ash and its hot cracks.
+        Texture2D coals = CoalTexture();
+
         Transform embers = stove.Find("Stove_Embers");
         if (embers != null)
         {
+            // A heap, highest toward the back of the middle: the upper half of the door stays dark behind the flames.
             MemoryMesh m = new MemoryMesh();
-            for (int row = 0; row < 5; row++)
+            int[] rows = { 10, 9, 7, 5, 2 };
+            for (int row = 0; row < rows.Length; row++)
             {
-                int count = row < 3 ? 9 : row == 3 ? 6 : 3;
-                for (int i = 0; i < count; i++)
+                float spread = 0.21f - row * 0.028f;
+                for (int i = 0; i < rows[row]; i++)
                 {
-                    float z = count == 9 ? -0.21f + i * 0.0525f : Range(-0.19f, 0.19f);
-                    Vector3 half = new Vector3(0.014f, Range(0.016f, 0.027f), Range(0.022f, 0.035f));
-                    RoughBox(m, 0, new Vector3(Range(-0.004f, 0.004f), -0.148f + row * 0.038f + Range(-0.01f, 0.01f), z + Range(-0.012f, 0.012f)), half, 0.01f, 0.007f, 1);
+                    float z = Mathf.Lerp(-spread, spread, (i + 0.5f) / rows[row]) + Range(-0.014f, 0.014f);
+                    Vector3 half = new Vector3(Range(0.01f, 0.017f), Range(0.012f, 0.024f), Range(0.016f, 0.032f));
+                    RoughBox(m, 0, new Vector3(Range(-0.011f, 0.011f), -0.152f + row * 0.032f + Range(-0.008f, 0.012f), z), half, 0.012f, 0.008f, 2);
                 }
             }
             embers.GetComponent<MeshFilter>().sharedMesh = Save(m, "Hearth_Coals");
+            Material glow = embers.GetComponent<MeshRenderer>().sharedMaterial;
+            glow.SetColor("_BaseColor", new Color(0.16f, 0.12f, 0.1f));
+            SetGlowMap(glow, coals, 5f);
             _replaced++;
+        }
+
+        // The tongues of flame: smaller and deeper, so that they never add up to a cream-coloured block.
+        Transform flames = stove.Find("Stove_Flames");
+        ParticleSystem particles = flames != null ? flames.GetComponent<ParticleSystem>() : null;
+        Material additive = HouseBlockoutBuilder.LoadMat("Particle_FireAdditive");
+        if (particles != null && additive != null)
+        {
+            ParticleSystem.MainModule main = particles.main;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.15f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.52f, 0.1f, 0.7f), new Color(0.95f, 0.22f, 0.02f, 0.62f));
+            Material soft = HouseBlockoutBuilder.LoadMat("Particle_StoveFlame");
+            if (soft == null)
+            {
+                soft = new Material(additive);
+                AssetDatabase.CreateAsset(soft, "Assets/_Project/Materials/Particle_StoveFlame.mat");
+            }
+            soft.shader = additive.shader;
+            soft.CopyPropertiesFromMaterial(additive);
+            soft.SetColor("_BaseColor", new Color(1f, 0.82f, 0.62f, 1f));
+            EditorUtility.SetDirty(soft);
+            particles.GetComponent<ParticleSystemRenderer>().sharedMaterial = soft;
         }
 
         for (int i = 0; i < 2; i++)
@@ -236,6 +270,7 @@ public static partial class StoveAndBarnBuilder
             Transform log = stove.Find("Stove_Log_" + i);
             if (log == null) continue;
             Material own = log.GetComponent<MeshRenderer>().sharedMaterial;
+            SetGlowMap(own, coals, 4f);
             Vector3 half = log.GetComponent<MeshFilter>().sharedMesh.bounds.extents;
             List<Vector3[]> rings = new List<Vector3[]>();
             for (int k = 0; k <= 5; k++)
@@ -358,7 +393,8 @@ public static partial class StoveAndBarnBuilder
         HouseBlockoutBuilder.EnsureFolder("Assets/_Project/Models/Generated");
         HouseBlockoutBuilder.EnsureFolder("Assets/_Project/Textures");
 
-        _iron = Metal("Hearth_Iron", new Color(0.06f, 0.056f, 0.052f), 0.38f, 0.6f);
+        // Black cast iron, but light enough that the mouldings and rivets catch the fire.
+        _iron = Metal("Hearth_Iron", new Color(0.05f, 0.047f, 0.045f), 0.38f, 0.35f);   // the fire's light stands right before it
         _steel = Metal("Hearth_Steel", new Color(0.24f, 0.22f, 0.2f), 0.5f, 0.85f);
         _rust = Metal("Hearth_Rust", new Color(0.15f, 0.07f, 0.035f), 0.16f, 0.35f);
         _tin = Metal("Hearth_Tin", new Color(0.13f, 0.13f, 0.125f), 0.3f, 0.7f);
@@ -372,6 +408,8 @@ public static partial class StoveAndBarnBuilder
         _plank = Existing("Yard_Wood", "Barn_New_Plank", new Color(0.24f, 0.19f, 0.13f), 0.08f);
         _furn = Existing("Blockout_Furniture", "Barn_New_Furniture", new Color(0.22f, 0.15f, 0.09f), 0.12f);
         _hay = Existing("Hay", "Barn_New_Hay", new Color(0.55f, 0.46f, 0.22f), 0.05f);
+        _straw = StrawMaterial();
+        _earth = EarthMaterial();
         _sheet = Existing("Dress_Sheet", "Barn_New_Sheet", new Color(0.4f, 0.38f, 0.34f), 0.02f);
         _twine = HouseBlockoutBuilder.Mat("Barn_New_Twine", new Color(0.19f, 0.13f, 0.07f), 0.05f);
         _leather = HouseBlockoutBuilder.Mat("Barn_New_Leather", new Color(0.085f, 0.048f, 0.028f), 0.22f);
@@ -458,6 +496,208 @@ public static partial class StoveAndBarnBuilder
         ti.alphaIsTransparency = true;
         ti.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    // ------------------------------------------------------------------ pictures the project does not have
+
+    private const string TextureDir = "Assets/_Project/Textures/";
+
+    private static Texture2D WriteTexture(string file, Color[] pixels, int size, bool normal, bool linear)
+    {
+        string path = TextureDir + file + ".png";
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.SetPixels(pixels);
+        tex.Apply();
+        File.WriteAllBytes(path, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+        TextureImporter ti = (TextureImporter)AssetImporter.GetAtPath(path);
+        ti.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+        if (!normal) ti.sRGBTexture = !linear;
+        ti.wrapMode = TextureWrapMode.Repeat;
+        ti.anisoLevel = 8;
+        ti.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    // A tangent space normal map of a height field that wraps round; row 0 is the bottom of the picture.
+    private static Color[] Normals(float[] height, int n, float strength)
+    {
+        Color[] pixels = new Color[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = height[y * n + (x + n - 1) % n] - height[y * n + (x + 1) % n];
+                float dy = height[(y + n - 1) % n * n + x] - height[(y + 1) % n * n + x];
+                Vector3 v = new Vector3(dx * strength, dy * strength, 1f).normalized * 0.5f + Vector3.one * 0.5f;
+                pixels[y * n + x] = new Color(v.x, v.y, v.z, 1f);
+            }
+        return pixels;
+    }
+
+    private static float Hash(int x, int y)
+    {
+        unchecked
+        {
+            int h = x * 374761393 + y * 668265263;
+            h = (h ^ (h >> 13)) * 1274126177;
+            return ((h ^ (h >> 16)) & 0xffffff) / 16777215f;
+        }
+    }
+
+    // Value noise on a grid of cellsX by cellsY that repeats over the unit square.
+    private static float Noise(float u, float v, int cellsX, int cellsY, int seed)
+    {
+        float x = u * cellsX, y = v * cellsY;
+        int ix = Mathf.FloorToInt(x), iy = Mathf.FloorToInt(y);
+        float tx = x - ix, ty = y - iy;
+        tx = tx * tx * (3f - 2f * tx);
+        ty = ty * ty * (3f - 2f * ty);
+        float At(int i, int j) => Hash((i % cellsX + cellsX) % cellsX + seed * 131, (j % cellsY + cellsY) % cellsY + seed * 57);
+        return Mathf.Lerp(Mathf.Lerp(At(ix, iy), At(ix + 1, iy), tx), Mathf.Lerp(At(ix, iy + 1), At(ix + 1, iy + 1), tx), ty);
+    }
+
+    private static float Step(float from, float to, float x)
+    {
+        float t = Mathf.Clamp01((x - from) / (to - from));
+        return t * t * (3f - 2f * t);
+    }
+
+    // Charred lumps with grey ash on some and fire in the cracks between them.
+    private static Texture2D CoalTexture()
+    {
+        const int n = 256, cells = 8;
+        Color[] pixels = new Color[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n, v = (y + 0.5f) / n;
+                float px = u * cells + (Noise(u, v, 24, 24, 3) - 0.5f) * 0.5f, py = v * cells + (Noise(u, v, 24, 24, 4) - 0.5f) * 0.5f;
+                int cx = Mathf.FloorToInt(px), cy = Mathf.FloorToInt(py);
+                float first = 9f, second = 9f, heat = 0f;
+                for (int j = -1; j <= 1; j++)
+                    for (int i = -1; i <= 1; i++)
+                    {
+                        int wx = ((cx + i) % cells + cells) % cells, wy = ((cy + j) % cells + cells) % cells;
+                        Vector2 point = new Vector2(cx + i + Hash(wx, wy), cy + j + Hash(wx + 71, wy + 13));
+                        float d = Vector2.Distance(new Vector2(px, py), point);
+                        if (d < first) { second = first; first = d; heat = Hash(wx + 5, wy + 101); }
+                        else if (d < second) second = d;
+                    }
+                float crack = 1f - Mathf.Clamp01((second - first) / 0.16f);
+                float glow = 0.05f + heat * heat * 0.42f + crack * (0.22f + 0.45f * Noise(u, v, 12, 12, 7));
+                glow = Mathf.Lerp(glow, 0.07f, Step(0.55f, 0.75f, Noise(u, v, 10, 10, 9)) * 0.85f);
+                glow = Mathf.Clamp(glow * (0.75f + 0.5f * Noise(u, v, 48, 48, 11)), 0.02f, 0.75f);
+                pixels[y * n + x] = new Color(glow, glow * 0.93f, glow * 0.88f, 1f);
+            }
+        return WriteTexture("Hearth_Coals", pixels, n, false, false);
+    }
+
+    private static void SetGlowMap(Material m, Texture2D map, float tiles)
+    {
+        m.SetTexture("_BaseMap", map);       // URP Lit reads every map with the tiling of the base map
+        m.SetTexture("_EmissionMap", map);
+        m.SetTextureScale("_BaseMap", Vector2.one * tiles);
+        EmissionFixer.Enable(m);
+    }
+
+    // Thousands of stalks lying mostly along u, later ones on top.
+    private static Material StrawMaterial()
+    {
+        const int n = 512, stalks = 3600;
+        Color[] pixels = new Color[n * n];
+        float[] height = new float[n * n];
+        for (int i = 0; i < pixels.Length; i++) { pixels[i] = new Color(0.17f, 0.12f, 0.05f, 1f); height[i] = 0.05f; }
+
+        System.Random random = new System.Random(204);
+        float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
+        for (int s = 0; s < stalks; s++)
+        {
+            Vector2 start = new Vector2(Next(0f, n), Next(0f, n));
+            float angle = s % 11 == 0 ? Next(-1.4f, 1.4f) : Next(-0.28f, 0.28f);
+            Vector2 along = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)), across = new Vector2(-along.y, along.x);
+            float length = Next(35f, 130f), half = Next(1f, 2.3f), layer = s / (float)stalks;
+            Color colour = Color.Lerp(new Color(0.40f, 0.29f, 0.12f), new Color(0.80f, 0.67f, 0.34f), Next(0f, 1f)) * Next(0.75f, 1.1f);
+            for (float a = 0f; a < length; a += 0.7f)
+                for (float b = -half; b <= half; b += 0.7f)
+                {
+                    Vector2 p = start + along * a + across * b;
+                    int at = (Mathf.FloorToInt(p.y) % n + n) % n * n + (Mathf.FloorToInt(p.x) % n + n) % n;
+                    float round = 1f - (b * b) / (half * half);
+                    Color c = colour * ((0.65f + 0.35f * round) * (0.62f + 0.38f * layer));
+                    c.a = 1f;
+                    pixels[at] = c;
+                    height[at] = 0.15f + 0.7f * layer + 0.15f * round;
+                }
+        }
+
+        Material m = HouseBlockoutBuilder.Mat("Barn_Straw_Bale", new Color(0.92f, 0.86f, 0.72f), 0.06f);
+        m.SetTexture("_BaseMap", WriteTexture("Barn_Straw_diff", pixels, n, false, false));
+        m.SetTexture("_BumpMap", WriteTexture("Barn_Straw_nor", Normals(height, n, 2.2f), n, true, true));
+        m.SetFloat("_BumpScale", 1f);
+        m.EnableKeyword("_NORMALMAP");
+        m.SetTextureScale("_BaseMap", Vector2.one * 1.6f);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    // Trodden earth: damp patches, small stones pressed in, a few lost straws.
+    private static Material EarthMaterial()
+    {
+        const int n = 512;
+        Color[] pixels = new Color[n * n];
+        float[] height = new float[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n, v = (y + 0.5f) / n;
+                float f = 0.45f * Noise(u, v, 4, 4, 21) + 0.27f * Noise(u, v, 9, 9, 22) + 0.18f * Noise(u, v, 27, 27, 23) + 0.1f * Noise(u, v, 90, 90, 24);
+                Color c = Color.Lerp(new Color(0.15f, 0.108f, 0.075f), new Color(0.33f, 0.255f, 0.18f), Step(0.28f, 0.72f, f));
+                c *= Mathf.Lerp(1f, 0.6f, Step(0.55f, 0.75f, Noise(u, v, 3, 3, 25)));
+                float grain = (Hash(x, y) - 0.5f) * 0.05f;
+                pixels[y * n + x] = new Color(c.r + grain, c.g + grain, c.b + grain, 1f);
+                height[y * n + x] = f * 0.55f;
+            }
+
+        System.Random random = new System.Random(77);
+        float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
+        for (int s = 0; s < 460; s++)
+        {
+            float cx = Next(0f, n), cy = Next(0f, n), rx = Next(1.5f, s % 17 == 0 ? 11f : 6f), ry = rx * Next(0.55f, 1f);
+            Color stone = Color.Lerp(new Color(0.22f, 0.19f, 0.16f), new Color(0.44f, 0.4f, 0.34f), Next(0f, 1f));
+            for (int y = Mathf.FloorToInt(cy - ry); y <= Mathf.CeilToInt(cy + ry); y++)
+                for (int x = Mathf.FloorToInt(cx - rx); x <= Mathf.CeilToInt(cx + rx); x++)
+                {
+                    float dx = (x - cx) / rx, dy = (y - cy) / ry, d = dx * dx + dy * dy;
+                    if (d > 1f) continue;
+                    int at = (y % n + n) % n * n + (x % n + n) % n;
+                    float dome = Mathf.Sqrt(1f - d);
+                    pixels[at] = new Color(stone.r, stone.g, stone.b, 1f) * (0.7f + 0.3f * dome);
+                    pixels[at].a = 1f;
+                    height[at] = 0.3f + 0.5f * dome;
+                }
+        }
+        for (int s = 0; s < 180; s++)
+        {
+            Vector2 start = new Vector2(Next(0f, n), Next(0f, n));
+            float angle = Next(0f, Mathf.PI * 2f), length = Next(8f, 28f);
+            Color straw = new Color(0.46f, 0.36f, 0.17f, 1f) * Next(0.7f, 1.05f);
+            straw.a = 1f;
+            for (float a = 0f; a < length; a += 0.6f)
+            {
+                Vector2 p = start + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * a;
+                pixels[(Mathf.FloorToInt(p.y) % n + n) % n * n + (Mathf.FloorToInt(p.x) % n + n) % n] = straw;
+            }
+        }
+
+        Material m = HouseBlockoutBuilder.Mat("Cellar_Earth", new Color(0.95f, 0.9f, 0.85f), 0.05f);
+        m.SetTexture("_BaseMap", WriteTexture("Cellar_Earth_diff", pixels, n, false, false));
+        m.SetTexture("_BumpMap", WriteTexture("Cellar_Earth_nor", Normals(height, n, 2.5f), n, true, true));
+        m.SetFloat("_BumpScale", 1f);
+        m.EnableKeyword("_NORMALMAP");
+        m.SetTextureScale("_BaseMap", Vector2.one * 0.5f);    // the floor box counts its UVs in metres
+        EditorUtility.SetDirty(m);
+        return m;
     }
 
     // ------------------------------------------------------------------ geometry

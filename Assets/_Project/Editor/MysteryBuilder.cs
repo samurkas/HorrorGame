@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -102,10 +103,11 @@ public static partial class MysteryBuilder
             new object[] { "mimic", PantryShelf, -0.04f, 0.00f, false, 1 },
             new object[] { "karakoncolos", PantryShelf, -0.04f, 0.58f, false, 1 },
             new object[] { "chest", PantryShelf, -0.04f, 1.13f, false, 2 },
-            new object[] { "comb", GrandfatherBed, -0.18f, -0.55f, false, 1 },
-            new object[] { "kuymak", GrandfatherBed, 0.18f, -0.50f, false, 1 },
-            new object[] { "storm", GrandfatherBed, -0.18f, 0.35f, false, 1 },
-            new object[] { "doctor", GrandfatherBed, 0.18f, 0.35f, false, 0 },
+            // Well out to the sides: they lie on the blanket, at the height of the two torn pages in its middle.
+            new object[] { "comb", GrandfatherBed, -0.28f, -0.55f, false, 1 },
+            new object[] { "kuymak", GrandfatherBed, 0.28f, -0.50f, false, 1 },
+            new object[] { "storm", GrandfatherBed, -0.28f, 0.35f, false, 1 },
+            new object[] { "doctor", GrandfatherBed, 0.28f, 0.35f, false, 0 },
             new object[] { "tarakci", BarnBench, -0.32f, 0.0f, false, 0 },
             new object[] { "threshold", BarnBench, 0.32f, 0.0f, false, 2 },
             new object[] { "yusuf", CellarTable, -0.22f, -0.12f, true, 0 },
@@ -460,7 +462,8 @@ public static partial class MysteryBuilder
         // Dedicated flickering candle on the mirror ledge so the cracked glass glints unmistakably down the dark corridor
         Material waxM = HouseBlockoutBuilder.LoadMat("Rug_Cream") ?? paper;
         Material flameM = HouseBlockoutBuilder.LoadMat("Lamp_Glow") ?? brassFrame;
-        PlayerAndPropsBuilder.BuildCandle(root.transform, "Candle_Mirror", new Vector3(4.92f, 0.905f, 6.70f), 0.72f, 3.0f, waxM, flameM);
+        // At the front of the ledge, away from the glass it used to burn out (LookBuilder sets the strength that counts).
+        PlayerAndPropsBuilder.BuildCandle(root.transform, "Candle_Mirror", new Vector3(4.92f, 0.905f, 6.63f), 0.45f, 3.0f, waxM, flameM);
 
         GameObject mirrorSecret = PaperExact("Note_MirrorSecret_Obj", root.transform, new Vector3(4.52f, 0.915f, 6.72f), pSize, paper, 6f);
         MakeReadable(mirrorSecret, Doc("MirrorSecret", "mirror_secret"), "read_mirror_secret", reader);
@@ -655,7 +658,8 @@ public static partial class MysteryBuilder
 
     private static Material BuildCrackedOverlayMaterial()
     {
-        const string texPath = "Assets/_Project/Textures/Mirror_CrackOverlay.png";   // drawn by Tools/gen_mirror_cracks.py
+        const string texPath = "Assets/_Project/Textures/Mirror_CrackOverlay_Fine.png";
+        DrawCrackOverlay(texPath);
         TextureImporter ti = AssetImporter.GetAtPath(texPath) as TextureImporter;
         if (ti != null && (!ti.alphaIsTransparency || ti.wrapMode != TextureWrapMode.Clamp))
         {
@@ -675,8 +679,15 @@ public static partial class MysteryBuilder
         }
         // Lit, so that the cracks only show where a light finds them.
         m.shader = Shader.Find("Universal Render Pipeline/Lit");
-        m.SetFloat("_Smoothness", 0.35f);
+        // Matte: no highlight and no reflection, or the candle turns the lines into white bars.
+        m.SetFloat("_Smoothness", 0.05f);
         m.SetFloat("_Metallic", 0f);
+        m.SetFloat("_SpecularHighlights", 0f);
+        m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+        m.SetFloat("_EnvironmentReflections", 0f);
+        m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+        m.SetFloat("_BlendModePreserveSpecular", 0f);
+        m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
         if (ovTex != null) m.SetTexture("_BaseMap", ovTex);
         m.SetColor("_BaseColor", Color.white);
         m.SetFloat("_Surface", 1f);
@@ -689,6 +700,115 @@ public static partial class MysteryBuilder
         m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 1;
         EditorUtility.SetDirty(m);
         return m;
+    }
+
+    // One blow, low to the right of the middle: a crushed spot, thin crooked cracks running out to the edges and a few
+    // broken arcs between them. Dark lines only, with a hair of pale edge near the blow. Same picture every build.
+    private static void DrawCrackOverlay(string path)
+    {
+        const int w = 512, h = 720;
+        float[] dark = new float[w * h], pale = new float[w * h];
+        System.Random rng = new System.Random(1401);
+        float Next(float a, float b) => a + (float)rng.NextDouble() * (b - a);
+
+        void Stroke(float[] into, Vector2 a, Vector2 b, float fromWidth, float toWidth, float alpha)
+        {
+            float reach = Mathf.Max(fromWidth, toWidth) + 1f;
+            int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, b.x) - reach)), x1 = Mathf.Min(w - 1, Mathf.CeilToInt(Mathf.Max(a.x, b.x) + reach));
+            int y0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, b.y) - reach)), y1 = Mathf.Min(h - 1, Mathf.CeilToInt(Mathf.Max(a.y, b.y) + reach));
+            Vector2 d = b - a;
+            float squared = Mathf.Max(1e-4f, d.sqrMagnitude);
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    Vector2 p = new Vector2(x + 0.5f, y + 0.5f);
+                    float t = Mathf.Clamp01(Vector2.Dot(p - a, d) / squared);
+                    float half = Mathf.Lerp(fromWidth, toWidth, t) * 0.5f;
+                    float cover = Mathf.Clamp01(half + 0.5f - Vector2.Distance(p, a + d * t)) * alpha;
+                    if (cover > into[y * w + x]) into[y * w + x] = cover;
+                }
+        }
+
+        Vector2 impact = new Vector2(w * 0.63f, h * 0.60f);
+        const int count = 11;
+        List<List<Vector2>> radials = new List<List<Vector2>>();
+        for (int i = 0; i < count; i++)
+        {
+            float heading = (i + Next(-0.35f, 0.35f)) * Mathf.PI * 2f / count;
+            float length = i % 3 == 2 ? Next(70f, 190f) : Next(360f, 760f);
+            List<Vector2> path2 = new List<Vector2> { impact };
+            Vector2 at = impact;
+            float walked = 0f;
+            while (walked < length && at.x >= 0f && at.x < w && at.y >= 0f && at.y < h)
+            {
+                float step = Next(14f, 40f), a = heading + Next(-0.32f, 0.32f);
+                Vector2 next = at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * step;
+                float from = Mathf.Lerp(2.3f, 0.7f, walked / length), to = Mathf.Lerp(2.3f, 0.7f, (walked + step) / length);
+                Stroke(dark, at, next, from, to, 0.92f);
+                if (walked < 130f) Stroke(pale, at + new Vector2(1.8f, 1.2f), next + new Vector2(1.8f, 1.2f), 1f, 1f, 0.3f);
+                if (rng.NextDouble() < 0.14)   // a short side crack
+                {
+                    float side = a + (rng.NextDouble() < 0.5 ? -1f : 1f) * Next(0.5f, 1.1f);
+                    Vector2 knee = next + new Vector2(Mathf.Cos(side), Mathf.Sin(side)) * Next(12f, 30f);
+                    Stroke(dark, next, knee, 1.3f, 0.9f, 0.8f);
+                    Stroke(dark, knee, knee + new Vector2(Mathf.Cos(side + Next(-0.4f, 0.4f)), Mathf.Sin(side + Next(-0.4f, 0.4f))) * Next(8f, 24f), 0.9f, 0.5f, 0.7f);
+                }
+                at = next;
+                walked += step;
+                path2.Add(at);
+            }
+            radials.Add(path2);
+        }
+
+        Vector2? Along(List<Vector2> path2, float radius)
+        {
+            for (int k = 1; k < path2.Count; k++)
+            {
+                float a = Vector2.Distance(path2[k - 1], impact), b = Vector2.Distance(path2[k], impact);
+                if (b >= radius) return Vector2.Lerp(path2[k - 1], path2[k], Mathf.InverseLerp(a, b, radius));
+            }
+            return null;
+        }
+
+        float[] rings = { 34f, 78f, 150f };
+        float[] chance = { 0.85f, 0.5f, 0.28f };
+        for (int r = 0; r < rings.Length; r++)
+            for (int i = 0; i < count; i++)
+            {
+                if (rng.NextDouble() > chance[r]) continue;
+                Vector2? a = Along(radials[i], rings[r] * Next(0.8f, 1.2f)), b = Along(radials[(i + 1) % count], rings[r] * Next(0.8f, 1.2f));
+                if (a == null || b == null) continue;
+                Vector2 mid = (a.Value + b.Value) * 0.5f;
+                mid = Vector2.Lerp(mid, impact, Next(0.02f, 0.14f)) + new Vector2(Next(-5f, 5f), Next(-5f, 5f));
+                Stroke(dark, a.Value, mid, 1.2f, 0.9f, 0.85f);
+                Stroke(dark, mid, b.Value, 0.9f, 1.2f, 0.85f);
+            }
+
+        // The point of impact: crushed to splinters.
+        for (int i = 0; i < 70; i++)
+        {
+            float a = Next(0f, Mathf.PI * 2f), near = Next(0f, 15f);
+            Vector2 from = impact + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * near;
+            Vector2 to = from + new Vector2(Next(-9f, 9f), Next(-9f, 9f));
+            Stroke(dark, from, to, 1.6f, 0.6f, 0.9f);
+            if (i % 3 == 0) Stroke(pale, from + Vector2.one, to + Vector2.one, 1f, 0.6f, 0.45f);
+        }
+        Stroke(dark, impact + new Vector2(-3f, -1f), impact + new Vector2(3f, 2f), 8f, 6f, 0.85f);
+
+        Color[] pixels = new Color[w * h];
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            float d = dark[i], p = pale[i] * (1f - d);
+            float a = d + p;
+            float share = a > 0f ? p / a : 0f;
+            pixels[i] = new Color(Mathf.Lerp(0.035f, 0.42f, share), Mathf.Lerp(0.04f, 0.45f, share), Mathf.Lerp(0.048f, 0.48f, share), a);
+        }
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tex.SetPixels(pixels);
+        tex.Apply();
+        System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
     }
 
     private static Material BuildMirrorGhostMaterial()

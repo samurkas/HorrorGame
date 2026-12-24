@@ -13,6 +13,7 @@ using UnityEngine.UI;
 public class ClockDialUI : MonoBehaviour, IInteractable
 {
     private const string LockOwner = "clock_dial";
+    private const string TriedFlag = "lock_tried_clock";   // set after a wrong hour: only then is the riddle shown
 
     [SerializeField] private string _solvedFlag = "clock_solved";
     [SerializeField] private GameObject[] _reveal;
@@ -103,7 +104,7 @@ public class ClockDialUI : MonoBehaviour, IInteractable
     private void RefreshLocalizedLabels()
     {
         if (_titleLabel != null) _titleLabel.text = Loc.T("#lock.clock");
-        if (_hintLabel != null) _hintLabel.text = Loc.T("#lock.hint.clock");
+        if (_hintLabel != null) _hintLabel.text = GameFlags.Has(TriedFlag) ? Loc.T("#lock.hint.clock") : string.Empty;
         if (_btnHMinus != null) _btnHMinus.text = Loc.T("#ui.clock_h_minus");
         if (_btnHPlus != null) _btnHPlus.text = Loc.T("#ui.clock_h_plus");
         if (_btnMMinus != null) _btnMMinus.text = Loc.T("#ui.clock_m_minus");
@@ -194,8 +195,7 @@ public class ClockDialUI : MonoBehaviour, IInteractable
     {
         if (Time.unscaledTime - _lastClickSfxTime < 0.08f) return;
         _lastClickSfxTime = Time.unscaledTime;
-        AudioClip click = ProceduralAudio.SwitchClick();
-        if (click != null) AudioRouting.PlayOneShotAt(click, transform.position, AudioRouting.Bus.Sfx, vol);
+        FoleyBank.Play(Foley.ClockHand, transform.position, vol * 1.6f, ProceduralAudio.SwitchClick());
     }
 
     public void ConfirmTime()
@@ -213,9 +213,10 @@ public class ClockDialUI : MonoBehaviour, IInteractable
         }
         else
         {
-            AudioClip thud = ProceduralAudio.Knock(1, 0.15f);
-            if (thud != null) AudioRouting.PlayOneShotAt(thud, transform.position, AudioRouting.Bus.Sfx, 0.55f);
+            FoleyBank.Play(Foley.WoodKnockInside, transform.position, 0.55f, ProceduralAudio.Knock(1, 0.15f));
             if (_hud != null) _hud.ShowSubtitle("#ui.code_wrong", 2.2f, true);
+            GameFlags.Set(TriedFlag);
+            RefreshLocalizedLabels();
         }
     }
 

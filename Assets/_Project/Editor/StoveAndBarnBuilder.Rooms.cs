@@ -15,30 +15,106 @@ public static partial class StoveAndBarnBuilder
             Transform hay = Target("Hay_" + n);
             if (hay == null) continue;
             Vector3 half = hay.GetComponent<MeshFilter>().sharedMesh.bounds.extents;
-            const int straw = 0, twine = 1;
+            const int straw = 0, twine = 1, loose = 2;
+            const float round = 0.13f, twineRadius = 0.009f;
             MemoryMesh m = new MemoryMesh();
-            RoughBox(m, straw, Vector3.zero, half - Vector3.one * 0.008f, 0.11f, 0.045f, 5);
+            float seed = Range(0f, 30f), binding = half.x * 0.46f;
+
+            // A point of the box moved onto the rounded bale; "normal" is the way out there.
+            Vector3 Rounded(Vector3 p, out Vector3 normal)
+            {
+                Vector3 core = new Vector3(Mathf.Clamp(p.x, -half.x + round, half.x - round),
+                    Mathf.Clamp(p.y, -half.y + round, half.y - round), Mathf.Clamp(p.z, -half.z + round, half.z - round));
+                normal = (p - core).normalized;
+                return core + normal * round;
+            }
+
+            // The skin: shaggy, and drawn in where the twine goes round.
+            Vector3 Skin(Vector3 p, out Vector3 normal)
+            {
+                Vector3 q = Rounded(p, out normal);
+                float noise = Mathf.PerlinNoise(q.x * 9f + seed, (q.y + q.z * 1.7f) * 9f) * 0.6f
+                    + Mathf.PerlinNoise(q.z * 21f + seed, (q.x - q.y) * 21f) * 0.4f;
+                float off = (Mathf.Abs(q.x) - binding) / 0.035f;
+                return q - normal * (noise * 0.026f + Mathf.Exp(-off * off) * 0.022f);
+            }
+
+            float[] Cuts(float h)
+            {
+                List<float> list = new List<float> { -h, -h + round * 0.3f, -h + round * 0.65f };
+                int steps = Mathf.Max(4, Mathf.CeilToInt((h - round) * 2f / 0.04f));
+                for (int i = 0; i <= steps; i++) list.Add(Mathf.Lerp(-h + round, h - round, i / (float)steps));
+                list.Add(h - round * 0.65f);
+                list.Add(h - round * 0.3f);
+                list.Add(h);
+                return list.ToArray();
+            }
+
+            for (int axis = 0; axis < 3; axis++)
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    int u = (axis + 1) % 3, v = (axis + 2) % 3;
+                    float[] us = Cuts(half[u]), vs = Cuts(half[v]);
+                    int first = m.Count;
+                    Vector3[] at = new Vector3[us.Length * vs.Length];
+                    Vector3[] normals = new Vector3[at.Length];
+                    for (int j = 0; j < vs.Length; j++)
+                        for (int i = 0; i < us.Length; i++)
+                        {
+                            Vector3 p = Vector3.zero;
+                            p[axis] = half[axis] * sign;
+                            p[u] = us[i];
+                            p[v] = vs[j];
+                            int k = j * us.Length + i;
+                            at[k] = Skin(p, out normals[k]);
+                            // The stalks of the picture run along u, which is the long side of the bale wherever it can be.
+                            Vector2 uv = axis == 0 ? new Vector2(at[k].z, at[k].y) : axis == 1 ? new Vector2(at[k].x, at[k].z) : new Vector2(at[k].x, at[k].y);
+                            m.Add(at[k], uv + Vector2.one * (seed * 0.1f + axis * 0.37f), normals[k]);
+                        }
+                    for (int j = 0; j < vs.Length - 1; j++)
+                        for (int i = 0; i < us.Length - 1; i++)
+                        {
+                            int a = j * us.Length + i, b = a + 1, c = a + us.Length, d = c + 1;
+                            // Unity's front is clockwise: seen along the normal, (b - a) x (c - a) points out.
+                            bool flip = Vector3.Dot(Vector3.Cross(at[b] - at[a], at[d] - at[a]) + Vector3.Cross(at[d] - at[a], at[c] - at[a]), normals[a] + normals[d]) < 0f;
+                            m.Triangle(straw, first + a, first + (flip ? d : b), first + (flip ? b : d));
+                            m.Triangle(straw, first + a, first + (flip ? c : d), first + (flip ? d : c));
+                        }
+                }
 
             // Two twines pulled tight round the bale.
-            foreach (float x in new[] { -half.x * 0.46f, half.x * 0.46f })
+            foreach (float x in new[] { -binding, binding })
             {
-                float y = half.y - 0.016f, z = half.z - 0.016f, c = 0.07f;
-                Tube(m, twine, 0.009f, 5, new Vector3(x, y, -z + c), new Vector3(x, y, z - c), new Vector3(x, y - c, z), new Vector3(x, -y + c, z),
-                    new Vector3(x, -y, z - c), new Vector3(x, -y, -z + c), new Vector3(x, -y + c, -z), new Vector3(x, y - c, -z), new Vector3(x, y, -z + c));
+                float[] ys = Cuts(half.y), zs = Cuts(half.z);
+                List<Vector3> path = new List<Vector3>();
+                void Lay(float y, float z)
+                {
+                    Vector3 q = Rounded(new Vector3(x, y, z), out Vector3 normal);
+                    q -= normal * 0.022f;
+                    q.x = x;
+                    if (path.Count == 0 || Vector3.Distance(path[path.Count - 1], q) > 0.012f) path.Add(q);
+                }
+                for (int i = 0; i < zs.Length; i++) Lay(half.y, zs[i]);
+                for (int i = ys.Length - 1; i >= 0; i--) Lay(ys[i], half.z);
+                for (int i = zs.Length - 1; i >= 0; i--) Lay(-half.y, zs[i]);
+                for (int i = 0; i < ys.Length; i++) Lay(ys[i], -half.z);
+                path.Add(path[0]);
+                Tube(m, twine, twineRadius, 5, path.ToArray());
             }
 
-            // Loose ends sticking out, most of them along the edges.
-            for (int i = 0; i < 170; i++)
+            // Stalks sticking out all over, most of them lengthwise.
+            for (int i = 0; i < 260; i++)
             {
-                Vector3 p = new Vector3(Range(-1f, 1f), Range(-1f, 1f), Range(-1f, 1f));
+                Vector3 p = new Vector3(Range(-half.x, half.x), Range(-half.y, half.y), Range(-half.z, half.z));
                 int face = _rng.Next(0, 3);
-                p[face] = Mathf.Sign(p[face]) * 0.94f;
-                if (i % 3 != 0) { int other = (face + 1) % 3; p[other] = Mathf.Sign(p[other]) * Range(0.84f, 0.96f); }
-                Vector3 from = Vector3.Scale(p, half);
-                Vector3 outward = (p + new Vector3(Range(-0.8f, 0.8f), Range(-0.8f, 0.5f), Range(-0.8f, 0.8f))).normalized;
-                Strand(m, straw, from, from + outward * Range(0.04f, 0.11f), 0.0045f, true);
+                p[face] = half[face] * (_rng.Next(0, 2) == 0 ? -1f : 1f);
+                Vector3 from = Skin(p, out Vector3 normal);
+                Vector3 way = new Vector3(Range(-1.6f, 1.6f), Range(-0.6f, 0.4f), Range(-0.6f, 0.6f)) + normal * Range(0.3f, 1f);
+                Vector3 to = from + way.normalized * Range(0.05f, 0.13f);
+                if (Vector3.Dot(to - from, normal) < 0.012f) to += normal * 0.03f;
+                Strand(m, loose, from - normal * 0.008f, to, 0.0034f, true);
             }
-            Dress(hay, m, "Barn_New_Bale_" + n, true, true, _hay, _twine);
+            Dress(hay, m, "Barn_New_Bale_" + n, true, true, _straw, _twine, _hay);
         }
     }
 
@@ -78,7 +154,7 @@ public static partial class StoveAndBarnBuilder
             Vector3 to = from + new Vector3(Range(-0.09f, 0.09f), Range(0.005f, 0.07f), Range(-0.07f, 0.07f));
             Strand(m, straw, from, to, 0.004f, true);
         }
-        Dress(trough, m, "Barn_New_Trough", true, true, _furn, _beam, _hay);
+        Dress(trough, m, "Barn_New_Trough", true, true, _furn, _beam, _straw);
     }
 
     // Three rails and uneven boards with gaps between them; the end posts are part of the barn frame.
@@ -365,6 +441,108 @@ public static partial class StoveAndBarnBuilder
         Add(m, "Barn_New_Roots", true, _rootWood);
     }
 
+    // Trodden earth over the slab, with a few flat stones sunk into it where one walks.
+    private static void BuildCellarFloor()
+    {
+        Transform slab = Target("Cellar_Floor");
+        if (slab == null) return;
+        slab.GetComponent<MeshRenderer>().sharedMaterial = _earth;
+        _replaced++;
+
+        const float floor = -2.7f;
+        // x, z, half width, half depth
+        Vector4[] flags =
+        {
+            new Vector4(8.55f, -2.15f, 0.24f, 0.17f), new Vector4(9.1f, -2.45f, 0.19f, 0.22f), new Vector4(9.72f, -2.2f, 0.25f, 0.16f),
+            new Vector4(10.12f, -2.75f, 0.15f, 0.2f), new Vector4(8.75f, -3.45f, 0.21f, 0.15f), new Vector4(9.45f, -1.55f, 0.17f, 0.2f),
+            new Vector4(8.1f, -1.05f, 0.22f, 0.18f), new Vector4(10.2f, -3.75f, 0.18f, 0.14f), new Vector4(9.2f, -4.3f, 0.23f, 0.17f),
+        };
+        MemoryMesh m = new MemoryMesh();
+        foreach (Vector4 f in flags)
+            m.Lump(0, new Vector3(f.x, floor - 0.001f, f.y), new Vector3(f.z, 0.017f, f.w), 0.75f, 0.01f, _rng, 6, 11);
+        Add(m, "Barn_New_CellarFlags", false, _stone);
+    }
+
+    // The boards of the barn and the attic: one picture two metres wide would show the same pale knot again and again.
+    // Every wall gets a mesh whose planks are taken from the picture in a different, random order, and a slow layer of
+    // grime whose size never lines up with the boards.
+    private static void BuildBoardWalls()
+    {
+        Material boards = HouseBlockoutBuilder.LoadMat("Barn_Boards");
+        if (boards == null) return;
+
+        const int n = 512;
+        Color[] pixels = new Color[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n, v = (y + 0.5f) / n;
+                float f = 0.55f * Noise(u, v, 3, 3, 41) + 0.3f * Noise(u, v, 7, 7, 42) + 0.15f * Noise(u, v, 31, 31, 43);
+                float grey = Mathf.Clamp(0.5f + (f - 0.5f) * 0.75f + (Noise(u, v, 40, 3, 44) - 0.5f) * 0.22f, 0.22f, 0.72f);
+                pixels[y * n + x] = new Color(grey, grey * 0.985f, grey * 0.96f, 1f);
+            }
+        boards.SetTexture("_DetailAlbedoMap", WriteTexture("Barn_Grime", pixels, n, false, true));
+        boards.SetTextureScale("_DetailAlbedoMap", Vector2.one * 0.37f);
+        boards.SetTextureOffset("_DetailAlbedoMap", new Vector2(0.13f, 0.41f));
+        boards.SetFloat("_DetailAlbedoMapScale", 1f);
+        boards.EnableKeyword("_DETAIL_MULX2");
+        UnityEditor.EditorUtility.SetDirty(boards);
+
+        // Where the gaps between the planks are in weathered_planks, as fractions of the picture's width.
+        float[] seam = { 0.0611f, 0.1672f, 0.2795f, 0.3934f, 0.5031f, 0.616f, 0.7277f, 0.8411f, 0.9513f, 1.0611f };
+        int walls = 0;
+        foreach (MeshRenderer r in _house.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            if (r.sharedMaterial != boards || r.transform.localScale != Vector3.one) continue;
+            MeshFilter filter = r.GetComponent<MeshFilter>();
+            if (filter == null || filter.sharedMesh == null) continue;
+            // Only the plain boxes: the gables of the roof wear the same boards and have a shape of their own.
+            if (!filter.sharedMesh.name.StartsWith("Box_") && !filter.sharedMesh.name.StartsWith("Barn_BoardWall")) continue;
+            Vector3 size = filter.sharedMesh.bounds.size, half = size * 0.5f;
+            int thin = size.x < size.z ? 0 : 2, along = 2 - thin;
+            if (size.y < 0.6f || size[thin] > 0.35f) continue;
+
+            MemoryMesh m = new MemoryMesh();
+            float lift = Range(0f, 1f);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Vector3 outward = Vector3.zero;
+                outward[thin] = side;
+                Vector3 P(float a, float y)
+                {
+                    Vector3 p = Vector3.zero;
+                    p[thin] = side * half[thin];
+                    p[along] = a;
+                    p.y = y;
+                    return p;
+                }
+                for (float from = -half[along]; from < half[along] - 0.001f;)
+                {
+                    int k = _rng.Next(0, seam.Length - 1);
+                    float width = Mathf.Min((seam[k + 1] - seam[k]) * 2f, half[along] - from);
+                    if (half[along] - from - width < 0.03f) width = half[along] - from;
+                    float u0 = seam[k], u1 = seam[k] + width * 0.5f, v0 = lift, v1 = lift + size.y * 0.5f;
+                    m.Quad(0, P(from, -half.y), P(from + width, -half.y), P(from + width, half.y), P(from, half.y), outward,
+                        new Vector2(u0, v0), new Vector2(u1, v0), new Vector2(u1, v1), new Vector2(u0, v1));
+                    from += width;
+                }
+
+                // The two ends, then the top and the bottom.
+                Vector3 end = Vector3.zero, wide = Vector3.zero, tall = new Vector3(0f, half.y, 0f);
+                end[along] = side * half[along];
+                wide[thin] = half[thin];
+                m.Quad(0, end - wide - tall, end + wide - tall, end + wide + tall, end - wide + tall, end,
+                    new Vector2(0.2f, 0f), new Vector2(0.2f + half[thin], 0f), new Vector2(0.2f + half[thin], size.y * 0.5f), new Vector2(0.2f, size.y * 0.5f));
+                Vector3 cap = new Vector3(0f, side * half.y, 0f), run = Vector3.zero;
+                run[along] = half[along];
+                m.Quad(0, cap - run - wide, cap + run - wide, cap + run + wide, cap - run + wide, cap,
+                    new Vector2(0.2f, 0f), new Vector2(0.2f, size[along] * 0.5f), new Vector2(0.2f + half[thin], size[along] * 0.5f), new Vector2(0.2f + half[thin], 0f));
+            }
+            filter.sharedMesh = Save(m, "Barn_BoardWall_" + walls++);
+            _replaced++;
+        }
+    }
+
     // ------------------------------------------------------------------ attic
 
     // The roof slopes in along both long walls: boards with gaps, rafters, a purlin and nails that came through.
@@ -406,24 +584,44 @@ public static partial class StoveAndBarnBuilder
     private static void BuildAtticThings()
     {
         const float floor = 2.84f;
-        const int wood = 0, iron = 1;
+        const int wood = 0, iron = 1, rope = 2;
 
-        // A pair of old skis and their poles, forgotten in the corner behind the hatch.
-        MemoryMesh skis = new MemoryMesh();
-        foreach (float x in new[] { 8.3f, 8.42f })
+        // A wooden hand sledge stood on end against the south wall: two runners with their horns, three pairs of knees,
+        // a deck of boards and the pulling rope. Built upright in its own frame, then leaned.
+        MemoryMesh sledge = new MemoryMesh();
+        Vector3[] runner =
         {
-            Vector3 foot = new Vector3(x, floor + 0.01f, 4.23f), neck = new Vector3(x + 0.015f, 3.86f, 4.02f);
-            Beam(skis, wood, foot, neck, 0.078f, 0.022f);
-            Tube(skis, wood, 0.016f, 6, neck, neck + new Vector3(0.002f, 0.08f, 0f), neck + new Vector3(0.004f, 0.13f, 0.045f));
-            Box(skis, iron, Vector3.Lerp(foot, neck, 0.42f) + new Vector3(0f, 0f, 0.02f), new Vector3(0.085f, 0.09f, 0.025f));
-        }
-        foreach (float x in new[] { 8.49f, 8.54f })
+            new Vector3(0f, 0.02f, 0f), new Vector3(0f, 0.7f, 0f), new Vector3(0f, 0.8f, 0.018f), new Vector3(0f, 0.865f, 0.065f), new Vector3(0f, 0.885f, 0.13f),
+        };
+        foreach (float x in new[] { -0.17f, 0.17f })
         {
-            Vector3 foot = new Vector3(x, floor, 4.3f), head = new Vector3(x, 3.8f, 4.01f);
-            Tube(skis, wood, 0.01f, 6, foot, head);
-            skis.Torus(iron, Vector3.Lerp(foot, head, 0.09f), Vector3.right, Vector3.forward, 0.038f, 0.006f, 12, 5);
+            Vector3 side = Vector3.right * x, shoe = Vector3.back * 0.028f;
+            for (int i = 0; i < runner.Length - 1; i++)
+            {
+                Beam(sledge, wood, side + runner[i], side + runner[i + 1], 0.032f, 0.048f);
+                Beam(sledge, iron, side + runner[i] + shoe, side + runner[i + 1] + shoe * (i < 2 ? 1f : 0.5f), 0.022f, 0.008f);
+            }
+            foreach (float y in new[] { 0.13f, 0.4f, 0.66f }) Box(sledge, wood, new Vector3(x, y, 0.062f), new Vector3(0.036f, 0.05f, 0.085f));
         }
-        Add(skis, "Barn_New_Skis", true, _furn, _iron);
+        foreach (float y in new[] { 0.13f, 0.4f, 0.66f }) Box(sledge, wood, new Vector3(0f, y, 0.112f), new Vector3(0.39f, 0.05f, 0.026f));
+        foreach (float x in new[] { -0.115f, 0f, 0.115f }) Box(sledge, wood, new Vector3(x, 0.39f, 0.133f), new Vector3(0.095f, 0.68f, 0.018f));
+        Tube(sledge, rope, 0.008f, 5, new Vector3(-0.17f, 0.86f, 0.07f), new Vector3(-0.12f, 0.7f, 0.15f), new Vector3(0f, 0.58f, 0.165f),
+            new Vector3(0.12f, 0.7f, 0.15f), new Vector3(0.17f, 0.86f, 0.07f));
+        MemoryMesh leaned = new MemoryMesh();
+        leaned.Append(sledge, Matrix4x4.TRS(new Vector3(8.2f, floor + 0.012f, 4.29f), Quaternion.Euler(-18f, 0f, 0f), Vector3.one));
+        Add(leaned, "Barn_New_Sledge", true, _furn, _iron, _twine);
+
+        // A wooden grain shovel leaning on the east wall, its broad blade on the floor.
+        MemoryMesh shovel = new MemoryMesh();
+        Box(shovel, wood, new Vector3(0f, 0.165f, 0f), new Vector3(0.02f, 0.3f, 0.27f));
+        foreach (float z in new[] { -0.132f, 0.132f }) Box(shovel, wood, new Vector3(-0.022f, 0.175f, z), new Vector3(0.042f, 0.28f, 0.018f));
+        Box(shovel, wood, new Vector3(-0.022f, 0.322f, 0f), new Vector3(0.042f, 0.022f, 0.27f));
+        Box(shovel, iron, new Vector3(0f, 0.012f, 0f), new Vector3(0.026f, 0.024f, 0.275f));
+        Tube(shovel, wood, 0.019f, 7, new Vector3(-0.01f, 0.29f, 0f), new Vector3(0.002f, 0.6f, 0f), new Vector3(0f, 1.13f, 0f));
+        Tube(shovel, wood, 0.017f, 6, new Vector3(0f, 1.14f, -0.065f), new Vector3(0f, 1.14f, 0.065f));
+        MemoryMesh stood = new MemoryMesh();
+        stood.Append(shovel, Matrix4x4.TRS(new Vector3(8.39f, floor + 0.004f, 4.68f), Quaternion.Euler(0f, 0f, -7f), Vector3.one));
+        Add(stood, "Barn_New_GrainShovel", true, _furn, _iron);
 
         // The edge of a dust sheet hung up on the west wall.
         Vector3[,] p = new Vector3[9, 11];

@@ -28,7 +28,7 @@ Material:
     - _Density: 0.16
     - _Dust: 0.6
     m_Colors:
-    - _Color: {r: 0.16, g: 0.192, b: 0.256, a: 0.32}
+    - _Color: {r: 0.1792, g: 0.19839999, b: 0.23040001, a: 0.32}
     - _Size: {r: 1.18, g: 1.3, b: 3.4, a: 0}
     - _Slant: {r: -0.16, g: -0.62, b: 0, a: 0}
   m_BuildTextureStacks: []

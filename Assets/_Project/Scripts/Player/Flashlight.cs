@@ -107,7 +107,7 @@ public class Flashlight : MonoBehaviour
         if (Time.time < _suppressUntil)
         {
             // Dead click when supernatural cold/entity suppresses the torch
-            if (_clickSource != null && _clickClip != null) _clickSource.PlayOneShot(_clickClip, 0.45f);
+            Click(0.45f);
             return;
         }
         SetOn(!_on, true);
@@ -129,8 +129,15 @@ public class Flashlight : MonoBehaviour
         _warmUp = 0f;   // tungsten bulb warms up smoothly instead of popping
         if (_beamObject != null) _beamObject.SetActive(on);
         UpdateLensEmission(on ? 0.1f : 0f);
-        if (playClick && _clickSource != null && _clickClip != null)
-            _clickSource.PlayOneShot(_clickClip, 0.55f);
+        if (playClick) Click(0.55f);
+    }
+
+    private void Click(float volume)
+    {
+        if (_clickSource == null) return;
+        AudioClip recorded = FoleyBank.Get(Foley.TorchClick);
+        AudioClip clip = recorded != null ? recorded : _clickClip;
+        if (clip != null) _clickSource.PlayOneShot(clip, volume);
     }
 
     private void UpdateLensEmission(float factor)

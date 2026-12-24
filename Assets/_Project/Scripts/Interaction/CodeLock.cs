@@ -17,6 +17,8 @@ public class CodeLock : MonoBehaviour, IInteractable
     public string Code => _code;
     public string TitleKey => _titleKey;
     public string HintKey => _hintKey;
+    /// <summary>Set after a wrong code: only then does the panel show the riddle.</summary>
+    public string TriedFlag => "lock_tried_" + gameObject.name;
 
     private void Start()
     {

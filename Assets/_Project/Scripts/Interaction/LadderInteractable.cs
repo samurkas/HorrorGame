@@ -42,7 +42,7 @@ public class LadderInteractable : MonoBehaviour, IInteractable
 
         _activeInput = input;
         if (input != null) input.PushLock("attic_ladder");
-        if (_climbClip != null) AudioRouting.PlayOneShotAt(_climbClip, transform.position, AudioRouting.Bus.Sfx, 0.85f);
+        FoleyBank.Play(Foley.LadderClimb, transform.position, 0.85f, _climbClip);
         if (hud != null) yield return hud.FadeTo(1f, 0.35f);
 
         // Whatever ended the night during the fade owns the black screen now.

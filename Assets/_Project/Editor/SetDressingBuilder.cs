@@ -106,6 +106,11 @@ public static partial class SetDressingBuilder
         Barn();
         Cellar();
         Attic();
+        Grandfather();
+        PantryShelfStock();
+        // Last, so that nothing above is tested against them.
+        Skirting();
+        Curtains();
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(_root.gameObject.scene);
@@ -130,6 +135,7 @@ public static partial class SetDressingBuilder
         Hang("Kitchen_Onions", t => Braid(t, Produce.Onion, 0.66f), HouseRoom.Kitchen, 11.4f, beam, 3.5f);
         Hang("Kitchen_Garlic", t => Braid(t, Produce.Garlic, 0.6f), HouseRoom.Kitchen, 6.45f, beam, 1.5f);
         OnWall("Kitchen_Horseshoe", Horseshoe, HouseRoom.Kitchen, Side.South, 11f, 2.34f, Rule.DoorExempt);
+        OnWall("Kitchen_PlateRack", PlateRack, HouseRoom.Kitchen, Side.North, 7.27f, 1.42f);
         Web("Kitchen_Web", HouseRoom.Kitchen, 1, 1, 0.55f);
     }
 
@@ -141,7 +147,6 @@ public static partial class SetDressingBuilder
         OnWall("Corridor_Headscarf", Headscarf, HouseRoom.Corridor, Side.North, 3.7f, 1.5f);
         OnFloor("Corridor_Kilim", RolledKilim, HouseRoom.Corridor, Side.North, 1.4f, Rule.Solid);
         OnFloor("Corridor_Basket", t => Model(t, "wicker_basket_01", 0.42f, false), HouseRoom.Corridor, Side.South, 1.45f, Rule.Solid);
-        OnFloor("Corridor_Jug", t => Model(t, "jug_01", 0.34f, true), HouseRoom.Corridor, Side.South, 1.86f);
         OnWall("Corridor_Lantern", WallLantern, HouseRoom.Corridor, Side.East, 6f, 1.7f);
         Web("Corridor_Web_W", HouseRoom.Corridor, -1, 1, 0.6f);
         Web("Corridor_Web_E", HouseRoom.Corridor, 1, -1, 0.65f);
@@ -149,7 +154,7 @@ public static partial class SetDressingBuilder
 
     private static void Bedroom()
     {
-        OnWall("Bedroom_Coat", t => Coat(t, true), HouseRoom.Bedroom, Side.East, 9.6f, 1.45f);
+        OnWall("Bedroom_Coat", t => Coat(t, false), HouseRoom.Bedroom, Side.East, 9.6f, 1.45f);
         OnWall("Bedroom_Saddlebag", Saddlebag, HouseRoom.Bedroom, Side.West, 8.12f, 1.55f);
         OnFloor("Bedroom_Basket", t => Model(t, "wicker_basket_01", 0.38f, false), HouseRoom.Bedroom, Side.West, 8.3f, Rule.Solid);
         OnFloor("Bedroom_Slippers", t => ShoePairPiece(t, 0.25f, 0f, ShoeLeather), HouseRoom.Bedroom, Side.West, 8.66f);
@@ -171,6 +176,7 @@ public static partial class SetDressingBuilder
         OnFloor("Pantry_Sack_D", t => Sack(t, 0.62f, 0.46f, 0.36f, 0.1f), HouseRoom.Pantry, Side.West, 8.34f, Rule.Solid);
         OnFloor("Pantry_BrassPot", t => Model(t, "brass_pot_01", 0.34f, false), HouseRoom.Pantry, Side.East, 9.75f);
         OnWall("Pantry_Sieve", Sieve, HouseRoom.Pantry, Side.West, 8.9f, 1.75f);
+        OnWall("Pantry_ShelfPeppers", t => Braid(t, Produce.Pepper, 0.55f), HouseRoom.Pantry, Side.North, 7.55f, 1.6f);
         Web("Pantry_Web", HouseRoom.Pantry, -1, 1, 0.55f);
     }
 
@@ -205,7 +211,6 @@ public static partial class SetDressingBuilder
         OnFloor("Cellar_Crate", t => Model(t, "wooden_crate_01", 0.5f, false), HouseRoom.Cellar, Side.North, 8.65f, Rule.Solid);
         OnFloor("Cellar_Sack", t => Sack(t, 0.6f, 0.46f, 0.4f, -0.12f), HouseRoom.Cellar, Side.North, 9.35f, Rule.Solid);
         OnFloor("Cellar_Shelves", t => Model(t, "painted_wooden_shelves", 1.55f, true), HouseRoom.Cellar, Side.South, 7.95f, Rule.Solid);
-        OnFloor("Cellar_Jug", t => Model(t, "jug_01", 0.32f, true), HouseRoom.Cellar, Side.West, -2.18f);
         OnWall("Cellar_Rope", RopeCoil, HouseRoom.Cellar, Side.North, 7.45f, 1.6f);
         Hang("Cellar_Chain", t => Chain(t, 0.9f), HouseRoom.Cellar, 6.5f, -0.2f, -2.25f);
 
@@ -229,7 +234,182 @@ public static partial class SetDressingBuilder
         Web("Attic_Web", HouseRoom.Attic, -1, 1, 0.45f);
     }
 
+    // What the old man kept by him. The south wall is bare on both sides of the door.
+    private static void Grandfather()
+    {
+        OnWall("Grandfather_Kilim", WallKilim, HouseRoom.Grandfather, Side.East, 9.6f, 2.05f);   // over the bed
+        OnWall("Grandfather_Calendar", Calendar, HouseRoom.Grandfather, Side.South, 10.95f, 1.4f, Rule.DoorExempt);
+        OnWall("Grandfather_Shelf", RadioShelf, HouseRoom.Grandfather, Side.West, 8.8f, 1.45f);
+        OnFloor("Grandfather_Stick", WalkingStick, HouseRoom.Grandfather, Side.South, 11.72f);
+    }
+
+    // Jars, oil tins and folded cloth on the painted shelf that ModelDecorBuilder stood against the pantry's north wall.
+    private static void PantryShelfStock()
+    {
+        Vector3 spot = HouseMap.ToWorld(new Vector3(7.05f, 0f, 10.55f));
+        Transform shelf = null;
+        foreach (Transform t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude))
+        {
+            if (t.name != "painted_wooden_shelves" || t.IsChildOf(_root) || t.GetComponentInChildren<Renderer>() == null) continue;
+            Vector3 c = RenderBounds(t.gameObject).center;
+            if (new Vector2(c.x - spot.x, c.z - spot.z).magnitude < 0.8f) shelf = t;
+        }
+        List<Bounds> boards = shelf != null ? Boards(shelf, spot.y) : new List<Bounds>();
+        if (boards.Count == 0)
+        {
+            Skipped.Add("Pantry shelf stock: no shelf boards found");
+            return;
+        }
+
+        Action<Transform, float, float, float>[] stock = { Jars, OilTins, FoldedCloth };
+        string[] names = { "Pantry_Jars", "Pantry_OilTins", "Pantry_FoldedCloth" };
+        for (int i = 0; i < stock.Length && i < boards.Count; i++)
+        {
+            Bounds board = boards[i];
+            float clearance = i == 0 ? 0.3f : boards[i - 1].center.y - board.center.y - 0.035f;
+            Action<Transform, float, float, float> make = stock[i];
+            Fixed(names[i], t => make(t, board.size.x, board.size.z, clearance),
+                new Vector3(board.center.x, board.center.y + 0.002f, board.center.z), Quaternion.Euler(0f, 180f, 0f), Rule.None);
+        }
+    }
+
+    // The flat tops of a piece of furniture, highest first: each Bounds has its height as centre.y and its extent in x, z.
+    private static List<Bounds> Boards(Transform furniture, float floor)
+    {
+        const float step = 0.02f;
+        SortedDictionary<int, float> area = new SortedDictionary<int, float>();
+        Dictionary<int, Bounds> span = new Dictionary<int, Bounds>();
+        foreach (MeshFilter f in furniture.GetComponentsInChildren<MeshFilter>())
+        {
+            if (f.sharedMesh == null) continue;
+            Vector3[] v = f.sharedMesh.vertices;
+            int[] triangles = f.sharedMesh.triangles;
+            for (int i = 0; i + 2 < triangles.Length; i += 3)
+            {
+                Vector3 a = f.transform.TransformPoint(v[triangles[i]]), b = f.transform.TransformPoint(v[triangles[i + 1]]),
+                    c = f.transform.TransformPoint(v[triangles[i + 2]]);
+                Vector3 cross = Vector3.Cross(b - a, c - a);
+                float size = cross.magnitude;
+                if (size < 1e-7f || Mathf.Abs(cross.y) < size * 0.95f) continue;
+                int level = Mathf.RoundToInt((a.y + b.y + c.y) / 3f / step);
+                Bounds box = new Bounds(a, Vector3.zero);
+                box.Encapsulate(b);
+                box.Encapsulate(c);
+                if (area.ContainsKey(level))
+                {
+                    area[level] += size * 0.5f;
+                    box.Encapsulate(span[level]);
+                }
+                else area[level] = size * 0.5f;
+                span[level] = box;
+            }
+        }
+
+        // Top and underside of one board are one board: keep the upper face.
+        List<int> levels = new List<int>(area.Keys);
+        levels.Reverse();
+        List<Bounds> tops = new List<Bounds>();
+        List<float> areas = new List<float>();
+        float largest = 0f;
+        foreach (int level in levels)
+        {
+            float y = level * step;
+            if (tops.Count > 0 && tops[tops.Count - 1].center.y - y < 0.07f)
+            {
+                areas[areas.Count - 1] += area[level];
+            }
+            else
+            {
+                Bounds s = span[level];
+                tops.Add(new Bounds(new Vector3(s.center.x, y, s.center.z), new Vector3(s.size.x, 0f, s.size.z)));
+                areas.Add(area[level]);
+            }
+            largest = Mathf.Max(largest, areas[areas.Count - 1]);
+        }
+        List<Bounds> boards = new List<Bounds>();
+        for (int i = 0; i < tops.Count; i++)
+            if (areas[i] >= largest * 0.4f && tops[i].center.y > floor + 0.04f && tops[i].center.y < floor + 1.7f && tops[i].size.x > 0.15f)
+                boards.Add(tops[i]);
+        return boards;
+    }
+
+    // Dark boards along the foot of the inner walls, broken at every door and archway (plan metres).
+    private static void Skirting()
+    {
+        SkirtingRoom("Living", HouseRoom.Living,
+            new[] { 0.1f, 2.47f, 3.53f, 5.9f }, new[] { 0.1f, 2.47f, 3.53f, 5.9f }, new[] { 0.1f, 4.9f }, new[] { 0.1f, 1.97f, 3.03f, 4.9f });
+        SkirtingRoom("Kitchen", HouseRoom.Kitchen,
+            new[] { 6.1f, 10.47f, 11.53f, 11.9f }, new[] { 6.1f, 8.47f, 9.53f, 11.9f }, new[] { 0.1f, 1.97f, 3.03f, 4.9f }, new[] { 0.1f, 4.9f });
+        SkirtingRoom("Corridor", HouseRoom.Corridor,
+            new[] { 0.1f, 2.47f, 3.53f, 8.47f, 9.53f, 11.9f }, new[] { 0.1f, 1.97f, 3.03f, 6.22f, 7.28f, 9.72f, 10.78f, 11.9f },
+            new[] { 5.1f, 5.47f, 6.53f, 6.9f }, new[] { 5.1f, 6.9f });
+        SkirtingRoom("Bedroom", HouseRoom.Bedroom,
+            new[] { 0.1f, 1.97f, 3.03f, 4.9f }, new[] { 0.1f, 4.9f }, new[] { 7.1f, 10.9f }, new[] { 7.1f, 10.9f });
+        SkirtingRoom("Pantry", HouseRoom.Pantry,
+            new[] { 5.1f, 6.22f, 7.28f, 8.4f }, new[] { 5.1f, 8.4f }, new[] { 7.1f, 10.9f }, new[] { 7.1f, 10.9f });
+        SkirtingRoom("Grandfather", HouseRoom.Grandfather,
+            new[] { 8.6f, 9.72f, 10.78f, 11.9f }, new[] { 8.6f, 11.9f }, new[] { 7.1f, 10.9f }, new[] { 7.1f, 10.9f });
+    }
+
+    // Each array holds from-to pairs along its wall.
+    private static void SkirtingRoom(string name, HouseRoom room, float[] south, float[] north, float[] west, float[] east)
+    {
+        const float height = 0.11f, depth = 0.018f;
+        Faces f = FacesOf(room);
+        Fixed("Skirting_" + name, root =>
+        {
+            Shape s = new Shape();
+            void Run(Vector3 from, Vector3 to, Vector3 inward)
+            {
+                Vector3 a = HouseMap.ToWorld(from), b = HouseMap.ToWorld(to);
+                Vector3 along = b - a;
+                s.Plank((a + b) * 0.5f + inward * (depth * 0.5f) + Vector3.up * (height * 0.5f),
+                    new Vector3(Mathf.Abs(along.x) + Mathf.Abs(inward.x) * depth, height, Mathf.Abs(along.z) + Mathf.Abs(inward.z) * depth), 0);
+            }
+            // The runs along z stop short of the runs along x, so that no two boards share a face in a corner.
+            float Short(float z) => Mathf.Clamp(z, f.MinZ + depth / HouseScaler.Factor, f.MaxZ - depth / HouseScaler.Factor);
+            for (int i = 0; i + 1 < south.Length; i += 2) Run(new Vector3(south[i], f.Floor, f.MinZ), new Vector3(south[i + 1], f.Floor, f.MinZ), Vector3.forward);
+            for (int i = 0; i + 1 < north.Length; i += 2) Run(new Vector3(north[i], f.Floor, f.MaxZ), new Vector3(north[i + 1], f.Floor, f.MaxZ), Vector3.back);
+            for (int i = 0; i + 1 < west.Length; i += 2) Run(new Vector3(f.MinX, f.Floor, Short(west[i])), new Vector3(f.MinX, f.Floor, Short(west[i + 1])), Vector3.right);
+            for (int i = 0; i + 1 < east.Length; i += 2) Run(new Vector3(f.MaxX, f.Floor, Short(east[i])), new Vector3(f.MaxX, f.Floor, Short(east[i + 1])), Vector3.left);
+            Part(root, "", s, _darkWood);
+        }, Vector3.zero, Quaternion.identity, Rule.NoShadow);
+    }
+
+    // Open curtains at the living room's two windows and at those of the bedroom and Grandfather's room.
+    private static void Curtains()
+    {
+        Pair("Curtain_LivingWest", new Vector3(1.3f, 0f, 0.1f), 0f);
+        Pair("Curtain_LivingEast", new Vector3(4.8f, 0f, 0.1f), 0f);
+        Pair("Curtain_Bedroom", new Vector3(2.5f, 0f, 10.9f), 180f);
+        Pair("Curtain_Grandfather", new Vector3(10.25f, 0f, 10.9f), 180f);
+
+        void Pair(string name, Vector3 plan, float yaw) =>
+            Fixed(name, CurtainPair, HouseMap.ToWorld(plan), Quaternion.Euler(0f, yaw, 0f), Rule.None);
+    }
+
     // ------------------------------------------------------------------ placing
+
+    // A piece whose place is known beforehand (on a shelf, along a wall): built, set there and not tested.
+    private static void Fixed(string name, Action<Transform> make, Vector3 world, Quaternion turn, Rule rule)
+    {
+        GameObject go = null;
+        try
+        {
+            go = new GameObject("Dress_" + name);
+            go.transform.SetParent(_root, false);
+            make(go.transform);
+            go.transform.SetPositionAndRotation(world, turn);
+            Bounds b = RenderBounds(go);
+            Finish(go, b, b, rule | Rule.Unchecked);
+        }
+        catch (Exception e)
+        {
+            if (go != null) Object.DestroyImmediate(go);
+            Skipped.Add(name + ": error");
+            Debug.LogWarning("[Zemheri] Set dressing: " + name + " failed: " + e);
+        }
+    }
 
     private static void OnFloor(string name, Action<Transform> make, HouseRoom room, Side side, float along, Rule rule = Rule.None)
     {
@@ -543,6 +723,7 @@ public static partial class SetDressingBuilder
             case HouseRoom.Pantry: return new Faces(5.1f, 8.4f, 7.1f, 10.9f, 0f, 2.6f);
             case HouseRoom.Barn: return new Faces(6.1f, 11.9f, -4.9f, -0.1f, 0f, 2.6f);
             case HouseRoom.Cellar: return new Faces(6.1f, 11.9f, -4.9f, -0.1f, -2.7f, -0.2f);
+            case HouseRoom.Grandfather: return new Faces(8.6f, 11.9f, 7.1f, 10.9f, 0f, 2.6f);
             // The real chamber (AtticBuilder) is far smaller than HouseMap's attic rectangle.
             case HouseRoom.Attic: return new Faces(2.21f, 8.59f, 3.98f, 7.02f, 2.84f, 4.47f);
             default: throw new ArgumentException("No faces for " + room);

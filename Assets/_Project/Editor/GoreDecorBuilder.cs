@@ -55,8 +55,9 @@ public static class GoreDecorBuilder
         Place(root, "Ritual_Grandfather", ritual, new Vector3(10.25f, 0.013f, 8.35f), up, 1.85f, 1.85f, 15f);
         Place(root, "Pages_Grandfather1", page, new Vector3(9.75f, 0.014f, 7.85f), up, 0.24f, 0.34f, 25f);
         Place(root, "Pages_Grandfather2", page, new Vector3(10.05f, 0.015f, 7.65f), up, 0.24f, 0.34f, -50f);
-        // Bedroom: a child's drawing pinned on the west wall + a scattered page
-        Place(root, "Child_Bedroom", kid, new Vector3(0.115f, 1.35f, 8.75f), new Vector3(1, 0, 0), 0.85f, 0.60f, 2f);
+        // Bedroom: a child's drawing pinned on the west wall + a scattered page. 0.30 x 0.21 m once the house is
+        // scaled up, a hand's width past the bed rail, hung crooked.
+        Place(root, "Child_Bedroom", kid, new Vector3(0.108f, 1.36f, 9.12f), new Vector3(1, 0, 0), 0.30f / HouseScaler.Factor, 0.21f / HouseScaler.Factor, 6f);
         Place(root, "Pages_Bedroom", page, new Vector3(3.6f, 0.014f, 8.5f), up, 0.24f, 0.34f, 70f);
         AssetDatabase.SaveAssets();
         Debug.Log("[Zemheri] Grounded horror & mystery decor built.");
@@ -291,6 +292,49 @@ public static class GoreDecorBuilder
             }
         }
 
+        // A wax crayon drags: it skips the hollows of the paper and never goes quite straight.
+        public void Crayon(float x0, float y0, float x1, float y1, float r, Color col)
+        {
+            float len = Mathf.Max(1f, Vector2.Distance(new Vector2(x0, y0), new Vector2(x1, y1)));
+            Vector2 side = new Vector2(y0 - y1, x1 - x0) / len;
+            int steps = Mathf.CeilToInt(len / Mathf.Max(1f, r * 0.8f));
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = i / (float)steps, wobble = (N(x0 + i * 7f, y0, 0.11f) - 0.5f) * r * 1.6f;
+                float cx = Mathf.Lerp(x0, x1, t) + side.x * wobble, cy = Mathf.Lerp(y0, y1, t) + side.y * wobble;
+                for (int y = Mathf.FloorToInt(cy - r); y <= cy + r; y++)
+                    for (int x = Mathf.FloorToInt(cx - r); x <= cx + r; x++)
+                    {
+                        if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r) continue;
+                        float grain = N(x, y, 0.55f);
+                        if (grain < 0.36f) continue;
+                        Color c = col;
+                        c.a = Mathf.Clamp01((grain - 0.36f) * 3f) * 0.6f;
+                        Blend(x, y, c);
+                    }
+            }
+        }
+
+        // Forty years on a wall: foxed spots, browned edges and the crease where it was once folded.
+        public void Age()
+        {
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    Color c = _px[y * W + x];
+                    if (c.a <= 0f) continue;
+                    float edge = Mathf.Min(Mathf.Min(x, y), Mathf.Min(W - 1 - x, H - 1 - y));
+                    float browned = (1f - Mathf.Clamp01(edge / 42f)) * 0.75f;
+                    float damp = Mathf.Clamp01((N(x, y, 0.016f) - 0.45f) * 2.4f) * 0.55f;
+                    float spot = N(x + 91f, y + 17f, 0.14f) > 0.73f ? 0.4f : 0f;
+                    c = Color.Lerp(c, new Color(0.30f, 0.18f, 0.08f), Mathf.Clamp01(browned * (0.6f + 0.8f * N(x, y, 0.05f)) + damp * 0.6f + spot));
+                    float fold = x - W * 0.52f + (N(y, 3f, 0.05f) - 0.5f) * 4f;
+                    if (Mathf.Abs(fold) < 2.2f) c *= fold < 0f ? 0.8f : 1.1f;
+                    c.a = 1f;
+                    _px[y * W + x] = c;
+                }
+        }
+
         public void FillPaper(Color paper, float edgeMin, float edgeVar)
         {
             for (int y = 0; y < H; y++)
@@ -337,23 +381,30 @@ public static class GoreDecorBuilder
 
     private static void PaintChild(Canvas c)
     {
-        c.FillPaper(new Color(0.84f, 0.8f, 0.66f), 4f, 10f);
-        Color blue = new Color(0.2f, 0.3f, 0.7f, 1f), green = new Color(0.25f, 0.55f, 0.2f, 1f), dark = new Color(0.07f, 0.06f, 0.06f, 1f), red = new Color(0.65f, 0.05f, 0.05f, 1f);
-        float r = 2.2f;
-        c.Line(20, 40, 300, 44, r, green, 0.3f);                                              // ground
-        c.Line(40, 44, 40, 100, r, blue, 0.3f); c.Line(40, 100, 100, 100, r, blue, 0.3f);      // house
-        c.Line(100, 100, 100, 44, r, blue, 0.3f); c.Line(35, 100, 70, 135, r, blue, 0.3f); c.Line(70, 135, 106, 100, r, blue, 0.3f);
-        c.Line(62, 44, 62, 70, r, blue, 0.3f); c.Line(62, 70, 80, 70, r, blue, 0.3f); c.Line(80, 70, 80, 44, r, blue, 0.3f);
-        // the tall one at the door: a stick figure that is far too tall, arms reaching the ground
-        c.Line(190, 150, 190, 205, 3f, dark, 0.3f);
-        c.Disc(190, 212, 9, dark, 0.3f);
-        c.Line(190, 195, 150, 48, 2.6f, dark, 0.3f); c.Line(190, 195, 232, 48, 2.6f, dark, 0.3f);
-        c.Line(190, 150, 176, 46, 2.6f, dark, 0.3f); c.Line(190, 150, 206, 46, 2.6f, dark, 0.3f);
-        c.Disc(186, 214, 2.4f, red, 0.1f); c.Disc(194, 214, 2.4f, red, 0.1f);
-        // small figure (the child) inside the house window, and scribbled-out sun
-        c.Disc(88, 62, 4f, blue, 0.2f); c.Line(88, 58, 88, 48, 1.6f, blue, 0.2f);
-        for (int i = 0; i < 40; i++) c.Line(250 + c.R(-12, 12), 190 + c.R(-12, 12), 250 + c.R(-12, 12), 190 + c.R(-12, 12), 1.6f, dark, 0.2f);
-        c.Disc(50, 20, 3.5f, B(0.9f), 0.3f);
+        c.FillPaper(new Color(0.69f, 0.60f, 0.43f), 4f, 9f);
+        c.Age();
+        Color blue = new Color(0.17f, 0.23f, 0.37f), rust = new Color(0.45f, 0.14f, 0.06f), dark = new Color(0.09f, 0.08f, 0.08f);
+        const float r = 3.2f;
+        c.Crayon(18, 40, 300, 46, r, rust);                                                    // ground
+        c.Crayon(40, 44, 42, 101, r, blue); c.Crayon(36, 99, 103, 101, r, blue);                // house
+        c.Crayon(100, 102, 98, 43, r, blue); c.Crayon(33, 99, 71, 137, r, blue); c.Crayon(68, 137, 108, 98, r, blue);
+        c.Crayon(62, 44, 62, 71, r, rust); c.Crayon(60, 70, 81, 71, r, rust); c.Crayon(80, 72, 80, 44, r, rust);
+        // The tall one at the door: a stick figure that is far too tall, its arms reaching the ground. Pressed hard.
+        for (int pass = 0; pass < 2; pass++)
+        {
+            c.Crayon(190, 148, 189, 200, 4f, dark);
+            c.Crayon(189, 192, 150, 47, r, dark); c.Crayon(191, 192, 233, 47, r, dark);
+            c.Crayon(190, 150, 175, 45, r, dark); c.Crayon(190, 150, 207, 45, r, dark);
+        }
+        for (int i = 0; i < 34; i++) c.Crayon(190 + c.R(-9, 9), 199 + c.R(-8, 7), 190 + c.R(-9, 9), 199 + c.R(-8, 7), 2.2f, dark);
+        c.Disc(186, 200, 2.2f, rust, 0.1f); c.Disc(195, 201, 2.2f, rust, 0.1f);
+        // The small one inside the house, and a sun scribbled out.
+        c.Disc(88, 62, 4f, blue, 0.2f); c.Crayon(88, 58, 88, 46, 2f, blue);
+        for (int i = 0; i < 40; i++) c.Crayon(258 + c.R(-13, 13), 180 + c.R(-13, 13), 258 + c.R(-13, 13), 180 + c.R(-13, 13), 1.8f, dark);
+        // The drawing pin that holds it, and its shadow.
+        c.Disc(163, 207, 6f, new Color(0.05f, 0.04f, 0.03f, 0.5f), 0f);
+        c.Disc(161, 210, 5.5f, new Color(0.26f, 0.23f, 0.20f, 1f), 0f);
+        c.Disc(159.5f, 212, 1.8f, new Color(0.62f, 0.58f, 0.50f, 1f), 0f);
     }
 
     private static void PaintPage(Canvas c)
