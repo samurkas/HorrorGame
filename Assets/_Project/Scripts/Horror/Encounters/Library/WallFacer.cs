@@ -338,7 +338,7 @@ public class WallFacer : Encounter
     {
         RestoreRoomLights();
         if (_sceneLights == null) _sceneLights = FindObjectsByType<Light>(FindObjectsInactive.Exclude);
-        _stoveLight = ctx.Stove != null ? ctx.Stove.GetComponentInChildren<Light>(true) : null;
+        _stoveLight = ctx.Stove != null ? ctx.Stove.FireLight : null;
         _stoveLightMul = 1f;
         Light flashBeam = ctx.Flashlight != null ? ctx.Flashlight.Beam : null;
         Vector3 playerPos = ctx.Player.position;

@@ -37,6 +37,9 @@ public class UnderFurniture : Encounter
     private readonly List<FurnitureSpot> _furniture = new List<FurnitureSpot>(8);
 
     private Transform _figure;
+    private MonsterPresence _presence;
+    private Vector3 _bendAxis;
+    private const float NeckBend = 48f;
     private bool _cachedFurniture;
 
     public override EncounterTrigger Triggers => EncounterTrigger.Crouched | EncounterTrigger.ItemTaken;
@@ -78,17 +81,18 @@ public class UnderFurniture : Encounter
         _figure = ctx.Actors.Show(EncounterActorId.Karakoncolos, tuckedHorizontal, towardPlayer);
         if (_figure == null) yield break;
 
-        // Measure where the skull sits from the feet once tilted (the tilt alone carries it ~0.6 m forward),
-        // so that the head, not the root, ends up at the furniture's edge.
-        Quaternion peekRot = Quaternion.LookRotation(towardPlayer, Vector3.up) * Quaternion.Euler(16f, 0f, 0f);
+        // It lies on its back with the head toward the player and slides out: an upside-down face, looking up at you.
+        // LateUpdate bends the neck so the face meets the player instead of the ceiling.
+        Quaternion peekRot = Quaternion.LookRotation(Vector3.up, towardPlayer);
         _figure.rotation = peekRot;
-        MonsterPresence mp = _figure.GetComponentInChildren<MonsterPresence>(true);
-        Vector3 skullOffset = (mp != null && mp.Skull != null) ? mp.Skull.position - _figure.position : Vector3.zero;
-        if (skullOffset.y < 0.5f || skullOffset.y > 3.2f) skullOffset = peekRot * (Vector3.up * 2.1f);
+        _presence = _figure.GetComponentInChildren<MonsterPresence>(true);
+        _bendAxis = Vector3.Cross(Vector3.up, towardPlayer).normalized;
+        Vector3 skullOffset = (_presence != null && _presence.Skull != null) ? _presence.Skull.position - _figure.position : Vector3.zero;
+        if (skullOffset.magnitude < 1.5f || skullOffset.magnitude > 2.8f) skullOffset = towardPlayer * 2.08f;
 
-        Vector3 headWorld = new Vector3(peekHorizontal.x, floorY + 0.16f, peekHorizontal.z);
+        Vector3 headWorld = new Vector3(peekHorizontal.x, floorY + 0.24f, peekHorizontal.z);
         Vector3 peekPos = headWorld - skullOffset;
-        Vector3 tuckedPos = new Vector3(tuckedHorizontal.x, floorY - 0.02f, tuckedHorizontal.z) - skullOffset;
+        Vector3 tuckedPos = new Vector3(tuckedHorizontal.x, floorY + 0.2f, tuckedHorizontal.z) - skullOffset;
 
         _figure.SetPositionAndRotation(tuckedPos, peekRot);
         ctx.Actors.SetAnimationSpeed(EncounterActorId.Karakoncolos, 0.22f);
@@ -156,7 +160,7 @@ public class UnderFurniture : Encounter
             Sound(_monsterBreathClose, headWorld, 0.5f, 0.8f, 10f);
         }
 
-        Vector3 recoilPos = tuckedPos + Vector3.down * 0.25f - towardPlayer * 0.35f;
+        Vector3 recoilPos = tuckedPos - towardPlayer * 0.45f;
         float pullDur = spookedByLight ? Random.Range(0.28f, 0.42f) : 0.75f;
         for (float t = 0f; t < pullDur; t += Time.deltaTime)
         {
@@ -165,10 +169,21 @@ public class UnderFurniture : Encounter
             yield return null;
         }
 
-        ctx.Actors.SetAnimationSpeed(EncounterActorId.Karakoncolos, 1f);
-        ctx.Actors.Hide(EncounterActorId.Karakoncolos);
-        _figure = null;
+        // Under a bed it is gone from sight already; under an open table the lamps dip for the moment it takes to leave.
+        Vector3 hidden = recoilPos + skullOffset;
+        yield return ctx.VanishUnseen(() => _figure != null && ctx.CanSee(hidden, 0f, _figure), () =>
+        {
+            ctx.Actors.SetAnimationSpeed(EncounterActorId.Karakoncolos, 1f);
+            ctx.Actors.Hide(EncounterActorId.Karakoncolos);
+            _figure = null;
+        }, 0.25f);
         if (ctx.Hands != null) ctx.Hands.SetFearSource(FearKey, 0f);
+    }
+
+    private void LateUpdate()
+    {
+        if (_figure == null || _presence == null || _presence.Skull == null) return;
+        _presence.Skull.rotation = Quaternion.AngleAxis(NeckBend, _bendAxis) * _presence.Skull.rotation;
     }
 
     public override void Cleanup(EncounterContext ctx)

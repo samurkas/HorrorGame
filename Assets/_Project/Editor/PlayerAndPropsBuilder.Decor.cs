@@ -41,10 +41,10 @@ public static partial class PlayerAndPropsBuilder
         {
             emberMat = HouseBlockoutBuilder.Mat("Stove_Embers", new Color(0.95f, 0.28f, 0.06f), 0.15f);
         }
-        emberMat.SetColor("_BaseColor", new Color(0.95f, 0.28f, 0.06f, 1f));
+        emberMat.SetColor("_BaseColor", new Color(0.1f, 0.03f, 0.01f, 1f));   // dark: the fire's own light sits right in front of it
         emberMat.EnableKeyword("_EMISSION");
         emberMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
-        emberMat.SetColor("_EmissionColor", new Color(1f, 0.38f, 0.08f) * 4.2f);
+        emberMat.SetColor("_EmissionColor", new Color(1f, 0.34f, 0.07f) * 1.9f);
         EditorUtility.SetDirty(emberMat);
 
         GameObject emberFace = HouseBlockoutBuilder.Box("Stove_Embers", new Vector3(0.41f, -0.06f, 0f), new Vector3(0.03f, 0.34f, 0.48f), emberMat, stove.transform);

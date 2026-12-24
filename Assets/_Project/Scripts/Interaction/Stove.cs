@@ -38,6 +38,7 @@ public class Stove : MonoBehaviour, IInteractable
     [SerializeField] private ParticleSystem _smokeParticles;
 
     private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+    private static readonly Color EmberHot = new Color(1f, 0.36f, 0.09f);
     private MaterialPropertyBlock _emberBlock;
     private float _seed;
     private float _flare;
@@ -49,6 +50,9 @@ public class Stove : MonoBehaviour, IInteractable
     public float Fuel => _fuel;
     public bool IsLit => _fuel > 0.02f;
     public string NeedWoodPrompt => _needWoodPrompt;
+    /// <summary>The fire's light. It is not a child of the stove, so do not look for it there.</summary>
+    public Light FireLight => _light;
+    public AudioSource Crackle => _crackle;
     public event Action<float> FuelChanged;
 
     private void Awake()
@@ -160,8 +164,9 @@ public class Stove : MonoBehaviour, IInteractable
         {
             if (_emberBlock == null) _emberBlock = new MaterialPropertyBlock();
             _emberRenderer.GetPropertyBlock(_emberBlock);
-            float emitStrength = _fuel > 0.01f ? Mathf.Lerp(0.8f, 4.8f, level) * pulse : 0f;
-            _emberBlock.SetColor(EmissionColorId, fireTint * emitStrength);
+            float emitStrength = _fuel > 0.01f ? Mathf.Lerp(0.45f, 1.9f, level) * pulse : 0f;
+            // Kept well below the light's own colour: brighter or paler and the bed burns out to a white rectangle.
+            _emberBlock.SetColor(EmissionColorId, Color.Lerp(_emberColor, EmberHot, level) * emitStrength);
             _emberRenderer.SetPropertyBlock(_emberBlock);
         }
 

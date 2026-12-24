@@ -65,7 +65,7 @@ public class MonsterPresence : MonoBehaviour
     {
         _lunging = true;
         if (_animator != null) _animator.speed = 1.7f;
-        _eye = _eyeLit * 1.4f;
+        _eye = _eyeLit * 1.2f;
     }
 
     private void Update()
@@ -108,7 +108,7 @@ public class MonsterPresence : MonoBehaviour
     private void UpdateEyes()
     {
         if (_eyes == null || _eyes.Length == 0) return;
-        float target = _lunging ? _eyeLit * 1.4f : _eyeIdle;
+        float target = _lunging ? _eyeLit * 1.2f : _eyeIdle;
         if (!_lunging && _flashlight != null && _flashlight.IsOn && _flashlight.Beam != null && _eyes[0] != null)
         {
             Light beam = _flashlight.Beam;

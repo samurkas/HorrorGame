@@ -101,7 +101,7 @@ public class LongHush : Encounter
         if (!_stoveSearched)
         {
             _stoveSearched = true;
-            if (ctx.Stove != null) _stoveSource = ctx.Stove.GetComponentInChildren<AudioSource>(true);
+            if (ctx.Stove != null) _stoveSource = ctx.Stove.Crackle;
         }
         if (!_clockSearched)
         {

@@ -9,7 +9,7 @@ public class CeilingCrawler : Encounter
 {
     private const string FlickerKey = "enc_ceiling_crawler";
     private const string FearKey = "enc_ceiling_crawler";
-    private const float BodyLength = 2.7f;    // world metres from the feet (root) to the head, lying along the run
+    private const float BodyLength = 2.35f;    // world metres from the feet (root) to the head, lying along the run
     private const float WestWallX = 0.25f;    // plan metres, just inside the corridor's end walls
     private const float EastWallX = 11.75f;
 

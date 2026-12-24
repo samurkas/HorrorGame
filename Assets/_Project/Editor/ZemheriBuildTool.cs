@@ -74,6 +74,7 @@ namespace Zemheri.Editor
             Step("Candles", CandleBuilder.Build);
             Step("Props and papers", PropBuilder.Build);
             Step("Look", LookBuilder.Build);
+            Step("Set dressing", SetDressingBuilder.Build);   // tests against everything already standing: keep it last of the object builders
             Step("Emission", EmissionFixer.Run);
         }
 

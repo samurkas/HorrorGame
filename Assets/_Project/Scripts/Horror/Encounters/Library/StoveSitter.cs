@@ -32,6 +32,8 @@ public class StoveSitter : Encounter
 
     private Light _stoveLight;
     private float _stoveLightMul = 1f;
+    private Vector3 _stoveLightRest;
+    private bool _stoveLightMoved;
     private bool _cutFlashlight;
 
     public override EncounterTrigger Triggers => EncounterTrigger.RoomRevisited;
@@ -83,8 +85,17 @@ public class StoveSitter : Encounter
         _frozen = _figure.GetComponentInChildren<FrozenPresence>();
         if (_frozen != null) _frozen.HeadYaw = 0f;
 
-        _stoveLight = ctx.Stove.GetComponentInChildren<Light>(true);
-        _stoveLightMul = 0.36f;
+        // The fire cowers: its light sinks to the firebox, so the sitter is a black shape with a burning edge.
+        // Left where it is, the light would hang inside the figure's head.
+        _stoveLight = ctx.Stove.FireLight;
+        _stoveLightMul = 0.55f;
+        if (_stoveLight != null)
+        {
+            _stoveLightRest = _stoveLight.transform.position;
+            _stoveLightMoved = true;
+            Vector3 low = Vector3.Lerp(stovePos, sitPos, 0.45f);
+            _stoveLight.transform.position = new Vector3(low.x, HouseMap.FloorY(HouseRoom.Living) + 0.6f, low.z);
+        }
         // A forced run may find the fire already out; draining must not bring the last ember back.
         if (ctx.Stove.IsLit) ctx.Stove.DrainFuel(Random.Range(0.10f, 0.16f));
 
@@ -120,7 +131,7 @@ public class StoveSitter : Encounter
             float restoreDur = 0.4f;
             for (float t = 0f; t < restoreDur; t += Time.deltaTime)
             {
-                _stoveLightMul = Mathf.Lerp(0.36f, 1f, t / restoreDur);
+                _stoveLightMul = Mathf.Lerp(0.55f, 1f, t / restoreDur);
                 yield return null;
             }
             yield break;
@@ -160,10 +171,11 @@ public class StoveSitter : Encounter
         if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0.85f);
         for (float t = 0f; t < dipIn; t += Time.deltaTime)
         {
-            _stoveLightMul = Mathf.Lerp(0.36f, 0.02f, t / dipIn);
+            _stoveLightMul = Mathf.Lerp(0.55f, 0.02f, t / dipIn);
             yield return null;
         }
         _stoveLightMul = 0.02f;
+        RestoreStoveLight();
 
         if (ctx.Flashlight != null && ctx.Flashlight.IsOn)
         {
@@ -213,6 +225,7 @@ public class StoveSitter : Encounter
     public override void Cleanup(EncounterContext ctx)
     {
         _stoveLightMul = 1f;
+        RestoreStoveLight();
         _stoveLight = null;
 
         if (_cutFlashlight && ctx != null)
@@ -232,6 +245,12 @@ public class StoveSitter : Encounter
             _hasSavedScale = false;
             _figure = null;
         }
+    }
+
+    private void RestoreStoveLight()
+    {
+        if (_stoveLightMoved && _stoveLight != null) _stoveLight.transform.position = _stoveLightRest;
+        _stoveLightMoved = false;
     }
 
     private void HideAndRestoreFigure(EncounterContext ctx)

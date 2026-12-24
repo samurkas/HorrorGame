@@ -88,6 +88,10 @@ public static class AtticBuilder
             HouseBlockoutBuilder.Box("Rung_" + r, new Vector3(0f, 0.28f + r * 0.30f, -0.02f), new Vector3(0.42f, 0.035f, 0.045f), wood, ladderCorridor.transform).GetComponent<Collider>().enabled = false;
         // Ceiling hatch square right above the ladder
         HouseBlockoutBuilder.Box("CeilingHatch", new Vector3(0f, 2.57f, -0.10f), new Vector3(0.75f, 0.05f, 0.75f), wood, ladderCorridor.transform).GetComponent<Collider>().enabled = false;
+        // The dark square behind the board, shown by HatchFace while the hatch hangs open.
+        GameObject hatchHole = HouseBlockoutBuilder.Box("HatchHole", new Vector3(0f, 2.555f, -0.10f), new Vector3(0.70f, 0.02f, 0.70f), HouseBlockoutBuilder.Mat("Hatch_Hole", Color.black, 0f), ladderCorridor.transform);
+        hatchHole.GetComponent<Collider>().enabled = false;
+        hatchHole.SetActive(false);
         BoxCollider lbc = ladderCorridor.AddComponent<BoxCollider>();
         lbc.center = new Vector3(0f, 1.3f, 0f);
         lbc.size = new Vector3(0.56f, 2.6f, 0.24f);

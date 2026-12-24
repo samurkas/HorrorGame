@@ -22,10 +22,10 @@ public class HatchFace : Encounter
 
     private EncounterActorId _actorId;
     private bool _actorShown;
-    private MonsterPresence _presence;
-    private bool _presenceWasEnabled;
     private Transform _hatchVisual;
     private Quaternion _hatchRestRot;
+    private Vector3 _hatchRestPos;
+    private GameObject _hatchHole;
     private bool _hatchSearched;
     private bool _hatchTilted;
 
@@ -63,12 +63,14 @@ public class HatchFace : Encounter
         if (IsHatchVisible(ctx, hatchWorld)) yield break;
 
         float deadline = Time.time + MaxRunSeconds;
-        float figureHeight = _actorId == EncounterActorId.Karakoncolos ? 2.65f : 1.72f;
+        float figureHeight = _actorId == EncounterActorId.Karakoncolos ? 2.08f : 1.3f;   // root to the skull joint
         float hangDepth = Random.Range(0.46f, 0.56f);
 
         // Place the figure upside down above the ceiling so only the head and upper neck hang below the hatch.
-        Vector3 headTarget = hatchWorld - Vector3.up * hangDepth;
-        Vector3 rootPos = hatchWorld + Vector3.up * (figureHeight - hangDepth);
+        // It hangs in the front half of the opening, clear of the ladder that leans behind it.
+        Vector3 front = new Vector3(0f, 0f, -0.3f);
+        Vector3 headTarget = hatchWorld + front - Vector3.up * hangDepth;
+        Vector3 rootPos = hatchWorld + front + Vector3.up * (figureHeight - hangDepth);
         Vector3 faceFlat = FlatDirection(hatchWorld, ctx.Player.position);
 
         Transform fig = ShowUpsideDown(ctx, _actorId, rootPos, faceFlat);
@@ -174,23 +176,13 @@ public class HatchFace : Encounter
         fig.SetPositionAndRotation(rootPos, Quaternion.LookRotation(faceFlat, Vector3.down));
         _actorShown = true;
 
-        _presence = fig.GetComponentInChildren<MonsterPresence>(true);
-        if (_presence != null)
-        {
-            _presenceWasEnabled = _presence.enabled;
-            _presence.enabled = false;
-        }
-        ctx.Actors.SetAnimationSpeed(id, 0f);
+        // MonsterPresence stays on: the eyes have to catch the beam, that is how the player finds the face.
+        if (fig.GetComponentInChildren<MonsterPresence>(true) == null) ctx.Actors.SetAnimationSpeed(id, 0f);
         return fig;
     }
 
     private void HideActor(EncounterContext ctx)
     {
-        if (_presence != null)
-        {
-            _presence.enabled = _presenceWasEnabled;
-            _presence = null;
-        }
         if (_actorShown && ctx != null && ctx.Actors != null)
         {
             ctx.Actors.SetAnimationSpeed(_actorId, 1f);
@@ -208,7 +200,9 @@ public class HatchFace : Encounter
             if (ladder != null)
             {
                 _hatchVisual = ladder.transform.Find("CeilingHatch");
-                if (_hatchVisual != null) _hatchRestRot = _hatchVisual.localRotation;
+                if (_hatchVisual != null) { _hatchRestRot = _hatchVisual.localRotation; _hatchRestPos = _hatchVisual.localPosition; }
+                Transform hole = ladder.transform.Find("HatchHole");
+                if (hole != null) _hatchHole = hole.gameObject;
             }
         }
         if (_hatchVisual == null) return;
@@ -216,12 +210,19 @@ public class HatchFace : Encounter
         if (ajar)
         {
             _hatchTilted = true;
-            _hatchVisual.localRotation = _hatchRestRot * Quaternion.Euler(Random.Range(14f, 22f), 0f, Random.Range(-5f, 5f));
+            // The board hangs from its far edge; behind it is a black square, and the face is in the square.
+            Quaternion swing = Quaternion.Euler(Random.Range(66f, 78f), 0f, 0f);
+            Vector3 hinge = new Vector3(0f, 0f, 0.375f);
+            _hatchVisual.localRotation = _hatchRestRot * swing;
+            _hatchVisual.localPosition = _hatchRestPos + _hatchRestRot * (hinge - swing * hinge);
+            if (_hatchHole != null) _hatchHole.SetActive(true);
         }
         else if (_hatchTilted)
         {
             _hatchTilted = false;
             _hatchVisual.localRotation = _hatchRestRot;
+            _hatchVisual.localPosition = _hatchRestPos;
+            if (_hatchHole != null) _hatchHole.SetActive(false);
         }
     }
 
@@ -288,7 +289,7 @@ public class HatchFace : Encounter
     }
 
     private static bool IsHatchVisible(EncounterContext ctx, Vector3 hatchWorld) =>
-        ctx.CanSee(hatchWorld - Vector3.up * 0.48f) || ctx.CanSee(hatchWorld - Vector3.up * 0.15f);
+        ctx.CanSee(hatchWorld + new Vector3(0f, -0.48f, -0.3f)) || ctx.CanSee(hatchWorld + new Vector3(0f, -0.15f, -0.3f));
 
     private static IEnumerator WaitSimple(float duration, float deadline)
     {

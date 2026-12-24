@@ -17,7 +17,7 @@ public static class HouseScaler
         {
             case "Player": case "Main Camera": case "HUD": case "Global Volume":
             case "EventSystem": case "SnowFX": case RootName:
-            case "EncounterActors": case "HuntDirector": case "EncounterDirector": case "FinaleSet": case "LookRoot":
+            case "EncounterActors": case "HuntDirector": case "EncounterDirector": case "FinaleSet": case "LookRoot": case "SetDressing":
                 return true;
             default:
                 return false;

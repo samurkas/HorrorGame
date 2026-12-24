@@ -1,0 +1,326 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+/// <summary>
+/// Shows what the player would see of every encounter. In Play mode it puts the player where an encounter may start,
+/// starts it, turns the head towards the figure like a startled player would and photographs the moment.
+/// Pictures and a report go to Logs/Encounters. Start Play mode first, then Zemheri/Debug/Photograph Encounters.
+/// </summary>
+public static class EncounterPhotographer
+{
+    private const string OutDir = "Logs/Encounters";
+    private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+
+    private static readonly Stack<IEnumerator> Flow = new Stack<IEnumerator>();
+    private static readonly StringBuilder Report = new StringBuilder();
+    private static float _wait;
+    private static string _only;
+
+    [MenuItem("Zemheri/Debug/Photograph Encounters (Play mode)")]
+    public static void Run() => Run(string.Empty);
+
+    /// <summary>only: comma-separated type names, or empty for all.</summary>
+    public static void Run(string only)
+    {
+        if (!EditorApplication.isPlaying) { Debug.LogWarning("[Zemheri] Start Play mode in the house scene first."); return; }
+        _only = only;
+        Directory.CreateDirectory(OutDir);
+        Report.Clear();
+        Flow.Clear();
+        Flow.Push(All());
+        _wait = 0f;
+        EditorApplication.update -= Tick;
+        EditorApplication.update += Tick;
+    }
+
+    /// <summary>Both hunts from the first sound to the end, once in the open and once from a hiding place.</summary>
+    [MenuItem("Zemheri/Debug/Photograph Hunts (Play mode)")]
+    public static void RunHunts()
+    {
+        Run("-");
+        Flow.Clear();
+        Flow.Push(Hunts());
+    }
+
+    private static IEnumerator Hunts()
+    {
+        PlayerInputReader input = Object.FindAnyObjectByType<PlayerInputReader>();
+        IntroCinematicPlayer intro = Object.FindAnyObjectByType<IntroCinematicPlayer>();
+        if (intro != null && intro.IsPlaying) intro.RequestSkip();
+        float limit = Time.realtimeSinceStartup + 25f;
+        while (!input.GameplayEnabled && Time.realtimeSinceStartup < limit) yield return 0.2f;
+        EncounterDirector director = Object.FindAnyObjectByType<EncounterDirector>();
+        EncounterContext ctx = Get<EncounterContext>(director, "_ctx");
+        Put(director, "_signalChanceMin", 0f);
+        Put(director, "_signalChanceMax", 0f);
+        // The second time the player is caught the night ends, so the list stops there.
+        yield return HuntOnce(director, ctx, "TestFrozen", HouseRoom.Kitchen, false);
+        yield return HuntOnce(director, ctx, "TestKarakoncolos", HouseRoom.Bedroom, true);
+    }
+
+    private static IEnumerator HuntOnce(EncounterDirector director, EncounterContext ctx, string test, HouseRoom room, bool hide)
+    {
+        string name = test.Substring(4) + (hide ? "_hidden" : "_open");
+        HuntDirector hunt = Object.FindAnyObjectByType<HuntDirector>();
+        PlayerLook look = Object.FindAnyObjectByType<PlayerLook>();
+        PlayerInteractor hands = Object.FindAnyObjectByType<PlayerInteractor>();
+        CharacterController body = ctx.Player.GetComponent<CharacterController>();
+        Put(director, "_nextAt", Time.time + 9999f);
+        ctx.Flashlight.SetOn(true);
+        Vector3 spot = HouseMap.Centre(room);
+        HideSpot place = null;
+        if (hide)
+            foreach (HideSpot h in Object.FindObjectsByType<HideSpot>(FindObjectsInactive.Exclude))
+                if (HouseMap.RoomAt(h.FrontPoint) == room) { place = h; spot = h.FrontPoint; }
+        body.enabled = false;
+        ctx.Player.position = new Vector3(spot.x, HouseMap.FloorY(room) + 0.06f, spot.z);
+        body.enabled = true;
+        yield return 0.5f;
+        if (place != null) place.Interact(hands);
+        typeof(HuntDirector).GetMethod(test, Hidden).Invoke(hunt, null);
+
+        float began = Time.time, nextLine = 0f, nextShot = 0f;
+        int shot = 0;
+        while (!HuntDirector.IsHunting && Time.time - began < 20f) yield return 0.2f;
+        Report.AppendLine(name + ": started after " + (Time.time - began).ToString("0.0") + " s, hidden " + HideSpot.IsPlayerHidden);
+        began = Time.time;
+        while ((HuntDirector.IsHunting || Get<bool>(hunt, "_lockHeld")) && Time.time - began < 100f)
+        {
+            Transform figure = null;
+            foreach (EncounterActorId id in Enum.GetValues(typeof(EncounterActorId)))
+            {
+                GameObject g = ctx.Actors.Get(id);
+                if (g != null && g.activeInHierarchy) figure = g.transform;
+            }
+            bool grabbed = Get<bool>(hunt, "_catching");
+            if (figure != null)
+            {
+                Vector3 head = Head(figure);
+                float away = Vector3.Distance(ctx.Eye, head);
+                bool visible = ctx.CanSee(head, 0f, figure) || ctx.InSight(figure);
+                if (!grabbed && !HideSpot.IsPlayerHidden && ctx.Clear(ctx.Eye, head, figure)) Turn(ctx, look, head);
+                if (Time.time >= nextLine)
+                {
+                    Report.AppendLine("  " + (Time.time - began).ToString("0.0") + " s  " + HouseMap.RoomAt(figure.position) + "  " + away.ToString("0.0")
+                        + " m" + (visible ? "  SEEN" : "") + (HideSpot.IsPlayerHidden ? "  hidden" : "") + (grabbed ? "  GRAB" : ""));
+                    nextLine = Time.time + 2f;
+                }
+                if ((visible || grabbed || (HideSpot.IsPlayerHidden && away < 4f)) && Time.time >= nextShot && shot < 14)
+                {
+                    Shoot(ctx.Cam, "Hunt_" + name + "_" + (shot < 10 ? "0" : "") + shot++ + (grabbed ? "_grab" : ""));
+                    nextShot = Time.time + (grabbed ? 0.16f : 2.2f);
+                }
+            }
+            yield return 0f;
+        }
+        Report.AppendLine(name + ": over after " + (Time.time - began).ToString("0.0") + " s, caught flag " + GameFlags.Has("hunt_caught_once") + ", player in " + HouseMap.RoomAt(ctx.Player.position));
+        if (HideSpot.IsPlayerHidden) HideSpot.ForceExit();
+        yield return 2f;
+    }
+
+    private static void Tick()
+    {
+        if (!EditorApplication.isPlaying || Flow.Count == 0)
+        {
+            EditorApplication.update -= Tick;
+            Time.timeScale = 1f;
+            File.WriteAllText(OutDir + "/report.txt", Report + "END\n");
+            Debug.Log("[Photographer] done");
+            return;
+        }
+        if (Time.time < _wait) return;
+        try
+        {
+            IEnumerator top = Flow.Peek();
+            if (!top.MoveNext()) Flow.Pop();
+            else if (top.Current is IEnumerator nested) Flow.Push(nested);
+            else if (top.Current is float seconds) _wait = Time.time + seconds;
+        }
+        catch (Exception e)
+        {
+            Report.AppendLine("EXCEPTION " + e);
+            Flow.Pop();
+        }
+    }
+
+    private static T Get<T>(object owner, string field) => (T)owner.GetType().GetField(field, Hidden).GetValue(owner);
+    private static void Put(object owner, string field, object value) => owner.GetType().GetField(field, Hidden).SetValue(owner, value);
+
+    private static IEnumerator All()
+    {
+        PlayerInputReader input = Object.FindAnyObjectByType<PlayerInputReader>();
+        IntroCinematicPlayer intro = Object.FindAnyObjectByType<IntroCinematicPlayer>();
+        if (intro != null && intro.IsPlaying) intro.RequestSkip();
+        float until = Time.realtimeSinceStartup + 25f;
+        while (!input.GameplayEnabled && Time.realtimeSinceStartup < until) yield return 0.2f;
+
+        EncounterDirector director = Object.FindAnyObjectByType<EncounterDirector>();
+        HuntDirector hunt = Object.FindAnyObjectByType<HuntDirector>();
+        if (hunt != null) hunt.enabled = false;
+        EncounterContext ctx = Get<EncounterContext>(director, "_ctx");
+        Put(director, "_signalChanceMin", 0f);
+        Put(director, "_signalChanceMax", 0f);
+        ctx.Flashlight.SetOn(true);
+
+        foreach (Encounter e in director.Library)
+        {
+            if (e == null) continue;
+            string name = e.GetType().Name;
+            if (!string.IsNullOrEmpty(_only) && Array.IndexOf(_only.Split(','), name) < 0) continue;
+            yield return One(director, ctx, e, name);
+        }
+    }
+
+    private static IEnumerator One(EncounterDirector director, EncounterContext ctx, Encounter e, string name)
+    {
+        PlayerLook look = Object.FindAnyObjectByType<PlayerLook>();
+        CharacterController body = ctx.Player.GetComponent<CharacterController>();
+        Put(director, "_nextAt", Time.time + 9999f);
+
+        // A place and a view that satisfy the encounter's own conditions.
+        bool fits = false;
+        string where = "-";
+        HouseRoom[] rooms = { HouseRoom.Living, HouseRoom.Corridor, HouseRoom.Kitchen, HouseRoom.Bedroom, HouseRoom.Grandfather };
+        Prepare(name, ctx, true);
+        yield return 0.6f;
+        foreach (HouseRoom room in rooms)
+        {
+            foreach (float along in new[] { 0f, 0.7f, 2f })
+            {
+                Vector3 spot = Vector3.Lerp(HouseMap.Centre(room), HouseMap.DoorPoint(room), along);
+                if (along > 1f)   // in front of the room's hiding place
+                {
+                    bool any = false;
+                    foreach (HideSpot h in Object.FindObjectsByType<HideSpot>(FindObjectsInactive.Exclude))
+                        if (HouseMap.RoomAt(h.FrontPoint) == room) { spot = new Vector3(h.FrontPoint.x, HouseMap.FloorY(room), h.FrontPoint.z); any = true; }
+                    if (!any) continue;
+                }
+                body.enabled = false;
+                ctx.Player.position = spot + Vector3.up * 0.06f;
+                body.enabled = true;
+                for (int yaw = 0; yaw < 360 && !fits; yaw += 45)
+                {
+                    ctx.Player.rotation = Quaternion.Euler(0f, yaw, 0f);
+                    look.SetPitch(0f);
+                    yield return 0f;
+                    yield return 0f;
+                    ctx.TriggerPoint = ctx.Player.position;
+                    ctx.Trigger = e.Triggers;
+                    fits = ctx.Room == room && e.CanRun(ctx);
+                    if (fits) where = room + " yaw " + yaw + (along > 0f ? " by the door" : " in the middle");
+                }
+                if (fits) break;
+            }
+            if (fits) break;
+        }
+        if (!fits) { Report.AppendLine(name + ": no fitting place found"); Prepare(name, ctx, false); yield break; }
+
+        Time.timeScale = 1.6f;
+        float started = Time.time, shownAt = -1f, seen = 0f, nearest = 99f;
+        int shot = 0;
+        float nextShot = 0f;
+        if (!director.Force(name)) { Report.AppendLine(name + ": could not start"); Time.timeScale = 1f; yield break; }
+        string who = "-";
+        while (director.Running == e && Time.time - started < 26f)
+        {
+            Transform figure = null;
+            foreach (EncounterActorId id in Enum.GetValues(typeof(EncounterActorId)))
+            {
+                GameObject g = ctx.Actors != null ? ctx.Actors.Get(id) : null;
+                if (g != null && g.activeInHierarchy) { figure = g.transform; who = id.ToString(); }
+            }
+            if (figure != null)
+            {
+                if (shownAt < 0f)
+                {
+                    shownAt = Time.time;
+                    if (name == "FalseCall")   // the caller stands in a doorway: go and look, as a player would
+                    {
+                        Vector3 look4 = figure.position + figure.forward * 2.4f;
+                        body.enabled = false;
+                        ctx.Player.position = new Vector3(look4.x, ctx.Player.position.y, look4.z);
+                        body.enabled = true;
+                    }
+                }
+                Vector3 head = Head(figure);
+                nearest = Mathf.Min(nearest, Vector3.Distance(ctx.Eye, head));
+                if (Time.time - shownAt > 0.9f && name != "MirrorCompanion") Turn(ctx, look, head);
+                bool visible = ctx.CanSee(head, 0f, figure) || ctx.InSight(figure);
+                if (visible) seen += Time.deltaTime;
+                if ((visible && ctx.AngleTo(head) < 24f || name == "MirrorCompanion") && Time.time >= nextShot && shot < 3)
+                {
+                    Shoot(ctx.Cam, name + "_" + shot++);
+                    nextShot = Time.time + 0.75f;
+                }
+            }
+            yield return 0f;
+        }
+        bool finished = director.Running != e;
+        if (shot == 0) Shoot(ctx.Cam, name + "_none");
+        Report.AppendLine(name + ": " + where + ", figure " + who + ", after " + (shownAt < 0f ? "never" : (shownAt - started).ToString("0.0") + " s")
+            + ", seen " + seen.ToString("0.0") + " s, nearest " + nearest.ToString("0.0") + " m, lasted " + (Time.time - started).ToString("0.0") + " s"
+            + (finished ? string.Empty : " (cut)"));
+        until = Time.time + 6f;
+        while (director.Running != null && Time.time < until) yield return 0.1f;
+        Time.timeScale = 1f;
+        Prepare(name, ctx, false);
+        ctx.Flashlight.SetOn(true);
+        yield return 0.4f;
+    }
+
+    private static float until;
+
+    private static void Prepare(string name, EncounterContext ctx, bool on)
+    {
+        if (name == "MirrorCompanion")
+        {
+            if (on) GameFlags.Set(HandMirror.OwnedFlag);
+            Put(ctx.Input, "_touchMirror", on);
+        }
+        if (name == "DoorShutBehind" && on)
+            foreach (Door d in ctx.Doors) if (d != null && !d.IsLocked) d.SetOpen(true);
+    }
+
+    private static Vector3 Head(Transform figure)
+    {
+        MonsterPresence presence = figure.GetComponentInChildren<MonsterPresence>(true);
+        if (presence != null && presence.Skull != null) return presence.Skull.position;
+        Animator animator = figure.GetComponentInChildren<Animator>(true);
+        if (animator != null && animator.isHuman) return animator.GetBoneTransform(HumanBodyBones.Head).position;
+        foreach (Transform t in figure.GetComponentsInChildren<Transform>(true))
+            if (t.name.IndexOf("head", StringComparison.OrdinalIgnoreCase) >= 0) return t.position;
+        return figure.position + Vector3.up * 1.1f;
+    }
+
+    private static void Turn(EncounterContext ctx, PlayerLook look, Vector3 target)
+    {
+        Vector3 to = target - ctx.Eye;
+        Quaternion want = Quaternion.LookRotation(new Vector3(to.x, 0f, to.z));
+        ctx.Player.rotation = Quaternion.RotateTowards(ctx.Player.rotation, want, 200f * Time.deltaTime);
+        float pitch = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+        look.SetPitch(Mathf.MoveTowards(Get<float>(look, "_pitch"), pitch, 120f * Time.deltaTime));
+    }
+
+    private static void Shoot(Camera cam, string file)
+    {
+        RenderTexture rt = RenderTexture.GetTemporary(960, 540, 24), old = cam.targetTexture;
+        cam.targetTexture = rt;
+        cam.Render();
+        cam.targetTexture = old;
+        RenderTexture active = RenderTexture.active;
+        RenderTexture.active = rt;
+        Texture2D t = new Texture2D(960, 540, TextureFormat.RGB24, false);
+        t.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
+        RenderTexture.active = active;
+        RenderTexture.ReleaseTemporary(rt);
+        File.WriteAllBytes(OutDir + "/" + file + ".png", t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+    }
+}

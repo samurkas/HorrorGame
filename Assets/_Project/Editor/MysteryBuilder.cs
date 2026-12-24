@@ -653,68 +653,28 @@ public static partial class MysteryBuilder
 
     private static Material BuildCrackedOverlayMaterial()
     {
-        const string texPath = "Assets/_Project/Textures/Mirror_CrackOverlay.png";
-        const int w = 256, h = 384;
-        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, true, false);
-        Color[] px = new Color[w * h];
-        Vector2 impact = new Vector2(w * 0.62f, h * 0.58f);
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                float u = x / (float)w, v = y / (float)h;
-                float edgeDist = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
-                float tarnish = Mathf.PerlinNoise(u * 9f + 4.2f, v * 12f + 1.8f);
-                float edgeRot = 1f - Mathf.SmoothStep(0.0f, 0.14f, edgeDist);
-                float a = Mathf.Clamp01(edgeRot * 0.62f + tarnish * edgeRot * 0.25f);
-                px[y * w + x] = new Color(0.05f, 0.055f, 0.065f, a);
-            }
-        }
-        void DrawCrack(Vector2 a, Vector2 b, float thickness)
-        {
-            float len = Vector2.Distance(a, b);
-            int steps = Mathf.CeilToInt(len * 2f);
-            for (int s = 0; s <= steps; s++)
-            {
-                float t = s / (float)Mathf.Max(1, steps);
-                Vector2 p = Vector2.Lerp(a, b, t);
-                p.x += Mathf.Sin(t * 14f + a.y) * 1.6f;
-                p.y += Mathf.Cos(t * 11f + b.x) * 1.4f;
-                int cx = Mathf.RoundToInt(p.x), cy = Mathf.RoundToInt(p.y);
-                for (int dy = -2; dy <= 2; dy++)
-                    for (int dx = -2; dx <= 2; dx++)
-                    {
-                        int ix = cx + dx, iy = cy + dy;
-                        if (ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
-                        float d = Mathf.Sqrt(dx * dx + dy * dy);
-                        if (d <= thickness) px[iy * w + ix] = new Color(0.02f, 0.025f, 0.03f, 0.92f);
-                        else if (d <= thickness + 1.2f) px[iy * w + ix] = new Color(0.84f, 0.90f, 0.96f, 0.62f);
-                    }
-            }
-        }
-        DrawCrack(impact, new Vector2(10, h - 16), 1.4f);
-        DrawCrack(impact, new Vector2(w - 12, h - 40), 1.2f);
-        DrawCrack(impact, new Vector2(34, 16), 1.3f);
-        DrawCrack(impact, new Vector2(w - 20, 44), 1.1f);
-        DrawCrack(impact, new Vector2(16, h * 0.44f), 1.0f);
-        DrawCrack(Vector2.Lerp(impact, new Vector2(34, 16), 0.45f), new Vector2(115, 22), 0.9f);
-        DrawCrack(Vector2.Lerp(impact, new Vector2(10, h - 16), 0.50f), new Vector2(142, h - 22), 0.9f);
-
-        tex.SetPixels(px); tex.Apply();
-        System.IO.File.WriteAllBytes(texPath, tex.EncodeToPNG());
-        Object.DestroyImmediate(tex);
-        AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
+        const string texPath = "Assets/_Project/Textures/Mirror_CrackOverlay.png";   // drawn by Tools/gen_mirror_cracks.py
         TextureImporter ti = AssetImporter.GetAtPath(texPath) as TextureImporter;
-        if (ti != null) { ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport(); }
+        if (ti != null && (!ti.alphaIsTransparency || ti.wrapMode != TextureWrapMode.Clamp))
+        {
+            ti.alphaIsTransparency = true;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            ti.anisoLevel = 8;
+            ti.SaveAndReimport();
+        }
 
         Texture2D ovTex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
         const string matPath = "Assets/_Project/Materials/Mirror_CrackOverlay.mat";
         Material m = AssetDatabase.LoadAssetAtPath<Material>(matPath);
         if (m == null)
         {
-            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             AssetDatabase.CreateAsset(m, matPath);
         }
+        // Lit, so that the cracks only show where a light finds them.
+        m.shader = Shader.Find("Universal Render Pipeline/Lit");
+        m.SetFloat("_Smoothness", 0.35f);
+        m.SetFloat("_Metallic", 0f);
         if (ovTex != null) m.SetTexture("_BaseMap", ovTex);
         m.SetColor("_BaseColor", Color.white);
         m.SetFloat("_Surface", 1f);

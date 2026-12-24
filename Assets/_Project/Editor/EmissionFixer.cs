@@ -11,7 +11,7 @@ public static class EmissionFixer
 {
     private static readonly string[] Glowing =
     {
-        "Candle_Wax", "Lamp_Glow", "Stove_Embers", "Stove_CharredLog", "Window_Glass", "Window_Glass_Clear", "Hands_FlashlightLens", "Phone_Screen",
+        "Candle_Wax", "Lamp_Glow", "Stove_Embers", "Stove_CharredLog", "Window_Glass", "Hands_FlashlightLens", "Phone_Screen",
         "Funeral_LanternGlow", "GraveDigger_LanternGlow", "GraveDigger_EyeGlint", "Figure_Dark", "Figure_Stalker", "Menu_MirrorGlass",
         "vintage_oil_lamp_vintage_oil_lamp_flame",
     };

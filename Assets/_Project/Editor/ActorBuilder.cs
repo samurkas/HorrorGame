@@ -147,6 +147,8 @@ public static class ActorBuilder
         bool clips = humanoid && TryRetargetClips(out idle, out walk);
         if (clips)
         {
+            FaceForward(idle);
+            FaceForward(walk);
             animator.runtimeAnimatorController = FrozenController(idle, walk);
         }
         else
@@ -443,6 +445,17 @@ public static class ActorBuilder
         {
             AssetDatabase.DeleteAsset(RetargetDir);
         }
+    }
+
+    // The library's zombie looks down -Z; retargeted as it is, the Frozen walks backwards and shows people his neck.
+    private static void FaceForward(AnimationClip clip)
+    {
+        AnimationClipSettings s = AnimationUtility.GetAnimationClipSettings(clip);
+        s.loopBlendOrientation = true;
+        s.keepOriginalOrientation = true;
+        s.orientationOffsetY = 180f;
+        AnimationUtility.SetAnimationClipSettings(clip, s);
+        EditorUtility.SetDirty(clip);
     }
 
     private static AnimationClip SaveClip(string fbx, string contains, string path, string name)

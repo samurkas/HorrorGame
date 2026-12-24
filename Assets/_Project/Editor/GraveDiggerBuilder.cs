@@ -162,6 +162,10 @@ public static class GraveDiggerBuilder
         clear.DisableKeyword("_METALLICSPECGLOSSMAP");
         clear.SetColor("_BaseColor", new Color(0.05f, 0.07f, 0.1f, 0.14f));
         clear.SetFloat("_Smoothness", 0.9f);
+        // Any glow of its own lies over the view as blue haze and swallows whoever stands outside.
+        clear.SetColor("_EmissionColor", Color.black);
+        clear.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+        clear.DisableKeyword("_EMISSION");
         // No specular highlights: the stove and the flashlight would otherwise glare across the pane and hide the view.
         clear.SetFloat("_SpecularHighlights", 0f);
         clear.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");

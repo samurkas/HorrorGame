@@ -17,6 +17,12 @@ public class Flashlight : MonoBehaviour
     [SerializeField] private float _flickerSpeed = 10.5f;
     [SerializeField] private bool _startOn = true;
 
+    [Header("Adapting to distance")]
+    [SerializeField, Tooltip("Distance (m) at which the beam has its base strength. Nearer surfaces get less light, farther ones more, as if the eye adapted.")]
+    private float _neutralDistance = 3.4f;
+    [SerializeField] private Vector2 _adaptRange = new Vector2(0.045f, 3.2f);
+    [SerializeField] private float _adaptSpeed = 5f;
+
     private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
     private MaterialPropertyBlock _lensBlock;
     private AudioSource _clickSource;
@@ -25,6 +31,9 @@ public class Flashlight : MonoBehaviour
     private float _seed;
     private float _warmUp = 1f;
     private float _suppressUntil;
+    private float _adapt = 1f;
+    private EncounterActors _actors;
+    private static readonly Vector2[] AdaptRays = { Vector2.zero, new Vector2(0.14f, 0f), new Vector2(-0.14f, 0f), new Vector2(0f, 0.12f), new Vector2(0f, -0.12f) };
 
     private readonly Dictionary<string, float> _flickerSources = new Dictionary<string, float>();
     private float _cachedFlicker;
@@ -76,6 +85,8 @@ public class Flashlight : MonoBehaviour
         _clickClip = ProceduralAudio.SwitchClick();
         SetOn(_startOn, false);
     }
+
+    private void Start() => _actors = FindAnyObjectByType<EncounterActors>();
 
     private void OnEnable()
     {
@@ -155,8 +166,37 @@ public class Flashlight : MonoBehaviour
         }
 
         float factor = dip * _warmUp;
-        _light.intensity = _baseIntensity * factor;
+        _adapt = Mathf.Lerp(_adapt, AdaptTarget(), 1f - Mathf.Exp(-_adaptSpeed * Time.deltaTime));
+        _light.intensity = _baseIntensity * factor * _adapt;
         UpdateLensEmission(factor);
         if (_beamObject != null) _beamObject.SetActive(factor > 0.08f);
+    }
+
+    // Light falls off with the square of the distance: a beam that reaches the end of the corridor burns a face at arm's
+    // length to white. This measures what the beam rests on and evens most of that out.
+    private float AdaptTarget()
+    {
+        Transform t = _light.transform;
+        float inverse = 0f;
+        for (int i = 0; i < AdaptRays.Length; i++)
+        {
+            Vector3 dir = (t.forward + t.right * AdaptRays[i].x + t.up * AdaptRays[i].y).normalized;
+            float d = Physics.Raycast(t.position + dir * 0.35f, dir, out RaycastHit hit, _light.range, ~0, QueryTriggerInteraction.Ignore) ? hit.distance + 0.35f : _light.range;
+            inverse += 1f / Mathf.Max(0.4f, d);
+        }
+        float distance = AdaptRays.Length / inverse;
+
+        // The figures have no colliders, so the rays pass through them.
+        if (_actors != null)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                GameObject figure = _actors.Get((EncounterActorId)i);
+                if (figure == null || !figure.activeInHierarchy) continue;
+                Vector3 to = figure.transform.position + Vector3.up * 1.4f - t.position;
+                if (Vector3.Angle(t.forward, to) < 26f) distance = Mathf.Min(distance, Mathf.Max(0.6f, to.magnitude));
+            }
+        }
+        return Mathf.Clamp(Mathf.Pow(distance / _neutralDistance, 1.7f), _adaptRange.x, _adaptRange.y);
     }
 }

@@ -107,5 +107,13 @@ Made with NumPy by the scripts in `Tools/AudioSynth/` (fixed random seeds, so re
 | tv_static_loop, tv_power_on, tv_power_off (.wav) | Assets/_Project/Audio/SFX/ | Tools/AudioSynth/generate_tv_sfx.py |
 | candle_puff, door_knock_wood, door_knock_angry, door_handle_rattle, clock_tick, clock_gong, tape_motor_click, tape_hiss_loop, well_echo_eerie, breath_hold_gasp, attic_comb_drag, dawn_wind_calm (.wav) | Assets/_Project/Audio/SFX/ | Tools/AudioSynth/generate_phase1_5_sfx.py |
 
+## Textures and meshes made by our own scripts (no third-party images, no generative AI)
+
+| Asset | Path | Script |
+|---|---|---|
+| Notes, rules sheet, cards, cassette labels, clock dial, photograph, child's drawing, recorder top | Assets/_Project/Textures/Papers/ | Tools/gen_paper_textures.py (lettering: Cormorant Garamond, SIL OFL 1.1) |
+| Mirror_CrackOverlay.png | Assets/_Project/Textures/ | Tools/gen_mirror_cracks.py |
+| Candles, papers, cassettes, keys, crowbar, window frost and similar meshes | Assets/_Project/Models/Generated/ | the editor builders (CandleBuilder, PropBuilder, WindowBuilder, MenuDioramaBuilder) |
+
 ## Notices shipped with the game
-`Assets/StreamingAssets/ThirdPartyNotices.txt` (copied into every build) holds the full MIT (WebXR hand) and SIL OFL 1.1 (Inter font) texts; the in-game credits (`credits.body`) point to it. Cormorant Garamond (`Zemheri_Cormorant_SDF.asset`) is not referenced by any scene or TMP setting, so it is not in builds; add its OFL.txt to the notices file if it is ever used.
+`Assets/StreamingAssets/ThirdPartyNotices.txt` (copied into every build) holds the full MIT (WebXR hand) and SIL OFL 1.1 (Inter and Cormorant Garamond) texts; the in-game credits (`credits.body`) point to it. Cormorant Garamond is the font of the main menu title (`Zemheri_Cormorant_SDF.asset`) and of the drawn papers.

@@ -151,6 +151,7 @@ public class HuntDirector : MonoBehaviour
     private float _burstFlipAt;
     private bool _noticed;
     private bool _lockHeld;
+    private GameObject _grabGlow;
 
     // Slow swing of a door the Frozen opens.
     private Door _swingDoor;
@@ -708,9 +709,13 @@ public class HuntDirector : MonoBehaviour
         Play(_monsterStingDark != null ? _monsterStingDark : ProceduralAudio.HorrorSting(), _player.position + Vector3.up * 1.4f, 1f, 2f, 20f);
         HapticsService.Pulse(0.8f, 1f, 0.5f);
 
+        yield return Grab();
+
         if (GameFlags.Has(CaughtFlag))
         {
             if (_flashlight != null) _flashlight.Suppress(3f);
+            if (_hud != null) _hud.SetFade(1f);
+            Play(_boneCrack != null ? _boneCrack : ProceduralAudio.Thump(), _player.position + Vector3.up, 1f, 2f, 20f);
             yield return new WaitForSeconds(0.55f);
             PlaytestLog.Write("hunt_caught", NightEvents.CurrentAct, NightEvents.NightSeconds, "ending");
             EndingController ending = _ending;
@@ -724,9 +729,9 @@ public class HuntDirector : MonoBehaviour
         yield return ThrowDown();
     }
 
-    // The first time it only throws the player down: they come round on the living-room floor, cold, the stove low.
-    private IEnumerator ThrowDown()
+    private void HoldPlayer()
     {
+        if (_lockHeld) return;
         EndingController.ForceCloseActiveModals();
         _lockHeld = true;
         if (_input != null)
@@ -739,6 +744,72 @@ public class HuntDirector : MonoBehaviour
             }
         }
         if (_hud != null) _hud.ClearSubtitle();
+    }
+
+    // Being caught has a face: the head is wrenched round and it is there, a hand's breadth away.
+    private IEnumerator Grab()
+    {
+        if (_cam == null || _body == null) yield break;
+        HoldPlayer();
+
+        MonsterPresence presence = _body.GetComponentInChildren<MonsterPresence>(true);
+        Transform skull = presence != null ? presence.Skull : null;
+        if (skull == null && _bodyAnimator != null && _bodyAnimator.isHuman) skull = _bodyAnimator.GetBoneTransform(HumanBodyBones.Head);
+        if (skull == null) yield break;
+        if (presence != null) presence.Lunge();
+
+        Vector3 to = _body.position - _player.position;
+        to.y = 0f;
+        to = to.sqrMagnitude > 0.04f ? to.normalized : _player.forward;
+        Quaternion playerFrom = _player.rotation, playerTo = Quaternion.LookRotation(to);
+        Quaternion bodyFrom = _body.rotation, bodyTo = Quaternion.LookRotation(-to) * Quaternion.Euler(IsFrozenHunting ? 6f : 14f, 0f, 0f);
+        Vector3 bodyStart = _body.position;
+        if (_bodyAnimator != null) _bodyAnimator.speed = 0.35f;
+
+        // A little light of its own, so that the face is there to see even with the torch off.
+        _grabGlow = new GameObject("GrabGlow");
+        Light glow = _grabGlow.AddComponent<Light>();
+        glow.type = LightType.Point;
+        glow.range = 1.8f;
+        glow.intensity = 0.42f;
+        glow.color = new Color(1f, 0.84f, 0.68f);
+        glow.shadows = LightShadows.None;
+
+        Play(_monsterBreathClose, _player.position + to * 0.5f + Vector3.up * 1.5f, 1f, 2f, 10f);
+        const float Snap = 0.17f, Hold = 0.62f;
+        for (float t = 0f; t < Snap + Hold; t += Time.deltaTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t / Snap);
+            _player.rotation = Quaternion.Slerp(playerFrom, playerTo, k);
+            if (_look != null)
+            {
+                _look.SetPitch(0f);
+                float shake = GameSettings.ReducedMotion ? 0f : Mathf.Clamp01(t / Snap) * 2.4f;
+                _look.AdditiveRotation = new Vector3(Mathf.PerlinNoise(t * 24f, 1.7f) - 0.5f, Mathf.PerlinNoise(3.1f, t * 21f) - 0.5f, Mathf.PerlinNoise(t * 17f, 8.4f) - 0.5f) * shake;
+            }
+
+            _body.rotation = Quaternion.Slerp(bodyFrom, bodyTo, k);
+            Vector3 eye = _cam.transform.position;
+            float reach = Mathf.Lerp(0.74f, 0.56f, t / (Snap + Hold));
+            Vector3 face = eye + to * reach + Vector3.down * 0.05f;
+            _body.position = Vector3.Lerp(bodyStart, face - (skull.position - _body.position), k);
+            glow.transform.position = eye + to * 0.1f + Vector3.down * 0.34f;
+            yield return null;
+        }
+        if (_look != null) _look.AdditiveRotation = Vector3.zero;
+        DropGrabGlow();
+    }
+
+    private void DropGrabGlow()
+    {
+        if (_grabGlow != null) Destroy(_grabGlow);
+        _grabGlow = null;
+    }
+
+    // The first time it only throws the player down: they come round on the living-room floor, cold, the stove low.
+    private IEnumerator ThrowDown()
+    {
+        HoldPlayer();
         if (_flashlight != null) _flashlight.Suppress(7f);
         Play(_boneCrack != null ? _boneCrack : ProceduralAudio.Thump(), _player.position + Vector3.up, 1f, 2f, 20f);
 
@@ -833,6 +904,7 @@ public class HuntDirector : MonoBehaviour
         if (_body != null) _body.gameObject.SetActive(false);
         if (_bodyAnimator != null && !IsFrozenHunting && _karakoncolosIdle != null) _bodyAnimator.runtimeAnimatorController = _karakoncolosIdle;
         if (_flashlight != null) _flashlight.SetFlickerSource(FlickerId, 0f);
+        DropGrabGlow();
         ReleaseThrow();
 
         float ward = GameFlags.Has("house_warded_combs") ? 1.3f : 1f;

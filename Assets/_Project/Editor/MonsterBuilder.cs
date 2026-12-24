@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -207,6 +208,8 @@ public static class MonsterBuilder
             AssetDatabase.CreateAsset(eyeMat, eyeMatPath);
         }
         eyeMat.SetColor("_BaseColor", new Color(1f, 0.12f, 0.04f) * 0.18f);
+        eyeMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Textures/Monster_Eye.png"));   // Tools/gen_monster_eye.py
+        Mesh dome = EyeDome();
         EditorUtility.SetDirty(eyeMat);
 
         Renderer[] eyes = new Renderer[2];
@@ -219,13 +222,14 @@ public static class MonsterBuilder
             Object.DestroyImmediate(eye.GetComponent<Collider>());
             // Sockets just under the brow at the front of the narrow skull, in mesh space; the bone's bind pose
             // carries them into bone space (the FBX's default pose is not the bind pose, so world placement drifts).
-            Vector3 meshPoint = new Vector3(side * 0.036f, 1.758f, 0.102f);
+            Vector3 meshPoint = new Vector3(side * 0.036f, 1.758f, 0.098f);
+            eye.GetComponent<MeshFilter>().sharedMesh = dome;
             int bi = body != null && skull != null ? System.Array.IndexOf(body.bones, skull) : -1;
             if (bi >= 0)
             {
                 eye.transform.SetParent(skull, false);
                 eye.transform.localPosition = body.sharedMesh.bindposes[bi].MultiplyPoint3x4(meshPoint);
-                eye.transform.localRotation = Quaternion.identity;
+                eye.transform.localRotation = body.sharedMesh.bindposes[bi].rotation * Quaternion.Euler(0f, side * 7f, 0f);
                 eye.transform.localScale = Vector3.one * 0.02f * s / Mathf.Max(1e-4f, skull.lossyScale.x);
             }
             else
@@ -240,6 +244,47 @@ public static class MonsterBuilder
             eyes[i] = mr;
         }
         return eyes;
+    }
+
+    /// <summary>A flattened half ball facing +Z with the picture projected from the front, so that the pupil sits in the middle.</summary>
+    private static Mesh EyeDome()
+    {
+        const string path = OutDir + "Monster_EyeDome.asset";
+        const int rings = 8, sides = 24;
+        List<Vector3> v = new List<Vector3> { new Vector3(0f, 0f, 0.36f) };
+        List<Vector2> uv = new List<Vector2> { new Vector2(0.5f, 0.5f) };
+        List<int> tris = new List<int>();
+        for (int r = 1; r <= rings; r++)
+        {
+            float a = r / (float)rings * Mathf.PI * 0.5f;
+            for (int i = 0; i < sides; i++)
+            {
+                float b = i / (float)sides * Mathf.PI * 2f;
+                Vector3 p = new Vector3(Mathf.Cos(b) * Mathf.Sin(a) * 0.5f, Mathf.Sin(b) * Mathf.Sin(a) * 0.5f, Mathf.Cos(a) * 0.36f);
+                v.Add(p);
+                uv.Add(new Vector2(0.5f - p.x, 0.5f + p.y));
+                int here = 1 + (r - 1) * sides + i, next = 1 + (r - 1) * sides + (i + 1) % sides;
+                if (r == 1) { tris.Add(0); tris.Add(here); tris.Add(next); }
+                else
+                {
+                    int up = here - sides, upNext = next - sides;
+                    tris.Add(up); tris.Add(here); tris.Add(next);
+                    tris.Add(up); tris.Add(next); tris.Add(upNext);
+                }
+            }
+        }
+        Mesh m = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        bool fresh = m == null;
+        if (fresh) m = new Mesh();
+        m.Clear();
+        m.name = "Monster_EyeDome";
+        m.SetVertices(v);
+        m.SetUVs(0, uv);
+        m.SetTriangles(tris, 0);
+        m.RecalculateNormals();
+        m.RecalculateBounds();
+        if (fresh) AssetDatabase.CreateAsset(m, path); else EditorUtility.SetDirty(m);
+        return m;
     }
 
     /// <summary>Long black nails on every fingertip, along the direction of the last finger bone.</summary>
