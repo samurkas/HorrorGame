@@ -62,8 +62,13 @@ public class CookingPot : MonoBehaviour, IInteractable
         _audio.maxDistance = 8f;
         _audio.volume = 0.45f;
         AudioRouting.Route(_audio, AudioRouting.Bus.Sfx);
-        _audio.clip = _boilClip != null ? _boilClip : ProceduralAudio.Crackle(4f);
-        _audio.pitch = 1.45f;
+        _audio.clip = _boilClip != null ? _boilClip : FoleyBank.Get(Foley.PotBoilLoop);
+        if (_audio.clip == null)
+        {
+            // No recording: the fire crackle, sped up, passes for bubbling.
+            _audio.clip = ProceduralAudio.Crackle(4f);
+            _audio.pitch = 1.45f;
+        }
 
         if (_steam == null) _steam = BuildSteamParticles();
         if (_steam != null) _steam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);

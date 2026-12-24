@@ -654,8 +654,11 @@ public class ScareDirector : MonoBehaviour
             Debug.LogWarning("[ScareDirector] Unknown door id: " + a.AnchorId);
             return;
         }
-        door.SetOpen(false);
-        AudioClip clip = a.Clip != null ? a.Clip : GetPlaceholder(a.Placeholder == ProceduralSound.None ? ProceduralSound.Thump : a.Placeholder);
+        // An open door brings its own slam. One that is shut already is hit from the other side.
+        bool wasOpen = door.IsOpen;
+        door.SlamShut();
+        ProceduralSound extra = !wasOpen && a.Placeholder == ProceduralSound.None ? ProceduralSound.Thump : a.Placeholder;
+        AudioClip clip = a.Clip != null ? a.Clip : GetPlaceholder(extra);
         if (clip != null) AudioRouting.PlayOneShotAt(clip, door.transform.position + Vector3.up, AudioRouting.Bus.Sfx, a.Volume);
     }
 

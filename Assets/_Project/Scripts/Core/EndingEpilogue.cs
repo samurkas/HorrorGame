@@ -319,7 +319,8 @@ public class EndingEpilogue : MonoBehaviour
         yield return _hud.FadeTo(0f, 3f);
         yield return new WaitForSeconds(1f);
 
-        AudioRouting.PlayOneShotAt(_knifeScratch != null ? _knifeScratch : ProceduralAudio.Scratch(), mark, AudioRouting.Bus.Sfx, 0.9f);
+        AudioClip scratch = _knifeScratch != null ? _knifeScratch : FoleyBank.Get(Foley.KnifeScratch);
+        AudioRouting.PlayOneShotAt(scratch != null ? scratch : ProceduralAudio.Scratch(), mark, AudioRouting.Bus.Sfx, 0.9f);
         if (_scratchLine != null)
         {
             _scratchLine.gameObject.SetActive(true);

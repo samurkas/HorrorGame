@@ -42,7 +42,8 @@ public class CodeLock : MonoBehaviour, IInteractable
     public void Solved()
     {
         if (!string.IsNullOrEmpty(_solvedFlag)) GameFlags.Set(_solvedFlag);
-        AudioClip clip = _unlockClip != null ? _unlockClip : ProceduralAudio.Creak();
+        AudioClip clip = _unlockClip != null ? _unlockClip : FoleyBank.Get(Foley.StrongboxOpen);
+        if (clip == null) clip = ProceduralAudio.Creak();
         if (clip != null) AudioRouting.PlayOneShotAt(clip, transform.position, AudioRouting.Bus.Sfx, 0.85f);
         Reveal();
         EncounterSignals.Raise(EncounterTrigger.LockSolved, transform.position);

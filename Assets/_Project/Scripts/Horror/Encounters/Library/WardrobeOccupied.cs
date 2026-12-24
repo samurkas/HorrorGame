@@ -14,7 +14,7 @@ public class WardrobeOccupied : Encounter
     [Header("Audio")]
     [SerializeField] private AudioClip _woodKnockInside;
     [SerializeField] private AudioClip _doorOpen;
-    [SerializeField] private AudioClip _doorClose;
+    [SerializeField] private AudioClip _doorSlam;
     [SerializeField] private AudioClip _breathShiverOld;
 
     private HideSpot[] _hideSpots;
@@ -195,7 +195,7 @@ public class WardrobeOccupied : Encounter
             }
 
             // Snap the door shut.
-            Sound(_doorClose != null ? _doorClose : ProceduralAudio.Thump(), knockPos + outFront * 0.35f, 0.95f, 1.0f, 18f);
+            Sound(_doorSlam != null ? _doorSlam : ProceduralAudio.Thump(), knockPos + outFront * 0.35f, 0.95f, 1.0f, 18f);
             float snapDur = 0.16f;
             for (float t = 0f; t < snapDur; t += Time.deltaTime)
             {

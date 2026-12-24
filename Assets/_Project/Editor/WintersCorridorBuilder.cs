@@ -807,7 +807,7 @@ public static class WintersCorridorBuilder
         Phase3Builder.SetFinaleVoice(so.FindProperty("_motherSecond"), "WC_MOTHER_02");
         Phase3Builder.SetFinaleVoice(so.FindProperty("_grandfatherSecond"), "WC_GRANDFATHER_02");
 
-        Ref(so, "_slamClip", Clip("door_close.mp3"));
+        Ref(so, "_slamClip", Clip("door_slam.mp3"));
         Ref(so, "_creakOpenClip", Clip("door_open.mp3"));
         Ref(so, "_floorCreakClip", Clip("floor_creak.mp3"));
         Ref(so, "_windowWindClip", Clip("wind_loop.mp3"));

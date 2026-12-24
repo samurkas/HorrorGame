@@ -12,6 +12,8 @@ public class ItemDeposit : MonoBehaviour, IInteractable
     [Tooltip("Story flag set when everything has been handed in.")]
     [SerializeField] private string _flagId;
     [SerializeField] private HudMessages _hud;
+    [Tooltip("What it sounds like when the item is laid down here.")]
+    [SerializeField] private Foley _setDownSound = Foley.IronSetDown;
 
     [Header("Texts (localization keys)")]
     [SerializeField] private string _prompt = "#ui.deposit";
@@ -57,6 +59,7 @@ public class ItemDeposit : MonoBehaviour, IInteractable
         if (take <= 0 || !interactor.Inventory.Remove(_item, take)) return;
         int before = _deposited;
         _deposited += take;
+        FoleyBank.Play(_setDownSound, transform.position, 0.9f);
         for (int i = before + 1; i <= _deposited; i++)
             GameFlags.Set(ProgressFlagPrefix + i);
 

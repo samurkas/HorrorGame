@@ -104,6 +104,7 @@ public static partial class Phase3Builder
         GameObject bowl = HouseBlockoutBuilder.Box("Doorstep_Bowl", new Vector3(3f, 0.05f, 0.55f), new Vector3(0.3f, 0.1f, 0.3f), copper, n7.transform);
         ItemDeposit bowlDeposit = bowl.AddComponent<ItemDeposit>();
         P(bowlDeposit, "_item", kuymak); P(bowlDeposit, "_required", 1); P(bowlDeposit, "_flagId", "kuymak_left"); P(bowlDeposit, "_hud", hud);
+        P(bowlDeposit, "_setDownSound", (int)Foley.BowlSetDown);
         P(bowlDeposit, "_prompt", "#ui.kuymak_prompt"); P(bowlDeposit, "_needMessage", "#ui.kuymak_need"); P(bowlDeposit, "_doneMessage", "#ui.kuymak_done");
 
         // ---------- Story notes placed in proper mystery progression order (zero early spoilers in Bedroom!) ----------

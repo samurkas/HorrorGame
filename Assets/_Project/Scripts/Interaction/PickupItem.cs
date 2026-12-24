@@ -31,6 +31,7 @@ public class PickupItem : MonoBehaviour, IInteractable
         _taken = true;
         GameFlags.Set(TakenFlag);
         interactor.Inventory.Add(_item);
+        FoleyBank.Play(Foley.ItemPickup, transform.position, 0.8f);
         EncounterSignals.Raise(EncounterTrigger.ItemTaken, transform.position);
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
         StartCoroutine(FlyTo(interactor.transform));

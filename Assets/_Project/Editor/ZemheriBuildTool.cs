@@ -79,6 +79,7 @@ namespace Zemheri.Editor
             Step("Yard", YardBuilder.Build);   // dresses the old yard; its ground is baked, so bake the lighting afterwards
             Step("Stove and barn", StoveAndBarnBuilder.Build);   // gives the old boxes a face; needs the set dressing's webs and sheets
             Step("Fifteen winters", WintersCorridorBuilder.Build);   // a world of its own; needs the finale, the figures and the materials
+            Step("Living house", LivingHouseBuilder.Build);   // points at finished objects and tests against everything standing
             Step("Emission", EmissionFixer.Run);
         }
 

@@ -26,8 +26,10 @@ public static class AudioFixBuilder
             doors++;
         }
 
+        BuildFoleyBank();
+
         Stove stove = Object.FindAnyObjectByType<Stove>();
-        if (stove != null) HouseBlockoutBuilder.SetProp(stove, "_crackleClip", Load("stove_loop.mp3"));
+        if (stove != null) HouseBlockoutBuilder.SetProp(stove, "_crackleClip", Load("stove_loop.wav"));
 
         AmbientAudio ambient = Object.FindAnyObjectByType<AmbientAudio>();
         if (ambient != null) HouseBlockoutBuilder.SetProp(ambient, "_windClip", Load("wind_loop.mp3"));
@@ -113,6 +115,38 @@ public static class AudioFixBuilder
         EditorSceneManager.SaveOpenScenes();
         RegisterScenes();
         Debug.Log("[Zemheri] Audio fixes applied: " + doors + " doors, stove, wind, build settings.");
+    }
+
+    // One entry per Foley value; ItemPickup takes item_pickup_1.mp3, item_pickup_2.mp3 ... or a single item_pickup file.
+    private static void BuildFoleyBank()
+    {
+        GameObject host = GameObject.Find("FoleyBank");
+        if (host == null) host = new GameObject("FoleyBank");
+        FoleyBank bank = host.GetComponent<FoleyBank>();
+        if (bank == null) bank = host.AddComponent<FoleyBank>();
+
+        SerializedObject so = new SerializedObject(bank);
+        SerializedProperty families = so.FindProperty("_families");
+        System.Array sounds = System.Enum.GetValues(typeof(Foley));
+        families.arraySize = sounds.Length;
+        for (int i = 0; i < sounds.Length; i++)
+        {
+            string file = System.Text.RegularExpressions.Regex.Replace(sounds.GetValue(i).ToString(), "(?<!^)([A-Z])", "_$1").ToLowerInvariant();
+            var takes = new System.Collections.Generic.List<AudioClip>();
+            foreach (string guid in AssetDatabase.FindAssets(file + " t:AudioClip", new[] { Sfx.TrimEnd('/') }))
+            {
+                AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(guid));
+                if (clip != null && (clip.name == file || SoundVariantBank.BaseName(clip.name) == file)) takes.Add(clip);
+            }
+            if (takes.Count == 0) Debug.LogWarning("[Zemheri] No recording for the hand sound " + file);
+
+            SerializedProperty family = families.GetArrayElementAtIndex(i);
+            family.FindPropertyRelative("Sound").intValue = (int)sounds.GetValue(i);
+            SerializedProperty list = family.FindPropertyRelative("Takes");
+            list.arraySize = takes.Count;
+            for (int j = 0; j < takes.Count; j++) list.GetArrayElementAtIndex(j).objectReferenceValue = takes[j];
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // MainMenu must be scene 0, the game scene second; without this a build cannot start or return to the menu.

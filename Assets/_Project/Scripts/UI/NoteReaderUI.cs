@@ -132,6 +132,7 @@ public class NoteReaderUI : MonoBehaviour
     {
         if (!_open || Time.frameCount == _openedFrame) return;
         _open = false;
+        FoleyBank.PlayInHands(Foley.PaperClose, 0.7f);
         if (_panel != null) _panel.SetActive(false);
         _restorePending = true;
     }

@@ -112,6 +112,16 @@ public class Door : MonoBehaviour, IInteractable
         Play(_open ? _openClip : _closeClip);
     }
 
+    /// <summary>Thrown shut by something else: the leaf hits the frame at once, with the hard part of the sound.</summary>
+    public void SlamShut(float violence = 6f)
+    {
+        if (!_open) return;
+        _open = false;
+        _angleVelocity = -Mathf.Sign(_openAngle) * _speed * Mathf.Max(1f, violence);
+        AudioClip slam = FoleyBank.Get(Foley.DoorSlam);
+        Play(slam != null ? slam : _closeClip);
+    }
+
     /// <summary>
     /// Torn open from the other side: lock ignored, the leaf flung to its stop much faster than a hand opens it.
     /// </summary>

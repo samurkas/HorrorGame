@@ -173,7 +173,7 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         if (_placed[idx]) return;
         _placed[idx] = true;
         GameFlags.Set("photo_placed_" + (idx + 1));
-        AudioRouting.PlayOneShotAt(ProceduralAudio.PaperTurn(), transform.position, AudioRouting.Bus.Sfx, 0.8f);
+        FoleyBank.PlayInHands(Foley.PaperClose, 0.9f, ProceduralAudio.PaperTurn());
         RefreshSlots();
         if (_hud != null && _placed[0] && _placed[1] && _placed[2] && _placed[3])
             _hud.ShowSystemMessage("#sys.photo_assembled", 4.5f, true);
@@ -184,7 +184,7 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         if (_backView == null) return;
         bool show = !_backView.activeSelf;
         _backView.SetActive(show);
-        AudioRouting.PlayOneShotAt(ProceduralAudio.PaperTurn(), transform.position, AudioRouting.Bus.Sfx, 0.9f);
+        FoleyBank.PlayInHands(Foley.PaperOpen, 0.9f, ProceduralAudio.PaperTurn());
         if (show)
         {
             GameFlags.Set("photo_complete");

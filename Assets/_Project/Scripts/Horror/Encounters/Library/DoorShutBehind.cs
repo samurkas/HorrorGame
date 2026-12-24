@@ -12,7 +12,6 @@ public class DoorShutBehind : Encounter
     private const string FearKey = "enc_door_shut";
 
     [Header("Audio")]
-    [SerializeField] private AudioClip _doorClose;
     [SerializeField] private AudioClip _monsterBreathClose;
     [SerializeField] private AudioClip _monsterPassWhoosh;
     [SerializeField] private AudioClip _monsterStingDark;
@@ -48,8 +47,7 @@ public class DoorShutBehind : Encounter
 
         // Slam the door shut behind them (leave unlocked so the player is never trapped).
         if (door != null && door.IsOpen && !door.IsLocked)
-            door.SetOpen(false);
-        Sound(_doorClose != null ? _doorClose : ProceduralAudio.Thump(), door.transform.position + Vector3.up, 1f, 1.5f, 22f);
+            door.SlamShut();
 
         if (ctx.Ambient != null) ctx.Ambient.DuckForScare(8.5f);
         if (ctx.Tension != null) ctx.Tension.AddFright(0.55f);

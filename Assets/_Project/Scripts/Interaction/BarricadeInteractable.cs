@@ -48,8 +48,9 @@ public class BarricadeInteractable : MonoBehaviour, IInteractable
         }
 
         _cleared = true;
-        AudioClip clip = _pryClip != null ? _pryClip : ProceduralAudio.Creak();
-        if (clip != null) AudioRouting.PlayOneShotAt(clip, transform.position, AudioRouting.Bus.Sfx, 1f);
+        AudioClip clip = _pryClip != null ? _pryClip : FoleyBank.Get(Foley.BoardsPry);
+        if (clip == null) clip = ProceduralAudio.Creak();
+        AudioRouting.PlayOneShotAt(clip, transform.position, AudioRouting.Bus.Sfx, 1f);
         AudioClip thump = ProceduralAudio.Thump();
         if (thump != null) AudioRouting.PlayOneShotAt(thump, transform.position, AudioRouting.Bus.Sfx, 0.9f);
 

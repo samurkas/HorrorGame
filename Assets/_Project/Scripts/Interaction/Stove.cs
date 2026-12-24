@@ -64,7 +64,8 @@ public class Stove : MonoBehaviour, IInteractable
             _emberRenderer.sharedMaterial.EnableKeyword("_EMISSION");
         _fuel = SaveSystem.StoveFuel(_fuel);
         _inventory = FindAnyObjectByType<Inventory>();
-        _logThump = _logThumpClip != null ? _logThumpClip : ProceduralAudio.Thump();
+        _logThump = _logThumpClip != null ? _logThumpClip : FoleyBank.Get(Foley.LogOnFire);
+        if (_logThump == null) _logThump = ProceduralAudio.Thump();
         if (_crackle != null)
         {
             AudioRouting.Route(_crackle, AudioRouting.Bus.Ambience);

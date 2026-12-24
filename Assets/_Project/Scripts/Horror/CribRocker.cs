@@ -15,6 +15,7 @@ public class CribRocker : MonoBehaviour
     private Transform _player;
     private float _phase;
     private float _weight;
+    private int _swing;
 
     public bool ForceRock { get; set; }
 
@@ -44,6 +45,14 @@ public class CribRocker : MonoBehaviour
             _phase += Time.deltaTime * _speed;
             float angle = Mathf.Sin(_phase) * _maxAngle * _weight;
             transform.localRotation = _baseRot * Quaternion.Euler(0f, 0f, angle);
+
+            // The dry joint speaks at the end of every swing.
+            int swing = Mathf.FloorToInt(_phase / Mathf.PI + 0.5f);
+            if (swing != _swing)
+            {
+                _swing = swing;
+                if (_weight > 0.25f) FoleyBank.Play(Foley.CradleCreak, transform.position, 0.5f * _weight, null, 12f);
+            }
         }
     }
 }

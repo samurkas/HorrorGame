@@ -242,6 +242,7 @@ public class HandMirror : MonoBehaviour
     {
         if (raised == IsRaised) return;
         IsRaised = raised;
+        FoleyBank.PlayInHands(Foley.MirrorLift, raised ? 0.8f : 0.55f);
         RaisedChanged?.Invoke(raised);
         EncounterSignals.Raise(raised ? EncounterTrigger.MirrorRaised : EncounterTrigger.MirrorLowered, transform.position);
     }

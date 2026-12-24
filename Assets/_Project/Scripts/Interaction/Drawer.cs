@@ -35,6 +35,8 @@ public class Drawer : MonoBehaviour, IInteractable
     private AudioSource _audio;
     private AudioClip _creak;
     private AudioClip _thump;
+    private AudioClip _recordedCreak;
+    private AudioClip _recordedThump;
     private Inventory _inventory;
 
     public bool IsOpen => _open;
@@ -50,8 +52,10 @@ public class Drawer : MonoBehaviour, IInteractable
         _audio.minDistance = 1f;
         _audio.maxDistance = 8f;
         AudioRouting.Route(_audio, AudioRouting.Bus.Sfx);
-        _creak = _creakClip != null ? _creakClip : ProceduralAudio.Creak();
-        _thump = _slamClip != null ? _slamClip : ProceduralAudio.Thump();
+        _recordedCreak = _creakClip != null ? _creakClip : FoleyBank.Get(Foley.DrawerOpen);
+        _recordedThump = _slamClip != null ? _slamClip : FoleyBank.Get(Foley.DrawerShut);
+        _creak = _recordedCreak != null ? _recordedCreak : ProceduralAudio.Creak();
+        _thump = _recordedThump != null ? _recordedThump : ProceduralAudio.Thump();
     }
 
     private string UnlockFlag => "unlocked_drawer_" + gameObject.name;
@@ -119,7 +123,8 @@ public class Drawer : MonoBehaviour, IInteractable
         if (_settledSoundPending && arrived)
         {
             _settledSoundPending = false;
-            _audio.pitch = Random.Range(1.5f, 1.8f);
+            // The synthetic thump is far too low for a drawer; the recording is already right.
+            _audio.pitch = _recordedThump != null ? Random.Range(0.94f, 1.06f) : Random.Range(1.5f, 1.8f);
             _audio.PlayOneShot(_thump, _slamVolume);
         }
     }

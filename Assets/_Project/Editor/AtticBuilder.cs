@@ -36,7 +36,7 @@ public static class AtticBuilder
 
         NoteReaderUI reader = Object.FindAnyObjectByType<NoteReaderUI>();
         AudioClip creak = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/floor_creak.mp3");
-        AudioClip slam = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/door_close.mp3");
+        AudioClip slam = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/door_slam.mp3");
         AudioClip drag = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/attic_comb_drag.wav");
 
         GameObject root = new GameObject("Attic");

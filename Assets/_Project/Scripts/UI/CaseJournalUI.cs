@@ -159,6 +159,7 @@ public class CaseJournalUI : MonoBehaviour
         if (_open || _panel == null) return;
         _open = true;
         _restorePending = false;
+        FoleyBank.PlayInHands(Foley.BookOpen, 0.8f);
         _panel.SetActive(true);
         if (_input != null) _input.PushLock(LockOwner, Close);
         if (_closeBtnLabel != null) _closeBtnLabel.text = Loc.T("#ui.close");
@@ -170,6 +171,7 @@ public class CaseJournalUI : MonoBehaviour
     {
         if (!_open) return;
         _open = false;
+        FoleyBank.PlayInHands(Foley.BookClose, 0.7f);
         if (_panel != null) _panel.SetActive(false);
         _restorePending = true;
     }
