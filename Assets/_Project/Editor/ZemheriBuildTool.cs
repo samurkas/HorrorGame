@@ -124,6 +124,7 @@ namespace Zemheri.Editor
             LightingBuilder.BakeOcclusion();
             LightingBuilder.Build();
             Lightmapping.Cancel();
+            LightingBuilder.SecureLightmapUvs();
             Debug.Log("[ZemheriBuildTool] Running synchronous Lightmapping.Bake()...");
             Lightmapping.Bake();
 

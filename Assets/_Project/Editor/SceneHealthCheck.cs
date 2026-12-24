@@ -36,6 +36,7 @@ public static class SceneHealthCheck
         CheckLocalizationKeys(problems);
         CheckNameDerivedFlags(problems);
         CheckStoryWiring(problems);
+        CheckLightmapUvs(problems);
 
         if (problems.Count == 0)
             Debug.Log("[Zemheri] Scene health check: OK (0 problems).");
@@ -70,6 +71,19 @@ public static class SceneHealthCheck
         EncounterDirector encounters = UnityEngine.Object.FindAnyObjectByType<EncounterDirector>(FindObjectsInactive.Include);
         if (encounters == null || encounters.GetComponentsInChildren<Encounter>(true).Length == 0)
             problems.Add("EncounterDirector is missing or has no encounters under it");
+    }
+
+    // A broken layout here hangs the light bake, and with it the editor.
+    private static void CheckLightmapUvs(List<string> problems)
+    {
+        foreach (MeshRenderer r in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include))
+        {
+            if ((GameObjectUtility.GetStaticEditorFlags(r.gameObject) & StaticEditorFlags.ContributeGI) == 0) continue;
+            MeshFilter filter = r.GetComponent<MeshFilter>();
+            Mesh mesh = filter != null ? filter.sharedMesh : null;
+            if (mesh != null && mesh.isReadable && r.receiveGI == ReceiveGI.Lightmaps && !LightingBuilder.UsableLightmapUv(mesh))
+                problems.Add("Broken lightmap UVs on " + GetPath(r.transform) + ": baking would hang (run Baked Lighting)");
+        }
     }
 
     private static void RequireReferences(Component owner, List<string> problems, params string[] fields)

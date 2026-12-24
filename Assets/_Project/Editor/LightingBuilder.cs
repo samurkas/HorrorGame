@@ -14,6 +14,68 @@ public static class LightingBuilder
     private static readonly string[] BakedLights = { "PorchLight", "WindowGlow" };
     private static readonly string[] ShadowHeroLights = { "StoveLight", "Ocak_Light", "Flashlight", "Spot Light", "MoonLight" };
 
+    // For some generated meshes the unwrapper returns rubbish: NaN, numbers like 1e37, or a layout with no area. Each of
+    // these sends the GPU lightmapper into an endless loop that also freezes the editor.
+    private static bool EnsureLightmapUv(Mesh mesh, ref int made)
+    {
+        Vector2[] uv = mesh.uv2;
+        if (uv.Length > 0 && UsableLightmapUv(mesh)) return true;
+        string path = AssetDatabase.GetAssetPath(mesh);
+        if (!path.StartsWith("Assets/") || !path.EndsWith(".asset")) return uv.Length == 0;   // imported and built-in meshes are left alone
+
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            Unwrapping.GenerateSecondaryUVSet(mesh);
+            if (mesh.uv2.Length == 0 || !UsableLightmapUv(mesh)) continue;
+            EditorUtility.SetDirty(mesh);
+            made++;
+            return true;
+        }
+        mesh.uv2 = null;
+        EditorUtility.SetDirty(mesh);
+        return false;
+    }
+
+    /// <summary>
+    /// Last look at everything that takes part in the bake, whoever marked it: what still has no usable layout is lit by
+    /// probes. Call it before every bake.
+    /// </summary>
+    public static void SecureLightmapUvs()
+    {
+        int made = 0;
+        var probes = new List<string>();
+        foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include))
+        {
+            if ((GameObjectUtility.GetStaticEditorFlags(r.gameObject) & StaticEditorFlags.ContributeGI) == 0) continue;
+            MeshFilter filter = r.GetComponent<MeshFilter>();
+            Mesh mesh = filter != null ? filter.sharedMesh : null;
+            if (mesh == null || !mesh.isReadable || r.receiveGI != ReceiveGI.Lightmaps || UsableLightmapUv(mesh)) continue;
+            if (EnsureLightmapUv(mesh, ref made)) continue;
+            r.receiveGI = ReceiveGI.LightProbes;
+            probes.Add(r.name);
+        }
+        if (made > 0 || probes.Count > 0)
+            Debug.Log("[Zemheri] Lightmap layouts made again: " + made + ", lit by probes instead: " + (probes.Count > 0 ? string.Join(", ", probes) : "none"));
+    }
+
+    /// <summary>False when the mesh has lightmap UVs with a coordinate outside the 0-1 square (or NaN), or that cover no area.</summary>
+    public static bool UsableLightmapUv(Mesh mesh)
+    {
+        Vector2[] uv = mesh.uv2;
+        if (uv.Length == 0) return true;
+        foreach (Vector2 v in uv)
+            if (!(v.x > -0.01f && v.x < 1.01f && v.y > -0.01f && v.y < 1.01f)) return false;   // written so that NaN fails too
+
+        int[] triangles = mesh.triangles;
+        double area = 0;
+        for (int i = 0; i + 2 < triangles.Length; i += 3)
+        {
+            Vector2 a = uv[triangles[i]], b = uv[triangles[i + 1]] - a, c = uv[triangles[i + 2]] - a;
+            area += Mathf.Abs(b.x * c.y - b.y * c.x) * 0.5f;
+        }
+        return area > 1e-5;
+    }
+
     [MenuItem("Zemheri/Build/Baked Lighting + Light Probes")]
     #pragma warning disable CS0618
     public static void Build()
@@ -24,6 +86,7 @@ public static class LightingBuilder
 
         // 1. static shell (GI + Occlusion Culling flags)
         int marked = 0, uvFixed = 0;
+        var failed = new List<string>();
         foreach (string rootName in StaticRoots)
         {
             Transform root = houseRoot.transform.Find(rootName);
@@ -41,16 +104,15 @@ public static class LightingBuilder
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, f);
                 marked++;
                 MeshFilter mf = r.GetComponent<MeshFilter>();
-                if (mf != null && mf.sharedMesh != null && mf.sharedMesh.uv2.Length == 0 && AssetDatabase.GetAssetPath(mf.sharedMesh).StartsWith("Assets/"))
-                {
-                    string p = AssetDatabase.GetAssetPath(mf.sharedMesh);
-                    if (p.EndsWith(".asset")) { Unwrapping.GenerateSecondaryUVSet(mf.sharedMesh); EditorUtility.SetDirty(mf.sharedMesh); uvFixed++; }
-                }
+                bool unwrapped = mf == null || mf.sharedMesh == null || EnsureLightmapUv(mf.sharedMesh, ref uvFixed);
+                if (!unwrapped) failed.Add(r.transform.parent.name + "/" + r.name);
                 // All static architectural geometry (interior + exterior) receives lightmaps with baked AO.
-                r.receiveGI = ReceiveGI.Lightmaps;
+                r.receiveGI = unwrapped ? ReceiveGI.Lightmaps : ReceiveGI.LightProbes;
                 r.scaleInLightmap = rootName == "Exterior" || rootName == "Roof" ? 0.35f : 1f;   // seen from afar, in the dark
             }
         }
+
+        if (failed.Count > 0) Debug.LogWarning("[Zemheri] No usable lightmap UVs, lit by probes instead: " + string.Join(", ", failed));
 
         // 2. steady lights -> baked, directional moonlight -> mixed, hero lights keep realtime shadows
         int baked = 0, shadowStripped = 0;
@@ -142,6 +204,7 @@ public static class LightingBuilder
         Lightmapping.lightingSettings = ls;
         EditorUtility.SetDirty(ls);
 
+        SecureLightmapUvs();
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         EditorSceneManager.SaveOpenScenes();
         AssetDatabase.SaveAssets();
