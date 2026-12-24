@@ -133,6 +133,20 @@ public static class ModelDecorBuilder
         return null;
     }
 
+    // Clean studio scans jump out of a dark, sooty house: these are taken down to its age.
+    static Color Tint(string id)
+    {
+        switch (id)
+        {
+            case "painted_wooden_chair_01": return new Color(0.50f, 0.46f, 0.40f);
+            case "painted_wooden_table": return new Color(0.58f, 0.54f, 0.48f);
+            case "painted_wooden_cabinet":
+            case "painted_wooden_nightstand": return new Color(0.66f, 0.62f, 0.56f);
+            case "Barrel_02": return new Color(0.42f, 0.46f, 0.50f);
+            default: return Color.white;
+        }
+    }
+
     /// <summary>Builds (or reuses) a Lit material from the texture set matching the FBX material name.</summary>
     static Material GetMaterial(string id, string slotName)
     {
@@ -151,7 +165,7 @@ public static class ModelDecorBuilder
         string rough = FindTex(texDir, slotName, "_rough") ?? FindTex(texDir, null, "_rough");
 
         if (diff != null) m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(diff));
-        m.SetColor("_BaseColor", Color.white);
+        m.SetColor("_BaseColor", Tint(id));
         if (nor != null)
         {
             var imp = AssetImporter.GetAtPath(nor) as TextureImporter;

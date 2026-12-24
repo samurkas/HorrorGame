@@ -368,6 +368,72 @@ public static class ScreenshotTour
         return shots;
     }
 
+    /// <summary>
+    /// Photographs chosen views of the open scene into Logs/Shots. Seven numbers a view: eye x y z, target x y z in
+    /// metres of the house plan (see <see cref="HouseMap.ToWorld"/>), then the torch's intensity (0: off).
+    /// </summary>
+    public static string Shots(string prefix, params float[] v)
+    {
+        string folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "Shots");
+        Directory.CreateDirectory(folder);
+        Camera main = Camera.main;
+        var hidden = new List<KeyValuePair<Renderer, bool>>();
+        RenderTexture before = RenderTexture.active;
+        var rt = new RenderTexture(ShotWidth, ShotHeight, 24, RenderTextureFormat.Default, RenderTextureReadWrite.Default);
+        var shot = new Texture2D(ShotWidth, ShotHeight, TextureFormat.RGB24, false);
+        GameObject cameraObject = null;
+        try
+        {
+            FirstPersonController player = UnityEngine.Object.FindAnyObjectByType<FirstPersonController>(FindObjectsInactive.Include);
+            HideViewModels(player != null ? player.transform : null, main, hidden);
+            Camera cam = CreateCamera(main, rt, out cameraObject, out UniversalAdditionalCameraData data);
+            GameObject lamp = EditorUtility.CreateGameObjectWithHideFlags("Shots_Torch", HideFlags.HideAndDontSave, typeof(Light));
+            lamp.transform.SetParent(cam.transform, false);
+            lamp.transform.localPosition = new Vector3(0.18f, -0.16f, 0.1f);
+            Light torch = lamp.GetComponent<Light>();
+            torch.type = LightType.Spot;
+            torch.spotAngle = 56f;
+            torch.innerSpotAngle = 20f;
+            torch.range = 18f;
+            torch.color = new Color(1f, 0.90f, 0.72f);
+            torch.shadows = LightShadows.Soft;
+            for (int i = 0; i + 6 < v.Length; i += 7)
+            {
+                Vector3 eye = HouseMap.ToWorld(new Vector3(v[i], v[i + 1], v[i + 2]));
+                Vector3 at = HouseMap.ToWorld(new Vector3(v[i + 3], v[i + 4], v[i + 5]));
+                cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at - eye));
+                torch.enabled = v[i + 6] > 0f;
+                torch.intensity = v[i + 6];
+                RenderShot(cam, data, rt);
+                for (int wait = 0; wait < 120 && IsShaderCompiling(); wait++)
+                {
+                    System.Threading.Thread.Sleep(50);
+                    RenderShot(cam, data, rt);
+                }
+                RenderShot(cam, data, rt);
+                RenderTexture.active = rt;
+                shot.ReadPixels(new Rect(0f, 0f, ShotWidth, ShotHeight), 0, 0, false);
+                RenderTexture.active = before;
+                File.WriteAllBytes(Path.Combine(folder, prefix + "_" + (i / 7).ToString("00") + ".png"), shot.EncodeToPNG());
+            }
+        }
+        finally
+        {
+            RenderTexture.active = before;
+            foreach (KeyValuePair<Renderer, bool> pair in hidden)
+                if (pair.Key != null) pair.Key.forceRenderingOff = pair.Value;
+            if (cameraObject != null)
+            {
+                cameraObject.GetComponent<Camera>().targetTexture = null;
+                UnityEngine.Object.DestroyImmediate(cameraObject);
+            }
+            rt.Release();
+            UnityEngine.Object.DestroyImmediate(rt);
+            UnityEngine.Object.DestroyImmediate(shot);
+        }
+        return folder;
+    }
+
     // A hidden camera that never enters the saved scene, set up like the main camera.
     private static Camera CreateCamera(Camera main, RenderTexture rt, out GameObject cameraObject, out UniversalAdditionalCameraData data)
     {

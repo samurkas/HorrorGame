@@ -40,7 +40,8 @@ public static class YardBuilder
     private sealed class Palette
     {
         public readonly Material Snow = FinaleBuilder.Textured("Yard_Snow", "snow_02", new Color(0.66f, 0.70f, 0.78f), 0.1f);
-        public readonly Material Trodden = FinaleBuilder.Textured("Yard_SnowTrodden", "snow_02", new Color(0.48f, 0.52f, 0.60f), 0.14f);
+        public readonly Material Trodden = Shade();
+        public readonly Material Earth = FinaleBuilder.Textured("Yard_Earth", "bark_brown_02", new Color(0.52f, 0.40f, 0.31f), 0.03f);
         public readonly Material FieldStone = FinaleBuilder.Textured("Yard_FieldStone", "stone_wall", new Color(0.6f, 0.6f, 0.65f), 0.12f);
         public readonly Material GraveStone = FinaleBuilder.Textured("Yard_GraveStone", "plaster_grey_04", new Color(0.42f, 0.44f, 0.48f), 0.1f);
         public readonly Material Timber = FinaleBuilder.Textured("Yard_Timber", "dark_wood", new Color(0.52f, 0.42f, 0.34f), 0.14f);
@@ -50,6 +51,15 @@ public static class YardBuilder
         public readonly Material Rope = FinaleBuilder.Plain("Yard_Rope", new Color(0.32f, 0.26f, 0.17f), 0.04f);
         public readonly Material Mortar = FinaleBuilder.Plain("Yard_Mortar", new Color(0.05f, 0.05f, 0.055f), 0.02f);
         public readonly Material Iron = FinaleBuilder.IronMaterial();
+
+        // Darkens what lies under it by the vertex colour's alpha; needs no light of its own.
+        private static Material Shade()
+        {
+            Material m = FinaleBuilder.Asset("Yard_SnowShade", "Sprites/Default");
+            m.SetColor("_Color", Color.white);
+            m.renderQueue = 2800;
+            return m;
+        }
     }
 
     [MenuItem("Zemheri/Build/Yard")]
@@ -358,6 +368,29 @@ public static class YardBuilder
             return index;
         }
 
+        // The trodden paths are a soft shadow over the same snow, so they need no hard edge between two materials.
+        var trodden = new YardMesh();
+        var treads = new Dictionary<int, int>();
+        var shades = new List<Color>();
+        int Shadow(int i, int j)
+        {
+            int key = j * xs.Count + i;
+            if (treads.TryGetValue(key, out int index)) return index;
+            float x = xs[i], z = zs[j];
+            index = trodden.Add(new Vector3(x, Height(s, x, z) + 0.002f, z), new Vector2(x, z), Vector3.up);
+            float ragged = PathDistance(s, x, z) + 0.45f * (Mathf.PerlinNoise(x * 1.7f + 4f, z * 1.7f + 8f) - 0.5f);
+            float deep = 0.52f + 0.26f * Mathf.PerlinNoise(x * 2.6f + 17f, z * 2.6f + 2f);
+            shades.Add(new Color(0.004f, 0.007f, 0.016f, deep * (1f - FinaleBuilder.Ease(0.28f, 1.0f, ragged))));
+            treads.Add(key, index);
+            return index;
+        }
+        void Tread(int i, int j)
+        {
+            int a = Shadow(i, j), b = Shadow(i + 1, j), c = Shadow(i, j + 1), d = Shadow(i + 1, j + 1);
+            trodden.Triangle(0, a, c, b);
+            trodden.Triangle(0, b, c, d);
+        }
+
         for (int j = 0; j + 1 < zs.Count; j++)
             for (int i = 0; i + 1 < xs.Count; i++)
             {
@@ -367,10 +400,10 @@ public static class YardBuilder
                 int chunk = far;
                 if (fine.Contains(mid))
                     chunk = Mathf.Min(2, (int)((z - fine.yMin) / fine.height * 3f)) * 3 + Mathf.Min(2, (int)((x - fine.xMin) / fine.width * 3f));
-                int sub = chunk != far && PathDistance(s, x, z) < 0.42f ? 1 : 0;
                 int a = Corner(chunk, i, j), b = Corner(chunk, i + 1, j), c = Corner(chunk, i, j + 1), d = Corner(chunk, i + 1, j + 1);
-                meshes[chunk].Triangle(sub, a, c, b);
-                meshes[chunk].Triangle(sub, b, c, d);
+                meshes[chunk].Triangle(0, a, c, b);
+                meshes[chunk].Triangle(0, b, c, d);
+                if (chunk != far && PathDistance(s, x, z) < 1.3f) Tread(i, j);
             }
 
         Transform ground = Child(root, "Yard_Ground");
@@ -378,10 +411,17 @@ public static class YardBuilder
         {
             if (meshes[c].Count == 0) continue;
             Mesh mesh = meshes[c].Save("Yard_Ground_" + c);
-            Material[] materials = mesh.subMeshCount > 1 ? new[] { m.Snow, m.Trodden } : new[] { m.Snow };
-            GameObject go = FinaleBuilder.Node("Yard_Ground_" + c, ground, mesh, materials);
+            GameObject go = FinaleBuilder.Node("Yard_Ground_" + c, ground, mesh, m.Snow);
             if (c == far) Still(go);
             else Lightmapped(go, mesh);
+        }
+
+        if (trodden.Count > 0)
+        {
+            Mesh paths = trodden.Save("Yard_Paths");
+            paths.colors = shades.ToArray();
+            EditorUtility.SetDirty(paths);
+            Still(FinaleBuilder.Node("Yard_Paths", ground, paths, m.Trodden));
         }
 
         foreach (string slab in Slabs) SetVisible(Old(exterior, slab), false);
@@ -945,7 +985,7 @@ public static class YardBuilder
             Grave(graves, "Grave_Husrev_Headstone", wood, snow, false, 1f);
             Grave(graves, "Grave_Husrev_Footstone", wood, snow, false, 2f);
             Grave(graves, "Grave_Yusuf_Empty", stone, snow, false, 3f);
-            Mound(group, graves, snow, random);
+            Mound(group, graves, snow, random, m.Earth);
             LanternPost(group, graves, wood, m);
         }
 
@@ -974,7 +1014,7 @@ public static class YardBuilder
         SetVisible(t, false);
     }
 
-    private static void Mound(Transform group, Transform graves, YardMesh snow, System.Random random)
+    private static void Mound(Transform group, Transform graves, YardMesh snow, System.Random random, Material soil)
     {
         Transform t = Old(graves, "Grave_Husrev_Mound");
         if (t == null || !t.TryGetComponent(out BoxCollider box)) return;
@@ -987,15 +1027,24 @@ public static class YardBuilder
         turned.Append(heap, Matrix4x4.Rotate(Quaternion.Euler(0f, 90f, 0f)));
         var earth = new YardMesh();
         earth.Append(turned, at);
-        Material soil = t.TryGetComponent(out MeshRenderer renderer) ? renderer.sharedMaterial : null;
-        if (soil == null) soil = FinaleBuilder.Plain("Yard_Earth", new Color(0.08f, 0.06f, 0.05f), 0.08f);
+
+        // Frozen clods: dug two days ago with a pickaxe, so nothing about it is smooth.
+        for (int i = 0; i < 110; i++)
+        {
+            float across = FinaleBuilder.Range(random, -1f, 1f), along = FinaleBuilder.Range(random, -0.5f, 0.5f);
+            float big = FinaleBuilder.Range(random, 0.035f, 0.1f);
+            float top = size.y * 0.72f * Mathf.Sqrt(Mathf.Max(0f, 1f - across * across)) * (1f - 0.5f * Mathf.Pow(Mathf.Abs(along) * 2f, 4f));
+            earth.Lump(0, at.MultiplyPoint3x4(new Vector3(across * size.x * 0.52f, top, along * size.z * 1.02f)),
+                new Vector3(big, big * FinaleBuilder.Range(random, 0.5f, 0.85f), big * FinaleBuilder.Range(random, 0.7f, 1.2f)),
+                0.75f, big * 0.22f, random, 4, 7);
+        }
         Shadowed(FinaleBuilder.Node("Yard_Grave_Mound", group, earth.Save("Yard_GraveMound"), soil));
 
         // Fresh earth: snow has only begun to settle on it.
-        for (int i = 0; i < 9; i++)
+        for (int i = 0; i < 22; i++)
         {
             Vector3 local = new Vector3(FinaleBuilder.Range(random, -0.3f, 0.3f), size.y * FinaleBuilder.Range(random, 0.5f, 0.75f),
-                (i / 8f - 0.5f) * size.z * 0.82f);
+                (i / 21f - 0.5f) * size.z * 0.86f);
             snow.Lump(0, at.MultiplyPoint3x4(local), new Vector3(FinaleBuilder.Range(random, 0.09f, 0.2f), 0.035f, FinaleBuilder.Range(random, 0.07f, 0.16f)),
                 1f, 0.012f, random, 4, 9);
         }

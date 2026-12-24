@@ -85,6 +85,9 @@ public static partial class FurnitureBuilder
         new Spec("WoodPile", "Decor", WoodRack, 270f),
         new Spec("Doorstep_Bowl", "Night7Props", null, 0f, false),
         new Spec("KuymakPot", "Night7Props", CopperPan, 270f, false),
+        new Spec("Pickup_CornFlour", "Night7Props", FlourSack, 90f),
+        new Spec("Pickup_Butter", "Night7Props", ButterBlock, 90f),
+        new Spec("Pickup_Cheese", "Night7Props", CheeseWheel, 90f),
 
         new Spec("Cellar_Boards", "Annex", Trapdoor),
         new Spec("Crossbar_N", "Cellar_Boards", Crossbar, 0f, false),
@@ -220,6 +223,10 @@ public static partial class FurnitureBuilder
         public readonly Surface Valance = Flat("Furn_Valance", new Color(0.15f, 0.065f, 0.055f), 0.03f);
         public readonly Surface Lace = Flat("Furn_Lace", new Color(0.72f, 0.69f, 0.60f), 0.04f);
         public readonly Surface CutWood = Flat("Furn_CutWood", new Color(0.54f, 0.38f, 0.21f), 0.08f);
+        public readonly Surface Sacking = Flat("Furn_Sacking", new Color(0.46f, 0.38f, 0.27f), 0.03f);
+        public readonly Surface Butter = Flat("Furn_Butter", new Color(0.74f, 0.60f, 0.28f), 0.36f);
+        public readonly Surface Cheese = Flat("Furn_Cheese", new Color(0.70f, 0.62f, 0.45f), 0.24f);
+        public readonly Surface Rind = Flat("Furn_Rind", new Color(0.44f, 0.34f, 0.20f), 0.14f);
         public readonly Surface Copper;
         public readonly Surface Tin;
 

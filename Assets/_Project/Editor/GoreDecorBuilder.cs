@@ -292,23 +292,31 @@ public static class GoreDecorBuilder
 
     private static void PaintRitual(Canvas c)
     {
-        Color col = new Color(0.14f, 0.13f, 0.12f, 1f);
-        // dark ash / charcoal protective ring drawn on floorboards
+        // A ring of stove ash with forty strokes, one for each winter, left open toward the door. The comb in the
+        // middle is the one thing that holds a karakoncolos up in the old tellings: it stops to count the teeth.
+        Color ash = new Color(0.14f, 0.13f, 0.12f, 1f);
+        const float gap = 16f;
         for (int a = 0; a < 720; a++)
         {
-            float t = a * Mathf.PI / 360f;
-            c.Disc(256 + Mathf.Cos(t) * 220, 256 + Mathf.Sin(t) * 220, 4.5f, col, 0.28f);
-            if (a % 2 == 0) c.Disc(256 + Mathf.Cos(t) * 198, 256 + Mathf.Sin(t) * 198, 2.2f, col, 0.25f);
+            float degrees = a * 0.5f;
+            if (Mathf.Abs(Mathf.DeltaAngle(degrees, 90f)) < gap) continue;
+            float t = degrees * Mathf.Deg2Rad, wander = 5f * Mathf.Sin(t * 3f + 0.6f) + c.R(-1.5f, 1.5f);
+            c.Disc(256 + Mathf.Cos(t) * (212 + wander), 256 + Mathf.Sin(t) * (212 + wander), c.R(3f, 7f), ash, 0.24f);
         }
-        Vector2[] v = new Vector2[5];
-        for (int i = 0; i < 5; i++) { float t = (90f + i * 72f) * Mathf.Deg2Rad; v[i] = new Vector2(256 + Mathf.Cos(t) * 195, 256 + Mathf.Sin(t) * 195); }
-        for (int i = 0; i < 5; i++) { Vector2 a = v[i], b = v[(i + 2) % 5]; c.Line(a.x, a.y, b.x, b.y, 3.2f, col, 0.28f); }
-        for (int i = 0; i < 24; i++)
+        for (int i = 0; i < 40; i++)
         {
-            float t = i * 15f * Mathf.Deg2Rad, l = c.R(12, 28);
-            c.Line(256 + Mathf.Cos(t) * 232, 256 + Mathf.Sin(t) * 232, 256 + Mathf.Cos(t) * (232 + l), 256 + Mathf.Sin(t) * (232 + l), 2.8f, col, 0.2f);
+            float t = (90f + gap + 4f + i * (360f - 2f * gap - 8f) / 39f + c.R(-1.2f, 1.2f)) * Mathf.Deg2Rad;
+            float from = 176f + c.R(-5f, 5f), to = 198f + c.R(-4f, 4f);
+            c.Line(256 + Mathf.Cos(t) * from, 256 + Mathf.Sin(t) * from, 256 + Mathf.Cos(t) * to, 256 + Mathf.Sin(t) * to, c.R(1.6f, 2.8f), ash, 0.3f);
         }
-        c.Disc(256, 256, 16, col, 0.3f);
+        c.Line(196, 288, 316, 284, 5f, ash, 0.3f);
+        for (int i = 0; i < 9; i++)
+            c.Line(200 + i * 14, 286, 201 + i * 14 + c.R(-2f, 2f), 224 + c.R(-7f, 7f), 2.4f, ash, 0.28f);
+        for (int i = 0; i < 160; i++)
+        {
+            float t = c.R(0f, Mathf.PI * 2f), r = c.R(60f, 246f);
+            c.Disc(256 + Mathf.Cos(t) * r, 256 + Mathf.Sin(t) * r, c.R(0.8f, 2.2f), ash, 0.16f);
+        }
     }
 
     private static void PaintChild(Canvas c)

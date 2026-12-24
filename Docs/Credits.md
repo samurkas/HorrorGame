@@ -117,8 +117,8 @@ Made with NumPy by the scripts in `Tools/AudioSynth/` (fixed random seeds, so re
 | Monster_Eye.png | Assets/_Project/Textures/ | Tools/gen_monster_eye.py |
 | Soup_Tarhana.png, Copper_Hammered_N.png, Copper_Worn.png | Assets/_Project/Textures/ | Tools/gen_tableware.py |
 | Winters_Frost.png, Winters_Patch.png, Winters_SnowPatch.png, Winters_NightView.png | Assets/_Project/Textures/ | Tools/gen_winters_textures.py |
-| Dress_Cobweb.png, Memory_*.png | Assets/_Project/Textures/ | drawn by the editor builders (SetDressingBuilder, FinaleBuilder.MemorySet) |
-| Candles, papers, cassettes, keys, crowbar, window frost and similar meshes | Assets/_Project/Models/Generated/ | the editor builders (CandleBuilder, PropBuilder, TablewareBuilder, WindowBuilder, MenuDioramaBuilder, SetDressingBuilder, WintersCorridorBuilder, FinaleBuilder) |
+| Dress_Cobweb.png, Memory_*.png, Yard_Backdrop.png, Barn_New_Stain.png | Assets/_Project/Textures/ | drawn by the editor builders (SetDressingBuilder, FinaleBuilder.MemorySet, YardBuilder, StoveAndBarnBuilder) |
+| Candles, papers, cassettes, keys, crowbar, window frost, furniture, stove, barn, well, fences, graves, trees and similar meshes | Assets/_Project/Models/Generated/ | the editor builders (CandleBuilder, PropBuilder, TablewareBuilder, WindowBuilder, MenuDioramaBuilder, SetDressingBuilder, YardBuilder, StoveAndBarnBuilder, FurnitureBuilder, WintersCorridorBuilder, FinaleBuilder) |
 
 ## Notices shipped with the game
 `Assets/StreamingAssets/ThirdPartyNotices.txt` (copied into every build) holds the full MIT (WebXR hand) and SIL OFL 1.1 (Inter and Cormorant Garamond) texts; the in-game credits (`credits.body`) point to it. Cormorant Garamond is the font of the main menu title (`Zemheri_Cormorant_SDF.asset`) and of the drawn papers.

@@ -831,6 +831,44 @@ public static partial class FurnitureBuilder
         }
     }
 
+    // ------------------------------------------------------------------ food for the kuymak
+
+    private static void FlourSack(Joinery j, Vector3 s)
+    {
+        float r = s.x * 0.5f, high = s.y;
+        Vector3 foot = V(0f, -high * 0.5f, 0f);
+        j.Turned(j.P.Sacking, foot, Vector3.up, 22, new Vector2(1f, s.z / s.x),
+            new Vector2(0f, 0.003f), new Vector2(r * 0.78f, 0f), new Vector2(r * 0.97f, high * 0.1f), new Vector2(r, high * 0.3f),
+            new Vector2(r * 0.93f, high * 0.52f), new Vector2(r * 0.62f, high * 0.7f), new Vector2(r * 0.27f, high * 0.78f),
+            new Vector2(r * 0.33f, high * 0.85f), new Vector2(r * 0.56f, high * 0.96f), new Vector2(r * 0.47f, high),
+            new Vector2(r * 0.22f, high * 0.92f), new Vector2(0f, high * 0.9f));
+        for (int i = 0; i < 2; i++)
+            j.Torus(j.P.Straw, foot + V(0f, high * (0.77f + i * 0.02f), 0f), Vector3.right, Vector3.forward * (s.z / s.x), r * 0.3f, 0.0035f, 18, 5);
+    }
+
+    private static void ButterBlock(Joinery j, Vector3 s)
+    {
+        float hw = s.x * 0.5f, hh = s.y * 0.5f, hd = s.z * 0.5f, board = -hh + 0.014f;
+        j.Board(j.P.Oak, V(-hw, -hh, -hd), V(hw, board, hd), 0.004f);
+        j.Board(j.P.Butter, V(-hw * 0.74f, board, -hd * 0.62f), V(hw * 0.34f, hh, hd * 0.66f), 0.009f);
+        j.Push(V(hw * 0.56f, board, 0f), Quaternion.Euler(0f, 14f, -9f));   // the slice someone has already cut
+        j.Board(j.P.Butter, V(hw * 0.46f, board, -hd * 0.6f), V(hw * 0.62f, hh * 0.9f, hd * 0.6f), 0.005f);
+        j.Pop();
+    }
+
+    private static void CheeseWheel(Joinery j, Vector3 s)
+    {
+        float r = Mathf.Min(s.x, s.z) * 0.5f, high = s.y;
+        Vector3 foot = V(0f, -high * 0.5f, 0f);
+        j.Board(j.P.Lace, foot + V(-s.x * 0.5f, 0f, -s.z * 0.5f), foot + V(s.x * 0.5f, 0.004f, s.z * 0.5f), 0.001f);
+        j.Turned(j.P.Rind, foot + V(0f, 0.004f, 0f), Vector3.up, 28, Vector2.one,
+            new Vector2(0f, 0f), new Vector2(r * 0.9f, 0f), new Vector2(r * 0.98f, high * 0.1f), new Vector2(r, high * 0.34f),
+            new Vector2(r * 0.96f, high * 0.58f), new Vector2(r * 0.88f, high * 0.64f), new Vector2(0f, high * 0.65f));
+        j.Push(foot + V(0f, high * 0.66f, 0f), Quaternion.Euler(0f, 32f, 0f));   // a wedge on top
+        j.Board(j.P.Cheese, foot + V(-r * 0.6f, high * 0.66f, -r * 0.2f), foot + V(r * 0.5f, high, r * 0.24f), 0.006f);
+        j.Pop();
+    }
+
     // ------------------------------------------------------------------ cellar trapdoor
 
     private static void Trapdoor(Joinery j, Vector3 s)
