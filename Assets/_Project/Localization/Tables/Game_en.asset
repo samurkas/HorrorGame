@@ -2771,6 +2771,18 @@ MonoBehaviour:
     m_Localized: Mirror
     m_Metadata:
       m_Items: []
+  - m_Id: 3742960414875648
+    m_Localized: Hold breath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3742960528121856
+    m_Localized: Keep the button pressed to hold your breath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3742960528121857
+    m_Localized: "[A / \xD7] Hold Breath  \u2022  [B] Exit"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

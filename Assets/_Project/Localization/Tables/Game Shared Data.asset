@@ -2623,6 +2623,18 @@ MonoBehaviour:
     m_Key: touch.mirror
     m_Metadata:
       m_Items: []
+  - m_Id: 3742960414875648
+    m_Key: touch.hold_breath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3742960528121856
+    m_Key: ui.hide_controls.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3742960528121857
+    m_Key: ui.hide_controls.pad
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -2626,6 +2626,18 @@ MonoBehaviour:
     m_Localized: Ayna
     m_Metadata:
       m_Items: []
+  - m_Id: 3742960414875648
+    m_Localized: Nefesini tut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3742960528121856
+    m_Localized: "Nefesini tutmak i\xE7in d\xFC\u011Fmeyi bas\u0131l\u0131 tut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3742960528121857
+    m_Localized: "[A / \xD7] Nefesini Tut  \u2022  [B] \xC7\u0131k"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

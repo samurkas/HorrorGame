@@ -69,6 +69,7 @@ namespace Zemheri.Editor
             Step("Finale", FinaleBuilder.Build);
             Step("English voices", VoiceBinder.Run);
             Step("Materials", PbrMaterialFixer.Run);
+            Step("Candles", CandleBuilder.Build);
             Step("Look", LookBuilder.Build);
         }
 

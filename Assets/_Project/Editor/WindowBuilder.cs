@@ -82,6 +82,8 @@ public static class WindowBuilder
         Material glass = AssetDatabase.LoadAssetAtPath<Material>(GlassPath);
         if (glass == null) return;
         glass.SetTexture("_BaseMap", FrostTexture());
+        glass.mainTextureScale = new Vector2(1f, 1f / 1.1f);   // box meshes count their UVs in metres from the middle
+        glass.mainTextureOffset = new Vector2(0.5f, 0.5f);
         glass.SetColor("_BaseColor", new Color(0.62f, 0.70f, 0.82f, 1f));
         glass.SetColor("_EmissionColor", new Color(0.012f, 0.020f, 0.036f));   // the night behind the frost
         EditorUtility.SetDirty(glass);
