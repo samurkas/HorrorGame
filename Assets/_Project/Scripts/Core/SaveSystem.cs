@@ -229,14 +229,21 @@ public static class SaveSystem
         WriteAtomic();
     }
 
+    /// <summary>False until the first act of a run has begun.</summary>
+    public static bool HasNightStart
+    {
+        get { EnsureLoaded(); return _data.NightStartFlags.Count > 0; }
+    }
+
     internal static void RestoreNightStartFlags()
     {
         EnsureLoaded();
-        bool sawIntro = _flagSet != null && _flagSet.Contains(IntroCinematicPlayer.SeenFlag);
+        // A retry undoes the act, but not what the player has seen: the intro and the village cards already read.
+        List<string> kept = _data.Flags.FindAll(f => f == IntroCinematicPlayer.SeenFlag || f.StartsWith("card_", StringComparison.Ordinal));
         _data.Flags.Clear();
         _data.Flags.AddRange(_data.NightStartFlags);
-        if (sawIntro && !_data.Flags.Contains(IntroCinematicPlayer.SeenFlag))
-            _data.Flags.Add(IntroCinematicPlayer.SeenFlag);
+        foreach (string flag in kept)
+            if (!_data.Flags.Contains(flag)) _data.Flags.Add(flag);
         _data.InventoryItemIds.Clear();
         _data.InventoryItemIds.AddRange(_data.NightStartInventoryItemIds);
         _data.StoveFuel = _data.NightStartStoveFuel < 0f ? -1f : Mathf.Max(RetryFuelFloor, _data.NightStartStoveFuel);

@@ -90,6 +90,8 @@ public class EncounterDirector : MonoBehaviour
         _doorWasOpen = new bool[_ctx.Doors.Length];
         for (int i = 0; i < _doorWasOpen.Length; i++) _doorWasOpen[i] = _ctx.Doors[i].IsOpen;
         GetComponentsInChildren(true, _library);
+        for (int i = 0; i < _library.Count; i++)
+            if (_library[i].MaxRuns == 1 && GameFlags.Has(SpentFlag(_library[i]))) _library[i].Runs = 1;
         Busy = false;
     }
 
@@ -248,6 +250,8 @@ public class EncounterDirector : MonoBehaviour
         return true;
     }
 
+    private static string SpentFlag(Encounter e) => "encounter_" + e.GetType().Name;
+
     private static float Odds(Encounter e) => Mathf.Max(0.01f, e.Chance) * (e.Runs == 0 ? 3f : 1f);
 
     /// <summary>Starts an encounter by type name, ignoring tempo and conditions. For story beats and testing.</summary>
@@ -312,6 +316,7 @@ public class EncounterDirector : MonoBehaviour
             return;
         }
         e.Runs++;
+        if (e.MaxRuns == 1) GameFlags.Set(SpentFlag(e));   // once a night, not once a session
         e.LastEnded = Time.time;
         _last = e;
         _lastWeight = e.Weight;

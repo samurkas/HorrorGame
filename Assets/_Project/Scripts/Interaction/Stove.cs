@@ -133,6 +133,9 @@ public class Stove : MonoBehaviour, IInteractable
             _fuel = Mathf.Min(1f, _fuel + _fuelPerWood);
             FuelChanged?.Invoke(_fuel);
             _flare = 1f;
+            // The log has already left the saved inventory, so the fire it made is saved with it.
+            _lastSaved = _fuel;
+            SaveSystem.SetStoveFuel(_fuel);
             if (_crackle != null) _crackle.PlayOneShot(_logThump, 0.75f);
         }
     }

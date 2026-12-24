@@ -61,6 +61,10 @@ public class NightManager : MonoBehaviour
     private float _frozenHuntAt = -1f;
     private float _relightLeadUntil = -1f;
     private float _memoryStall;
+    private bool _actReachedBeforeQuit;
+
+    // After Continue the player wakes near the front door: let them look around before it opens.
+    private const float FinaleSettleSeconds = 8f;
     private int _act = 1;
     private bool _running;
     private bool _stoveOutPending;
@@ -103,6 +107,7 @@ public class NightManager : MonoBehaviour
         _act = ComputeActFromFlags();
         _displayProgress = ActToProgress(_act);
         _targetProgress = _displayProgress;
+        _actReachedBeforeQuit = SaveSystem.NightIndex != _act - 1;
         SaveSystem.SetNightIndex(_act - 1);
 
         PlaytestLog.Write("chapter_start", _act, 0f);
@@ -134,7 +139,8 @@ public class NightManager : MonoBehaviour
         }
 
         // Snapshot AFTER Intro so "intro_seen" is captured and Act 1 death retries never replay the intro.
-        GameFlags.SnapshotNightStart();
+        // Continue keeps the snapshot from the start of the act: a new one would make this act's mistakes permanent.
+        if (playedIntro || _actReachedBeforeQuit || !SaveSystem.HasNightStart) GameFlags.SnapshotNightStart();
 
         if (_hud != null)
         {
@@ -351,6 +357,7 @@ public class NightManager : MonoBehaviour
             GameFlags.Set(StoveOutFlag);
             if (_stove != null)
             {
+                SaveSystem.SetStoveFuel(0f);      // flag and fire go together, whenever the player quits
                 AudioRouting.PlayOneShotAt(_candlePuff, _stove.transform.position, AudioRouting.Bus.Sfx, 1f, 4f, 30f);
                 _relightLeadUntil = _clock + 100f;
                 float burn = _stove.BurnMultiplier;
@@ -453,7 +460,7 @@ public class NightManager : MonoBehaviour
     {
         // --- ACT 5 CLIMAX: after the first memory, back on the main floor, the front door opens by itself ---
         if (!_finaleDoorOpening && !_finaleDoorOpened && GameFlags.Has(FirstMemoryFlag)
-            && !Flashback1985Director.IsRunning && PlayerOnMainFloor())
+            && !Flashback1985Director.IsRunning && PlayerOnMainFloor() && _clock > FinaleSettleSeconds)
         {
             // Never let an unanswered ringing landline stall the Act 5 front-door climax.
             if (_phone != null && _phone.State == PhoneState.Ringing) _phone.CancelRinging();
@@ -523,19 +530,20 @@ public class NightManager : MonoBehaviour
         else if (GameFlags.Has("unlocked_Door_Barn"))
         {
             if (!GameFlags.Has("cellar_opened"))
-                key = GameFlags.Has("clock_solved") ? "#lead.pry_cellar" : "#lead.solve_clock";
+                key = GameFlags.Has("picked_Pickup_Crowbar") ? "#lead.pry_cellar"
+                    : GameFlags.Has("clock_solved") ? "#lead.take_crowbar" : "#lead.solve_clock";
             else if (!GameFlags.Has("talked_to_child") && GameFlags.Has("child_asked"))
                 key = "#lead.answer_child";
             else if (GameFlags.Has("cellar_box_open"))
                 key = GameFlags.Has(RuleFiveFlag) ? "#lead.take_mitten" : "#lead.read_rule_five";
-            else key = "#lead.cellar_truth";
+            else key = GameFlags.Has("talked_to_child") ? "#lead.open_cellar_box" : "#lead.cellar_truth";
         }
         else if (GameFlags.Has("unlocked_Door_Grandfather"))
         {
             if (!GameFlags.Has("mirror_uncovered"))
                 key = GameFlags.Has("chest_open") ? "#lead.uncover_mirror" : "#lead.grandfather_chest";
             else if (!GameFlags.Has("picked_Pickup_BarnKey")) key = "#lead.take_barn_key";
-            else key = GameFlags.Has("clock_solved") ? "#lead.pry_cellar" : "#lead.solve_clock";
+            else key = "#lead.open_barn";
         }
         else if (GameFlags.Has("unlocked_Door_Pantry"))
         {
@@ -549,7 +557,7 @@ public class NightManager : MonoBehaviour
         else if (!HandMirror.Owned)
             key = "#lead.take_mirror";
         else
-            key = "#lead.open_pantry";
+            key = GameFlags.Has("picked_Pickup_PantryKey") ? "#lead.unlock_pantry" : "#lead.open_pantry";
 
         NightEvents.PublishObjective(key);
     }
@@ -634,7 +642,7 @@ public class NightManager : MonoBehaviour
         if (_hud != null) _hud.ShowSystemMessage("#sys.n12_door", 5.5f, true);
         if (_frontDoor != null)
         {
-            _frontDoor.Unlock();
+            _frontDoor.Unlock(remember: false);   // after Continue it is locked again until this scene replays
             _frontDoor.SetOpen(true);
             _frontDoor.HoldOpen = true;
         }

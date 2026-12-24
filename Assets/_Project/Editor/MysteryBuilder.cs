@@ -38,7 +38,7 @@ public static partial class MysteryBuilder
     private static Vector2 CellarTable => new Vector2(7.2f, -1.6f);
     private static Vector2 Well => new Vector2(-3.5f, 1.5f);
 
-    // group, flag, body key, optional spoiler-free hint key
+    // group, flag, body key, optional spoiler-free hint key, first act in which the hint may be read (default 1)
     private static string[][] ClueTable()
     {
         return new[]
@@ -56,17 +56,17 @@ public static partial class MysteryBuilder
             new[] { "q1", "kuymak_left", "#case.c6", "" },
             new[] { "q1", "note_Note_PantryJars", "#case.c19", "" },
             new[] { "q1", "note_Note_MotherLetter", "#case.c17", "" },
-            new[] { "q1", "chest_open", "#case.c27", "#case.hint.chest" },
+            new[] { "q1", "chest_open", "#case.c27", "#case.hint.chest", "3" },
             new[] { "q1", "clock_solved", "#case.c20", "#case.hint.clock" },
-            new[] { "q2", "note_Note_WallMarks", "#case.c31", "#case.hint.wall_marks" },
-            new[] { "q2", "note_Note_YusufNameTag", "#case.c32", "#case.hint.pantry_box" },
+            new[] { "q2", "note_Note_WallMarks", "#case.c31", "#case.hint.wall_marks", "2" },
+            new[] { "q2", "note_Note_YusufNameTag", "#case.c32", "#case.hint.pantry_box", "2" },
             new[] { "q2", "note_Note_TornPage_02", "#case.c7", "" },
             new[] { "q2", "note_Note_TornPage_03", "#case.c8", "" },
             new[] { "q2", "note_Note_TornPage_04", "#case.c9", "" },
             new[] { "q2", "note_Note_Doctor", "#case.c22", "" },
             new[] { "q2", "note_Note_ChildDrawing", "#case.c23", "" },
             new[] { "q2", "tapes_played", "#case.c21", "#case.hint.tapes" },
-            new[] { "q2", "photo_complete", "#case.c26", "#case.hint.photo" },
+            new[] { "q2", "photo_complete", "#case.c26", "#case.hint.photo", "2" },
             new[] { "q2", "note_Note_Record", "#case.c10", "" },
             new[] { "q2", "note_Note_Photo", "#case.c11", "" },
             new[] { "q2", "note_Note_Scratches", "#case.c24", "" },
@@ -74,11 +74,11 @@ public static partial class MysteryBuilder
             new[] { "q2", "note_Note_Well", "#case.c28", "" },
             new[] { "q2", "attic_combs_found", "#case.c35", "#case.hint.attic" },
             new[] { "q2", "inspected_well_shaft", "#case.c36", "#case.hint.well" },
-            new[] { "q3", "clue_name", "#case.c12", "#case.hint.clue_name" },
-            new[] { "q3", "clue_from", "#case.c13", "#case.hint.clue_from" },
-            new[] { "q3", "clue_to", "#case.c14", "#case.hint.clue_to" },
-            new[] { "q3", "read_rule_five", "#case.c33", "#case.hint.cellar_box" },
-            new[] { "q3", "picked_Pickup_Mitten", "#case.c34", "#case.hint.seventh_seal" },
+            new[] { "q3", "clue_name", "#case.c12", "#case.hint.clue_name", "4" },
+            new[] { "q3", "clue_from", "#case.c13", "#case.hint.clue_from", "4" },
+            new[] { "q3", "card_name", "#case.c14", "#case.hint.clue_to" },
+            new[] { "q3", "read_rule_five", "#case.c33", "#case.hint.cellar_box", "4" },
+            new[] { "q3", "picked_Pickup_Mitten", "#case.c34", "#case.hint.seventh_seal", "4" },
         };
     }
 
@@ -178,6 +178,7 @@ public static partial class MysteryBuilder
             e.FindPropertyRelative("TitleKey").stringValue = string.Empty;
             e.FindPropertyRelative("BodyKey").stringValue = clues[i][2];
             e.FindPropertyRelative("HintKey").stringValue = clues[i].Length > 3 ? clues[i][3] : string.Empty;
+            e.FindPropertyRelative("HintFromAct").intValue = clues[i].Length > 4 ? int.Parse(clues[i][4]) : 1;
         }
         for (int i = 0; i < cards.Length; i++)
         {
@@ -188,6 +189,7 @@ public static partial class MysteryBuilder
             e.FindPropertyRelative("TitleKey").stringValue = "#card." + id + ".title";
             e.FindPropertyRelative("BodyKey").stringValue = "#card." + id + ".body";
             e.FindPropertyRelative("HintKey").stringValue = string.Empty;
+            e.FindPropertyRelative("HintFromAct").intValue = 1;
         }
         so.ApplyModifiedProperties();
         panel.SetActive(false);

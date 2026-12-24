@@ -46,6 +46,7 @@ public class EndingController : MonoBehaviour
         SaveSystem.RecordEnding(title);
         PlaytestLog.Write("ending", night != null ? night.NightNumber : 0, NightEvents.NightSeconds, title);
         _running = true;
+        Unwind(resetProgress);   // now, so that closing the game on the ending card cannot keep the failed attempt
         StartCoroutine(Run(title, body, resetProgress));
     }
 
@@ -78,15 +79,15 @@ public class EndingController : MonoBehaviour
             yield return _hud.FadeTo(1f, 1.6f);
             yield return _hud.ShowCard(title, body, _cardSeconds);
         }
-        if (resetProgress)
-        {
-            SaveSystem.NewGame();
-            SceneManager.LoadScene(SaveSystem.MenuScene);
-        }
-        else
-        {
-            GameFlags.RestoreNightStart();   // retrying the night: undo what this attempt changed
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-        }
+        Unwind(resetProgress);       // again: something may have set a flag while the card was up
+        if (resetProgress) SceneManager.LoadScene(SaveSystem.MenuScene);
+        else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    // A final ending clears the run; a death puts everything back to the start of the act.
+    private static void Unwind(bool resetProgress)
+    {
+        if (resetProgress) SaveSystem.NewGame();
+        else GameFlags.RestoreNightStart();
     }
 }

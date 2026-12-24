@@ -170,9 +170,13 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
             if (_hud != null) _hud.ShowSubtitle("#ui.photo_piece_missing", 2.2f, true);
             return;
         }
+        if (_placed[idx]) return;
         _placed[idx] = true;
+        GameFlags.Set("photo_placed_" + (idx + 1));
         AudioRouting.PlayOneShotAt(ProceduralAudio.PaperTurn(), transform.position, AudioRouting.Bus.Sfx, 0.8f);
         RefreshSlots();
+        if (_hud != null && _placed[0] && _placed[1] && _placed[2] && _placed[3])
+            _hud.ShowSystemMessage("#sys.photo_assembled", 4.5f, true);
     }
 
     private void FlipPhoto()
@@ -185,7 +189,6 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         {
             GameFlags.Set("photo_complete");
             GameFlags.Set("clue_from");
-            if (_hud != null) _hud.ShowSystemMessage("#sys.photo_assembled", 4.5f, true);
         }
     }
 
@@ -205,7 +208,7 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         {
             bool has = GameFlags.Has("photo_p" + (i + 1));
             if (has) foundCount++;
-            if (GameFlags.Has("photo_complete") && has) _placed[i] = true;
+            if (has && (GameFlags.Has("photo_complete") || GameFlags.Has("photo_placed_" + (i + 1)))) _placed[i] = true;
             if (_placed[i]) placedCount++;
 
             if (_slotImages[i] != null)

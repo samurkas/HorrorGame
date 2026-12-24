@@ -124,10 +124,11 @@ public class Door : MonoBehaviour, IInteractable
         _angleVelocity = Mathf.Sign(_openAngle) * _speed * Mathf.Max(1f, violence);
     }
 
-    public void Unlock()
+    /// <summary>Opens the lock from code. Without remember it is locked again after a reload.</summary>
+    public void Unlock(bool remember = true)
     {
         _locked = false;
-        GameFlags.Set(UnlockFlag);
+        if (remember) GameFlags.Set(UnlockFlag);
     }
 
     public void Lock() => _locked = true;

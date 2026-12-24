@@ -193,7 +193,7 @@ public class ScareDirector : MonoBehaviour
             if (e != null && e.Trigger == ScareTrigger.NightTime && _time >= e.TriggerTime && !_timedFired.Contains(e.Id))
             {
                 _timedFired.Add(e.Id);
-                Fire(e);
+                FireByItself(e);
             }
         }
     }
@@ -203,7 +203,17 @@ public class ScareDirector : MonoBehaviour
     {
         if (!_running) return;
         for (int i = 0; i < _events.Count; i++)
-            if (_events[i] != null && _events[i].Trigger == ScareTrigger.Zone && _events[i].ZoneId == zoneId) Fire(_events[i]);
+            if (_events[i] != null && _events[i].Trigger == ScareTrigger.Zone && _events[i].ZoneId == zoneId) FireByItself(_events[i]);
+    }
+
+    // What the house does on its own only once stays spent after Continue. Beats fired by id have flags of their own.
+    private void FireByItself(ScareEventData e)
+    {
+        string spentFlag = "scare_" + e.Id;
+        if (e.Once && GameFlags.Has(spentFlag)) return;
+        bool before = _fired.Contains(e.Id);
+        Fire(e);
+        if (e.Once && !before && _fired.Contains(e.Id)) GameFlags.Set(spentFlag);
     }
 
     /// <summary>Fire a Manual event by id (also usable from other systems).</summary>

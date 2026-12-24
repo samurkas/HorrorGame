@@ -16,6 +16,7 @@ public class CaseEntry
     [Tooltip("Optional bold title (localization key).")] public string TitleKey;
     [Tooltip("Text (localization key).")] public string BodyKey;
     [Tooltip("Optional spoiler-free hint localization key shown while this entry is still locked.")] public string HintKey;
+    [Tooltip("First act in which the hint may be read. Earlier the entry is only a question mark.")] public int HintFromAct;
 }
 
 /// <summary>
@@ -375,7 +376,7 @@ public class CaseJournalUI : MonoBehaviour
             total++;
             if (!GameFlags.Has(e.Flag))
             {
-                if (!string.IsNullOrEmpty(e.HintKey))
+                if (!string.IsNullOrEmpty(e.HintKey) && NightEvents.CurrentAct >= e.HintFromAct)
                     _sb.Append("<color=#9C927E>• ? — <i>").Append(Loc.T(e.HintKey)).Append("</i></color>\n\n");
                 else
                     _sb.Append("<color=#6c6a66>• ?</color>\n\n");

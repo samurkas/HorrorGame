@@ -33,7 +33,7 @@ public class WellInteractable : MonoBehaviour, IInteractable
 
     private void Start()
     {
-        if (_hangingKey != null) _hangingKey.SetActive(!GameFlags.Has(KeyTakenFlag));
+        if (_hangingKey != null) StartCoroutine(HangKeyWhenKnown());
 
         // Create two faint pale eyes staring straight up from the dark water surface of the frozen well shaft
         Shader sh = Shader.Find("Universal Render Pipeline/Unlit");
@@ -55,6 +55,15 @@ public class WellInteractable : MonoBehaviour, IInteractable
             e.GetComponent<MeshRenderer>().sharedMaterial = _eyeMat;
         }
         _wellEyes.SetActive(false);
+    }
+
+    // The string is only there once the note has told of it: before that it could be seen but not pulled.
+    private IEnumerator HangKeyWhenKnown()
+    {
+        _hangingKey.SetActive(false);
+        WaitForSeconds poll = new WaitForSeconds(1f);
+        while (!GameFlags.Has(KeyNoteFlag)) yield return poll;
+        _hangingKey.SetActive(!GameFlags.Has(KeyTakenFlag));
     }
 
     private void OnDisable()
