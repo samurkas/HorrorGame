@@ -50,7 +50,7 @@ public class CellarSetPiece : MonoBehaviour
     [SerializeField] private float _hatchDelay = 6f;
     [SerializeField, Tooltip("A player who never answers is left alone after this long in the cellar.")]
     private float _pacingLimit = 150f;
-    [SerializeField] private float _moonIntensity = 7f;
+    [SerializeField] private float _moonIntensity = 30f;
 
     [Header("Lead-in to the first memory")]
     [SerializeField, Tooltip("The memory begins by itself after this long.")] private float _leadInSeconds = 10f;

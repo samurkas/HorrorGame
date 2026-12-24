@@ -460,7 +460,7 @@ public static partial class StoveAndBarnBuilder
         MemoryMesh m = new MemoryMesh();
         foreach (Vector4 f in flags)
             m.Lump(0, new Vector3(f.x, floor - 0.001f, f.y), new Vector3(f.z, 0.017f, f.w), 0.75f, 0.01f, _rng, 6, 11);
-        Add(m, "Barn_New_CellarFlags", false, _stone);
+        Add(m.BoxMap(), "Barn_New_CellarFlags", false, _stone);
     }
 
     // The boards of the barn and the attic: one picture two metres wide would show the same pale knot again and again.

@@ -23,7 +23,7 @@ public class MirrorSetPiece : MonoBehaviour
     private const float MirrorAspect = 256f / 384f;
 
     // Where he may stand: behind the player as seen from the glass (world metres, away from the mirror and sideways).
-    private static readonly float[] BehindDistances = { 1.4f, 1.1f, 1.8f, 0.9f };
+    private static readonly float[] BehindDistances = { 1.05f, 0.9f, 1.4f, 1.8f };
     private static readonly float[] BehindOffsets = { 0.45f, -0.45f, 0.7f, -0.7f, 0.25f, -0.25f };
     // Corridor spots in plan metres, both ends first.
     private static readonly float[] CorridorX = { 0.8f, 1.6f, 2.6f, 4f, 10.9f, 10f, 9f, 8f };

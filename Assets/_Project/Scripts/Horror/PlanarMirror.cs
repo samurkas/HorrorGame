@@ -63,6 +63,7 @@ public class PlanarMirror : MonoBehaviour
         // Things the main camera never draws still show in a mirror.
         int mirrorOnly = LayerMask.NameToLayer(HandMirror.LayerName);
         if (mirrorOnly >= 0) _mirrorCam.cullingMask |= 1 << mirrorOnly;
+        _mirrorCam.cullingMask &= ~(1 << HandsRig.ViewModelLayer);
         // Hide the mirror's own glass from its reflection camera by pushing near plane past the surface
     }
 

@@ -210,7 +210,7 @@ public class HandMirror : MonoBehaviour
 
         PoseRearCamera();
         int layer = LayerMask.NameToLayer(LayerName);
-        _rearCam.cullingMask = _mainCam.cullingMask | (layer >= 0 ? 1 << layer : 0);
+        _rearCam.cullingMask = (_mainCam.cullingMask | (layer >= 0 ? 1 << layer : 0)) & ~(1 << HandsRig.ViewModelLayer);
         _rearCam.clearFlags = _mainCam.clearFlags;
         _rearCam.backgroundColor = _mainCam.backgroundColor;
 

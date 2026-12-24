@@ -8,6 +8,12 @@ using UnityEngine;
 /// </summary>
 public class HandsRig : MonoBehaviour
 {
+    /// <summary>
+    /// The built-in TransparentFX layer, used by nothing else here. Mirrors leave it out: there is no body to go with
+    /// the hands, and a glass that shows only what stands behind is better than one with a floating arm.
+    /// </summary>
+    public const int ViewModelLayer = 1;
+
     [SerializeField] private FirstPersonController _controller;
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private Transform _hands;            // rig root, child of the camera root
@@ -113,6 +119,7 @@ public class HandsRig : MonoBehaviour
         _seedA = Random.value * 100f;
         _seedB = Random.value * 100f;
         _seedC = Random.value * 100f;
+        foreach (Renderer part in _hands.GetComponentsInChildren<Renderer>(true)) part.gameObject.layer = ViewModelLayer;
         _handR = _hands.Find("Hand_R");
         _handL = _hands.Find("Hand_L");
         if (_handR != null) { _rendR = _handR.GetComponentsInChildren<Renderer>(true); _baseR = _handR.localPosition; }
