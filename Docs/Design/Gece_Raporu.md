@@ -12,7 +12,7 @@ Beğenirsen birleştirmek için: `git checkout master` → `git merge gece-calis
 ## Ne değişti
 
 ### Hikâye
-Oyun artık tek bir gece ve dedenin mutfak masasına bıraktığı **beş kural** üzerine kurulu. Beşinci kuralın üstü çizilmiş.
+Oyun artık tek bir gece ve dedenin mutfak masasına bıraktığı **beş kural** üzerine kurulu. Beşinci kural kâğıttan kazınmış.
 Her bölüm seni bir kuralı bozmaya zorluyor. Asıl soru şu: on beş yıl önce o kapıdan içeri giren kimdi?
 Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 
@@ -32,13 +32,27 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 - Lambalar, ay ışığı, pencere önündeki tozlu ışık huzmeleri, gerçek pencere boşlukları ve buzlu camlar yenilendi; ışık yeniden pişirildi.
 - Ana menü artık üç boyutlu bir sahne.
 - Mumlar, kâğıtlar, kasetler, bakır kâseler ve onlarca küçük ev eşyası eklendi.
+- Bahçe, ahır, soba ve mobilyalar yeniden modellendi. Kilerde artık gerçek un çuvalı, tereyağı ve peynir var.
+- Dedenin odasındaki yıldız kalktı; yerine hikâyeye uyan, kırk çentikli kül halkası çizildi.
+
+### Düzeltilen hatalar (öne çıkanlar)
+- **Devam Et:** Her basışta bölüm başı kaydının üstüne yazıyordu; ölünce bölüm doğru yerden başlamıyordu.
+- Oyunu ölüm ekranında kapatınca başarısız deneme kayıtta kalıyordu.
+- Ocağa atılan odun, hemen çıkılırsa boşa gidiyordu.
+- Bir kez olması gereken korkular her "Devam Et"te yeniden başlıyordu.
+- Dava defteri daha ilk dakikada bodrumu ve kasayı ele veriyordu.
+- Yırtık fotoğrafın parçaları, birleşince görünen resme uymuyordu.
+- Hedef yazıları bazen yanlış yeri gösteriyordu (ahır anahtarı, kiler kutusu, bodrum).
+- Gamepad'de B tuşu menüleri kapatırken aynı anda eğiltiyordu.
 
 ## Testler
 
-| Test | Sonuç |
-|---|---|
-| Sahne sağlık denetimi | 0 sorun |
-| Baştan sona otomatik oynanış | 116 / 116 geçti |
+| Test | Sonuç | Ne zaman |
+|---|---|---|
+| Baştan sona otomatik oynanış | 116 / 116 geçti | 24 Aralık 06.26. **Sonraki değişiklikler için yinelenmedi.** |
+| Sahne sağlık denetimi | 0 sorun | 24 Aralık 10.07. Sonraki değişiklikler için yinelenmedi. |
+| Windows sürümü | Açıldı, 144 FPS, kayıtta hata yok | 06.24'teki sahnelerle. Son hâliyle yeniden alınmadı. |
+| Kodun derlenmesi | 0 hata | Her değişiklikten sonra |
 
 Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da dengeli olduğunu göstermez; bunu yalnızca sen oynayınca anlarız.
 
@@ -48,3 +62,8 @@ Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da 
 - **Asset Store'daki yaşlı adam** (`OldManZombie`) Donmuş olarak kullanılıyor.
 - Çalışmayan eski olaylar duruyor: `Scare_N03_WINDOW`, `N11_WINDOW`, `N11_TOUCH` artık tetiklenmiyor. Silmedim.
 - Yedinci tarak (`Item_SeventhComb`) hikâyeden çıktı ama dosyası duruyor.
+- **Unity donması:** Işık pişirme 24 Aralık'ta birkaç kez Unity'yi kilitledi. Nedeni, bazı modellerin ışık haritası koordinatlarının ara sıra bozuk üretilmesi. Artık her pişirmeden önce denetleniyor.
+- **Windows sürümü eskisinin üstüne yazıldı** (`Builds/Windows`, 13–18 Aralık tarihli dosyalar) ve yalnızca Direct3D 11 kullanıyor.
+- **Hub erişim anahtarı:** Unity'nin komut satırına bakarken Unity Hub'ın geçici erişim anahtarı bir kez bu oturumun çıktısında göründü. İçin rahat etsin istersen Hub'da çıkış yapıp yeniden gir.
+- 09.51'de oyunun penceresini deneme için açtım; tuşa basmadığım hâlde giriş sahnesi başladı. O sırada sen oynadıysan pencereyi kapatan bendim.
+- **Gemini kotası** 24 Aralık'ta 16.00 sularında doldu. Dört denetim yarım kaldı (son düzeltmelerin incelemesi, performans, görsel eleştiri, eksik sesler), yazım denetimi de yapılamadı.
