@@ -2651,6 +2651,42 @@ MonoBehaviour:
     m_Key: voice.WC_GRANDFATHER_02
     m_Metadata:
       m_Items: []
+  - m_Id: 3849635608125440
+    m_Key: lead.take_mirror
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3849635721371648
+    m_Key: lead.relight_stove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3849635721371649
+    m_Key: lead.take_barn_key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3849635721371650
+    m_Key: lead.read_rule_five
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3849635721371651
+    m_Key: lead.take_mitten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3949003573026816
+    m_Key: lead.unlock_pantry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3949003656912896
+    m_Key: lead.open_barn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3949003656912897
+    m_Key: lead.take_crowbar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3949003656912898
+    m_Key: lead.open_cellar_box
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
