@@ -1,4 +1,6 @@
-# Gece Raporu — 23/24 Aralık 2026
+# Gece Raporu — 23–25 Aralık 2026
+
+**Sırada ne var?** Kalan işler ve senin yapabileceğin adımlar: proje klasöründeki `YAPILACAKLAR.md`.
 
 Çalışma `gece-calismasi` dalında, her adım GitHub'a gönderildi. `master` olduğu gibi duruyor.
 Beğenirsen birleştirmek için: `git checkout master` → `git merge gece-calismasi`. Beğenmezsen hiçbir şey yapmana gerek yok.
@@ -18,10 +20,12 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 
 ### Korku
 - **Üç varlık** var: Karakoncolos, **Donmuş** (yaşlı adam) ve **kırmızı atkılı çocuk**.
-- Zamanlayıcıyla gelen korkular kalktı. Yerine evi, bakışını ve ışığını izleyen 20 farklı karşılaşma var; nereden çıkacakları önceden belli değil. Son eklenen dördü: halıların üstünden uzanan kırmızı ip, kapı aralığındaki yüz, camın dibinde bekleyenler ve senden sonra gelen ayak sesleri.
+- Zamanlayıcıyla gelen korkular kalktı. Yerine evi, bakışını ve ışığını izleyen 24 farklı karşılaşma var; nereden çıkacakları önceden belli değil. Dalga dalga geliyorlar: giderek sıklaşıyor, en kötüsünden sonra ev susuyor.
+- **Üç büyük sahne** eklendi: 2. bölümde kuyudan eve dönüş, 3. bölümde örtülü ayna (o yalnızca camda görünüyor), 4. bölümde bodrum (tavanda yürüyen, cevabını duyunca susuyor).
 - **Yaşayan ev:** Sen bakmazken ev değişiyor. Üçüncü bir kaşık beliriyor, duvardaki fotoğraf ters dönüyor, tabure duvara yanaşıyor (13 değişiklik).
-- **Av:** Seni odadan odaya arıyorlar, sesini duyuyorlar, dolabı açabiliyorlar. İlk yakalanışta yere atıyorlar, ikincisinde gece bitiyor.
+- **Av:** Artık gürültüyle çağırıyorsun: koşmak, kapı çarpmak, çekmece karıştırmak ve sönük ocak onları yaklaştırıyor. Seni odadan odaya arıyorlar, sesini duyuyorlar, dolabı açabiliyorlar. İlk yakalanışta yere atıyorlar, ikincisinde gece bitiyor.
 - **El aynası:** Arkandakini gösterir. Bazı şeyler yalnızca aynada görünür ve yalnızca aynayla uzaklaşır.
+- **Elektrik** artık aynanın örtüsü düştükten sonra kesiliyor; lambalar o anda sönüyor.
 - **İlk anı** ve **On Beş Kış:** Karda ışıklı bir kapıya yürüyorsun, sonra on beş yılı tek bir koridorda geçiyorsun. Pencerelerdeki çocuk her kışta biraz daha yaklaşıyor.
 
 ### Sesler
@@ -29,6 +33,7 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 - İki istisna: `N11_UNKNOWN_01` ve `N11_UNKNOWN_02` bilerek yalnızca Türkçe.
 - Bütün seslerin düzeyi eşitlendi; el sesleri (kâğıt, demir, kâse, anahtar) ve çarpan kapılar eklendi.
 - **Telefon** senin 17.15'teki oyununda fark edilmemişti: zil yükseltildi, ipucu sen açana kadar her çalışta yineleniyor.
+- 36 yeni ses efekti (ElevenLabs): fener düğmesi, ahize, kilit tekerleri, kuyu ipi, kibrit, merdiven, toprakta ve halıda adımlar, menü sesleri.
 - **Çocuğun sesi yok, yalnızca yazısı var.** ElevenLabs çocuk sesi üretmeyi reddetti; bunu aşmaya çalışmadım. Sessiz olması sahneye de yakıştı.
 
 ### Görüntü
@@ -38,6 +43,9 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 - Bahçe, ahır, soba ve mobilyalar yeniden modellendi. Kilerde artık gerçek un çuvalı, tereyağı ve peynir var.
 - Duvarlar gerçek eski sıva, kapılar menteşeli ve mandallı tahta kapı, ahır ve tavan arası dik tahta kaplama oldu.
 - Yırtık fotoğraf artık çizim değil, gerçek görünümlü bir baskı. Bulmacada dört parçayı elinle yerine oturtuyorsun. Görsel yapay zekâ ile üretildi (ElevenLabs); Credits ve Steam beyanına yazıldı.
+- Eller yeniden yapıldı: deri, tırnak, yün kazak kolu. Aynalarda havada duran el artık görünmüyor.
+- Avluya dağlar, uzakta köy evleri, karlı çamlar, taze bir mezar ve taş kuyu geldi. Tavandan gerçek lambalar sarkıyor.
+- Odalara kilimler, sedir, perdeler, asılı paltolar, bakır raf ve takvim eklendi.
 - Dedenin odasındaki yıldız kalktı; yerine hikâyeye uyan, kırk çentikli kül halkası çizildi.
 
 ### Düzeltilen hatalar (öne çıkanlar)
@@ -54,9 +62,12 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 
 | Test | Sonuç | Ne zaman |
 |---|---|---|
-| Baştan sona otomatik oynanış | 116 / 116 geçti | 24 Aralık 06.26. **Sonraki değişiklikler için yinelenmedi.** |
-| Sahne sağlık denetimi | 0 sorun | 24 Aralık 10.07. Sonraki değişiklikler için yinelenmedi. |
-| Windows sürümü | Açıldı, 144 FPS, kayıtta hata yok | 06.24'teki sahnelerle. Son hâliyle yeniden alınmadı. |
+| Baştan sona otomatik oynanış | 117 / 117 geçti | 25 Aralık 00.48, son sahnelerle |
+| Sahne sağlık denetimi | 0 sorun | 25 Aralık 00.47, son sahnelerle |
+| Ayna sahnesi, oyun içinde | Yazı, camdaki adam, dedenin sesi ve kovalama çalıştı | 25 Aralık |
+| Bodrum sahnesi, oyun içinde | Soru, cevap, taşların düşmesi ve ay ışığı çalıştı; el aynalı kısmı denenmedi | 25 Aralık |
+| Kuyu sahnesi, oyun içinde | Hatasız başladı; peşinden geleni ve sobadaki çocuğu görmedim | 25 Aralık |
+| Windows sürümü | 25 Aralık 00.52 sularında derlenmeye başladı; açılış denemesi yapılmadı | —  |
 | Kodun derlenmesi | 0 hata | Her değişiklikten sonra |
 
 Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da dengeli olduğunu göstermez; bunu yalnızca sen oynayınca anlarız.
@@ -71,10 +82,9 @@ Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da 
 - **Windows sürümü eskisinin üstüne yazıldı** (`Builds/Windows`, 13–18 Aralık tarihli dosyalar) ve yalnızca Direct3D 11 kullanıyor.
 - **Hub erişim anahtarı:** Unity'nin komut satırına bakarken Unity Hub'ın geçici erişim anahtarı bir kez bu oturumun çıktısında göründü. İçin rahat etsin istersen Hub'da çıkış yapıp yeniden gir.
 - 09.51'de oyunun penceresini deneme için açtım; tuşa basmadığım hâlde giriş sahnesi başladı. O sırada sen oynadıysan pencereyi kapatan bendim.
-- **Gemini kotası** 24 Aralık'ta 16.00 sularında doldu. Dört denetim yarım kaldı (son düzeltmelerin incelemesi, performans, görsel eleştiri, eksik sesler), yazım denetimi de yapılamadı.
 
-## Kaldığımız yer (24 Aralık 18.00)
+## Kaldığımız yer (25 Aralık)
 
-- Sahneler yeni sıva, kapı, fotoğraf, pençe izleri ve korku temposuyla kuruldu; ışık pişirildi, sağlık denetimi 0 sorun.
-- **Henüz yapılmadı:** bu hâliyle otomatik oynanış testi, oyun içi denemeler (fotoğraf panosu, notlardaki resimler, yeni tempo, telefon, kapılar) ve yeni Windows sürümü.
-- Gemini kotası 20.50 sularında açılıyor; yarım kalan dört denetim ona verilecek.
+- Sahneler son hâliyle kuruldu, ışık pişirildi, iki test de temiz.
+- Gemini'nin kotası 24 Aralık 23.53'te yine doldu. Son değişikliklerin kod incelemesi, performans incelemesi ve yazım denetimi yapılamadı.
+- Kalan her şey `YAPILACAKLAR.md` içinde.
