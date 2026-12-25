@@ -498,6 +498,8 @@ public static class PlaythroughAuditRunner
         }
 
         // Kuymak ingredients and the two early combs.
+        InteractAndCloseNote(FindByName<NoteInteractable>("Tape1"));
+        InteractAndCloseNote(FindByName<NoteInteractable>("Tape2"));
         PickupByName("Pickup_WoolComb");
         PickupByName("Pickup_Comb_Bedroom");
         PickupByName("Pickup_CornFlour");
@@ -537,9 +539,10 @@ public static class PlaythroughAuditRunner
         Check(GameFlags.Has("chest_open"), "SOLVE_CHEST_1985", "Chest_North (1985) failed.");
         InteractAndCloseNote(FindByName<NoteInteractable>("Note_BehindMirror_Obj"));
         Check(GameFlags.Has("read_behind_mirror"), "READ_CHEST_LETTER", "read_behind_mirror not set by the chest letter.");
-        InteractAndCloseNote(FindByName<NoteInteractable>("Tape2"));
+        InteractAndCloseNote(FindByName<NoteInteractable>("Tape3"));
+        Check(GameFlags.Has("tape_1") && GameFlags.Has("tape_2") && GameFlags.Has("tape_3"), "TAPES_IN_ORDER",
+            "By the time the chest is open the first three tapes must have been within reach.");
         InteractAndCloseNote(FindByName<NoteInteractable>("PhotoPiece2"));
-        InteractAndCloseNote(FindByName<NoteInteractable>("Tape1"));
         yield return 0.35f;
 
         ClockDialUI wallClock = UnityEngine.Object.FindAnyObjectByType<ClockDialUI>();
@@ -645,7 +648,6 @@ public static class PlaythroughAuditRunner
         InteractAndCloseNote(FindByName<NoteInteractable>("Note_Photo"));
         InteractAndCloseNote(FindByName<NoteInteractable>("Note_Record"));
         InteractAndCloseNote(FindByName<NoteInteractable>("PhotoPiece3"));
-        InteractAndCloseNote(FindByName<NoteInteractable>("Tape3"));
         Check(GameFlags.Has("clue_name") && GameFlags.Has("clue_from") && GameFlags.Has("clue_to"),
             "CELLAR_CLUES", "Missing cellar clues (clue_name/clue_from/clue_to).");
 

@@ -40,11 +40,22 @@ public class Door : MonoBehaviour, IInteractable
     public bool HoldOpen { get; set; }
     public string UnlockFlag => "unlocked_" + gameObject.name;
 
+    // Opening the front door is an ending or the finale, never a state to come back to.
+    private bool RemembersOpen => gameObject.name != "Door_Front";
+
     public event Action<Door> InteractAttempted;
 
     private void Awake()
     {
         _closedRot = transform.localRotation;
+        // Before any Start, so that nobody who reads the doors there takes this for a door that has just moved.
+        if (_locked && GameFlags.Has(UnlockFlag)) _locked = false;
+        if (!_locked && RemembersOpen && SaveSystem.IsDoorOpen(gameObject.name))
+        {
+            _open = true;
+            _angle = _openAngle;
+            transform.localRotation = _closedRot * Quaternion.Euler(0f, _angle, 0f);
+        }
         if (_audio == null)
         {
             _audio = gameObject.AddComponent<AudioSource>();
@@ -62,8 +73,11 @@ public class Door : MonoBehaviour, IInteractable
     {
         _hud = FindAnyObjectByType<HudMessages>();
         _inventory = FindAnyObjectByType<Inventory>();
-        if (_locked && GameFlags.Has(UnlockFlag))
-            _locked = false;
+    }
+
+    private void Remember()
+    {
+        if (RemembersOpen && NightEvents.IsRunning) SaveSystem.SetDoorOpen(gameObject.name, _open);
     }
 
     public string GetPrompt()
@@ -101,6 +115,7 @@ public class Door : MonoBehaviour, IInteractable
             }
         }
         _open = !_open;
+        Remember();
         Play(_open ? _openClip : _closeClip);
     }
 
@@ -109,6 +124,7 @@ public class Door : MonoBehaviour, IInteractable
     {
         if (_open == open) return;
         _open = open;
+        Remember();
         Play(_open ? _openClip : _closeClip);
     }
 
@@ -117,6 +133,7 @@ public class Door : MonoBehaviour, IInteractable
     {
         if (!_open) return;
         _open = false;
+        Remember();
         _angleVelocity = -Mathf.Sign(_openAngle) * _speed * Mathf.Max(1f, violence);
         AudioClip slam = FoleyBank.Get(Foley.DoorSlam);
         Play(slam != null ? slam : _closeClip);
@@ -131,6 +148,7 @@ public class Door : MonoBehaviour, IInteractable
         _rattleUntil = 0f;
         if (!_open) Play(_openClip);
         _open = true;
+        Remember();
         _angleVelocity = Mathf.Sign(_openAngle) * _speed * Mathf.Max(1f, violence);
     }
 

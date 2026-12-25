@@ -2484,7 +2484,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2437675826012173
-    m_Localized: The clock's hands will not move. Not yet.
+    m_Localized: The clock is still running. The hour to stop it at must be written down somewhere.
     m_Metadata:
       m_Items: []
   - m_Id: 2441838198775808

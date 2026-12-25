@@ -135,6 +135,7 @@ public static partial class PlayerAndPropsBuilder
         PlayerLook look = player.AddComponent<PlayerLook>();
         interactor = player.AddComponent<PlayerInteractor>();
         Inventory inv = player.AddComponent<Inventory>();
+        P(player.AddComponent<ResumePoint>(), "_input", input);
 
         // Footsteps: 2D source on a child, driven by distance walked
         GameObject stepGo = new GameObject("Footsteps");

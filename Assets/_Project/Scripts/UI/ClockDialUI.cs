@@ -118,6 +118,13 @@ public class ClockDialUI : MonoBehaviour, IInteractable
     public void Interact(PlayerInteractor interactor)
     {
         if (GameFlags.Has(_solvedFlag) || _open) return;
+        // The hour is written in the pantry, and what lies behind the clock belongs to the barn: not in the first act.
+        if (NightEvents.CurrentAct < 2)
+        {
+            FoleyBank.Play(Foley.ClockHand, transform.position, 0.7f, ProceduralAudio.SwitchClick());
+            if (_hud != null) _hud.ShowSystemMessage("#lock.clock_early", 4.5f, true);
+            return;
+        }
         EnsureInputSubscribed();
         EnsureUi();
         if (_panel == null) return;

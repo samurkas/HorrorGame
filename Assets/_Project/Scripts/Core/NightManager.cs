@@ -80,7 +80,7 @@ public class NightManager : MonoBehaviour
     private float _memoryStall;
     private bool _actReachedBeforeQuit;
 
-    // After Continue the player wakes near the front door: let them look around before it opens.
+    // After Continue the player may wake right by the front door: let them look around before it opens.
     private const float FinaleSettleSeconds = 8f;
     private int _act = 1;
     private bool _running;
@@ -309,8 +309,8 @@ public class NightManager : MonoBehaviour
         // --- ACT 3 BEAT: Fake Mother phone call (when lines are dead!) after the Clock (0300), or after the Chest ---
         // Once the chest is open the sheet may come off at any moment, and a ringing phone would hold the voice at
         // the door back: after the chest the line rings only when that voice has been heard.
-        bool fakeCallDue = GameFlags.Has(GrandfatherDoorFlag)
-            || (GameFlags.Has("clock_solved") && !GameFlags.Has("chest_open"));
+        bool fakeCallDue = _act >= 3 && (GameFlags.Has(GrandfatherDoorFlag)
+            || (GameFlags.Has("clock_solved") && !GameFlags.Has("chest_open")));
         if (_callFakeMother != null && BeatOpen("beat_call_fake") && !GameFlags.Has("call_fake_7") && fakeCallDue)
         {
             StartCoroutine(DelayedCall("beat_call_fake", _callFakeMother, 5f));

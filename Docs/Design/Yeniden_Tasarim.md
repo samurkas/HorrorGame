@@ -31,7 +31,7 @@ Five rules on the kitchen table; the fifth is scratched out. Each act is one rul
 3. **Yard well: `Item_GrandfatherKey`**, available once the strongbox note was read.
 4. Grandfather's chest `1985`: **note `note.behind_mirror`**, photo piece. **The barn key moves behind the covered mirror.**
 5. **Covered mirror in Grandfather's room** (`Covered_Mirror`): interact to pull the sheet. Behind it: barn key, **Tape 4**, and wall writing only the mirror can read. Sets `mirror_uncovered`.
-6. Living-room clock `0300`: crowbar. **The clock works from the start; no act check.**
+6. Living-room clock `0300`: crowbar. **The clock can be set from act 2 on: the hour is written in the pantry.** In act 1 it only says that the hour must be written down somewhere.
 7. Cellar: **the lockbox is behind loose stones until the player answers the child** (`talked_to_child`). Lockbox `4085`: **Tape 5, the red mitten (`Pickup_Mitten`), rule five (`read_rule_five`)**. The seventh comb and burning it are removed.
 8. Taking the mitten starts **the first memory** (the old 1985 flashback scene, re-staged). Ends with `first_memory_seen`.
 

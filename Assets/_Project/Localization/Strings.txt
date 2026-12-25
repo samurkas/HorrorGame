@@ -657,7 +657,7 @@ hud.new_objective | New objective | Yeni hedef
 ui.read_case_journal | Read the journal | Not defterini oku
 ui.journal_at_phone | The journal lies on the little table by the corridor phone. | Not defteri koridorda, telefonun yanındaki sehpada.
 ui.journal_updated_station | New note in the journal (corridor, by the phone) | Deftere yeni not düştün (koridor, telefonun yanı)
-lock.clock_early | The clock's hands will not move. Not yet. | Akrep ve yelkovan kıpırdamıyor. Henüz değil.
+lock.clock_early | The clock is still running. The hour to stop it at must be written down somewhere. | Saat hâlâ işliyor. Hangi vakitte durdurulacağı bir yerde yazıyor olmalı.
 ui.inv_empty_desc | You carry nothing yet. Keys, combs and food you pick up show here. | Henüz bir şey taşımıyorsun. Aldığın anahtar, tarak ve yiyecekler burada görünür.
 ui.inv_wheel_hint | Hover an item to read it  ·  Tab / Esc to close | İncelemek için eşyanın üstüne gel  ·  Kapatmak için Tab / Esc
 ui.inv_wheel_hint.pad | Stick: choose an item  ·  LB / Y: close | Çubuk: eşya seç  ·  LB / Y: kapat

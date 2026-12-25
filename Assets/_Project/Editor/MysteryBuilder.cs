@@ -10,7 +10,7 @@ using UnityEngine;
 /// - All 5 deductive 4-digit CodeLocks:
 ///     1. Mirror_Cache (1401) in Corridor -> Note_MirrorSecret (cellar code riddle)
 ///     2. Pantry_Strongbox (0740) in Pantry -> Note_WellKey, Note_YusufNameTag, PhotoPiece1
-///     3. Chest_North (1985) in Grandfather's Room -> Note_BehindMirror, Tape2, PhotoPiece2, Drawing, Receipt
+///     3. Chest_North (1985) in Grandfather's Room -> Note_BehindMirror, Tape3, PhotoPiece2, Drawing, Receipt
 ///     4. WallClock (0300) in Living Room -> Item_Crowbar, Note_Hour, PhotoPiece4
 ///     5. Cellar_Lockbox (4085) in Cellar -> Tape5, Pickup_Mitten, Note_RuleFive (read_rule_five)
 /// - The item chain between them (MysteryBuilder.Story.cs): Grandfather's key at the yard well, the covered
@@ -345,8 +345,9 @@ public static partial class MysteryBuilder
         GameObject graveMap = PaperExact("Doc_GraveMap", root.transform, new Vector3(7.35f, -1.89f, -1.74f), pSize, paper, -14f);
         MakeReadable(graveMap, Doc("GraveMap", "gravemap"), string.Empty, reader);
 
-        // --- Cassettes (Tape1 Bedroom Cabinet, Tape2 inside Chest_North 1985, Tape3 Cellar Crate_Yusuf,
-        //     Tape4 behind the covered mirror, Tape5 in the cellar lockbox) + Kitchen TapeRecorder ---
+        // --- Cassettes + Kitchen TapeRecorder. They turn up in the order he recorded them, one or two an act: Tape1 on the
+        //     bedroom cabinet, Tape2 on the pantry shelf, Tape3 inside Chest_North (1985), Tape4 behind the covered mirror,
+        //     Tape5 in the cellar lockbox ---
         NoteData tape1Data = HouseBlockoutBuilder.MakeNote("Note_Tape1", "#note.tape.title", "#note.tape1.body");
         NoteData tape2Data = HouseBlockoutBuilder.MakeNote("Note_Tape2", "#note.tape.title", "#note.tape2.body");
         NoteData tape3Data = HouseBlockoutBuilder.MakeNote("Note_Tape3", "#note.tape.title", "#note.tape3.body");
@@ -356,8 +357,9 @@ public static partial class MysteryBuilder
         GameObject t1 = PaperExact("Tape1", root.transform, new Vector3(3.84f, bedCabY + 0.014f, 10.40f), new Vector3(0.11f, 0.022f, 0.07f), tapeM, 25f);
         MakeReadable(t1, tape1Data, "tape_1", reader);
 
-        GameObject t3 = PaperExact("Tape3", root.transform, new Vector3(7.60f, -2.28f, -3.92f), new Vector3(0.11f, 0.022f, 0.07f), tapeM, 42f);
-        MakeReadable(t3, tape3Data, "tape_3", reader);
+        // On the low shelf, between the first comb and the doctor's report.
+        GameObject t2 = PaperExact("Tape2", root.transform, new Vector3(8.08f, 0.841f, 9.25f), new Vector3(0.11f, 0.022f, 0.07f), tapeM, 24f);
+        MakeReadable(t2, tape2Data, "tape_2", reader);
 
         GameObject recorder = PaperExact("TapeRecorder", root.transform, new Vector3(8.42f, 0.86f, 2.15f), new Vector3(0.3f, 0.12f, 0.2f), tapeM, 0f);
         AudioSource rs = recorder.AddComponent<AudioSource>();
@@ -497,7 +499,7 @@ public static partial class MysteryBuilder
         BuildWellKey(gfKey, keyM);
 
         // =========================================================================
-        // CODELOCK 3: Coded Chest in Grandfather's Room (1985 -> Note_BehindMirror + Tape2 + PhotoPiece2 + Drawing + Receipt)
+        // CODELOCK 3: Coded Chest in Grandfather's Room (1985 -> Note_BehindMirror + Tape3 + PhotoPiece2 + Drawing + Receipt)
         // =========================================================================
         Vector3 chestPos = new Vector3(9.60f, 0.27f, 10.50f);
         GameObject chest = HouseBlockoutBuilder.Box("Chest_North", chestPos, new Vector3(0.90f, 0.54f, 0.50f), wood, root.transform);
@@ -507,20 +509,20 @@ public static partial class MysteryBuilder
         float chestTop = 0.545f;
         GameObject behindMirror = PaperExact("Note_BehindMirror_Obj", root.transform, new Vector3(9.60f, chestTop + 0.008f, 10.42f), pSize, paper, -10f);
         MakeReadable(behindMirror, Doc("BehindMirror", "behind_mirror"), "read_behind_mirror", reader);
-        GameObject t2 = PaperExact("Tape2", root.transform, new Vector3(9.30f, chestTop + 0.011f, 10.54f), new Vector3(0.11f, 0.022f, 0.07f), tapeM, 30f);
-        MakeReadable(t2, tape2Data, "tape_2", reader);
+        GameObject t3 = PaperExact("Tape3", root.transform, new Vector3(9.30f, chestTop + 0.011f, 10.54f), new Vector3(0.11f, 0.022f, 0.07f), tapeM, 30f);
+        MakeReadable(t3, tape3Data, "tape_3", reader);
         GameObject p2 = PaperExact("PhotoPiece2", root.transform, new Vector3(9.88f, chestTop + 0.005f, 10.54f), new Vector3(0.11f, 0.008f, 0.09f), photoM, 18f);
         MakeReadable(p2, pf[1], "photo_p2", reader);
         GameObject drawing = PaperExact("Drawing", root.transform, new Vector3(9.34f, chestTop + 0.008f, 10.38f), pSize, paper, 10f);
         MakeReadable(drawing, Doc("ChildDrawing", "drawing"), string.Empty, reader);
         GameObject receipt = PaperExact("Receipt", root.transform, new Vector3(9.84f, chestTop + 0.008f, 10.38f), pSize, paper, -18f);
         MakeReadable(receipt, Doc("CombReceipt", "receipt"), string.Empty, reader);
-        behindMirror.SetActive(false); t2.SetActive(false); p2.SetActive(false); drawing.SetActive(false); receipt.SetActive(false);
+        behindMirror.SetActive(false); t3.SetActive(false); p2.SetActive(false); drawing.SetActive(false); receipt.SetActive(false);
 
         CodeLock chestLock = chest.AddComponent<CodeLock>();
         P(chestLock, "_code", "1985"); P(chestLock, "_titleKey", "#lock.chest"); P(chestLock, "_hintKey", "#lock.hint.chest");
         P(chestLock, "_solvedFlag", "chest_open"); P(chestLock, "_ui", lockUi);
-        SetObjects(chestLock, "_reveal", behindMirror, t2, p2, drawing, receipt);
+        SetObjects(chestLock, "_reveal", behindMirror, t3, p2, drawing, receipt);
         BuildCoveredMirror(root.transform, barnKey, keyM, tapeM, wood, tape4Data, reader);
 
         // =========================================================================

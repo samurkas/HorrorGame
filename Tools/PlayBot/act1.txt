@@ -1,0 +1,58 @@
+# Act 1 from a new game: the intro, the table laid for two, the call, the cracked mirror, the pantry key.
+limit 700
+lang tr
+save fresh
+menu
+wait 5
+shot intro
+wait 7
+shot intro
+wait 7
+shot intro
+wait 7
+shot intro
+wait 7
+shot intro
+until free 90
+sweep start
+read Note_Journal
+use Pickup_HandMirror
+mirror on
+shot mirror_up
+mirror off
+read Card_key
+read Card_name
+read Card_clock
+until !call 40
+use Drawer
+use Pickup_PantryKey
+read Doc_Calendar1985
+use Pickup_Wood_1
+use WallClock
+shot clock_too_early
+use Pickup_Wood_0
+use Mirror_Cache
+code 1401
+read Note_MirrorSecret_Obj
+room Corridor
+sweep corridor
+keep act1_middle
+read Tape1
+read Doc_Envelope
+read Doc_MotherLetter
+use Pickup_Comb_Bedroom
+read Card_lamp
+read Card_imam
+read Card_anne
+read Card_gulsum
+room Bedroom
+sweep bedroom
+use TapeRecorder
+wait 3
+shot tape_plays
+until !tape 90
+keep act1_end
+use Door_Pantry
+until act:2 8
+keep act2_start
+end

@@ -34,6 +34,10 @@ public static class SaveSystem
         public int[] NightNumbers;
         public float StoveFuel = -1f;             // below zero: never burned in this run
         public float NightStartStoveFuel = -1f;
+        public List<string> OpenDoors = new List<string>();
+        public bool HasSpot;                      // where the player last stood with control in their hands
+        public Vector3 Spot;
+        public float SpotYaw;
     }
 
     private static SaveData _data;
@@ -41,7 +45,20 @@ public static class SaveSystem
     private static HashSet<string> _endingSet;
     private static HashSet<string> _cardSet;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private static string _testPath;
+
+    /// <summary>For the play bot: from now on the game reads and writes this file, never the player's own save. Null undoes it.</summary>
+    public static void UseTestFile(string path)
+    {
+        _testPath = path;
+        ResetDomain();
+    }
+
+    public static string SavePath => _testPath ?? Path.Combine(Application.persistentDataPath, "save.json");
+#else
     public static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
+#endif
 
     /// <summary>
     /// The save as it was before the last write (File.Replace keeps it). Read only when save.json exists
@@ -50,6 +67,14 @@ public static class SaveSystem
     public static string BackupPath => SavePath + ".bak";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetOnPlay()
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        _testPath = null;
+#endif
+        ResetDomain();
+    }
+
     private static void ResetDomain()
     {
         _data = null;
@@ -104,6 +129,56 @@ public static class SaveSystem
         EnsureLoaded();
         _data.StoveFuel = Mathf.Clamp01(fuel);
         WriteAtomic();
+    }
+
+    /// <summary>True when the named door stood open the last time it moved in this run.</summary>
+    public static bool IsDoorOpen(string door)
+    {
+        EnsureLoaded();
+        return _data.OpenDoors.Contains(door);
+    }
+
+    public static void SetDoorOpen(string door, bool open)
+    {
+        if (string.IsNullOrEmpty(door)) return;
+        EnsureLoaded();
+        if (_data.OpenDoors.Contains(door) == open) return;
+        if (open) _data.OpenDoors.Add(door);
+        else _data.OpenDoors.Remove(door);
+        WriteAtomic();
+    }
+
+    /// <summary>
+    /// Keeps where the player stands. In memory only, because it is called several times a second: it reaches the
+    /// disk with the next flag, or through <see cref="Flush"/> when the scene is left.
+    /// </summary>
+    public static void RememberSpot(Vector3 position, float yaw)
+    {
+        EnsureLoaded();
+        _data.HasSpot = true;
+        _data.Spot = position;
+        _data.SpotYaw = yaw;
+    }
+
+    public static bool TryGetSpot(out Vector3 position, out float yaw)
+    {
+        EnsureLoaded();
+        position = _data.Spot;
+        yaw = _data.SpotYaw;
+        return _data.HasSpot;
+    }
+
+    /// <summary>Writes what is only in memory so far.</summary>
+    public static void Flush()
+    {
+        if (_data != null) WriteAtomic();
+    }
+
+    // The house as the act found it: every door shut, the player by the front door.
+    private static void ForgetHouseState()
+    {
+        _data.OpenDoors.Clear();
+        _data.HasSpot = false;
     }
 
     public static void SetNightIndex(int index)
@@ -161,6 +236,7 @@ public static class SaveSystem
         _data.InventoryItemIds.Clear();
         _data.NightStartInventoryItemIds.Clear();
         _data.StoveFuel = _data.NightStartStoveFuel = -1f;
+        ForgetHouseState();
         _flagSet.Clear();
         WriteAtomic();
     }
@@ -247,6 +323,7 @@ public static class SaveSystem
         _data.InventoryItemIds.Clear();
         _data.InventoryItemIds.AddRange(_data.NightStartInventoryItemIds);
         _data.StoveFuel = _data.NightStartStoveFuel < 0f ? -1f : Mathf.Max(RetryFuelFloor, _data.NightStartStoveFuel);
+        ForgetHouseState();
         RebuildSets();
         WriteAtomic();
     }
@@ -259,6 +336,7 @@ public static class SaveSystem
         _data.InventoryItemIds.Clear();
         _data.NightStartInventoryItemIds.Clear();
         _data.StoveFuel = _data.NightStartStoveFuel = -1f;
+        ForgetHouseState();
         _flagSet.Clear();
         WriteAtomic();
     }
@@ -328,6 +406,7 @@ public static class SaveSystem
         if (d.NightStartInventoryItemIds == null) d.NightStartInventoryItemIds = new List<string>();
         if (d.UnlockedEndings == null) d.UnlockedEndings = new List<string>();
         if (d.CollectedCards == null) d.CollectedCards = new List<string>();
+        if (d.OpenDoors == null) d.OpenDoors = new List<string>();
     }
 
     private static void MigrateFromLegacyPlayerPrefs()

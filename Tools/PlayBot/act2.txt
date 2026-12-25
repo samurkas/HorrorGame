@@ -1,0 +1,58 @@
+# Act 2 from the opened pantry: the strongbox, the well and the way back, the first half of the combs.
+limit 700
+lang tr
+save act2_start
+menu
+until free 30
+shot wakes_here
+room Pantry
+sweep pantry
+read Doc_WallMarks
+read Doc_PantryJars
+read Tape2
+use Pickup_WoolComb
+read Doc_Doctor
+read Doc_Ledger
+read Card_mimic
+read Card_karakoncolos
+read Card_husrev
+read Note_Journal_02
+read Note_Torn_04
+use Pickup_CornFlour
+use Pickup_Butter
+use Pickup_Cheese
+use Pantry_Strongbox
+code 0740
+read Note_WellKey_Obj
+read Note_YusufNameTag_Obj
+read PhotoPiece1
+keep act2_well
+go -2 6
+sweep yard
+use Pickup_YardWood_0
+use Pickup_YardWood_1
+use Pickup_YardWood_2
+read Doc_Well
+use Well_Base
+wait 1
+shot well_look
+until free 12
+shot well_after_look
+use Well_Base
+wait 1
+shot well_pull
+wait 1
+shot well_pull
+wait 1
+shot well_pull
+until flag:picked_Pickup_GrandfatherKey 20
+shot well_key
+room Corridor
+room Living
+wait 4
+sweep living_after_well
+keep act2_end
+use Door_Grandfather
+until act:3 8
+keep act3_start
+end
