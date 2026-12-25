@@ -1,16 +1,16 @@
 using UnityEngine;
 
 /// <summary>
-/// Lightweight real-time planar mirror reflection for the cracked hallway mirror (Mirror_Cache).
-/// Renders a low-overhead 256x384 reflection camera only when the player is nearby and looking
-/// roughly toward the mirror, so the player sees the corridor, their flashlight, and anything
-/// standing behind them inside the tarnished antique glass.
+/// Real-time reflection for the wall mirrors (the cracked one in the hall and Grandfather's covered one).
+/// A second camera stands where the player's eye would be behind the wall and looks out through the glass: its
+/// picture is cut exactly to the four corners of the glass, so every point of the mirror shows what a real one would,
+/// from any angle. Renders only while the player is near and roughly facing the mirror.
 /// </summary>
 public class PlanarMirror : MonoBehaviour
 {
     [SerializeField] private Renderer _glassRenderer;
-    [SerializeField] private int _textureWidth = 256;
-    [SerializeField] private int _textureHeight = 384;
+    [SerializeField] private int _textureWidth = 512;
+    [SerializeField] private int _textureHeight = 768;
     [SerializeField] private float _activeDistance = 8.5f;
     [SerializeField] private Color _mirrorTint = new Color(0.76f, 0.80f, 0.84f, 1f);
 
@@ -20,6 +20,9 @@ public class PlanarMirror : MonoBehaviour
     private Camera _mainCam;
     private PlayerInputReader _input;
     private float _glitchUntil;
+    private Vector2 _halfSize;   // of the glass, in metres
+    private Rect _window;        // the glass as the reflected eye sees it, one metre away
+    private float _glassDistance;
 
     /// <summary>Briefly freezes/lags the live reflection for eerie sanity hallucinations.</summary>
     public void TriggerGlitch(float seconds) => _glitchUntil = Mathf.Max(_glitchUntil, Time.time + seconds);
@@ -34,7 +37,14 @@ public class PlanarMirror : MonoBehaviour
         if (_glassRenderer == null) return;
         _input = FindAnyObjectByType<PlayerInputReader>();
 
-        _rt = new RenderTexture(_textureWidth, _textureHeight, 16, RenderTextureFormat.DefaultHDR);
+        // The glass is measured in its own space, so a mirror hung at any angle works.
+        MeshFilter mesh = _glassRenderer.GetComponent<MeshFilter>();
+        Bounds local = mesh != null ? mesh.sharedMesh.bounds : new Bounds(Vector3.zero, Vector3.one);
+        Vector3 scale = _glassRenderer.transform.lossyScale;
+        _halfSize = new Vector2(Mathf.Abs(local.extents.x * scale.x), Mathf.Abs(local.extents.y * scale.y));
+
+        int shrink = QualitySettings.GetQualityLevel() <= 0 ? 2 : 1;
+        _rt = new RenderTexture(_textureWidth / shrink, _textureHeight / shrink, 16, RenderTextureFormat.DefaultHDR);
         _rt.name = "CorridorMirrorRT";
         _rt.filterMode = FilterMode.Bilinear;
         _rt.Create();
@@ -56,7 +66,6 @@ public class PlanarMirror : MonoBehaviour
         _mirrorCam.enabled = false;   // manual on-demand render for high FPS
         _mirrorCam.nearClipPlane = 0.15f;
         _mirrorCam.farClipPlane = 22f;
-        _mirrorCam.fieldOfView = 52f;
         _mirrorCam.allowHDR = true;
         _mirrorCam.clearFlags = CameraClearFlags.SolidColor;
         _mirrorCam.backgroundColor = new Color(0.01f, 0.012f, 0.018f, 1f);
@@ -64,7 +73,6 @@ public class PlanarMirror : MonoBehaviour
         int mirrorOnly = LayerMask.NameToLayer(HandMirror.LayerName);
         if (mirrorOnly >= 0) _mirrorCam.cullingMask |= 1 << mirrorOnly;
         _mirrorCam.cullingMask &= ~(1 << HandsRig.ViewModelLayer);
-        // Hide the mirror's own glass from its reflection camera by pushing near plane past the surface
     }
 
     private void OnDestroy()
@@ -93,28 +101,44 @@ public class PlanarMirror : MonoBehaviour
         // During a sanity hallucination glitch, freeze the reflection briefly so the mirror lags behind!
         if (Time.time < _glitchUntil) return;
 
-        // Compute planar reflected camera position & orientation
-        Vector3 reflectedPos = _mainCam.transform.position - 2f * Vector3.Dot(toCam, normal) * normal;
-        Vector3 lookDir = Vector3.Reflect(_mainCam.transform.forward, normal);
-        Vector3 upDir = Vector3.Reflect(_mainCam.transform.up, normal);
-        if (lookDir.sqrMagnitude < 0.001f) return;
-
-        _mirrorCam.transform.position = reflectedPos;
-        _mirrorCam.transform.rotation = Quaternion.LookRotation(lookDir, upDir);
-        _mirrorCam.nearClipPlane = 0.05f;
-        _mirrorCam.ResetProjectionMatrix();
-
-        // Oblique near-clip plane along the mirror surface clips the solid north wall behind the glass at all viewing angles.
-        Vector3 offsetPos = mirrorPos + normal * 0.04f;
-        Matrix4x4 w2c = _mirrorCam.worldToCameraMatrix;
-        Vector3 cpos = w2c.MultiplyPoint(offsetPos);
-        Vector3 cnormal = w2c.MultiplyVector(normal).normalized;
-        Vector4 clipPlane = new Vector4(cnormal.x, cnormal.y, cnormal.z, -Vector3.Dot(cpos, cnormal));
-        _mirrorCam.projectionMatrix = _mirrorCam.CalculateObliqueMatrix(clipPlane);
+        Aim(_mainCam.transform.position);
+        // The near plane lies just in front of the glass, so the wall behind it is never in the way.
+        float near = _glassDistance + 0.04f;
+        _mirrorCam.nearClipPlane = near;
+        _mirrorCam.projectionMatrix = Matrix4x4.Frustum(_window.xMin * near, _window.xMax * near, _window.yMin * near, _window.yMax * near,
+            near, _mirrorCam.farClipPlane);
 
         // Temporarily hide mirror glass so camera looks cleanly out into the corridor
         _glassRenderer.enabled = false;
         _mirrorCam.Render();
         _glassRenderer.enabled = true;
+    }
+
+    // Puts the camera at the reflection of the eye, looking straight out of the glass.
+    private void Aim(Vector3 eye)
+    {
+        Vector3 normal = -transform.forward;
+        Vector3 glass = _glassRenderer.transform.position;
+        Vector3 up = _glassRenderer.transform.up;
+        _glassDistance = Mathf.Max(0.05f, Vector3.Dot(eye - glass, normal));
+        Transform cam = _mirrorCam.transform;
+        cam.SetPositionAndRotation(eye - 2f * Vector3.Dot(eye - glass, normal) * normal, Quaternion.LookRotation(normal, up));
+        Vector3 centre = Quaternion.Inverse(cam.rotation) * (glass - cam.position);
+        _window = Rect.MinMaxRect((centre.x - _halfSize.x) / _glassDistance, (centre.y - _halfSize.y) / _glassDistance,
+            (centre.x + _halfSize.x) / _glassDistance, (centre.y + _halfSize.y) / _glassDistance);
+    }
+
+    /// <summary>
+    /// Whether the eye sees this world point in the glass (nothing solid is looked for). The margin keeps the point
+    /// away from the frame: 0 is the edge itself, 0.5 the middle.
+    /// </summary>
+    public bool Shows(Vector3 eye, Vector3 point, float margin = 0.08f)
+    {
+        if (_mirrorCam == null) return false;
+        Aim(eye);
+        Vector3 p = Quaternion.Inverse(_mirrorCam.transform.rotation) * (point - _mirrorCam.transform.position);
+        if (p.z <= _glassDistance + 0.05f) return false;
+        float x = Mathf.InverseLerp(_window.xMin, _window.xMax, p.x / p.z), y = Mathf.InverseLerp(_window.yMin, _window.yMax, p.y / p.z);
+        return x > margin && x < 1f - margin && y > margin && y < 1f - margin;
     }
 }

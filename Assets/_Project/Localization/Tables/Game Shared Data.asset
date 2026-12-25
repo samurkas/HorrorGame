@@ -2703,6 +2703,14 @@ MonoBehaviour:
     m_Key: prompt.well_let_go
     m_Metadata:
       m_Items: []
+  - m_Id: 4346157936402432
+    m_Key: ui.page_print
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4346158024482816
+    m_Key: ui.page_hand
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

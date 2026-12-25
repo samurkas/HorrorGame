@@ -34,6 +34,9 @@ public static class PlayBotRunner
         }
         File.WriteAllText(PlayBot.RequestFile, Path.GetFullPath(PlanPath));
         SessionState.SetBool(ActiveKey, true);
+        // Scripts may be edited while the bot plays; a compile in the middle of the run would end it.
+        AssetDatabase.DisallowAutoRefresh();
+        EditorApplication.LockReloadAssemblies();
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(MenuScenePath);
         EditorApplication.EnterPlaymode();
     }
@@ -42,6 +45,8 @@ public static class PlayBotRunner
     {
         if (change != PlayModeStateChange.EnteredEditMode || !SessionState.GetBool(ActiveKey, false)) return;
         SessionState.SetBool(ActiveKey, false);
+        EditorApplication.UnlockReloadAssemblies();
+        AssetDatabase.AllowAutoRefresh();
         EditorSceneManager.playModeStartScene = null;
         // Only now: the game still writes its save while play mode shuts down.
         SaveSystem.UseTestFile(null);

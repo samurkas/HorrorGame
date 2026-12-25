@@ -21,7 +21,7 @@ def noise(w, h, cell, seed):
     return np.asarray(img, np.float32) / 255.0
 
 
-def paper(w, h, seed, base=(214, 198, 164), dirt=1.0):
+def paper(w, h, seed, base=(214, 198, 164), dirt=1.0, folds=True):
     n = noise(w, h, 90, seed) * 0.5 + noise(w, h, 22, seed + 1) * 0.3 + noise(w, h, 4, seed + 2) * 0.2
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     edge = np.minimum(np.minimum(xx, w - xx) / w, np.minimum(yy, h - yy) / h)
@@ -29,7 +29,7 @@ def paper(w, h, seed, base=(214, 198, 164), dirt=1.0):
     shade = 0.80 + 0.34 * n - 0.38 * burn * dirt
     rgb = np.stack([np.full((h, w), c, np.float32) * shade ** p for c, p in zip(base, (0.9, 1.05, 1.35))], -1)
     # fold lines: a light ridge beside a dark one
-    for axis, at in ((0, 0.5), (1, 0.34), (1, 0.67)):
+    for axis, at in ((0, 0.5), (1, 0.34), (1, 0.67)) if folds else ():
         d = (yy / h - at) * h if axis == 0 else (xx / w - at) * w
         rgb *= (1 - 0.20 * np.exp(-(d / 2.2) ** 2) + 0.08 * np.exp(-((d - 5) / 3.0) ** 2))[..., None]
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
@@ -203,7 +203,7 @@ def cassette():
 
 def clock():
     w = 1024
-    img = paper(w, w, 55, base=(206, 190, 152), dirt=0.8)
+    img = paper(w, w, 55, base=(206, 190, 152), dirt=0.8, folds=False)
     layer = Image.new("RGBA", (w, w), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     ink, c = (30, 24, 20, 240), w / 2

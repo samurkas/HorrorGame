@@ -50,6 +50,7 @@ public partial class PlayBot
     private bool _answerPhone = true;
     private bool _feedStove = true;
     private bool _inReflex;
+    private float _reflexAgain;   // a phone or a stove that cannot be reached from here is left alone until then
     private bool _hiding;
     private bool _ended;
 
@@ -86,7 +87,9 @@ public partial class PlayBot
             }
         }
         string testSave = Path.GetFullPath(Path.Combine(_folder, "save.json"));
-        if (save != "fresh")
+        // An empty save rather than none: without a file the game would look for the old saves in the registry.
+        if (save == "fresh") File.WriteAllText(testSave, "{}");
+        else
         {
             string from = File.Exists(save) ? save : FolderRoot + "/saves/" + save + ".json";
             if (File.Exists(from)) File.Copy(from, testSave, true);
@@ -133,6 +136,7 @@ public partial class PlayBot
                 if (label != "plan") yield break;
                 LetGo();
                 _inReflex = _hiding = false;
+                _reflexAgain = 0f;
                 // Drop only the command that broke; the plan itself goes on.
                 while (stack.Count > 1) stack.Pop();
                 yield return null;
@@ -231,6 +235,17 @@ public partial class PlayBot
             }
 
             case "press": yield return Press((GamepadButton)Enum.Parse(typeof(GamepadButton), w[1], true), w.Length > 2 ? Number(w[2]) : 0.09f); break;
+            case "stick":   // stick X Y SECONDS [COND]: walks by hand, for places the walker does not know
+            {
+                float end = Time.realtimeSinceStartup + Number(w[3]);
+                while (Time.realtimeSinceStartup < end && !(w.Length > 4 && Holds(w[4])))
+                {
+                    _leftStick = new Vector2(Number(w[1]), Number(w[2]));
+                    yield return null;
+                }
+                _leftStick = Vector2.zero;
+                break;
+            }
             case "light":
             {
                 Flashlight torch = Ready ? _fpc.GetComponentInChildren<Flashlight>(true) : null;
@@ -250,6 +265,7 @@ public partial class PlayBot
 
             case "shot": yield return Shot(w.Length > 1 ? Rest(line) : "shot"); break;
             case "sweep": yield return Sweep(Rest(line)); break;
+            case "pages": yield return ShowPages(w); break;
             case "force": ForceEncounter(w[1]); break;
             case "flag": GameFlags.Set(w[1]); break;   // only for a prepared start; a full run never needs it
 
@@ -338,15 +354,41 @@ public partial class PlayBot
             yield break;
         }
         string title = Peek<TMPro.TMP_Text>(reader, "_title")?.text ?? string.Empty;
-        TMPro.TMP_Text body = Peek<TMPro.TMP_Text>(reader, "_body");
-        int words = body != null ? body.text.Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries).Length : 0;
+        int words = reader.ShownText.Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries).Length;
         yield return new WaitForSecondsRealtime(0.5f);
-        Say("page \"" + title + "\", " + words + " words" + (body != null && body.isTextOverflowing ? ", TEXT CUT OFF" : string.Empty));
+        Say("page \"" + title + "\", " + words + " words" + (reader.CutOff ? ", TEXT CUT OFF" : string.Empty));
         if (_autoShots) yield return Shot("page_" + title);
         yield return new WaitForSecondsRealtime(words * _secondsPerWord);
         for (int i = 0; i < 4 && reader.IsOpen; i++) yield return Press(GamepadButton.East);
         if (reader.IsOpen) Fail("the page does not close");
         yield return Idle(() => InControl, 3f);
+    }
+
+    // pages tr|en [name] [hand|print]: every page there is (or those whose name contains the word), photographed.
+    private IEnumerator ShowPages(string[] w)
+    {
+        NoteReaderUI reader = FindAnyObjectByType<NoteReaderUI>(FindObjectsInactive.Include);
+        if (reader == null) { Fail("there is no page reader"); yield break; }
+        string before = GameSettings.Language;
+        bool plain = GameSettings.PlainPages;
+        GameSettings.Language = w.Length > 1 ? w[1] : "tr";
+        GameSettings.PlainPages = w.Length > 3 && w[3] == "print";
+        yield return new WaitForSecondsRealtime(0.8f);
+        List<NoteData> pages = new List<NoteData>(Resources.FindObjectsOfTypeAll<NoteData>());
+        pages.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+        foreach (NoteData page in pages)
+        {
+            if (w.Length > 2 && w[2] != "all" && page.name.IndexOf(w[2], StringComparison.OrdinalIgnoreCase) < 0) continue;
+            reader.Show(page);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Say(page.name + " " + page.Sheet + "/" + page.Hand + " size " + F(reader.FittedSize, 0) + (reader.CutOff ? ", TEXT CUT OFF" : string.Empty));
+            yield return Shot(GameSettings.Language + "_" + page.name);
+            reader.ForceClose();
+            yield return null;
+        }
+        GameSettings.Language = before;
+        GameSettings.PlainPages = plain;
+        yield return new WaitForSecondsRealtime(0.5f);
     }
 
     private IEnumerator EnterCode(string code)
@@ -446,7 +488,7 @@ public partial class PlayBot
     private bool StoveCalls => _feedStove && _stove != null && _stove.Fuel < 0.25f && NightEvents.CurrentAct < 5
         && _inventory != null && Peek<ItemData>(_stove, "_woodItem") is ItemData wood && _inventory.Has(wood);
 
-    private bool NeedsReflex => !_hiding && (HuntCalls || (!_inReflex && (PhoneCalls || StoveCalls)));
+    private bool NeedsReflex => !_hiding && (HuntCalls || (!_inReflex && Time.time >= _reflexAgain && (PhoneCalls || StoveCalls)));
 
     private IEnumerator Reflex()
     {
@@ -465,6 +507,7 @@ public partial class PlayBot
             Say("feeds the stove at " + F(_stove.Fuel, 2));
             yield return Use(_stove, "the stove");
         }
+        if (!_ok) _reflexAgain = Time.time + 20f;
         _inReflex = false;
     }
 

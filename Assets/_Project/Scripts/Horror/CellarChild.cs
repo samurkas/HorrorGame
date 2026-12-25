@@ -27,6 +27,9 @@ public class CellarChild : MonoBehaviour
     /// <summary>True while its figure stands in the cellar. Encounters share that figure and wait.</summary>
     public static bool IsPresent { get; private set; }
 
+    /// <summary>True from the player's answer until the child has said its last line: nothing else should start now.</summary>
+    public static bool IsTalking { get; private set; }
+
     /// <summary>Raised the moment the player answers the child.</summary>
     public static event Action Answered;
 
@@ -39,6 +42,7 @@ public class CellarChild : MonoBehaviour
         Answered = null;
         StonesFell = null;
         IsPresent = false;
+        IsTalking = false;
     }
 
     /// <summary>The box under the stones, or null.</summary>
@@ -117,7 +121,11 @@ public class CellarChild : MonoBehaviour
         if (_input != null) _input.AnswerPressed += OnAnswer;
     }
 
-    private void OnDisable() => Leave();
+    private void OnDisable()
+    {
+        Leave();
+        IsTalking = false;
+    }
 
     private void OnDestroy()
     {
@@ -159,6 +167,7 @@ public class CellarChild : MonoBehaviour
         if (_done || _answering || !_hasAsked || !_inCellar) return;
         if (_doorVoice != null && _doorVoice.EncounterActive) return;   // that answer belongs to the door
         _answering = true;
+        IsTalking = true;
         ShowPrompt(false);
         StartCoroutine(AnswerRoutine());
         Answered?.Invoke();
@@ -170,11 +179,13 @@ public class CellarChild : MonoBehaviour
         if (_hud != null) _hud.ClearSubtitle();
         if (_ambient != null) _ambient.DuckForScare(AnswerSilence);
         yield return new WaitForSeconds(AnswerSilence);
+        while (!_inCellar) yield return null;   // it does not call after somebody who has run upstairs
 
         Vector3 corner = NextCorner();
         float seconds = Say("#voice.CHILD_02", corner);
         Stand(corner, seconds, 1.6f);
         yield return new WaitForSeconds(seconds + 0.6f);
+        while (!_inCellar) yield return null;
 
         // The last one comes from right behind them.
         if (_ctx.Cam == null) _ctx.Cam = Camera.main;
@@ -186,6 +197,7 @@ public class CellarChild : MonoBehaviour
         Leave();
 
         _done = true;
+        IsTalking = false;
         GameFlags.Set(TalkedFlag);
         yield return FallRoutine();
         SetLockboxReachable(true);

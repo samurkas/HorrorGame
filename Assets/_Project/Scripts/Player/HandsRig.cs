@@ -48,6 +48,9 @@ public class HandsRig : MonoBehaviour
     private Vector3 _mirrorPosePosition = new Vector3(-0.12f, -0.17f, 0.30f);
     [SerializeField] private Vector3 _mirrorPoseEuler = new Vector3(-75f, 15f, -10f);
 
+    /// <summary>Both hands stay out of view, whatever they hold: a page is up in front of the eyes.</summary>
+    public bool Lowered { get; set; }
+
     /// <summary>Tremble 0..1 from cold (written by ColdSystem every frame).</summary>
     public float Tremble { get; set; }
 
@@ -168,9 +171,9 @@ public class HandsRig : MonoBehaviour
     private void UpdateReveal(float dt)
     {
         _showTimer = Mathf.Max(0f, _showTimer - dt);
-        bool right = _showTimer > 0f || (_flashlight != null && _flashlight.IsOn);
+        bool right = !Lowered && (_showTimer > 0f || (_flashlight != null && _flashlight.IsOn));
         float pose = Mathf.Max(MirrorPose, Mathf.Max(MouthPose, PalmPose));
-        bool left = _showTimer > 0f || pose > 0.001f;
+        bool left = !Lowered && (_showTimer > 0f || pose > 0.001f);
         Reveal(_handR, _rendR, _baseR, ref _revealR, right, dt);
         Reveal(_handL, _rendL, _baseL, ref _revealL, left, dt);
         ApplyLeftPose();

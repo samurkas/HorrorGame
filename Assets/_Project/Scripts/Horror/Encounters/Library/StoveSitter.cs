@@ -10,6 +10,8 @@ public class StoveSitter : Encounter
 {
     private const string FlickerKey = "enc_stove_sitter";
     private const string FearKey = "enc_stove_sitter";
+    private const float MinDistance = 2.6f;   // from the player when it settles; nearer than this it would sit inside them
+    private const float TooClose = 1.5f;      // walked up to it: it does not wait to be touched
 
     [Header("Audio")]
     [SerializeField] private AudioClip _breathShiverOld;
@@ -49,6 +51,7 @@ public class StoveSitter : Encounter
         if (!TryPickActor(ctx, out _)) return false;
 
         Vector3 sitPos = ComputeSitPosition(ctx.Stove.transform.position, 0f, 1.05f);
+        if (FlatDistance(ctx.Player.position, sitPos) < MinDistance) return false;
         if (ctx.CanSee(sitPos + Vector3.up * 0.85f) || ctx.CanSee(sitPos + Vector3.up * 0.35f))
             return false;
         return true;
@@ -63,7 +66,8 @@ public class StoveSitter : Encounter
         float forwardOffset = Random.Range(0.95f, 1.18f);
         Vector3 sitPos = ComputeSitPosition(stovePos, lateral, forwardOffset);
 
-        if (ctx.CanSee(sitPos + Vector3.up * 0.85f) || ctx.CanSee(sitPos + Vector3.up * 0.35f))
+        if (FlatDistance(ctx.Player.position, sitPos) < MinDistance
+            || ctx.CanSee(sitPos + Vector3.up * 0.85f) || ctx.CanSee(sitPos + Vector3.up * 0.35f))
             yield break;
 
         Vector3 faceStove = stovePos - sitPos;
@@ -113,6 +117,7 @@ public class StoveSitter : Encounter
         while (elapsed < maxWait && ctx.Room == HouseRoom.Living)
         {
             elapsed += Time.deltaTime;
+            if (Crowded(ctx)) { noticed = true; break; }
             if (elapsed >= grace)
             {
                 Vector3 headWorld = GetHeadWorldPos();
@@ -143,7 +148,7 @@ public class StoveSitter : Encounter
         if (ctx.Ambient != null) ctx.Ambient.DuckForScare(3.5f);
 
         float hold = Random.Range(0.55f, 1.0f);
-        for (float t = 0f; t < hold; t += Time.deltaTime) yield return null;
+        for (float t = 0f; t < hold && !Crowded(ctx); t += Time.deltaTime) yield return null;
 
         // Turn the head toward whichever shoulder the player is on (with slight randomness).
         Vector3 toPlayer = ctx.Player.position - _figure.position;
@@ -155,7 +160,7 @@ public class StoveSitter : Encounter
         Sound(_boneCrack, GetHeadWorldPos(), 0.65f, 1.0f, 12f);
         if (ctx.Flashlight != null) ctx.Flashlight.SetFlickerSource(FlickerKey, 0.45f);
 
-        for (float t = 0f; t < turnDur; t += Time.deltaTime)
+        for (float t = 0f; t < turnDur && !Crowded(ctx, 1.1f); t += Time.deltaTime)
         {
             float k = Mathf.SmoothStep(0f, 1f, t / turnDur);
             _headYaw = targetYaw * k;
@@ -163,7 +168,6 @@ public class StoveSitter : Encounter
                 _figure.rotation = Quaternion.Euler(0f, _headYaw * 0.55f, 0f) * _rootBaseRot;
             yield return null;
         }
-        _headYaw = targetYaw;
 
         // Dark dip of hearth (and briefly the flashlight if on) to cover the disappearance.
         bool calm = GameSettings.ReducedFlashing;
@@ -287,6 +291,11 @@ public class StoveSitter : Encounter
         if (ctx.Actors.MayAppear(secondary)) { id = secondary; return true; }
         return false;
     }
+
+    private bool Crowded(EncounterContext ctx, float distance = TooClose) =>
+        _figure != null && FlatDistance(ctx.Player.position, _figure.position) < distance;
+
+    private static float FlatDistance(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
     private static Vector3 ComputeSitPosition(Vector3 stovePos, float lateralZ, float eastOffset)
     {

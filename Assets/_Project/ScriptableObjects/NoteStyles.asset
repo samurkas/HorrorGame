@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 754b8739e8449aa4cb5cd99c61a013ed, type: 3}
+  m_Name: NoteStyles
+  m_EditorClassIdentifier: Assembly-CSharp::NoteStyles
+  _sheets:
+  - Kind: 1
+    Art: {fileID: 2800000, guid: 2510e7bbcd5169244b7889d563b06bb2, type: 3}
+    Height: 912
+    Margins: {x: 0.15, y: 0.062, z: 0.05, w: 0.045}
+    Ruled: 1
+    Tilt: -0.8
+    LargestSize: 38
+  - Kind: 2
+    Art: {fileID: 2800000, guid: 577f47f1714d27546b3815bf45611ec3, type: 3}
+    Height: 912
+    Margins: {x: 0.095, y: 0.072, z: 0.08, w: 0.055}
+    Ruled: 0
+    Tilt: 0.9
+    LargestSize: 44
+  - Kind: 3
+    Art: {fileID: 2800000, guid: 32f884fe77982784fbc9ca3eca398df2, type: 3}
+    Height: 440
+    Margins: {x: 0.07, y: 0.11, z: 0.065, w: 0.09}
+    Ruled: 0
+    Tilt: -1.3
+    LargestSize: 44
+  - Kind: 4
+    Art: {fileID: 2800000, guid: 4a512bbac56dd35429b3428654dafd48, type: 3}
+    Height: 660
+    Margins: {x: 0.09, y: 0.11, z: 0.08, w: 0.19}
+    Ruled: 0
+    Tilt: 1.2
+    LargestSize: 48
+  - Kind: 5
+    Art: {fileID: 2800000, guid: 74ead0fdc95d30d488c87994e1a768e4, type: 3}
+    Height: 912
+    Margins: {x: 0.125, y: 0.16, z: 0.115, w: 0.17}
+    Ruled: 0
+    Tilt: 0.5
+    LargestSize: 38
+  - Kind: 6
+    Art: {fileID: 2800000, guid: 0e9490d2ab250be4d9d2e59e4800e657, type: 3}
+    Height: 912
+    Margins: {x: 0.11, y: 0.7, z: 0.1, w: 0.035}
+    Ruled: 0
+    Tilt: -1.1
+    LargestSize: 42
+  - Kind: 7
+    Art: {fileID: 2800000, guid: d6000f71f565bd440866a94390c320e3, type: 3}
+    Height: 470
+    Margins: {x: 0.085, y: 0.14, z: 0.085, w: 0.12}
+    Ruled: 0
+    Tilt: 1
+    LargestSize: 44
+  - Kind: 9
+    Art: {fileID: 2800000, guid: 83bbbee0fb8c2594cac5eb8bdb624345, type: 3}
+    Height: 440
+    Margins: {x: 0.115, y: 0.15, z: 0.11, w: 0.63}
+    Ruled: 0
+    Tilt: -1.5
+    LargestSize: 42
+  _hands:
+  - Who: 0
+    Font: {fileID: 11400000, guid: 223ce2c36a2a4104cb0f2c1fa1926ea0, type: 2}
+    Ink: {r: 0.09, g: 0.09, b: 0.17, a: 0.94}
+    Scale: 1.02
+  - Who: 1
+    Font: {fileID: 11400000, guid: 33c28553efbc089419a761645fdfdb38, type: 2}
+    Ink: {r: 0.09, g: 0.15, b: 0.42, a: 0.94}
+    Scale: 1.1
+  - Who: 2
+    Font: {fileID: 11400000, guid: 601be4a532333304dadc7d74d4905630, type: 2}
+    Ink: {r: 0.2, g: 0.17, b: 0.17, a: 0.9}
+    Scale: 0.96
+  - Who: 3
+    Font: {fileID: 11400000, guid: 19d9b1e12cda427429ff76f90db6b0e1, type: 2}
+    Ink: {r: 0.16, g: 0.1, b: 0.07, a: 0.93}
+    Scale: 0.9
+  - Who: 4
+    Font: {fileID: 11400000, guid: a04cf871661374c43b5335a359f23460, type: 2}
+    Ink: {r: 0.11, g: 0.11, b: 0.13, a: 0.9}
+    Scale: 0.86
+  _scratch: {fileID: 2800000, guid: 4c1bfde79bde942419ed6cdf41083a47, type: 3}

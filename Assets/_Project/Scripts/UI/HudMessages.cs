@@ -4,8 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Screen messages: subtitles, full-screen title cards and the black fade.
-/// Texts arrive from data assets; Phase 3 routes them through Localization.
+/// Screen messages: spoken lines and hints at the lower edge, full-screen title cards and the black fade.
 /// </summary>
 public class HudMessages : MonoBehaviour
 {
@@ -20,34 +19,39 @@ public class HudMessages : MonoBehaviour
     private IntroCinematicPlayer _intro;
     private string _activeSubtitleText = string.Empty;
 
-    private const float BaseSubtitleMin = 18f;
-    private const float BaseSubtitleMax = 27f;
-    private RectTransform _subtitleRect;
+    private const float SpokenSize = 31f, HintSize = 26f;
+    private const float WidestLine = 1040f;
+    private const float LowerEdge = 72f;
+    private static readonly Vector2 Margin = new Vector2(30f, 13f);
+    private static readonly Color SpokenTone = new Color(1f, 0.99f, 0.96f, 0.97f);
+    private static readonly Color HintTone = new Color(0.90f, 0.81f, 0.62f, 0.95f);
+
     private RectTransform _subtitleBgRect;
-    private float _subtitleBaseHeight;
-    private float _subtitleBgBaseHeight;
-    private float _subtitleBgBaseY;
+    private bool _spoken;
 
-    private void OnEnable() => GameSettings.SettingsChanged += ApplySubtitleSize;
-    private void OnDisable() => GameSettings.SettingsChanged -= ApplySubtitleSize;
+    private void OnEnable() => GameSettings.SettingsChanged += FitSubtitle;
+    private void OnDisable() => GameSettings.SettingsChanged -= FitSubtitle;
 
-    /// <summary>Applies the player's subtitle size step to the font range and the text/background boxes.</summary>
-    private void ApplySubtitleSize()
+    // The dark strip is as large as its words and grows upwards. Two lines are made about equally long, which reads
+    // faster than a long line with one word under it.
+    private void FitSubtitle()
     {
-        if (_subtitle == null) return;
-        float scale = GameSettings.SubtitleScale;
-        _subtitle.fontSizeMin = BaseSubtitleMin * scale;
-        _subtitle.fontSizeMax = BaseSubtitleMax * scale;
-        if (_subtitleRect != null)
-            _subtitleRect.sizeDelta = new Vector2(_subtitleRect.sizeDelta.x, _subtitleBaseHeight * scale);
-        if (_subtitleBgRect != null)
+        if (_subtitle == null || string.IsNullOrEmpty(_activeSubtitleText)) return;
+        _subtitle.color = _spoken ? SpokenTone : HintTone;
+        _subtitle.fontSize = (_spoken ? SpokenSize : HintSize) * GameSettings.SubtitleScale;
+        float width = WidestLine;
+        Vector2 words = _subtitle.GetPreferredValues(_activeSubtitleText, width, 2000f);
+        if (words.y > _subtitle.fontSize * 1.8f)
         {
-            // Grow the dark backdrop upwards with the text so large subtitles stay readable over bright scenes.
-            _subtitleBgRect.sizeDelta = new Vector2(_subtitleBgRect.sizeDelta.x, _subtitleBgBaseHeight * scale);
-            _subtitleBgRect.anchoredPosition = new Vector2(
-                _subtitleBgRect.anchoredPosition.x,
-                _subtitleBgBaseY + (scale - 1f) * _subtitleBaseHeight * 0.5f);
+            while (width > 420f && _subtitle.GetPreferredValues(_activeSubtitleText, width - 40f, 2000f).y < words.y + 1f) width -= 40f;
+            words.x = width;
         }
+        else words.x = Mathf.Min(words.x + 4f, width);
+        _subtitle.rectTransform.sizeDelta = words;
+        _subtitle.rectTransform.anchoredPosition = new Vector2(0f, LowerEdge + Margin.y + words.y * 0.5f);
+        if (_subtitleBgRect == null) return;
+        _subtitleBgRect.sizeDelta = words + Margin * 2f;
+        _subtitleBgRect.anchoredPosition = new Vector2(0f, LowerEdge + Margin.y + words.y * 0.5f);
     }
 
     private void Awake()
@@ -56,23 +60,11 @@ public class HudMessages : MonoBehaviour
         _intro = FindAnyObjectByType<IntroCinematicPlayer>();
         if (_subtitle != null)
         {
-            _subtitle.enableAutoSizing = true;
-            _subtitle.fontSizeMin = BaseSubtitleMin;
-            _subtitle.fontSizeMax = BaseSubtitleMax;
+            _subtitle.enableAutoSizing = false;
             _subtitle.textWrappingMode = TextWrappingModes.Normal;
-            _subtitleRect = _subtitle.rectTransform;
-            _subtitleBaseHeight = _subtitleRect.sizeDelta.y;
+            _subtitle.overflowMode = TextOverflowModes.Overflow;
         }
-        if (_subtitleBackground != null)
-        {
-            _subtitleBgRect = _subtitleBackground.GetComponent<RectTransform>();
-            if (_subtitleBgRect != null)
-            {
-                _subtitleBgBaseHeight = _subtitleBgRect.sizeDelta.y;
-                _subtitleBgBaseY = _subtitleBgRect.anchoredPosition.y;
-            }
-        }
-        ApplySubtitleSize();
+        if (_subtitleBackground != null) _subtitleBgRect = _subtitleBackground.GetComponent<RectTransform>();
         if (_cardBody != null)
         {
             _cardBody.enableAutoSizing = true;
@@ -104,14 +96,17 @@ public class HudMessages : MonoBehaviour
     /// Shows a non-voiced system message or gameplay hint (always displayed regardless of subtitle setting).
     /// Normal ones wait their turn (at most 3 queued, oldest dropped); urgent ones replace immediately.
     /// </summary>
-    public void ShowSystemMessage(string text, float seconds, bool urgent = false)
+    public void ShowSystemMessage(string text, float seconds, bool urgent = false) =>
+        Show(text, seconds, urgent, text != null && text.StartsWith("#voice."));
+
+    private void Show(string text, float seconds, bool urgent, bool spoken)
     {
         if (!isActiveAndEnabled) return;
         if (urgent || _subtitleRoutine == null)
         {
             if (_subtitleRoutine != null) StopCoroutine(_subtitleRoutine);
             _queue.Clear();
-            _subtitleRoutine = StartCoroutine(SubtitleRoutine(text, seconds, urgent));
+            _subtitleRoutine = StartCoroutine(SubtitleRoutine(text, seconds, urgent, spoken));
             return;
         }
         if (_urgentShowing) return;            // never talk over a spoken line with a hint
@@ -134,7 +129,7 @@ public class HudMessages : MonoBehaviour
     {
         if (LocalizedAudio.ShouldShowVoiceSubtitle(resolvedVoiceLocale, hasAudioClip))
         {
-            ShowSystemMessage(text, seconds, true);
+            Show(text, seconds, true, true);
             return;
         }
 
@@ -165,6 +160,7 @@ public class HudMessages : MonoBehaviour
     {
         _activeSubtitleText = value ?? string.Empty;
         if (_subtitle != null) _subtitle.text = _activeSubtitleText;
+        FitSubtitle();
         bool visible = !ShouldSuppressSubtitle() && !string.IsNullOrEmpty(_activeSubtitleText);
         if (_subtitle != null) _subtitle.gameObject.SetActive(visible);
         if (_subtitleBackground != null) _subtitleBackground.SetActive(visible);
@@ -175,6 +171,7 @@ public class HudMessages : MonoBehaviour
         _urgentShowing = true;
         SetSubtitleText(string.Empty);
         yield return new WaitForSeconds(seconds);
+        _spoken = false;
         while (_queue.Count > 0)
         {
             _urgentShowing = false;
@@ -187,11 +184,13 @@ public class HudMessages : MonoBehaviour
         _subtitleRoutine = null;
     }
 
-    private IEnumerator SubtitleRoutine(string text, float seconds, bool urgent)
+    private IEnumerator SubtitleRoutine(string text, float seconds, bool urgent, bool spoken)
     {
         _urgentShowing = urgent;
+        _spoken = spoken;
         SetSubtitleText(Loc.T(text));
         yield return new WaitForSeconds(seconds);
+        _spoken = false;
         while (_queue.Count > 0)
         {
             _urgentShowing = false;

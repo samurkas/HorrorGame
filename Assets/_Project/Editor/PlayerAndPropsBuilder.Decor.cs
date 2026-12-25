@@ -284,7 +284,6 @@ public static partial class PlayerAndPropsBuilder
         HouseBlockoutBuilder.Box("Stool_A", new Vector3(8.4f, 0.225f, 3.05f), new Vector3(0.35f, 0.45f, 0.35f), furn, d);
         HouseBlockoutBuilder.Box("Stool_B", new Vector3(9.4f, 0.225f, 1.2f), new Vector3(0.35f, 0.45f, 0.35f), furn, d);
         HouseBlockoutBuilder.Box("PotShelf", new Vector3(7.6f, 1.55f, 0.25f), new Vector3(1.6f, 0.04f, 0.25f), furn, d);
-        for (int i = 0; i < 3; i++) Cyl("CopperPot" + i, d, new Vector3(7.1f + i * 0.5f, 1.63f, 0.25f), new Vector3(0.2f, 0.06f, 0.2f), copper);
         Cyl("BigPot", d, new Vector3(8.05f, 0.98f, 0.45f), new Vector3(0.38f, 0.08f, 0.38f), copper);
 
         // Bedroom: warm oil lamp

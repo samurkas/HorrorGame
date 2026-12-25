@@ -92,6 +92,21 @@ public static partial class FurnitureBuilder
         new Spec("Pickup_Butter", "Night7Props", ButterBlock, 90f),
         new Spec("Pickup_Cheese", "Night7Props", CheeseWheel, 90f),
 
+        new Spec("Pickup_WoolComb", "Props", WoolComb),
+        new Spec("Pickup_Comb_Bedroom", "Night3Props", WoolComb),
+        new Spec("Pickup_Comb_Barn1", "Night3Props", WoolComb),
+        new Spec("Pickup_Comb_Barn2", "Night3Props", WoolComb),
+        new Spec("Pickup_Mitten", "MysteryProps", Mitten),
+        new Spec("Pickup_Wood_0", "Props", FireLog, 90f),
+        new Spec("Pickup_Wood_1", "Props", FireLog, 90f),
+        new Spec("BigPot", "Decor", Cauldron),
+        new Spec("Pantry_Jar_0", "NoteProps", (j, s) => PantryJar(j, s, 0), 90f),
+        new Spec("Pantry_Jar_1", "NoteProps", (j, s) => PantryJar(j, s, 1), 90f),
+        new Spec("Pantry_Jar_2", "NoteProps", (j, s) => PantryJar(j, s, 2), 90f),
+        new Spec("Pantry_Jar_3", "NoteProps", (j, s) => PantryJar(j, s, 3), 90f),
+        new Spec("Table_Top", "CaseJournalStation", JournalTable, 180f),
+        new Spec("Cover", "CaseJournal_Book", JournalBook, 180f),
+
         new Spec("Mesh", "Door_Front", DoorLeaf),
         new Spec("Mesh", "Door_Bedroom", DoorLeaf),
         new Spec("Mesh", "Door_Pantry", DoorLeaf),
@@ -338,11 +353,24 @@ public static partial class FurnitureBuilder
         public readonly Surface Straw = Flat("Furn_Straw", new Color(0.56f, 0.44f, 0.20f), 0.05f);
         public readonly Surface Valance = Flat("Furn_Valance", new Color(0.15f, 0.065f, 0.055f), 0.03f);
         public readonly Surface Lace = Flat("Furn_Lace", new Color(0.72f, 0.69f, 0.60f), 0.04f);
-        public readonly Surface CutWood = Flat("Furn_CutWood", new Color(0.54f, 0.38f, 0.21f), 0.08f);
+        public readonly Surface CutWood = Flat("Furn_CutWood", new Color(0.52f, 0.41f, 0.27f), 0.06f);
         public readonly Surface Sacking = Flat("Furn_Sacking", new Color(0.46f, 0.38f, 0.27f), 0.03f);
         public readonly Surface Butter = Flat("Furn_Butter", new Color(0.74f, 0.60f, 0.28f), 0.36f);
         public readonly Surface Cheese = Flat("Furn_Cheese", new Color(0.70f, 0.62f, 0.45f), 0.24f);
         public readonly Surface Rind = Flat("Furn_Rind", new Color(0.44f, 0.34f, 0.20f), 0.14f);
+        public readonly Surface Steel = Metal(Flat("Furn_Steel", new Color(0.33f, 0.31f, 0.29f), 0.52f), 0.85f);
+        public readonly Surface WoolRed = Knit("Keepsake_WoolRed", new Color(0.62f, 0.075f, 0.065f));
+        public readonly Surface WoolPale = Knit("Keepsake_WoolPale", new Color(0.78f, 0.72f, 0.60f));
+        public readonly Surface RoseHip = Flat("Jar_RoseHip", new Color(0.30f, 0.045f, 0.025f), 0.86f);
+        public readonly Surface Pickle = Flat("Jar_Pickle", new Color(0.27f, 0.28f, 0.10f), 0.86f);
+        public readonly Surface Plum = Flat("Jar_Plum", new Color(0.13f, 0.035f, 0.055f), 0.86f);
+        public readonly Surface Honey = Flat("Jar_Honey", new Color(0.46f, 0.23f, 0.045f), 0.88f);
+        public readonly Surface JarLabel = Picture("Jar_Label", "Jar_Labels", 0.12f);
+        public readonly Surface JournalPages = Picture("Journal_Pages", "Journal_Open", 0.08f);
+        public readonly Surface Leaves = Flat("Journal_Leaves", new Color(0.58f, 0.52f, 0.40f), 0.04f);
+        public readonly Surface Leather = Flat("CaseJournal_Cover", new Color(0.20f, 0.085f, 0.055f), 0.36f);
+        public readonly Surface Ribbon = Flat("Journal_Ribbon", new Color(0.34f, 0.035f, 0.035f), 0.22f);
+        public readonly Surface Pencil = Flat("Journal_Pencil", new Color(0.50f, 0.30f, 0.05f), 0.45f);
         public readonly Surface Copper;
         public readonly Surface Tin;
         public readonly Surface SiniCopper;
@@ -640,6 +668,41 @@ public static partial class FurnitureBuilder
             var radii = new float[path.Length];
             for (int i = 0; i < path.Length; i++) { points[i] = Point(path[i]); radii[i] = radius; }
             Geometry.Tube(Slot(s), points, radii, sides);
+        }
+
+        /// <summary>A tube whose thickness changes along its path.</summary>
+        public void Spike(Surface s, int sides, float[] radius, params Vector3[] path)
+        {
+            var points = new Vector3[path.Length];
+            for (int i = 0; i < path.Length; i++) points[i] = Point(path[i]);
+            Geometry.Tube(Slot(s), points, radius, sides);
+        }
+
+        /// <summary>Skins a row of closed cross-sections.</summary>
+        public void Skin(Surface s, List<Vector3[]> rings, bool capStart, bool capEnd)
+        {
+            int sub = Slot(s);
+            foreach (Vector3[] ring in rings)
+                for (int i = 0; i < ring.Length; i++) ring[i] = Point(ring[i]);
+            Geometry.Loft(rings, sub, sub, capStart, capEnd);
+        }
+
+        /// <summary>A bent sheet that shows one part of a picture: the first index runs along the picture, the second up it.</summary>
+        public void Print(Surface s, Vector3[,] p, Vector3 outward, Rect part)
+        {
+            int sub = Slot(s), n = p.GetLength(0), m = p.GetLength(1), first = Geometry.Count;
+            for (int i = 0; i < n; i++)
+                for (int k = 0; k < m; k++)
+                    Geometry.Add(Point(p[i, k]), new Vector2(part.x + part.width * i / (n - 1f), part.y + part.height * k / (m - 1f)));
+            Vector3 middle = p[n / 2, m / 2];
+            bool flip = Vector3.Dot(Vector3.Cross(p[Mathf.Min(n / 2 + 1, n - 1), m / 2] - middle, p[n / 2, m / 2 > 0 ? m / 2 - 1 : 1] - middle) * (m / 2 > 0 ? -1f : 1f), outward) < 0f;
+            for (int i = 0; i < n - 1; i++)
+                for (int k = 0; k < m - 1; k++)
+                {
+                    int a = first + i * m + k, b = a + m, c = a + 1, d = b + 1;
+                    Geometry.Triangle(sub, a, flip ? c : b, flip ? b : c);
+                    Geometry.Triangle(sub, b, flip ? c : d, flip ? d : c);
+                }
         }
 
         public void Torus(Surface s, Vector3 centre, Vector3 x, Vector3 y, float radius, float thickness, int around, int sides) =>

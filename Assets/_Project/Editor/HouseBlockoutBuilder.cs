@@ -68,7 +68,9 @@ public static partial class HouseBlockoutBuilder
         MakeDoor(doorsRoot, doorM, "Door_Bedroom", 7f, 2.5f, false, null, "#ui.locked", -100f);
         MakeDoor(doorsRoot, doorM, "Door_Pantry", 7f, 6.75f, true, pantryKey, "#ui.locked_key", -100f);
         MakeDoor(doorsRoot, doorM, "Door_Grandfather", 7f, 10.25f, true, grandfatherKey, "#ui.locked_key", -100f);
-        MakeDoor(doorsRoot, doorM, "Door_Barn", 0f, 11f, true, barnKey, "#ui.locked_key", 100f);
+        // Hung on the east side: hung on the west one, its open leaf shut the only strip of floor between this door and the
+        // barn once the boards over the cellar stair were gone.
+        MakeDoor(doorsRoot, doorM, "Door_Barn", 0f, 11f, true, barnKey, "#ui.locked_key", -106f, true);
         MakeDoorZ(doorsRoot, doorM, "Door_Yard", 0f, 6f);
 
         // Clean 1.0x doorway jamb trim inside Blockout (scales cleanly with HouseRoot, never double-scaled)
@@ -115,11 +117,13 @@ public static partial class HouseBlockoutBuilder
     }
 
     // Door in a wall running along X: hinge sits half a door width before the gap centre.
-    public static void MakeDoor(GameObject root, Material mat, string name, float z, float gapX, bool locked, ItemData key, string lockedPrompt, float openAngle = 100f)
+    public static void MakeDoor(GameObject root, Material mat, string name, float z, float gapX, bool locked, ItemData key, string lockedPrompt, float openAngle = 100f,
+        bool hingeEast = false)
     {
         GameObject pivot = new GameObject(name);
         pivot.transform.SetParent(root.transform, false);
-        pivot.transform.position = new Vector3(gapX - 0.5f, 0f, z);
+        pivot.transform.position = new Vector3(gapX + (hingeEast ? 0.5f : -0.5f), 0f, z);
+        if (hingeEast) pivot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
         Box("Mesh", new Vector3(0.4925f, DoorHeight * 0.5f, 0f), new Vector3(0.985f, DoorHeight, 0.07f), mat, pivot.transform);
         Door d = pivot.AddComponent<Door>();
         SetProp(d, "_openAngle", openAngle);

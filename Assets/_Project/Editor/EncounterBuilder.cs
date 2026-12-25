@@ -79,7 +79,7 @@ public static class EncounterBuilder
 
         DoorframeFingers fingers = root.GetComponent<DoorframeFingers>();
         if (fingers != null)
-            SetReference(fingers, "_fingerMaterial", AssetDatabase.LoadAssetAtPath<Material>("Assets/ThirdParty/AssetStore/OldManZombie/OldManZombie_Skin_MAT_URP_V1.mat"));
+            SetReference(fingers, "_fingerMaterial", AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Frozen_Skin.mat"));
 
         CoatThatStands standing = root.GetComponent<CoatThatStands>();
         if (standing == null) return;

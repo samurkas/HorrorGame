@@ -17,8 +17,6 @@ public static class ActorBuilder
     private const string HuntName = "HuntDirector";
     private const string OldManDir = "Assets/ThirdParty/AssetStore/OldManZombie";
     private const string OldManModel = OldManDir + "/OldManZombie.fbx";
-    private const string SkinMaterial = OldManDir + "/OldManZombie_Skin_MAT_URP_V1.mat";
-    private const string ClothesMaterial = OldManDir + "/OldManZombie_Clothes_MAT_URP_V1.mat";
     private const string ChildModel = "Assets/_Project/Models/Child/Child.fbx";
     private const string SfxDir = "Assets/_Project/Audio/SFX/";
     private const string AnimDir = "Assets/_Project/Animation";
@@ -317,8 +315,8 @@ public static class ActorBuilder
 
     private static void Dress(GameObject model)
     {
-        Material skin = AssetDatabase.LoadAssetAtPath<Material>(SkinMaterial);
-        Material clothes = AssetDatabase.LoadAssetAtPath<Material>(ClothesMaterial);
+        Material skin = FrozenLookBuilder.Skin(model);
+        Material clothes = FrozenLookBuilder.Clothes(model);
         if (skin == null || clothes == null) { Debug.LogWarning("[Zemheri] OldMan URP materials missing."); return; }
         foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
         {

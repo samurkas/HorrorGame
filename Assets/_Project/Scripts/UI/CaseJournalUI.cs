@@ -44,6 +44,7 @@ public class CaseJournalUI : MonoBehaviour
     private bool _open;
     private int _tab;
     private int _known = -1;
+    private int _toldInAct = -1;
     private float _pollTimer;
     private bool _restorePending;
 
@@ -99,8 +100,14 @@ public class CaseJournalUI : MonoBehaviour
             int count = CountKnown();
             if (_known >= 0 && count > _known)
             {
-                if (_hud != null) _hud.ShowSubtitle(OpenAnywhere ? "#ui.journal_updated" : "#ui.journal_updated_station", 3.5f);
                 if (CaseJournalStation.Instance != null) CaseJournalStation.Instance.MarkUnread();
+                FoleyBank.PlayInHands(Foley.PageTurn, 0.35f);
+                // In words once an act; after that the sound and the lit journal say it.
+                if (_hud != null && _toldInAct != NightEvents.CurrentAct)
+                {
+                    _toldInAct = NightEvents.CurrentAct;
+                    _hud.ShowSubtitle(OpenAnywhere ? "#ui.journal_updated" : "#ui.journal_updated_station", 3.5f);
+                }
             }
             _known = count;
         }

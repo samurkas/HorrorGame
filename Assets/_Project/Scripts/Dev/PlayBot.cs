@@ -131,7 +131,11 @@ public partial class PlayBot : MonoBehaviour
     private void OnUnityLog(string text, string stack, LogType type)
     {
         if (type == LogType.Log) return;
-        if (type == LogType.Warning) { Say("warning: " + FirstLine(text)); return; }
+        if (type == LogType.Warning)
+        {
+            if (!text.Contains("): warning ")) Say("warning: " + FirstLine(text));   // the compiler's own are not the game's
+            return;
+        }
         Fail("console " + type + ": " + FirstLine(text) + " | " + FirstLine(stack));
     }
 
@@ -278,6 +282,8 @@ public partial class PlayBot : MonoBehaviour
         bool hunting = false;
         int act = 0;
         float nextHuntShot = 0f, nextState = 0f;
+        float nearest = float.MaxValue, onScreen = 0f;
+        EncounterActors actors = null;
         while (true)
         {
             yield return null;
@@ -298,8 +304,28 @@ public partial class PlayBot : MonoBehaviour
             }
 
             Encounter now = _encounters != null ? _encounters.Running : null;
+            if (now != null)
+            {
+                // How near the figure came and how long it could be seen: a body inside the player or one that
+                // nobody can see are both faults.
+                if (actors == null) actors = FindAnyObjectByType<EncounterActors>();
+                for (int i = 0; actors != null && i < 3; i++)
+                {
+                    GameObject body = actors.Get((EncounterActorId)i);
+                    if (body == null || !body.activeInHierarchy) continue;
+                    Vector3 off = body.transform.position - _fpc.transform.position;
+                    off.y = 0f;
+                    nearest = Mathf.Min(nearest, off.magnitude);
+                    if (InPicture(body.transform.position + Vector3.up * 1.5f) || InPicture(body.transform.position + Vector3.up * 0.8f)) onScreen += Time.deltaTime;
+                }
+            }
             if (now != seen)
             {
+                if (seen != null)
+                    Say("encounter over: " + seen.GetType().Name + (nearest < float.MaxValue
+                        ? ", figure as near as " + F(nearest, 1) + " m, on screen " + F(onScreen, 1) + " s" : ", no figure"));
+                nearest = float.MaxValue;
+                onScreen = 0f;
                 seen = now;
                 if (now != null)
                 {

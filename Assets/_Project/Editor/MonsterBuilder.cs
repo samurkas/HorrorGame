@@ -462,36 +462,19 @@ public static class MonsterBuilder
         return mats;
     }
 
-    /// <summary>Strand noise: clumps of hair (alpha) with a little shade variation, tileable.</summary>
+    /// <summary>Long matted locks, drawn by Tools/gen_fur.py: alpha is how far a lock reaches, see the shells' cutoffs.</summary>
     private static Texture2D FurTexture()
     {
         const string path = "Assets/_Project/Textures/Monster_FurStrands.png";
-        const int size = 256;
-        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        var rng = new System.Random(1985);
-        // Per column a strand strength (so hair reads as long lines along V), broken up by matted clumps.
-        float[] column = new float[size];
-        for (int x = 0; x < size; x++) column[x] = (float)rng.NextDouble();
-        for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float clump = Mathf.PerlinNoise(x * 0.05f + 3.1f, y * 0.018f);
-                float wobble = column[(x + (int)(Mathf.PerlinNoise(y * 0.04f, x * 0.01f) * 6f)) % size];
-                float a = Mathf.Clamp01(wobble * 0.7f + clump * 0.55f - 0.12f + ((float)rng.NextDouble() - 0.5f) * 0.12f);
-                float shade = 0.7f + 0.3f * wobble;
-                tex.SetPixel(x, y, new Color(shade, shade * 0.94f, shade * 0.88f, a));
-            }
-        tex.Apply();
-        if (!AssetDatabase.IsValidFolder("Assets/_Project/Textures")) AssetDatabase.CreateFolder("Assets/_Project", "Textures");
-        System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
-        Object.DestroyImmediate(tex);
-        AssetDatabase.ImportAsset(path);
         TextureImporter ti = (TextureImporter)AssetImporter.GetAtPath(path);
         ti.alphaIsTransparency = false;
         ti.mipmapEnabled = true;
         ti.mipMapsPreserveCoverage = true;
         ti.alphaTestReferenceValue = 0.5f;
         ti.wrapMode = TextureWrapMode.Repeat;
+        ti.anisoLevel = 4;
+        ti.maxTextureSize = 1024;
+        ti.textureCompression = TextureImporterCompression.CompressedHQ;
         ti.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }

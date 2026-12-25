@@ -205,10 +205,10 @@ public static class Phase6Builder
 
         TextMeshProUGUI clock = Phase2Builder.MakeHudText(panel.transform, "Clock", 28f, TextAlignmentOptions.Left, new Vector2(0f, 1f), new Vector2(92f, -34f), new Vector2(150f, 36f));
         clock.color = new Color(0.8f, 0.95f, 1f, 1f);
-        TextMeshProUGUI title = Phase2Builder.MakeHudText(panel.transform, "Caller", 28f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, -4f), new Vector2(290f, 38f));
+        TextMeshProUGUI title = Phase2Builder.MakeHudText(panel.transform, "Caller", 28f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(290f, 38f));
         title.color = Color.white;
         title.enableAutoSizing = true; title.fontSizeMin = 18f; title.fontSizeMax = 28f;
-        TextMeshProUGUI status = Phase2Builder.MakeHudText(panel.transform, "Status", 20f, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 28f), new Vector2(290f, 44f));
+        TextMeshProUGUI status = Phase2Builder.MakeHudText(panel.transform, "Status", 20f, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 13f), new Vector2(290f, 36f));
         status.color = new Color(0.7f, 0.85f, 0.95f, 0.9f);
         status.enableAutoSizing = true; status.fontSizeMin = 14f; status.fontSizeMax = 20f;
 
@@ -323,7 +323,7 @@ public static class Phase6Builder
         return null;
     }
 
-    // The fixed corridor phone: bakelite body, handset on the cradle, 3D ring/voice source (PhoneSystem adds it).
+    // The fixed corridor phone on its little table (PhoneSystem adds the 3D ring and voice source).
     private static PhoneSystem BuildLandline()
     {
         Material stand = HouseBlockoutBuilder.Mat("Landline_Stand", new Color(0.2f, 0.12f, 0.07f), 0.3f);
@@ -336,45 +336,9 @@ public static class Phase6Builder
         // Fixed: HouseBlockoutBuilder.Box sets localPosition, so keep all child coords local to Landline!
         HouseBlockoutBuilder.Box("PhoneStand", new Vector3(0f, 0.375f, 0f), new Vector3(0.55f, 0.75f, 0.4f), stand, root.transform);
 
-        GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        body.name = "PhoneBody";
-        body.transform.SetParent(root.transform, false);
-        body.transform.localPosition = new Vector3(0f, 0.75f + 0.04f, 0f);
-        body.transform.localScale = new Vector3(0.26f, 0.08f, 0.2f);
-        body.GetComponent<MeshRenderer>().sharedMaterial = bake;
-
-        GameObject dial = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        dial.name = "Dial";
-        dial.transform.SetParent(body.transform, false);
-        dial.transform.localPosition = new Vector3(0f, 0.56f, 0.1f);
-        dial.transform.localScale = new Vector3(0.45f, 0.06f, 0.6f);
-        dial.GetComponent<MeshRenderer>().sharedMaterial = brass;
-        Object.DestroyImmediate(dial.GetComponent<Collider>());
-
-        GameObject handset = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        handset.name = "Handset";
-        handset.transform.SetParent(root.transform, false);
-        handset.transform.localPosition = new Vector3(0f, 0.75f + 0.1f, -0.05f);
-        handset.transform.localScale = new Vector3(0.3f, 0.04f, 0.06f);
-        handset.GetComponent<MeshRenderer>().sharedMaterial = bake;
-        Object.DestroyImmediate(handset.GetComponent<Collider>());
-        MakeEnd(handset.transform, -0.5f, bake);
-        MakeEnd(handset.transform, 0.5f, bake);
-
+        GameObject body = TelephoneBuilder.Build(root.transform, 0.75f, bake, brass);
         PhoneSystem phone = body.AddComponent<PhoneSystem>();
         return phone;
-    }
-
-    private static Transform MakeEnd(Transform handset, float x, Material m)
-    {
-        GameObject e = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        e.name = "HandsetEnd";
-        e.transform.SetParent(handset, false);
-        e.transform.localPosition = new Vector3(x, -0.6f, 0f);
-        e.transform.localScale = new Vector3(0.2f, 2.2f, 1.6f);
-        e.GetComponent<MeshRenderer>().sharedMaterial = m;
-        Object.DestroyImmediate(e.GetComponent<Collider>());
-        return e.transform;
     }
 
     // ---------- Data ----------

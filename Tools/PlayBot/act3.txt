@@ -1,0 +1,65 @@
+# Act 3: Grandfather's room, the chest, the covered mirror (staying in the room), the clock, the kuymak, the barn door.
+limit 900
+lang tr
+save act3_start
+menu
+until free 30
+room Grandfather
+sweep grandfather
+read Note_Journal_03
+read Note_TornPage
+read Note_Torn_02
+read Note_Torn_03
+read Card_comb
+use Chest_North
+code 1985
+read Note_BehindMirror_Obj
+read Tape3
+read PhotoPiece2
+read Receipt
+read Drawing
+keep act3_mirror
+shot mirror_covered
+use Covered_Mirror
+shot mirror_0
+wait 0.8
+shot mirror_1
+wait 0.8
+shot mirror_2
+wait 1
+shot mirror_3
+wait 1
+shot mirror_4
+wait 1.5
+shot mirror_5
+wait 1.5
+shot mirror_6
+wait 2
+shot mirror_7
+until free 60
+until calm 60
+sweep after_mirror
+use Pickup_BarnKey
+read Tape4
+keep act3_barnkey
+use WallClock
+clock 3 0
+wait 1
+shot clock_open
+use Pickup_Crowbar
+read HourNote
+read PhotoPiece4
+keep act3_crowbar
+use KuymakPot
+wait 6
+shot kuymak
+tryuse KuymakPot
+wait 1
+tryuse Doorstep_Bowl
+wait 1
+shot bowl
+keep act3_end
+use Door_Barn
+until act:4 8
+keep act4_start
+end

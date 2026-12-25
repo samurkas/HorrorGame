@@ -18,13 +18,7 @@ public class MirrorSetPiece : MonoBehaviour
     private const string FrozenEntersFlag = "beat_frozen_enters";
     private const string FlickerId = "setpiece_mirror";
     private const string FearId = "setpiece_mirror";
-    // PlanarMirror's reflection camera: 52 degrees vertical on a 256 x 384 texture.
-    private const float MirrorHalfFov = 26f;
-    private const float MirrorAspect = 256f / 384f;
-
-    // Where he may stand: behind the player as seen from the glass (world metres, away from the mirror and sideways).
-    private static readonly float[] BehindDistances = { 1.05f, 0.9f, 1.4f, 1.8f };
-    private static readonly float[] BehindOffsets = { 0.45f, -0.45f, 0.7f, -0.7f, 0.25f, -0.25f };
+    private const float NearestToPlayer = 0.85f;   // metres between him and the player's back
     // Corridor spots in plan metres, both ends first.
     private static readonly float[] CorridorX = { 0.8f, 1.6f, 2.6f, 4f, 10.9f, 10f, 9f, 8f };
     private static readonly float[] CorridorZ = { 6f, 5.6f, 6.4f };
@@ -67,6 +61,7 @@ public class MirrorSetPiece : MonoBehaviour
     private EncounterActors _actors;
     private Transform _surface;
     private Transform _glass;
+    private PlanarMirror _mirror;
     private Camera _mirrorCam;
     private Light _faceLight;
     private Quaternion _doorClosedRotation;
@@ -252,18 +247,24 @@ public class MirrorSetPiece : MonoBehaviour
     {
         Vector3 spot = default;
         Vector3 from = default;
-        float until = _played + 7f;
-        while (!(LookingAtMirror() && TryFindSpotBehind(out spot, out from)))
+        float until = _played + 14f;
+        while (!(LookingAtMirror() && TryFindSpot(out spot, out from)))
         {
             if (_played >= until) yield break;
             yield return null;
         }
 
-        Vector3 facing = -MirrorNormal;
-        Transform figure = ShowInGlass(from, spot, facing);
+        // He looks for the eyes in the glass, not for the back of the head.
+        Vector3 facing = EyeInTheGlass() - spot;
+        facing.y = 0f;
+        Transform figure = ShowInGlass(from, spot, facing.normalized);
         if (figure == null) yield break;
         FrozenPresence presence = figure.GetComponentInChildren<FrozenPresence>(true);
-        if (presence != null) presence.HeadYaw = 0f;   // head low: he does not look for anyone yet
+        if (presence != null)
+        {
+            presence.HeadYaw = 0f;   // head low: he does not look for anyone yet
+            presence.LookAt = EyeInTheGlass;
+        }
         Sound(_floorCreak, spot + Vector3.up * 0.1f, 0.35f, 0.8f, 8f);
 
         // He steps into the frame.
@@ -407,41 +408,55 @@ public class MirrorSetPiece : MonoBehaviour
 
     // ------------------------------------------------------------------ the figure in the glass
 
-    private bool TryFindSpotBehind(out Vector3 spot, out Vector3 from)
+    // The glass always shows some part of the room, wherever the player stands: he takes his place in that part, as close
+    // to their back as the furniture allows, beside their own place in the mirror rather than behind it.
+    private bool TryFindSpot(out Vector3 spot, out Vector3 from)
     {
+        spot = from = Vector3.zero;
+        if (_mirror == null) _mirror = _surface.GetComponent<PlanarMirror>();
+        if (_mirror == null) return false;
+
         Vector3 n = MirrorNormal;
         Vector3 side = Vector3.Cross(Vector3.up, n);
+        Vector3 eye = _cam.transform.position;
         float floor = HouseMap.FloorY(HouseRoom.Grandfather);
-        for (int d = 0; d < BehindDistances.Length; d++)
+        float eyeOut = Mathf.Max(0.3f, Vector3.Dot(eye - _glass.position, n));
+        float eyeAlong = Vector3.Dot(eye - _glass.position, side);
+        float best = float.MaxValue;
+        for (float away = 0.4f; away <= 3.8f; away += 0.2f)
         {
-            for (int o = 0; o < BehindOffsets.Length; o++)
+            for (float along = -2.8f; along <= 2.8f; along += 0.2f)
             {
-                Vector3 p = _player.position + n * BehindDistances[d] + side * BehindOffsets[o];
+                Vector3 p = _glass.position + n * away + side * along;
                 p.y = floor;
-                if (!FitsInRoom(p, HouseRoom.Grandfather) || !InReflection(p + Vector3.up * 1.55f)) continue;
-                Vector3 start = p + side * (Mathf.Sign(BehindOffsets[o]) * 0.55f);
+                float near = FlatDistance(p, _player.position);
+                if (near < NearestToPlayer || near > 3.5f) continue;
+                if (!_mirror.Shows(eye, p + Vector3.up * 1.55f, 0.12f) || !_mirror.Shows(eye, p + Vector3.up * 1.05f, 0.05f)) continue;
+
+                float score = near;
+                if (away < eyeOut) score += 1.5f;   // beside them rather than behind
+                if (!_mirror.Shows(eye, p + Vector3.up * 1.4f, 0.26f)) score += 1.2f;   // an arm behind the frame
+                // Their own place in the glass is straight ahead: a figure within its shoulders would be hidden by it.
+                float beside = Mathf.Abs(along - eyeAlong) / (eyeOut + away), shoulders = 0.32f / (2f * eyeOut) + 0.2f / (eyeOut + away);
+                if (beside < shoulders) score += 1f;
+                if (score >= best || !FitsInRoom(p, HouseRoom.Grandfather)) continue;
+
+                best = score;
                 spot = p;
-                from = FitsInRoom(start, HouseRoom.Grandfather) ? start : p;
-                return true;
+                Vector3 start = p + side * (Mathf.Sign(along - eyeAlong) * 0.55f);
+                from = FitsInRoom(start, HouseRoom.Grandfather) ? start : p + n * 0.35f;
+                if (!FitsInRoom(from, HouseRoom.Grandfather)) from = p;
             }
         }
-        spot = from = Vector3.zero;
-        return false;
+        return best < float.MaxValue;
     }
 
-    // What PlanarMirror's camera will draw: the view from the mirrored eye along the mirrored line of sight.
-    private bool InReflection(Vector3 point)
+    // Where the player's eyes are in the mirror, as somebody in the room sees them.
+    private Vector3 EyeInTheGlass()
     {
-        Transform eye = _cam.transform;
-        Vector3 normal = -_surface.forward;
-        Vector3 toEye = eye.position - _glass.position;
-        Vector3 reflected = eye.position - 2f * Vector3.Dot(toEye, normal) * normal;
-        Vector3 look = Vector3.Reflect(eye.forward, normal);
-        Vector3 up = Vector3.Reflect(eye.up, normal);
-        Vector3 local = Quaternion.Inverse(Quaternion.LookRotation(look, up)) * (point - reflected);
-        if (local.z <= 0.1f) return false;
-        float half = Mathf.Tan(MirrorHalfFov * Mathf.Deg2Rad) * local.z * 0.85f;
-        return Mathf.Abs(local.y) < half && Mathf.Abs(local.x) < half * MirrorAspect;
+        Vector3 eye = _cam.transform.position;
+        Vector3 n = MirrorNormal;
+        return eye - 2f * Vector3.Dot(eye - _glass.position, n) * n;
     }
 
     private bool LookingAtMirror()

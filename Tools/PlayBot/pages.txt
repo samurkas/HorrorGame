@@ -1,0 +1,15 @@
+# Every page there is, photographed in both languages.
+limit 300
+lang tr
+sound off
+save act4_start
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+shots off
+pages tr all
+pages en all
+pages tr Journal_01 print
+end

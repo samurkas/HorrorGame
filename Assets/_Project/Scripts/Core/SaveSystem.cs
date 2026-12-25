@@ -14,10 +14,6 @@ public static class SaveSystem
 {
     public const string MenuScene = "MainMenu";
     public const string GameScene = "House_Blockout";
-    public const string NightIndexKey = "zemheri_night_index";
-
-    private const string LegacyFlagsKey = "zemheri_flags";
-    private const string LegacyNightFlagsKey = "zemheri_flags_night";
     private static readonly int[] DefaultNightNumbers = { 1, 2, 3, 4, 5 };
 
     [Serializable]
@@ -347,13 +343,11 @@ public static class SaveSystem
         _data = new SaveData();
 
         string path = SavePath;
-        bool loadedFromDisk = false;
         if (File.Exists(path))
         {
             if (TryRead(path, out SaveData parsed))
             {
                 _data = parsed;
-                loadedFromDisk = true;
             }
             else
             {
@@ -364,13 +358,11 @@ public static class SaveSystem
                 if (File.Exists(BackupPath) && TryRead(BackupPath, out parsed))
                 {
                     _data = parsed;
-                    loadedFromDisk = true;
                     Debug.LogWarning("[SaveSystem] save.json could not be read; loaded the previous save from save.json.bak.");
                 }
             }
         }
 
-        if (!loadedFromDisk) MigrateFromLegacyPlayerPrefs();
         RebuildSets();
     }
 
@@ -407,34 +399,6 @@ public static class SaveSystem
         if (d.UnlockedEndings == null) d.UnlockedEndings = new List<string>();
         if (d.CollectedCards == null) d.CollectedCards = new List<string>();
         if (d.OpenDoors == null) d.OpenDoors = new List<string>();
-    }
-
-    private static void MigrateFromLegacyPlayerPrefs()
-    {
-        bool hadLegacy = PlayerPrefs.HasKey(NightIndexKey) || PlayerPrefs.HasKey(LegacyFlagsKey);
-        if (!hadLegacy) return;
-
-        _data.NightIndex = Mathf.Max(0, PlayerPrefs.GetInt(NightIndexKey, 0));
-        ParsePipeFlags(PlayerPrefs.GetString(LegacyFlagsKey, string.Empty), _data.Flags);
-        ParsePipeFlags(PlayerPrefs.GetString(LegacyNightFlagsKey, string.Empty), _data.NightStartFlags);
-
-        for (int i = 0; i < _data.Flags.Count; i++)
-        {
-            string f = _data.Flags[i];
-            if (f.StartsWith("card_", StringComparison.Ordinal) && !_data.CollectedCards.Contains(f))
-                _data.CollectedCards.Add(f);
-        }
-
-        RebuildSets();
-        WriteAtomic();
-    }
-
-    private static void ParsePipeFlags(string raw, List<string> target)
-    {
-        if (string.IsNullOrEmpty(raw)) return;
-        string[] parts = raw.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
-        for (int i = 0; i < parts.Length; i++)
-            if (!target.Contains(parts[i])) target.Add(parts[i]);
     }
 
     private static void RebuildSets()

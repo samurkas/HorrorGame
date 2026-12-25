@@ -28,6 +28,7 @@ public static class GameSettings
     private const string ToggleSprintKey = "zemheri_toggle_sprint";
     private const string SubtitleSizeKey = "zemheri_subtitle_size";
     private const string HapticsKey = "zemheri_haptics";
+    private const string PlainPagesKey = "zemheri_plain_pages";
     public const string FirstRunDoneKey = "zemheri_first_run_done";
     private const string FovKey = "zemheri_fov";
     private const string BrightnessKey = "zemheri_brightness";
@@ -122,6 +123,13 @@ public static class GameSettings
     {
         get => PlayerPrefs.GetInt(SubtitlesKey, 0) == 1;
         set { PlayerPrefs.SetInt(SubtitlesKey, value ? 1 : 0); Notify(); }
+    }
+
+    /// <summary>Pages are set in plain print instead of their owners' handwriting.</summary>
+    public static bool PlainPages
+    {
+        get => PlayerPrefs.GetInt(PlainPagesKey, 0) == 1;
+        set { PlayerPrefs.SetInt(PlainPagesKey, value ? 1 : 0); Notify(); }
     }
 
     public static bool InvertY

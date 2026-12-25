@@ -23,7 +23,6 @@ public static class JournalStationBuilder
         if (old != null) Object.DestroyImmediate(old.gameObject);
 
         Material wood = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Landline_Stand.mat");
-        Material paper = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Blockout_Paper.mat");
         Material cover = CoverMaterial();
 
         // Landline stand: x 5.72..6.28, z 5.15..5.55 (house space), wall face at z 5.10. Table to its right.
@@ -34,23 +33,13 @@ public static class JournalStationBuilder
         const float topY = 0.68f;
         Vector3 topSize = new Vector3(0.34f, 0.03f, 0.30f);
         HouseBlockoutBuilder.Box("Table_Top", new Vector3(0f, topY - topSize.y * 0.5f, 0f), topSize, wood, root.transform);
-        float lx = topSize.x * 0.5f - 0.03f, lz = topSize.z * 0.5f - 0.03f, legH = topY - topSize.y;
-        foreach (Vector2 c in new[] { new Vector2(-lx, -lz), new Vector2(lx, -lz), new Vector2(-lx, lz), new Vector2(lx, lz) })
-        {
-            GameObject leg = HouseBlockoutBuilder.Box("Table_Leg", new Vector3(c.x, legH * 0.5f, c.y), new Vector3(0.035f, legH, 0.035f), wood, root.transform);
-            Object.DestroyImmediate(leg.GetComponent<Collider>());
-        }
 
-        // Open journal: leather cover under two slightly raised page blocks, turned toward the corridor.
+        // The open journal, turned toward the corridor. FurnitureBuilder gives the table its legs and the book its pages.
         GameObject book = new GameObject("CaseJournal_Book");
         book.transform.SetParent(root.transform, false);
         book.transform.localPosition = new Vector3(0f, topY, 0.01f);
         book.transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
         HouseBlockoutBuilder.Box("Cover", new Vector3(0f, 0.004f, 0f), new Vector3(0.25f, 0.008f, 0.17f), cover, book.transform);
-        GameObject left = HouseBlockoutBuilder.Box("Pages_L", new Vector3(-0.059f, 0.014f, 0f), new Vector3(0.112f, 0.012f, 0.158f), paper, book.transform);
-        left.transform.localRotation = Quaternion.Euler(0f, 0f, 4f);
-        GameObject right = HouseBlockoutBuilder.Box("Pages_R", new Vector3(0.059f, 0.014f, 0f), new Vector3(0.112f, 0.012f, 0.158f), paper, book.transform);
-        right.transform.localRotation = Quaternion.Euler(0f, 0f, -4f);
         foreach (Collider c in book.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
 
         // One generous trigger-free collider so the crosshair finds the book easily.

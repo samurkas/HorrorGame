@@ -14,3 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NoteData
   _title: '#note.wall_marks.title'
   _body: '#note.wall_marks.body'
+  _sheet: 7
+  _hand: 0
+  _mark: {fileID: 0}
+  _picture: {fileID: 0}
+  _pictureUv:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1

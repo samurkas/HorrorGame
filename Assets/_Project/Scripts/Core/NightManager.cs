@@ -10,7 +10,6 @@ using UnityEngine;
 /// </summary>
 public class NightManager : MonoBehaviour
 {
-    public const string NightIndexKey = SaveSystem.NightIndexKey;
     public static bool SingleChapterMode => true;
 
     private const string FirstMemoryFlag = "first_memory_seen";
@@ -241,6 +240,7 @@ public class NightManager : MonoBehaviour
         || (_phone != null && _phone.Busy)
         || (_interrogation != null && _interrogation.IsActive)
         || Flashback1985Director.IsRunning
+        || CellarChild.IsPresent || CellarChild.IsTalking
         || HuntActive;
 
     private bool PlayerIsFree => _input == null || _input.GameplayEnabled || HideSpot.IsPlayerHidden;

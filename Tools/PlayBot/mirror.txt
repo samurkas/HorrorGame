@@ -1,0 +1,43 @@
+# The covered mirror, looked at straight, then left alone until the figure has gone: is Husrev seen in the glass?
+limit 200
+lang tr
+save act3_mirror
+menu
+until free 30
+phone off
+stove off
+hunts ignore
+shots off
+use Covered_Mirror
+shot glass
+wait 0.7
+shot glass
+wait 0.7
+shot glass
+wait 0.7
+shot glass
+wait 0.7
+shot glass
+wait 1
+shot glass
+wait 1
+shot glass
+wait 1
+shot glass
+wait 1
+shot glass
+wait 1.5
+shot glass
+wait 1.5
+shot glass
+wait 1.5
+shot glass
+wait 2
+shot glass
+wait 2
+shot glass
+wait 2
+shot glass
+until free 40
+sweep after
+end

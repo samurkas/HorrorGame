@@ -137,13 +137,6 @@ public static partial class Phase3Builder
             jar.transform.localScale = new Vector3(0.085f, 0.075f, 0.085f);
             jar.GetComponent<MeshRenderer>().sharedMaterial = jarGlass;
             Object.DestroyImmediate(jar.GetComponent<Collider>());
-            GameObject lid = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            lid.name = "Lid";
-            lid.transform.SetParent(jar.transform, false);
-            lid.transform.localPosition = new Vector3(0f, 1.05f, 0f);
-            lid.transform.localScale = new Vector3(1.06f, 0.16f, 1.06f);
-            lid.GetComponent<MeshRenderer>().sharedMaterial = wood;
-            Object.DestroyImmediate(lid.GetComponent<Collider>());
         }
 
         // ---------- Cellar truth props, rocking baby cradle, Yusuf's coat & candle (gated physically by Cellar_Boards!) ----------

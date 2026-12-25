@@ -53,6 +53,11 @@ public class FrozenPresence : MonoBehaviour
     /// </summary>
     public float? HeadYaw { get; set; }
 
+    /// <summary>
+    /// A point he looks for instead of the player, for instance the player's eyes in a mirror. Cleared every time he is shown.
+    /// </summary>
+    public System.Func<Vector3> LookAt { get; set; }
+
     public Transform HeadBone => _head;
 
     private readonly Transform[] _bones = new Transform[Count];
@@ -115,6 +120,7 @@ public class FrozenPresence : MonoBehaviour
         _stare = 0f;
         _nextLookAt = Time.time + Random.Range(1.2f, 2.8f);
         HeadYaw = null;
+        LookAt = null;
     }
 
     // Arms hang from a T-pose: aim each segment, whatever axes the bones happen to have.
@@ -174,11 +180,13 @@ public class FrozenPresence : MonoBehaviour
 
         if (!_hasClips) Shuffle(dt, right, forward);
 
+        Vector3 lookAt = LookAt != null ? LookAt() : _viewer != null ? _viewer.position : Vector3.zero;
+
         // Late, and too far.
         if (now >= _nextLookAt && _viewer != null && _head != null)
         {
             _nextLookAt = now + Random.Range(1.2f, 3.2f);
-            Vector3 to = _viewer.position - _head.position;
+            Vector3 to = lookAt - _head.position;
             to.y = 0f;
             _wantYaw = Mathf.Clamp(Vector3.SignedAngle(forward, to, Vector3.up) * _overTurn, -_maxHeadYaw, _maxHeadYaw);
         }
@@ -192,7 +200,7 @@ public class FrozenPresence : MonoBehaviour
         // The animation keeps his chin on his chest. Close by, the face comes up.
         if (_viewer != null && _head != null)
         {
-            Vector3 toEyes = _viewer.position - _head.position;
+            Vector3 toEyes = lookAt - _head.position;
             bool staring = !HeadYaw.HasValue && toEyes.magnitude < _stareDistance && Vector3.Angle(forward, toEyes) < 100f;
             _stare = Mathf.MoveTowards(_stare, staring ? 1f : 0f, dt / Mathf.Max(0.1f, _stareSeconds));
             if (_stare > 0f)

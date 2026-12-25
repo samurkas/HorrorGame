@@ -84,7 +84,7 @@ public static partial class MysteryBuilder
     }
 
     // id, surface, offset x, offset z, isCellar, kind (0 person, 1 belief, 2 item)
-    private static object[][] CardTable()
+    public static object[][] CardTable()
     {
         return new[]
         {
@@ -232,6 +232,23 @@ public static partial class MysteryBuilder
         GameObject g = HouseBlockoutBuilder.Box(name, new Vector3(x, y, z), size, mat, parent);
         g.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         return g;
+    }
+
+    // A picture shown on the screen at close range: sharp, clamped, with its cut-out edge kept clean.
+    private static Texture2D PanelArt(string name)
+    {
+        string path = "Assets/_Project/Textures/Keepsakes/" + name + ".png";
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null) { Debug.LogError("[Zemheri] Picture missing: " + path); return null; }
+        if (!importer.alphaIsTransparency || importer.wrapMode != TextureWrapMode.Clamp || importer.textureCompression != TextureImporterCompression.CompressedHQ)
+        {
+            importer.alphaIsTransparency = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            importer.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
     private static GameObject PaperExact(string name, Transform parent, Vector3 pos, Vector3 size, Material mat, float yaw)
@@ -552,6 +569,9 @@ public static partial class MysteryBuilder
         P(clockDial, "_solvedFlag", "clock_solved");
         P(clockDial, "_tickLoopClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/clock_tick.wav"));
         P(clockDial, "_gongClip", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/clock_gong.wav"));
+        P(clockDial, "_faceArt", PanelArt("Clock_Face"));
+        P(clockDial, "_hourArt", PanelArt("Clock_Hour"));
+        P(clockDial, "_minuteArt", PanelArt("Clock_Minute"));
         SetObjects(clockDial, "_reveal", crowbarPick, hour, p4);
 
         // =========================================================================
@@ -569,9 +589,6 @@ public static partial class MysteryBuilder
         AddToCatalog(mitten);
         Material redWoolMat = HouseBlockoutBuilder.Mat("Mystery_RedWool", new Color(0.46f, 0.06f, 0.05f), 0.15f);
         GameObject mittenPick = MakePickup("Pickup_Mitten", root.transform, new Vector3(9.21f, -2.234f, -4.61f), new Vector3(0.11f, 0.05f, 0.17f), redWoolMat, mitten, 14f);
-        GameObject thumb = HouseBlockoutBuilder.Box("Thumb", new Vector3(0.062f, -0.005f, -0.02f), new Vector3(0.05f, 0.038f, 0.07f), redWoolMat, mittenPick.transform);
-        Object.DestroyImmediate(thumb.GetComponent<Collider>());
-        thumb.transform.localRotation = Quaternion.Euler(0f, 32f, 0f);
 
         GameObject ruleFive = PaperExact("Note_RuleFive_Obj", root.transform, new Vector3(9.44f, -2.252f, -4.62f), new Vector3(0.20f, 0.012f, 0.09f), paper, -12f);
         MakeReadable(ruleFive, Doc("RuleFive", "rule_five"), "read_rule_five", reader);

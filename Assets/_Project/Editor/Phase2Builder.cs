@@ -208,6 +208,7 @@ public static partial class Phase2Builder
         subBgGo.SetActive(false);
 
         TextMeshProUGUI subtitle = MakeHudText(hud.transform, "Subtitle", 26f, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 126f), new Vector2(1360f, 102f));
+        subtitle.rectTransform.pivot = new Vector2(0.5f, 0.5f);   // the helper hangs bottom texts from their lower edge; this one sits in its box
         subtitle.color = new Color(1f, 1f, 1f, 0.94f);
         Image fade = MakeFullImage(hud.transform, "Fade", new Color(0f, 0f, 0f, 1f));
         TextMeshProUGUI cardTitle = MakeHudText(hud.transform, "CardTitle", 64f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(1500f, 120f));

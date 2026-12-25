@@ -273,9 +273,17 @@ public partial class PlayBot
 
     // ---------------------------------------------------------------- using things
 
+    // By name, or as Parent/Name where the name alone says too little.
     private static GameObject Find(string name)
     {
         GameObject found = null;
+        int slash = name.IndexOf('/');
+        if (slash > 0)
+        {
+            GameObject parent = Find(name.Substring(0, slash));
+            Transform child = parent != null ? parent.transform.Find(name.Substring(slash + 1)) : null;
+            return child != null ? child.gameObject : null;
+        }
         foreach (Transform t in Resources.FindObjectsOfTypeAll<Transform>())
         {
             if (t.name != name || !t.gameObject.scene.IsValid() || t.hideFlags != HideFlags.None) continue;

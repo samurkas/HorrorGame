@@ -110,7 +110,15 @@ public static partial class MysteryBuilder
 
         ledge.SetActive(false); barnKeyPick.SetActive(false); t4.SetActive(false); writing.SetActive(false);
 
-        Material sheet = HouseBlockoutBuilder.Mat("Mystery_MirrorSheet", new Color(0.62f, 0.60f, 0.54f), 0.02f);
+        // Old linen, dark enough not to burn out white when the torch is held to it.
+        Material sheet = HouseBlockoutBuilder.Mat("Mystery_MirrorSheet", new Color(0.33f, 0.31f, 0.27f), 0.02f);
+        Material linen = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Dress_Sheet.mat");
+        if (linen != null)
+        {
+            sheet.CopyPropertiesFromMaterial(linen);
+            sheet.SetColor("_BaseColor", new Color(0.36f, 0.34f, 0.29f));
+            EditorUtility.SetDirty(sheet);
+        }
         sheet.SetFloat("_Cull", 0f);   // seen from both sides once it is heaped on the floor
         EditorUtility.SetDirty(sheet);
 

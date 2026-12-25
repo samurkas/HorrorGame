@@ -1,0 +1,59 @@
+# Act 4 from the opened barn door: the mother's last call, the cellar and the child, the attic, the comb chest, the photograph, the box.
+limit 900
+lang tr
+save act4_start
+menu
+until free 30
+room Barn
+sweep barn
+read Card_tarakci
+read Card_threshold
+wait 6
+use Cellar_Boards
+shot cellar_open
+room Cellar
+shot cellar_down
+sweep cellar
+until flag:child_asked 40
+shot child_a
+wait 2
+shot child_b
+press rightshoulder
+wait 2
+shot child_answered
+until flag:talked_to_child 20
+until free 20
+shot child_gone
+read Note_Confession
+read Note_Photo
+read Note_Record
+read PhotoPiece3
+read Doc_Scratches
+read Doc_GraveMap
+read Yusuf_Coat
+read Card_yusuf
+read Card_photo
+read Card_tape
+keep act4_cellar
+use Pickup_Comb_Barn2
+use Corridor_AtticLadder
+until free 15
+sweep attic
+read Note_AtticCombs_Obj
+use Pickup_Comb_Barn1
+use Attic_ReturnHatch
+until free 15
+keep act4_combs
+use CombChest/Body
+wait 1
+shot comb_chest
+use PhotoBoard_Prop
+board
+keep act4_board
+room Cellar
+use Cellar_Lockbox
+code 4085
+read Tape5
+read Note_RuleFive_Obj
+keep act4_end
+end

@@ -19,6 +19,10 @@ public class ClockDialUI : MonoBehaviour, IInteractable
     [SerializeField] private GameObject[] _reveal;
     [SerializeField] private AudioClip _tickLoopClip;
     [SerializeField] private AudioClip _gongClip;
+    [Header("The clock close up (Tools/gen_keepsakes.py)")]
+    [SerializeField] private Texture2D _faceArt;
+    [SerializeField] private Texture2D _hourArt;
+    [SerializeField] private Texture2D _minuteArt;
 
     private AudioSource _tickSource;
     private PlayerInputReader _input;
@@ -30,6 +34,7 @@ public class ClockDialUI : MonoBehaviour, IInteractable
     private TMP_Text _digitalReadout;
     private TMP_Text _titleLabel;
     private TMP_Text _hintLabel;
+    private TMP_Text _howLabel;
     private TMP_Text _btnHMinus, _btnHPlus, _btnMMinus, _btnMPlus, _btnStop, _btnClose;
     private bool _inputSubscribed;
     private float _lastClickSfxTime = -10f;
@@ -39,6 +44,7 @@ public class ClockDialUI : MonoBehaviour, IInteractable
     private bool _open;
     private bool _restore;
     private int _openedFrame;
+    private float _shownHour, _shownMinute;   // degrees; the hands turn toward the time that is set
 
     private void Awake()
     {
@@ -105,6 +111,7 @@ public class ClockDialUI : MonoBehaviour, IInteractable
     {
         if (_titleLabel != null) _titleLabel.text = Loc.T("#lock.clock");
         if (_hintLabel != null) _hintLabel.text = GameFlags.Has(TriedFlag) ? Loc.T("#lock.hint.clock") : string.Empty;
+        if (_howLabel != null) _howLabel.text = Loc.T("#ui.clock_how");
         if (_btnHMinus != null) _btnHMinus.text = Loc.T("#ui.clock_h_minus");
         if (_btnHPlus != null) _btnHPlus.text = Loc.T("#ui.clock_h_plus");
         if (_btnMMinus != null) _btnMMinus.text = Loc.T("#ui.clock_m_minus");
@@ -136,7 +143,41 @@ public class ClockDialUI : MonoBehaviour, IInteractable
         RefreshLocalizedLabels();
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         if (_input != null) _input.PushLock(LockOwner, Close);
+        _shownHour = HourAngle;
+        _shownMinute = MinuteAngle;
         UpdateHands();
+    }
+
+    private float HourAngle => _hour % 12 * 30f + _minute * 0.5f;
+    private float MinuteAngle => _minute * 6f;
+
+    private void Update()
+    {
+        if (!_open) return;
+        float k = 1f - Mathf.Exp(-16f * Time.unscaledDeltaTime);
+        _shownHour = Mathf.LerpAngle(_shownHour, HourAngle, k);
+        _shownMinute = Mathf.LerpAngle(_shownMinute, MinuteAngle, k);
+        if (_hourHand != null) _hourHand.localRotation = Quaternion.Euler(0f, 0f, -_shownHour);
+        if (_minuteHand != null) _minuteHand.localRotation = Quaternion.Euler(0f, 0f, -_shownMinute);
+    }
+
+    /// <summary>The player drags a hand: angle in degrees clockwise from twelve.</summary>
+    private void Drag(bool hourHand, float angle)
+    {
+        if (!_open || Time.frameCount == _openedFrame) return;
+        if (hourHand)
+        {
+            int hour = Mathf.RoundToInt((angle - _minute * 0.5f) / 30f);
+            hour = (hour % 12 + 12) % 12;
+            if (hour != _hour) StepHour(hour - _hour);
+            return;
+        }
+        int minute = Mathf.RoundToInt(angle / 90f) * 15 % 60;
+        if (minute == _minute) return;
+        // As in a real clock, passing twelve takes the hour hand along.
+        if (_minute == 45 && minute == 0) _hour = (_hour + 1) % 12;
+        else if (_minute == 0 && minute == 45) _hour = (_hour + 11) % 12;
+        StepMinute(minute - _minute);
     }
 
     public void Close()
@@ -186,7 +227,7 @@ public class ClockDialUI : MonoBehaviour, IInteractable
 
     public void StepHour(int delta)
     {
-        _hour = (_hour + delta + 12) % 12;
+        _hour = (_hour + delta + 24) % 12;
         PlayDialClick(0.55f);
         UpdateHands();
     }
@@ -229,16 +270,6 @@ public class ClockDialUI : MonoBehaviour, IInteractable
 
     private void UpdateHands()
     {
-        if (_hourHand != null)
-        {
-            float hAngle = -((_hour % 12) * 30f + (_minute / 60f) * 30f);
-            _hourHand.localRotation = Quaternion.Euler(0f, 0f, hAngle);
-        }
-        if (_minuteHand != null)
-        {
-            float mAngle = -(_minute * 6f);
-            _minuteHand.localRotation = Quaternion.Euler(0f, 0f, mAngle);
-        }
         if (_digitalReadout != null)
             // Analog dial: hour index 0 is the 12 o'clock position, so read it as 12, not 00.
             _digitalReadout.text = $"{(_hour == 0 ? 12 : _hour):00}:{_minute:00}";
@@ -274,77 +305,48 @@ public class ClockDialUI : MonoBehaviour, IInteractable
         prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one; prt.offsetMin = Vector2.zero; prt.offsetMax = Vector2.zero;
         _panel.GetComponent<Image>().color = new Color(0.02f, 0.02f, 0.025f, 0.90f);
 
-        GameObject card = new GameObject("Card", typeof(RectTransform), typeof(Image), typeof(Outline));
-        card.transform.SetParent(_panel.transform, false);
-        RectTransform crt = card.GetComponent<RectTransform>();
-        crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(680f, 700f);
-        card.GetComponent<Image>().color = new Color(0.09f, 0.078f, 0.064f, 0.98f);
-        card.GetComponent<Outline>().effectColor = new Color(0.65f, 0.50f, 0.28f, 0.7f);
+        Transform board = _panel.transform;
+        _titleLabel = MakeLabel(board, "Title", font, 34f, new Vector2(0f, 468f), new Vector2(1100f, 52f), new Color(0.95f, 0.84f, 0.58f));
+        _hintLabel = MakeLabel(board, "Hint", font, 24f, new Vector2(0f, 422f), new Vector2(1100f, 40f), new Color(0.82f, 0.78f, 0.70f, 0.85f));
 
-        _titleLabel = MakeLabel(card.transform, "Title", font, 32f, new Vector2(0f, 295f), new Vector2(620f, 52f), new Color(0.95f, 0.84f, 0.58f));
-        _hintLabel = MakeLabel(card.transform, "Hint", font, 20f, new Vector2(0f, 245f), new Vector2(620f, 44f), new Color(0.82f, 0.78f, 0.70f, 0.85f));
+        // The clock itself: a round face in its wooden ring, the hands laid over it.
+        const float face = 660f;
+        RawImage dial = MakePicture(board, "DialFace", _faceArt, new Vector2(face, face), new Vector2(0f, 62f), new Vector2(0.5f, 0.5f));
+        dial.raycastTarget = true;
+        ClockHandDrag drag = dial.gameObject.AddComponent<ClockHandDrag>();
+        drag.Dragged = Drag;
+        drag.InnerRadius = face * 0.21f;
+        _hourHand = MakePicture(dial.transform, "HourHand", _hourArt, new Vector2(48f, 160f), Vector2.zero, new Vector2(0.5f, 0.12f)).rectTransform;
+        _minuteHand = MakePicture(dial.transform, "MinuteHand", _minuteArt, new Vector2(40f, 249f), Vector2.zero, new Vector2(0.5f, 0.10f)).rectTransform;
+        MakeLabel(dial.transform, "Pin", font, 30f, new Vector2(0f, 1f), new Vector2(30f, 30f), new Color(0.72f, 0.54f, 0.26f)).text = "\u2022";
 
-        // Vintage circular dial backdrop
-        GameObject dial = new GameObject("DialFace", typeof(RectTransform), typeof(Image), typeof(Outline));
-        dial.transform.SetParent(card.transform, false);
-        RectTransform drt = dial.GetComponent<RectTransform>();
-        drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f);
-        drt.anchoredPosition = new Vector2(0f, 25f);
-        drt.sizeDelta = new Vector2(310f, 310f);
-        dial.GetComponent<Image>().color = new Color(0.84f, 0.79f, 0.68f, 1f);
-        dial.GetComponent<Outline>().effectColor = new Color(0.26f, 0.17f, 0.09f, 1f);
-        dial.GetComponent<Outline>().effectDistance = new Vector2(6f, -6f);
+        _digitalReadout = MakeLabel(board, "Readout", font, 30f, new Vector2(0f, -300f), new Vector2(220f, 40f), new Color(0.96f, 0.86f, 0.60f));
 
-        // 12 hour markers
-        string[] nums = { "12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11" };
-        for (int i = 0; i < 12; i++)
-        {
-            float ang = (90f - i * 30f) * Mathf.Deg2Rad;
-            Vector2 p = new Vector2(Mathf.Cos(ang) * 124f, Mathf.Sin(ang) * 124f);
-            TMP_Text nt = MakeLabel(dial.transform, "N_" + i, font, (i % 3 == 0) ? 26f : 18f, p, new Vector2(44f, 36f), new Color(0.12f, 0.09f, 0.07f));
-            nt.text = nums[i];
-        }
+        _btnHMinus = MakeButton(board, "HMinus", Loc.T("#ui.clock_h_minus"), font, new Vector2(-228f, -352f), new Vector2(136f, 44f), () => StepHour(-1));
+        _btnHPlus = MakeButton(board, "HPlus", Loc.T("#ui.clock_h_plus"), font, new Vector2(-82f, -352f), new Vector2(136f, 44f), () => StepHour(1));
+        _btnMMinus = MakeButton(board, "MMinus", Loc.T("#ui.clock_m_minus"), font, new Vector2(82f, -352f), new Vector2(136f, 44f), () => StepMinute(-15));
+        _btnMPlus = MakeButton(board, "MPlus", Loc.T("#ui.clock_m_plus"), font, new Vector2(228f, -352f), new Vector2(136f, 44f), () => StepMinute(15));
 
-        // Hour & Minute rotating hands
-        _hourHand = MakeHand(dial.transform, "HourHand", 10f, 88f, new Color(0.10f, 0.07f, 0.05f));
-        _minuteHand = MakeHand(dial.transform, "MinuteHand", 6f, 122f, new Color(0.24f, 0.14f, 0.08f));
-        GameObject pin = new GameObject("Pin", typeof(RectTransform), typeof(Image));
-        pin.transform.SetParent(dial.transform, false);
-        pin.GetComponent<RectTransform>().sizeDelta = new Vector2(18f, 18f);
-        pin.GetComponent<Image>().color = new Color(0.65f, 0.48f, 0.20f);
-
-        _digitalReadout = MakeLabel(card.transform, "Readout", font, 34f, new Vector2(0f, -162f), new Vector2(220f, 44f), new Color(0.96f, 0.86f, 0.60f));
-
-        // Controls row
-        _btnHMinus = MakeButton(card.transform, "HMinus", Loc.T("#ui.clock_h_minus"), font, new Vector2(-210f, -222f), new Vector2(126f, 46f), () => StepHour(-1));
-        _btnHPlus = MakeButton(card.transform, "HPlus", Loc.T("#ui.clock_h_plus"), font, new Vector2(-72f, -222f), new Vector2(126f, 46f), () => StepHour(1));
-        _btnMMinus = MakeButton(card.transform, "MMinus", Loc.T("#ui.clock_m_minus"), font, new Vector2(72f, -222f), new Vector2(126f, 46f), () => StepMinute(-15));
-        _btnMPlus = MakeButton(card.transform, "MPlus", Loc.T("#ui.clock_m_plus"), font, new Vector2(210f, -222f), new Vector2(126f, 46f), () => StepMinute(15));
-
-        _btnStop = MakeButton(card.transform, "Stop", Loc.T("#ui.clock_stop_btn"), font, new Vector2(-95f, -288f), new Vector2(210f, 50f), ConfirmTime);
-        _btnClose = MakeButton(card.transform, "Close", Loc.T("#ui.close"), font, new Vector2(125f, -288f), new Vector2(150f, 50f), CloseInternal);
+        _btnStop = MakeButton(board, "Stop", Loc.T("#ui.clock_stop_btn"), font, new Vector2(-82f, -412f), new Vector2(282f, 50f), ConfirmTime);
+        _btnClose = MakeButton(board, "Close", Loc.T("#ui.close"), font, new Vector2(155f, -412f), new Vector2(154f, 50f), CloseInternal);
+        _howLabel = MakeLabel(board, "How", font, 20f, new Vector2(0f, -472f), new Vector2(1100f, 32f), new Color(0.82f, 0.78f, 0.70f, 0.62f));
 
         _panel.SetActive(false);
     }
 
-    private static RectTransform MakeHand(Transform parent, string name, float width, float height, Color col)
+    private static RawImage MakePicture(Transform parent, string name, Texture2D art, Vector2 size, Vector2 at, Vector2 pivot)
     {
-        GameObject pivot = new GameObject(name, typeof(RectTransform));
-        pivot.transform.SetParent(parent, false);
-        RectTransform prt = pivot.GetComponent<RectTransform>();
-        prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f);
-        prt.sizeDelta = Vector2.zero;
-
-        GameObject bar = new GameObject("Bar", typeof(RectTransform), typeof(Image));
-        bar.transform.SetParent(pivot.transform, false);
-        RectTransform brt = bar.GetComponent<RectTransform>();
-        brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f);
-        brt.pivot = new Vector2(0.5f, 0.1f);
-        brt.anchoredPosition = Vector2.zero;
-        brt.sizeDelta = new Vector2(width, height);
-        bar.GetComponent<Image>().color = col;
-        return prt;
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(RawImage));
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = pivot;
+        rt.anchoredPosition = at;
+        rt.sizeDelta = size;
+        RawImage image = go.GetComponent<RawImage>();
+        image.texture = art;
+        image.raycastTarget = false;
+        return image;
     }
 
     private static TMP_Text MakeLabel(Transform parent, string name, TMP_FontAsset font, float size, Vector2 pos, Vector2 sz, Color col)
