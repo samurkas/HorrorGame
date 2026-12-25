@@ -256,6 +256,7 @@ public static class GameSettings
             int clamped = Mathf.Clamp(value, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
             PlayerPrefs.SetInt(QualityKey, clamped);
             QualitySettings.SetQualityLevel(clamped, true);
+            ApplyFramePacing();   // the quality level brings a vSync setting of its own
             ApplyCameraAntialiasing(clamped);
             Notify();
         }
@@ -277,7 +278,6 @@ public static class GameSettings
         AudioRouting.SetBusVolume(AudioRouting.Bus.Voice, VoiceVolume);
         AudioRouting.SetBusVolume(AudioRouting.Bus.Ambience, AmbienceVolume);
         ApplyLanguage();
-        ApplyFramePacing();
         ApplyBrightness();
 
         if (PlayerPrefs.HasKey(QualityKey))
@@ -285,6 +285,7 @@ public static class GameSettings
             int q = Mathf.Clamp(QualityLevel, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
             if (QualitySettings.GetQualityLevel() != q) QualitySettings.SetQualityLevel(q, true);
         }
+        ApplyFramePacing();
         ApplyCameraAntialiasing(QualitySettings.GetQualityLevel());
 
         if (!Application.isMobilePlatform)

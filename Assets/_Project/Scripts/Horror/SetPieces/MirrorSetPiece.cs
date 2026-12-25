@@ -124,10 +124,8 @@ public class MirrorSetPiece : MonoBehaviour
         }
         if (_door != null)
         {
-            // Every door starts the scene closed.
-            _doorClosedRotation = _door.transform.localRotation;
-            Collider leaf = _door.GetComponentInChildren<Collider>();
-            _doorPoint = leaf != null ? leaf.bounds.center : _door.transform.position;
+            _doorClosedRotation = _door.ClosedLocalRotation;
+            _doorPoint = _door.ClosedCenter;
         }
     }
 

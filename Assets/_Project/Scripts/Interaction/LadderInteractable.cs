@@ -63,9 +63,10 @@ public class LadderInteractable : MonoBehaviour, IInteractable
         if (cc != null) cc.enabled = true;
 
         yield return new WaitForSeconds(0.18f);
-        if (hud != null) yield return hud.FadeTo(0f, 0.40f);
+        if (hud != null && NightEvents.IsRunning) yield return hud.FadeTo(0f, 0.40f);
         if (input != null) input.PopLock("attic_ladder");
         _activeInput = null;
+        if (!NightEvents.IsRunning) { _busy = false; yield break; }
 
         // First-time Attic entry horror beat: hatch slams behind you + slow iron comb scrape across rafters!
         if (_isEntryToAttic && !GameFlags.Has("entered_attic"))

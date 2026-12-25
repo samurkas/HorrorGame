@@ -36,6 +36,9 @@ public class Door : MonoBehaviour, IInteractable
 
     public bool IsOpen => _open;
     public bool IsLocked => _locked;
+    /// <summary>Pose and middle of the closed leaf, also when the save has opened it before anybody's Start.</summary>
+    public Quaternion ClosedLocalRotation => _closedRot;
+    public Vector3 ClosedCenter { get; private set; }
     /// <summary>The leaf no longer answers to the player's hand (the finale stands in this doorway).</summary>
     public bool HoldOpen { get; set; }
     public string UnlockFlag => "unlocked_" + gameObject.name;
@@ -48,6 +51,8 @@ public class Door : MonoBehaviour, IInteractable
     private void Awake()
     {
         _closedRot = transform.localRotation;
+        Collider leaf = GetComponentInChildren<Collider>();
+        ClosedCenter = leaf != null ? leaf.bounds.center : transform.position + Vector3.up;
         // Before any Start, so that nobody who reads the doors there takes this for a door that has just moved.
         if (_locked && GameFlags.Has(UnlockFlag)) _locked = false;
         if (!_locked && RemembersOpen && SaveSystem.IsDoorOpen(gameObject.name))

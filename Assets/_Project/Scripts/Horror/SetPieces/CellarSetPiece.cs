@@ -359,8 +359,13 @@ public class CellarSetPiece : MonoBehaviour
 
     private IEnumerator Aftermath()
     {
-        float until = Time.time + 30f;
-        while (!_fell && Time.time < until) yield return null;
+        // The child waits for a player who has run upstairs, so only the time down here counts.
+        float waited = 0f;
+        while (!_fell && waited < 30f)
+        {
+            if (_player != null && HouseMap.RoomAt(_player.position) == HouseRoom.Cellar) waited += Time.deltaTime;
+            yield return null;
+        }
 
         yield return Pause(0.8f);
         Blow(0.85f);

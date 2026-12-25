@@ -361,7 +361,7 @@ public class NoteReaderUI : MonoBehaviour
         {
             TopLeft(_second.rectTransform, space.x, 0f, space.width, space.height);
             Set(_second, second, size * otherScale, step);
-            float own = _second.textInfo.lineInfo[0].baseline;
+            float own = _second.textInfo.lineCount > 0 ? _second.textInfo.lineInfo[0].baseline : -size;
             _second.rectTransform.anchoredPosition = new Vector2(space.x, baseline - (lines + 1) * step - own);
             if (!ruled) _second.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 1.4f);
         }

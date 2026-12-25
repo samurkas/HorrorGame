@@ -208,6 +208,7 @@ public class TensionDirector : MonoBehaviour
         if (_behindDirector != null && _behindDirector.EncounterActive) return false;
         if (_houseMutation != null && _houseMutation.IsHunting) return false;
         if (EncounterDirector.Busy || HuntDirector.IsHunting || CellarChild.IsPresent) return false;
+        if (NightManager.MirrorPieceOwnsAct3 || NightManager.WellPieceOwnsReturn || CellarChild.IsTalking) return false;
         if (Flashback1985Director.IsRunning || HideSpot.IsPlayerHidden) return false;
         return true;
     }

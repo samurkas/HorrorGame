@@ -196,6 +196,7 @@ public class WellInteractable : MonoBehaviour, IInteractable
             yield return null;
         }
         _pull = null;
+        StopRope();
         TakeKey(interactor);
     }
 

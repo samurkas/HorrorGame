@@ -152,6 +152,7 @@ public class HauntedTelevision : MonoBehaviour, IInteractable
     /// <summary>Something that needs the player's full attention is happening: never start, and stop if running.</summary>
     private bool Interrupted() =>
         !NightEvents.IsRunning
+        || NightManager.MirrorPieceOwnsAct3 || NightManager.WellPieceOwnsReturn
         || (_interrogation != null && _interrogation.IsActive)
         || (_doorVoice != null && _doorVoice.EncounterActive)
         || (_phone != null && _phone.Busy)

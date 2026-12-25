@@ -140,7 +140,7 @@ public class CellarChild : MonoBehaviour
 
         bool inCellar = NightEvents.IsRunning && HouseMap.RoomAt(_player.position) == HouseRoom.Cellar;
         if (inCellar && !_inCellar) _nextAskAt = Mathf.Max(_nextAskAt, Time.time + 2.5f);
-        if (!inCellar && IsPresent && !_answering) Leave();
+        if (!inCellar && IsPresent) Leave();
         _inCellar = inCellar;
 
         bool free = _input == null || _input.GameplayEnabled;
@@ -179,13 +179,13 @@ public class CellarChild : MonoBehaviour
         if (_hud != null) _hud.ClearSubtitle();
         if (_ambient != null) _ambient.DuckForScare(AnswerSilence);
         yield return new WaitForSeconds(AnswerSilence);
-        while (!_inCellar) yield return null;   // it does not call after somebody who has run upstairs
+        yield return WaitForCellar();
 
         Vector3 corner = NextCorner();
         float seconds = Say("#voice.CHILD_02", corner);
         Stand(corner, seconds, 1.6f);
         yield return new WaitForSeconds(seconds + 0.6f);
-        while (!_inCellar) yield return null;
+        yield return WaitForCellar();
 
         // The last one comes from right behind them.
         if (_ctx.Cam == null) _ctx.Cam = Camera.main;
@@ -202,6 +202,15 @@ public class CellarChild : MonoBehaviour
         yield return FallRoutine();
         SetLockboxReachable(true);
         StonesFell?.Invoke();
+    }
+
+    // It does not call after somebody who has run upstairs, and the rest of the night does not wait for them either.
+    private IEnumerator WaitForCellar()
+    {
+        if (_inCellar) yield break;
+        IsTalking = false;
+        while (!_inCellar) yield return null;
+        IsTalking = true;
     }
 
     /// <summary>Shows the line as a subtitle, with footsteps and the music box from its corner. Returns its duration.</summary>

@@ -109,9 +109,10 @@ public class FirstRunNotice : MonoBehaviour
         });
     }
 
-    private static void AdjustBrightness(float delta)
+    private void AdjustBrightness(float delta)
     {
         GameSettings.Brightness = Mathf.Round((GameSettings.Brightness + delta) * 10f) / 10f;
+        RefreshAll();
         // The Settings slider and this screen share one value; the menu exposure updates live behind the dim layer.
     }
 

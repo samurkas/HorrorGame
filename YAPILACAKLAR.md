@@ -95,12 +95,13 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - [ ] Kapıdaki konuşmanın ya da sahte telefonun ortasında çıkarsan, dönünce baştan oynuyor. Bilerek böyle: yarım kalan konuşma kaçmasın.
 - [ ] Yakalanma sahnesi sırasında (yaklaşık 3 saniye) oyunu kapatmak denenmedi.
 - [ ] Aynalar Deniz'i hiç göstermiyor. Bir gövde denedim, kötü durdu ve çıkardım; boş ayna hikâyeye de uyuyor.
-- [ ] İngilizce sesler ilk seslendirmeye göre. Yazıda yapılan küçük düzeltmeler sese yansımaz.
+- [ ] Kod incelemesinden kalan 11 küçük bulgu: `Docs/Design/Kod_Incelemesi.md` (4, 6, 10–14, 16–18, 20).
 
 ## 7. İstersen: oyunu daha iyi yapacak fikirler
 
-- [ ] Kod ve performans için ikinci bir göz: Gemini'nin kotası bittiği için son değişiklikleri inceleyemedi. "Neon'a son değişiklikleri incelet" demen yeterli.
-- [ ] Bütün yazıların son yazım denetimi (Gemini Carbon).
+- [x] Kod incelemesi yapıldı; oyunu bozan hatalar düzeltildi (oyunda denenmedi).
+- [ ] Performans incelemesi.
+- [ ] Bütün yazıların son yazım denetimi ve gecenin korku ritmi incelemesi. İkisi de başladı, bitmeden durduruldu.
 - [x] 4. bölümde, telefon hattı kesildikten sonra anneden gelen bir arama.
 - [ ] Avlu kapısı açık bırakılırsa rüzgâr onu çarpsın, mumlar titresin.
 - [ ] Kod kilidi ve fotoğraf bulmacası ekranları düz kutu gibi duruyor, güzelleşebilir.

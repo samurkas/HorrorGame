@@ -138,11 +138,7 @@ public class WellSetPiece : MonoBehaviour
             for (int i = 0; i < doors.Length; i++)
                 if (doors[i].name == "Door_Yard") { _yardDoor = doors[i]; break; }
         }
-        if (_yardDoor != null)
-        {
-            Collider leaf = _yardDoor.GetComponentInChildren<Collider>();
-            _doorPoint = leaf != null ? leaf.bounds.center : _yardDoor.transform.position + Vector3.up;
-        }
+        if (_yardDoor != null) _doorPoint = _yardDoor.ClosedCenter;
         if (_emptyGrave == null)
         {
             GameObject grave = GameObject.Find("Grave_Yusuf_Empty");
