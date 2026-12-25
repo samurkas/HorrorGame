@@ -1,0 +1,26 @@
+# Ending Kirk Kis Daha (Stay): InterrogationSystem.cs:458,469-473 & Phase3Builder.Interrogation.cs:101 (Q1 option 1 deniz/Self or Q1 20 s timeout -> ends immediately -> EndingEpilogue.Stay -> EndingController.Trigger #end.stay.title, resetProgress=true).
+# Names: Door_Front (HouseBlockoutBuilder.cs), end.stay.title (Strings.txt), MainMenu (SaveSystem.cs).
+limit 240
+lang tr
+save act5_door
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+until finaleready 25
+go 3 1.8
+until questions 20
+answer 1
+wait 5
+shot stay_epilogue_door
+# Shut the door on the child (EndingEpilogue.StayRoutine listens for InteractPressed / MoveRaw.y).
+press south
+until card:Kırk_Kış_Daha 60
+shot ending_stay
+until ending:end.stay.title 5
+log endings
+until scene:MainMenu 25
+until menuopen 20
+shot ending_stay_menu
+end

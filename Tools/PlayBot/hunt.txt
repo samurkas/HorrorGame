@@ -1,0 +1,40 @@
+# Proves indoor hunts: survive a forced Karakoncolos hunt by hiding in the nearest HideSpot (Wardrobe) and holding breath, survive a forced Frozen hunt, then get caught once (thrown down) and verify player regains full control.
+# Started from act3_end: Act 3 with beat_frozen_enters set, all Act 3 beats settled, and Door_Bedroom open.
+# Names: Karakoncolos, Frozen (EncounterActorId, HuntDirector.cs), Wardrobe (HideSpot, PlayerAndPropsBuilder.Decor.cs:111), hunt_caught_once (HuntDirector.cs:22), Bedroom/Kitchen/Living/Corridor (HouseMap.cs).
+limit 360
+lang tr
+save act3_end
+menu
+until free 30
+phone off
+stove off
+hunts hide
+# 1. Forced Karakoncolos hunt: wait in Bedroom so it checks Wardrobe and the bot holds breath.
+room Bedroom
+hunt Karakoncolos Kitchen
+until !hunt 120
+until free 15
+until !flag:hunt_caught_once 2
+log flag:hunt_caught_once
+shot hunt_survived_karakoncolos
+# 2. Forced Frozen hunt: hide in Wardrobe, hold breath, survive.
+room Bedroom
+hunt Frozen Living
+until !hunt 120
+until free 15
+until !flag:hunt_caught_once 2
+log flag:hunt_caught_once
+shot hunt_survived_frozen
+# 3. Caught once: thrown down to Living room, then verify control returns by walking to Kitchen.
+room Corridor
+hunts ignore
+hunt Karakoncolos Kitchen
+seek 45
+until flag:hunt_caught_once 60
+until !hunt 30
+until free 25
+shot hunt_after_thrown_down
+log spot
+room Kitchen
+shot hunt_control_restored
+end

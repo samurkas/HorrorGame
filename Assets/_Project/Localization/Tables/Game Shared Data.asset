@@ -2711,6 +2711,26 @@ MonoBehaviour:
     m_Key: ui.page_hand
     m_Metadata:
       m_Items: []
+  - m_Id: 4455200340303872
+    m_Key: ui.clock_how
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936187006976
+    m_Key: ui.hide_bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936304447488
+    m_Key: ui.hide_table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936304447489
+    m_Key: ui.hide_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936304447490
+    m_Key: voice.WELL_GRANDFATHER_01
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

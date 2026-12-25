@@ -1,0 +1,24 @@
+# Ending Yusuf (Loop): InterrogationSystem.cs:474-477 & Phase3Builder.Interrogation.cs:103 (Q1 option 3 yusuf/Yusuf -> ends immediately -> StormBreaks -> EndingController.Trigger #end.yusuf.title, resetProgress=true -> MainMenu).
+# Names: Door_Front (HouseBlockoutBuilder.cs), end.yusuf.title (Strings.txt), MainMenu (SaveSystem.cs).
+limit 200
+lang tr
+save act5_door
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+until finaleready 25
+go 3 1.8
+until questions 20
+answer 3
+wait 3
+shot yusuf_storm
+until card:Yusuf 30
+shot ending_yusuf
+until ending:end.yusuf.title 5
+log endings
+until scene:MainMenu 25
+until menuopen 20
+shot ending_yusuf_menu
+end

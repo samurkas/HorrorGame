@@ -1,0 +1,47 @@
+# Proves Act 4 second half from act4_cellar through the mitten pickup and saves act4_end before the cellar lead-in.
+# Names: Pickup_Comb_Barn2, Pickup_Comb_Barn1, CombChest/Body, combs_locked (Phase3Builder.cs);
+# Corridor_AtticLadder, Note_AtticCombs_Obj, Attic_ReturnHatch, attic_combs_found (AtticBuilder.cs);
+# PhotoBoard_Prop, photo_complete (MysteryBuilder.cs, PhotoBoardUI.cs);
+# Cellar_Lockbox, cellar_box_open, Tape5, tape_5, Note_RuleFive_Obj, read_rule_five, Pickup_Mitten, picked_Pickup_Mitten (MysteryBuilder.cs, Flashback1985Director.cs).
+limit 480
+lang tr
+save act4_cellar
+menu
+until free 30
+# Hall comb on the corridor telephone stand
+use Pickup_Comb_Barn2
+# Attic ladder, attic comb page, attic comb, return hatch
+use Corridor_AtticLadder
+until free 15
+shot attic_entered
+read Note_AtticCombs_Obj
+until flag:attic_combs_found 5
+use Pickup_Comb_Barn1
+shot attic_comb_taken
+use Attic_ReturnHatch
+until free 15
+# Comb chest in the kitchen (deposits all four combs)
+use CombChest/Body
+until flag:combs_locked 5
+shot comb_chest
+# Photo board on the kitchen table
+use PhotoBoard_Prop
+board
+until flag:photo_complete 5
+# Cellar lockbox (4085), tape 5, rule five, red mitten
+room Cellar
+use Cellar_Lockbox
+code 4085
+until flag:cellar_box_open 5
+shot cellar_box_open
+read Tape5
+until flag:tape_5 5
+read Note_RuleFive_Obj
+until flag:read_rule_five 5
+shot before_mitten
+use Pickup_Mitten
+until flag:picked_Pickup_Mitten 5
+# Saved right away, before Flashback1985Director's 1.2 s settle window opens the cellar mirror lead-in.
+keep act4_end
+shot act4_end_saved
+end

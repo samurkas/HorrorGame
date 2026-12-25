@@ -294,7 +294,8 @@ public class WardrobeOccupied : Encounter
         for (int i = 0; i < _hideSpots.Length; i++)
         {
             HideSpot spot = _hideSpots[i];
-            if (spot == null || !spot.isActiveAndEnabled) continue;
+            // Only wardrobes with wooden door leaves can knock and creak ajar.
+            if (spot == null || !spot.isActiveAndEnabled || !spot.HasDoors) continue;
             float sqr = (spot.transform.position - playerPos).sqrMagnitude;
             if (sqr <= bestSqr)
             {

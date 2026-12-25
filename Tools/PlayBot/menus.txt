@@ -1,0 +1,126 @@
+# Proves gamepad-only navigation across every menu and in-game panel without trapping the player: MainMenu, Archive, Settings (every section + language change & restore), Credits, PauseMenu, InventoryWheelUI, CaseJournalUI, CodeLockUI, PhotoBoardUI.
+# Note: SettingsPanel is a single unified scrollable column, not separate tabs (SettingsPanel.cs:11-15); every section from audio to quality is walked.
+# Names: Continue, Archive, Settings, Credits, Back (Phase4Builder.cs); Btn_Cards (ArchiveGalleryUI.cs:158); Row_#settings.* (SettingsPanel.cs:270-319); Resume, SettingsButton (Phase4Builder.cs:167-168); CaseJournal_Book (JournalStationBuilder.cs:36); Pantry_Strongbox (MysteryBuilder.cs:472); PhotoBoard_Prop (MysteryBuilder.cs:370); Corridor (HouseMap.cs).
+limit 240
+lang tr
+save act2_start
+shots off
+# 1. Main Menu
+until menuopen 30
+shot menu_main
+# 2. Archive (both tabs, close with B)
+ui Archive
+press south
+until archive 5
+shot menu_archive_endings
+ui Btn_Cards
+press south
+shot menu_archive_cards
+press east
+until !archive 5
+until menuopen 5
+# 3. Settings (walk top-to-bottom through audio, controls, language EN->TR, accessibility, graphics, close via Back)
+ui Settings
+press south
+until settings 5
+shot menu_settings_audio
+ui Row_settings.sensitivity
+shot menu_settings_controls
+ui Row_settings.language
+log lang
+press south
+until lang:en 5
+log lang
+shot menu_settings_lang_en
+press south
+until lang:tr 5
+log lang
+shot menu_settings_lang_tr
+ui Row_settings.reduced_motion
+shot menu_settings_accessibility
+ui Row_settings.quality
+shot menu_settings_graphics
+ui Back
+press south
+until !settings 5
+until menuopen 5
+# 4. Credits (open and close with B)
+ui Credits
+press south
+until credits 5
+shot menu_credits
+press east
+until !credits 5
+until menuopen 5
+# 5. Enter house with gamepad Continue
+ui Continue
+press south
+until free 30
+hunts ignore
+phone off
+stove off
+# 6. Pause Menu (open, enter Settings, close Settings back to Pause, Resume)
+pause
+until paused 5
+shot menu_pause
+ui SettingsButton
+press south
+until settings 5
+shot menu_pause_settings
+press east
+until !settings 5
+ui Resume
+press south
+until !paused 5
+until free 5
+# 7. Inventory Wheel (LB open, D-pad step, B close)
+press leftshoulder
+until inventory 5
+shot menu_inventory_1
+press dpadright
+wait 0.25
+shot menu_inventory_2
+press east
+until !inventory 5
+until free 5
+# 8. Case Journal at the corridor table (open, all 4 tabs with D-pad right, B close)
+use CaseJournal_Book
+until journal 5
+shot menu_journal_q1
+press dpadright
+wait 0.2
+shot menu_journal_q2
+press dpadright
+wait 0.2
+shot menu_journal_q3
+press dpadright
+wait 0.2
+shot menu_journal_cards
+press east
+until !journal 5
+until free 5
+# 9. Code Lock (open unlocked-by-code Pantry_Strongbox, turn dials, close with B without solving)
+use Pantry_Strongbox
+until lock 5
+shot menu_codelock_open
+press dpadup
+press dpadright
+press dpaddown
+shot menu_codelock_dial
+press east
+until !lock 5
+until free 5
+# 10. Photo Board (open, move selection cursor, close with B)
+use PhotoBoard_Prop
+until board 5
+shot menu_photoboard_open
+press dpadright
+press dpaddown
+shot menu_photoboard_cursor
+press east
+until !board 5
+until free 5
+# Verify full gameplay mobility afterwards (nothing trapped the player).
+room Corridor
+shot menu_not_trapped
+end

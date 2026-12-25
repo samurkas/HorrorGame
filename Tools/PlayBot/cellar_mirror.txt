@@ -1,0 +1,28 @@
+# Proves the cellar hand-mirror lead-in after taking the mitten (act4_end): raising the hand mirror shows the child behind the shoulder and Karakoncolos behind it on the MirrorOnly layer.
+# Names: Cellar_Lockbox (MysteryBuilder.cs:513), setpiece_breath (CellarSetPiece.cs:17), HandMirror (HandMirror.cs), Actor_Karakoncolos / Child (CellarSetPiece.cs:400,564).
+limit 120
+lang tr
+save act4_end
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+shots off
+# Face Cellar_Lockbox on the south wall so open cellar floor lies behind the player's back for PlaceChild/ComposeReflection.
+look Cellar_Lockbox
+until flag:setpiece_breath 15
+# CellarSetPiece places the child after time > 0.8 s (CellarSetPiece.cs:421).
+wait 1.1
+mirror on
+until reflection 5
+log mirror
+shot cellar_mirror_1
+wait 0.7
+shot cellar_mirror_2
+wait 0.7
+shot cellar_mirror_3
+mirror off
+until memory 25
+shot cellar_mirror_to_memory
+end

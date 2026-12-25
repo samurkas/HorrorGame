@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 /// <summary>
 /// The plan: one command per line, "#" starts a comment. Places are plan metres (see Docs/Design/Ev_Plani.md).
@@ -27,6 +28,10 @@ using UnityEngine.SceneManagement;
 /// press south [S] | light on|off | mirror on|off | run on|off | pace 0.7 | speed 2
 /// hunts hide|ignore | phone on|off | stove on|off | shots on|off | sound on|off | reading 0.3
 /// shot LABEL | sweep LABEL | say TEXT | end
+/// hunt Karakoncolos|Frozen [Room] | seek [S]   force a hunt / run toward the hunter
+/// pause | ui NAME                              open pause menu / step UI focus with D-pad
+/// log cold|stove|lang|voice|doors|spot|endings|mirror|flag:NAME
+/// markspot | checkspot [M]                     remember and verify room, spot and open doors
 /// </code>
 /// </summary>
 public partial class PlayBot
@@ -53,6 +58,10 @@ public partial class PlayBot
     private float _reflexAgain;   // a phone or a stove that cannot be reached from here is left alone until then
     private bool _hiding;
     private bool _ended;
+    private bool _hasMark;
+    private Vector3 _markedPos;
+    private HouseRoom _markedRoom;
+    private readonly List<string> _markedDoors = new List<string>();
 
     private void Load(string planPath)
     {
@@ -267,6 +276,13 @@ public partial class PlayBot
             case "sweep": yield return Sweep(Rest(line)); break;
             case "pages": yield return ShowPages(w); break;
             case "force": ForceEncounter(w[1]); break;
+            case "hunt": yield return ForceHunt(w); break;
+            case "seek": yield return SeekHunter(w.Length > 1 ? Number(w[1]) : 45f); break;
+            case "pause": yield return OpenPause(); break;
+            case "ui": yield return SelectUi(w[1]); break;
+            case "log": LogValue(Arg(w, 1)); break;
+            case "markspot": MarkSpot(); break;
+            case "checkspot": CheckSpot(w.Length > 1 ? Number(w[1]) : 1f); break;
             case "flag": GameFlags.Set(w[1]); break;   // only for a prepared start; a full run never needs it
 
             default: Fail("unknown command " + line); break;
@@ -286,7 +302,16 @@ public partial class PlayBot
             case "scene": return SceneManager.GetActiveScene().name == value;
             case "there": { GameObject go = Find(value); return go != null && go.activeInHierarchy; }
             case "text": return Text("Subtitle").IndexOf(value.Replace('_', ' '), StringComparison.OrdinalIgnoreCase) >= 0;
-            case "card": return !string.IsNullOrEmpty(Text("CardTitle"));
+            case "card":
+                return string.IsNullOrEmpty(value)
+                    ? !string.IsNullOrEmpty(Text("CardTitle"))
+                    : Text("CardTitle").IndexOf(value.Replace('_', ' '), StringComparison.OrdinalIgnoreCase) >= 0;
+            case "body":
+                return string.IsNullOrEmpty(value)
+                    ? !string.IsNullOrEmpty(Text("CardBody"))
+                    : Text("CardBody").IndexOf(value.Replace('_', ' '), StringComparison.OrdinalIgnoreCase) >= 0;
+            case "ending":
+                return SaveSystem.HasUnlockedEnding(value.StartsWith("#", StringComparison.Ordinal) ? value : "#" + value);
             case "free": return Ready && InControl;
             case "hunt": return HuntDirector.IsHunting;
             case "hunter": return Hunter != null;
@@ -295,6 +320,27 @@ public partial class PlayBot
             case "call": return _phone != null && _phone.Busy;
             case "ringing": return _phone != null && _phone.State == PhoneState.Ringing;
             case "memory": return Flashback1985Director.IsRunning;
+            case "winters": { WintersCorridor wc = FindAnyObjectByType<WintersCorridor>(); return wc != null && wc.IsPlaying; }
+            case "bay": { WintersCorridor wc = FindAnyObjectByType<WintersCorridor>(); return wc != null && wc.IsPlaying && wc.Bay >= int.Parse(value, CultureInfo.InvariantCulture); }
+            case "finaleready": { NightManager nm = FindAnyObjectByType<NightManager>(); return nm != null && Peek<bool>(nm, "_finaleDoorOpened"); }
+            case "dooropen": { GameObject go = Find(value); Door d = go != null ? go.GetComponent<Door>() : null; return d != null && d.IsOpen; }
+            case "stoveout": return _stove != null && !_stove.IsLit;
+            case "cold": return _cold != null && _cold.Coldness >= Number(value);
+            case "reflection":
+            {
+                CellarSetPiece sp = FindAnyObjectByType<CellarSetPiece>();
+                return sp != null && Peek<bool>(sp, "_monsterShown") && HandMirror.Instance != null && HandMirror.Instance.IsRaised;
+            }
+            case "paused": { PauseMenu pm = FindAnyObjectByType<PauseMenu>(FindObjectsInactive.Include); return pm != null && Peek<bool>(pm, "_paused"); }
+            case "menuopen": return MenuReady();
+            case "settings": return FindAnyObjectByType<SettingsPanel>() != null;
+            case "credits": { GameObject go = Find("CreditsPanel"); return go != null && go.activeInHierarchy; }
+            case "archive": { ArchiveGalleryUI a = FindAnyObjectByType<ArchiveGalleryUI>(); return a != null && a.IsOpen; }
+            case "inventory": { InventoryWheelUI iw = FindAnyObjectByType<InventoryWheelUI>(FindObjectsInactive.Include); return iw != null && iw.IsOpen; }
+            case "journal": { CaseJournalUI cj = FindAnyObjectByType<CaseJournalUI>(FindObjectsInactive.Include); return cj != null && cj.IsOpen; }
+            case "lock": { CodeLockUI cl = FindAnyObjectByType<CodeLockUI>(FindObjectsInactive.Include); return cl != null && cl.IsOpen; }
+            case "board": { PhotoBoardUI pb = FindAnyObjectByType<PhotoBoardUI>(FindObjectsInactive.Include); return pb != null && Peek<bool>(pb, "_open"); }
+            case "lang": return string.Equals(GameSettings.Language, value, StringComparison.OrdinalIgnoreCase);
             case "questions": { InterrogationSystem q = FindAnyObjectByType<InterrogationSystem>(); return q != null && Peek<bool>(q, "_awaitingAnswer"); }
             case "voice": { DoorVoiceSystem d = FindAnyObjectByType<DoorVoiceSystem>(); return d != null && d.EncounterActive; }
             case "tape": { CassettePlayer t = FindAnyObjectByType<CassettePlayer>(); return t != null && Peek<bool>(t, "_playing"); }
@@ -308,6 +354,194 @@ public partial class PlayBot
     private void ForceEncounter(string typeName)
     {
         if (_encounters == null || !_encounters.Force(typeName)) Fail("encounter " + typeName + " did not start");
+    }
+
+    private IEnumerator ForceHunt(string[] w)
+    {
+        HuntDirector hunt = HuntDirector.Instance;
+        if (hunt == null) { Fail("there is no HuntDirector"); yield break; }
+        EncounterActorId who = (EncounterActorId)Enum.Parse(typeof(EncounterActorId), w[1], true);
+        HouseRoom from = w.Length > 2 ? (HouseRoom)Enum.Parse(typeof(HouseRoom), w[2], true) : HouseRoom.None;
+        // An ambient encounter blocks CanHunt(); let it finish first.
+        yield return Idle(() => !EncounterDirector.Busy, 15f);
+        Poke(hunt, "_nextAllowedAt", 0f);   // same as HuntDirector's context-menu test helpers
+        hunt.StartHunt(who, from);
+        yield return Idle(() => HuntDirector.IsHunting, 5f);
+        if (!HuntDirector.IsHunting) Fail("hunt " + who + " did not start");
+    }
+
+    private IEnumerator OpenPause()
+    {
+        if (Holds("paused")) yield break;
+        // PlayerInputReader notes buttonNorth is Cancel on gamepad; try Start if an input asset differs.
+        yield return Press(GamepadButton.North);
+        yield return null;
+        if (!Holds("paused"))
+        {
+            yield return Press(GamepadButton.Start);
+            yield return null;
+        }
+        if (!Holds("paused")) Fail("pause menu did not open");
+    }
+
+    private static bool MenuReady()
+    {
+        if (SceneManager.GetActiveScene().name != SaveSystem.MenuScene) return false;
+        MainMenuController mc = FindAnyObjectByType<MainMenuController>();
+        if (mc == null || Peek<bool>(mc, "_introRunning") || Peek<bool>(mc, "_leaving")) return false;
+        return EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null;
+    }
+
+    private static bool MatchesSelection(GameObject selected, string target)
+    {
+        if (selected == null) return false;
+        string clean = target.Replace("#", string.Empty);
+        if (string.Equals(selected.name.Replace("#", string.Empty), clean, StringComparison.OrdinalIgnoreCase)) return true;
+        Transform parent = selected.transform.parent;
+        return parent != null && string.Equals(parent.name.Replace("#", string.Empty), clean, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string DescribeSelection(GameObject selected)
+    {
+        if (selected == null) return "nothing";
+        Transform parent = selected.transform.parent;
+        return parent != null && parent.name.StartsWith("Row_", StringComparison.Ordinal) ? parent.name : selected.name;
+    }
+
+    private IEnumerator SelectUi(string target)
+    {
+        EventSystem es = EventSystem.current;
+        if (es == null) { Fail("no EventSystem for ui " + target); yield break; }
+        if (MatchesSelection(es.currentSelectedGameObject, target))
+        {
+            Say("ui selected " + DescribeSelection(es.currentSelectedGameObject));
+            yield break;
+        }
+
+        GamepadButton[] dirs = { GamepadButton.DpadDown, GamepadButton.DpadUp, GamepadButton.DpadRight, GamepadButton.DpadLeft };
+        int[] steps = { 28, 28, 8, 8 };
+        for (int d = 0; d < dirs.Length; d++)
+        {
+            // Never step left/right on a slider while searching for another control.
+            if (d >= 2 && es.currentSelectedGameObject != null && es.currentSelectedGameObject.GetComponent<Slider>() != null) break;
+            int stuck = 0;
+            for (int i = 0; i < steps[d]; i++)
+            {
+                GameObject before = es.currentSelectedGameObject;
+                yield return Press(dirs[d], 0.05f);
+                GameObject after = es.currentSelectedGameObject;
+                if (MatchesSelection(after, target))
+                {
+                    Say("ui selected " + DescribeSelection(after));
+                    yield break;
+                }
+                if (after == before) { if (++stuck >= 2) break; }
+                else stuck = 0;
+            }
+        }
+        Fail("ui could not reach " + target + ", on " + DescribeSelection(es.currentSelectedGameObject));
+    }
+
+    private static List<string> OpenDoorNames()
+    {
+        List<string> open = new List<string>();
+        foreach (Door d in FindObjectsByType<Door>(FindObjectsInactive.Include))
+            if (d.name != "Door_Front" && d.IsOpen) open.Add(d.name);
+        open.Sort(StringComparer.Ordinal);
+        return open;
+    }
+
+    private void MarkSpot()
+    {
+        if (!Ready) { Fail("markspot: player not ready"); return; }
+        _hasMark = true;
+        _markedPos = _fpc.transform.position;
+        _markedRoom = HouseMap.RoomAt(_markedPos);
+        _markedDoors.Clear();
+        _markedDoors.AddRange(OpenDoorNames());
+        Say("markspot " + _markedRoom + " plan=" + HouseMap.ToPlan(_markedPos).ToString("F2")
+            + " doors=[" + string.Join(", ", _markedDoors) + "]");
+    }
+
+    private void CheckSpot(float tolerance)
+    {
+        if (!_hasMark || !Ready) { Fail("checkspot: no mark or player not ready"); return; }
+        Vector3 now = _fpc.transform.position;
+        HouseRoom room = HouseMap.RoomAt(now);
+        float drift = Vector3.Distance(now, _markedPos);
+        List<string> doors = OpenDoorNames();
+        bool doorsMatch = doors.Count == _markedDoors.Count;
+        for (int i = 0; doorsMatch && i < doors.Count; i++)
+            if (doors[i] != _markedDoors[i]) doorsMatch = false;
+
+        string summary = "room=" + room + " drift=" + F(drift, 2) + " m doors=[" + string.Join(", ", doors) + "]";
+        if (room != _markedRoom || drift > tolerance || !doorsMatch)
+            Fail("checkspot mismatch: " + summary + " (expected room=" + _markedRoom + " doors=[" + string.Join(", ", _markedDoors) + "])");
+        else
+            Say("checkspot ok: " + summary);
+    }
+
+    private void LogValue(string what)
+    {
+        if (what.StartsWith("flag:", StringComparison.Ordinal))
+        {
+            string f = what.Substring(5);
+            Say("value flag " + f + "=" + GameFlags.Has(f));
+            return;
+        }
+        switch (what)
+        {
+            case "cold":
+                Say("value cold=" + (_cold != null ? F(_cold.Coldness, 3) : "?")
+                    + " warmth=" + (_cold != null ? F(_cold.Warmth, 3) : "?")
+                    + " deadSeconds=" + F(Peek<float>(_cold, "_deadSeconds"), 1)
+                    + " frozen=" + Peek<bool>(_cold, "_frozen")
+                    + " outdoors=" + (_cold != null && _cold.IsOutdoors));
+                break;
+            case "stove":
+                Say("value stove fuel=" + (_stove != null ? F(_stove.Fuel, 3) : "?")
+                    + " lit=" + (_stove != null && _stove.IsLit));
+                break;
+            case "lang":
+                Say("value lang=" + GameSettings.Language + " voiceMode=" + GameSettings.VoiceMode
+                    + " voiceLocale=" + GameSettings.VoiceLocale + " subtitles=" + GameSettings.SubtitlesEnabled);
+                break;
+            case "voice":
+            {
+                string extra = string.Empty;
+                if (_phone != null && _phone.CurrentCall != null && _phone.CurrentCall.Lines.Count > 0)
+                {
+                    AudioClip clip = _phone.CurrentCall.Lines[0].ResolveClip(out string loc);
+                    extra = " call=" + _phone.CurrentCall.Id + " resolved=" + loc + " clip=" + (clip != null ? clip.name : "none");
+                }
+                Say("value voice activeLocale=" + LocalizedAudio.ActiveVoiceLocale
+                    + " requiresSubtitles=" + LocalizedAudio.RequiresSubtitlesForTranslation + extra);
+                break;
+            }
+            case "doors":
+                Say("value doors open=[" + string.Join(", ", OpenDoorNames()) + "]");
+                break;
+            case "spot":
+                Say("value spot room=" + (Ready ? HouseMap.RoomAt(_fpc.transform.position).ToString() : "?")
+                    + " plan=" + (Ready ? HouseMap.ToPlan(_fpc.transform.position).ToString("F2") : "?"));
+                break;
+            case "endings":
+                Say("value endings=" + SaveSystem.UnlockedEndings.Count + " [" + string.Join(", ", SaveSystem.UnlockedEndings) + "]");
+                break;
+            case "mirror":
+            {
+                CellarSetPiece sp = FindAnyObjectByType<CellarSetPiece>();
+                Transform child = Peek<Transform>(sp, "_child");
+                bool monster = Peek<bool>(sp, "_monsterShown");
+                bool raised = HandMirror.Instance != null && HandMirror.Instance.IsRaised;
+                bool showsChild = raised && child != null && HandMirror.Instance.Shows(child.position + Vector3.up * 0.95f, child);
+                Say("value mirror raised=" + raised + " child=" + (child != null) + " showsChild=" + showsChild + " monster=" + monster);
+                break;
+            }
+            default:
+                Fail("unknown log value " + what);
+                break;
+        }
     }
 
     private IEnumerator Idle(Func<bool> until, float seconds)
@@ -543,11 +777,13 @@ public partial class PlayBot
         _run = wasRunning;
         float entered = Time.time;
         bool pictured = false;
+        bool heldBreath = false;
         while (Ready && HideSpot.IsPlayerHidden)
         {
             Transform hunter = Hunter;
             float distance = hunter != null ? Vector3.Distance(hunter.position, _fpc.transform.position) : 99f;
             bool hold = distance < 4.4f && Peek<float>(HideSpot.ActiveSpot, "_breath") > 0.06f;
+            if (hold) heldBreath = true;
             _buttons = hold ? _buttons | (1u << (int)GamepadButton.South) : _buttons & ~(1u << (int)GamepadButton.South);
             if (!pictured && Time.time - entered > 1f) { pictured = true; yield return Shot("hidden_" + best.name); }
             if (!HuntDirector.IsHunting && Time.time - entered > 1.5f)
@@ -560,7 +796,9 @@ public partial class PlayBot
             yield return null;
         }
         LetGo();
-        Say("out of the hiding place after " + F(Time.time - entered, 0) + " s, " + (HuntDirector.IsHunting ? "the hunt goes on" : "the hunt is over"));
+        Say("out of the hiding place after " + F(Time.time - entered, 0) + " s"
+            + (heldBreath ? " (held breath)" : string.Empty)
+            + ", " + (HuntDirector.IsHunting ? "the hunt goes on" : "the hunt is over"));
         while (Ready && !InControl) yield return null;
         _hiding = false;
     }

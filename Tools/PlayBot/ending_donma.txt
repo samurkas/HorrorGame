@@ -1,0 +1,31 @@
+# Ending Donma (Frozen): ColdSystem.cs:143-156 & EndingController.cs:33-37,41-83 (indoors with !_stove.IsLit continuously until _deadSeconds >= _deadStoveSeconds [210 s] -> OnFrozen -> EndingController.Trigger #end.frozen.title, resetProgress=false -> reloads House_Blockout).
+# Started from act5_door: latest save in the game that can reach Donma (ColdSystem runs in Act 5 with ColdMultiplier=1.4 and Stove.BurnMultiplier=2.0).
+# Names: Kitchen (HouseMap.cs), end.frozen.title (Strings.txt).
+limit 300
+lang tr
+save act5_door
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+# Stand indoors in Kitchen so InterrogationSystem (which requires Living <4.5 m from Door_Front) cannot start.
+room Kitchen
+log stove
+log cold
+speed 4
+until stoveout 200
+log stove
+log cold
+shot donma_stove_out
+until cold:0.82 60
+shot donma_frost_peak
+until card:Donma 50
+speed 1
+shot ending_donma
+until ending:end.frozen.title 5
+log endings
+until !card 15
+until free 30
+shot ending_donma_reloaded
+end

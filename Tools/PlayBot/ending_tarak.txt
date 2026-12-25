@@ -1,0 +1,25 @@
+# Ending Tarak (The Comb): InterrogationSystem.cs:481-483,496-500 & Phase3Builder.Interrogation.cs:101-118 (Q1 Husrev or noname/Correct + any Wrong answer or 20 s timeout on Q2 or Q3 -> failedLater -> PlayLungeAttackRoutine -> EndingController.Trigger #end.comb.title, resetProgress=false -> reloads House_Blockout).
+# Names: Door_Front (HouseBlockoutBuilder.cs), end.comb.title (Strings.txt).
+limit 200
+lang tr
+save act5_door
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+until finaleready 25
+go 3 1.8
+until questions 20
+# Q1: Bir adim yok (4), Q2: Istanbul'dan (1, wrong), Q3: Kara (3) -> Tarak lunge & retry reload.
+answer 4
+answer 1
+answer 3
+until card:Tarak 30
+shot ending_tarak
+until ending:end.comb.title 5
+log endings
+until !card 15
+until free 30
+shot ending_tarak_reloaded
+end

@@ -30,6 +30,8 @@ public partial class PlayBot : MonoBehaviour
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private const float EyeHeight = 1.58f;
     private const float LookSpeed = 140f;   // PlayerInputReader's degrees per second at full stick
+    private static readonly string[] WatchedHud = { "Subtitle", "ObjectiveHud", "CardTitle", "CardBody" };
+    private static readonly float[] ColdStages = { 0.15f, 0.38f, 0.6f, 0.82f };   // matches ColdUI.Steps
 
     private string _folder;
     private StreamWriter _log;
@@ -55,6 +57,7 @@ public partial class PlayBot : MonoBehaviour
     private PlayerInteractor _interactor;
     private Inventory _inventory;
     private PhoneSystem _phone;
+    private CassettePlayer _tapes;
     private ColdSystem _cold;
     private Stove _stove;
     private EncounterDirector _encounters;
@@ -228,6 +231,7 @@ public partial class PlayBot : MonoBehaviour
             _interactor = _fpc.GetComponent<PlayerInteractor>();
             _inventory = _fpc.GetComponent<Inventory>();
             _phone = FindAnyObjectByType<PhoneSystem>();
+            _tapes = FindAnyObjectByType<CassettePlayer>();
             _cold = FindAnyObjectByType<ColdSystem>();
             _stove = FindAnyObjectByType<Stove>();
             _encounters = FindAnyObjectByType<EncounterDirector>();
@@ -242,6 +246,13 @@ public partial class PlayBot : MonoBehaviour
         if (owner == null) return default;
         FieldInfo info = owner.GetType().GetField(field, Hidden);
         return info != null && info.GetValue(owner) is T value ? value : default;
+    }
+
+    private static void Poke(object owner, string field, object value)
+    {
+        if (owner == null) return;
+        FieldInfo info = owner.GetType().GetField(field, Hidden);
+        if (info != null) info.SetValue(owner, value);
     }
 
     private IInteractable LookedAt => Peek<IInteractable>(_interactor, "_current");
@@ -284,17 +295,99 @@ public partial class PlayBot : MonoBehaviour
         float nextHuntShot = 0f, nextState = 0f;
         float nearest = float.MaxValue, onScreen = 0f;
         EncounterActors actors = null;
+        Stove trackedStove = null;
+        bool stoveWasLit = true;
+        float stoveOutAt = -1f;
+        int coldStage = 0;
+        bool wasFrozen = false;
+        PhoneCallData lastCall = null;
+        bool tapePlaying = false;
         while (true)
         {
             yield return null;
             if (!Ready) continue;
 
-            foreach (string id in new[] { "Subtitle", "ObjectiveHud", "CardTitle" })
+            foreach (string id in WatchedHud)
             {
                 string text = Text(id);
                 if (_lastTexts.TryGetValue(id, out string last) && last == text) continue;
                 _lastTexts[id] = text;
                 if (!string.IsNullOrEmpty(text)) Say(id + ": " + text.Replace("\n", " / "));
+            }
+
+            if (_stove != trackedStove)
+            {
+                trackedStove = _stove;
+                stoveWasLit = _stove == null || _stove.IsLit;
+                stoveOutAt = stoveWasLit ? -1f : Time.time;
+                coldStage = 0;
+                wasFrozen = false;
+            }
+            if (_stove != null)
+            {
+                if (stoveWasLit && !_stove.IsLit)
+                {
+                    stoveWasLit = false;
+                    stoveOutAt = Time.time;
+                    coldStage = 0;
+                    Say("stove out (cold " + (_cold != null ? F(_cold.Coldness, 2) : "?") + ")");
+                }
+                else if (!stoveWasLit && _stove.IsLit)
+                {
+                    stoveWasLit = true;
+                    stoveOutAt = -1f;
+                    coldStage = 0;
+                    Say("stove lit");
+                }
+            }
+            if (_cold != null && stoveOutAt >= 0f)
+            {
+                while (coldStage < ColdStages.Length && _cold.Coldness >= ColdStages[coldStage])
+                {
+                    coldStage++;
+                    Say("cold stage " + coldStage + " (" + F(_cold.Coldness, 2) + ") at " + F(Time.time - stoveOutAt, 1) + " s");
+                }
+                if (!wasFrozen && Peek<bool>(_cold, "_frozen"))
+                {
+                    wasFrozen = true;
+                    Say("cold frozen ending at " + F(Time.time - stoveOutAt, 1) + " s");
+                }
+            }
+
+            if (_phone != null && _phone.State == PhoneState.Talking && _phone.CurrentCall != null)
+            {
+                if (_phone.CurrentCall != lastCall)
+                {
+                    lastCall = _phone.CurrentCall;
+                    if (lastCall.Lines != null && lastCall.Lines.Count > 0)
+                    {
+                        AudioClip clip = lastCall.Lines[0].ResolveClip(out string loc);
+                        Say("phone call " + lastCall.Id + " voice=" + (string.IsNullOrEmpty(loc) ? "none" : loc)
+                            + " clip=" + (clip != null ? clip.name : "none"));
+                    }
+                }
+            }
+            else lastCall = null;
+
+            bool playingTape = _tapes != null && _tapes.IsPlaying;
+            if (playingTape != tapePlaying)
+            {
+                tapePlaying = playingTape;
+                if (tapePlaying)
+                {
+                    List<int> queue = Peek<List<int>>(_tapes, "_queue");
+                    AudioClip[] clips = Peek<AudioClip[]>(_tapes, "_clips");
+                    LocalizedVoiceClip[] locClips = Peek<LocalizedVoiceClip[]>(_tapes, "_localizedClips");
+                    if (queue != null && queue.Count > 0)
+                    {
+                        int idx = queue[0];
+                        AudioClip baseClip = clips != null && idx < clips.Length ? clips[idx] : null;
+                        LocalizedVoiceClip locClip = locClips != null && idx < locClips.Length ? locClips[idx] : null;
+                        AudioClip clip = LocalizedAudio.Resolve(baseClip, locClip, out string loc);
+                        Say("tape #" + (idx + 1) + " voice=" + (string.IsNullOrEmpty(loc) ? "none" : loc)
+                            + " clip=" + (clip != null ? clip.name : "none"));
+                    }
+                }
             }
 
             if (NightEvents.CurrentAct != act)

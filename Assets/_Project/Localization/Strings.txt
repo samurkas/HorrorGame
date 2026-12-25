@@ -188,7 +188,7 @@ pause.title | Paused | Duraklatıldı
 pause.resume | Resume | Devam
 pause.menu | Main Menu | Ana Menü
 credits.title | Credits | Emeği Geçenler
-credits.body | ZEMHERI\n\nDesign, code and story: İsmail Samurkaş\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices, many sound effects and the old photograph: AI-generated (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nAdditional textures: ambientCG.com (CC0)\nCreature model: HorrorGameMaker.com, via OpenGameArt (CC0)\nHand model: WebXR Input Profiles generic hand, © 2019 Amazon (MIT License)\nFonts: Inter, © The Inter Project Authors; Cormorant Garamond, © The Cormorant Project Authors (SIL Open Font License 1.1)\nFull license texts: StreamingAssets/ThirdPartyNotices.txt in the game folder\n\nBuilt with Unity.\n\nThank you for playing. | ZEMHERİ\n\nTasarım, kod ve hikâye: İsmail Samurkaş\n\nAnadolu folklorundaki Karakoncolos inanışından esinlenilmiştir.\n\nSesler, birçok ses efekti ve eski fotoğraf: Yapay zekâ ile üretilmiştir (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nEk dokular: ambientCG.com (CC0)\nYaratık modeli: HorrorGameMaker.com, OpenGameArt üzerinden (CC0)\nEl modeli: WebXR Input Profiles genel el modeli, © 2019 Amazon (MIT Lisansı)\nYazı tipleri: Inter, © The Inter Project Authors; Cormorant Garamond, © The Cormorant Project Authors (SIL Open Font License 1.1)\nLisans metinlerinin tamamı: oyun klasöründe StreamingAssets/ThirdPartyNotices.txt\n\nUnity ile yapılmıştır.\n\nOynadığın için teşekkürler.
+credits.body | ZEMHERI\n\nDesign, code and story: İsmail Samurkaş\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices, many sound effects and the old photograph: AI-generated (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nAdditional textures: ambientCG.com (CC0)\nCreature model: HorrorGameMaker.com, via OpenGameArt (CC0)\nHand model: WebXR Input Profiles generic hand, © 2019 Amazon (MIT License)\nFonts: Inter, © The Inter Project Authors; Cormorant Garamond, © The Cormorant Project Authors; Marck Script, © Denis Masharov, Marck Fogel; Caveat, © The Caveat Project Authors; Bad Script, © The Bad Script Project Authors; Kalam, © Indian Type Foundry; Courier Prime, © The Courier Prime Project Authors; Old Standard, © The Old Standard Project Authors (all SIL Open Font License 1.1)\nFull license texts: StreamingAssets/ThirdPartyNotices.txt in the game folder\n\nBuilt with Unity.\n\nThank you for playing. | ZEMHERİ\n\nTasarım, kod ve hikâye: İsmail Samurkaş\n\nAnadolu folklorundaki Karakoncolos inanışından esinlenilmiştir.\n\nSesler, birçok ses efekti ve eski fotoğraf: Yapay zekâ ile üretilmiştir (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nEk dokular: ambientCG.com (CC0)\nYaratık modeli: HorrorGameMaker.com, OpenGameArt üzerinden (CC0)\nEl modeli: WebXR Input Profiles genel el modeli, © 2019 Amazon (MIT Lisansı)\nYazı tipleri: Inter, © The Inter Project Authors; Cormorant Garamond, © The Cormorant Project Authors; Marck Script, © Denis Masharov, Marck Fogel; Caveat, © The Caveat Project Authors; Bad Script, © The Bad Script Project Authors; Kalam, © Indian Type Foundry; Courier Prime, © The Courier Prime Project Authors; Old Standard, © The Old Standard Project Authors (hepsi SIL Open Font License 1.1)\nLisans metinlerinin tamamı: oyun klasöründe StreamingAssets/ThirdPartyNotices.txt\n\nUnity ile yapılmıştır.\n\nOynadığın için teşekkürler.
 
 # ---- Phase 5: tutorial hints ----
 tut.move | Move: W A S D   Look: mouse   Run: Shift   Crouch: Ctrl | Yürü: W A S D   Bak: fare   Koş: Shift   Eğil: Ctrl
@@ -581,7 +581,10 @@ note.empty_grave.body | A cold pale stone beside Grandfather's fresh grave. Not 
 
 # ---- Phase 1-5 Enhancements (HideSpot, Living House Hunts, Clock Dial, Photo Board, Well, Attic, 1985 Flashback, Archive) ----
 ui.hide_enter | Hide inside wardrobe | Dolaba saklan
+ui.hide_bed | Hide under the bed | Yatağın altına saklan
+ui.hide_table | Hide under the table | Masanın altına saklan
 ui.hide_exit | Step out of wardrobe | Dolaptan çık
+ui.hide_out | Crawl out | Altından çık
 ui.hide_controls | [SPACE] Hold Breath  •  [E / ESC] Exit | [SPACE] Nefesini Tut  •  [E / ESC] Çık
 sys.breath_gasp | Your breath gives out. You gasp in the dark. | Nefesin tükendi. Karanlıkta sesli bir soluk aldın.
 sys.door_rattle | Something outside tests the front door latch in the dark... | Dışarıda bir şey karanlıkta ön kapının mandalını zorluyor...
@@ -714,6 +717,7 @@ voice.CHILD_02 | Grandpa counted the winters first. Then the year. | Dede önce 
 voice.CHILD_03 | That was my bed. | Orası benim yatağımdı.
 voice.CHILD_04 | My name is Deniz. | Benim adım Deniz.
 voice.CHILD_05 | Mom? It's Deniz. I'm cold. | Anne? Ben Deniz. Üşüdüm.
+voice.WELL_GRANDFATHER_01 | Yes...? Yes... You called? | Efendim?
 voice.FB_GRANDFATHER_01 | Come inside. Come... What is your name? | Gel içeri. Gel... Adın ne senin?
 voice.FB_ANSWER | — Deniz. | — Deniz.
 voice.WC_GRANDFATHER_01 | Elif must not hear of it. We will say the child came back. ...Came back. | Elif duymasın. Çocuk geri geldi diyeceğiz. ...Geri geldi.

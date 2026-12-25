@@ -1,0 +1,29 @@
+# Ending Kara (true ending): InterrogationSystem.cs:465-512 & Phase3Builder.Interrogation.cs:96-119 (Q1 option 4 noname/Correct [read_rule_five] + Q2 option 3 fromsnow/Correct [first_memory_seen] + Q3 option 3 kara/Correct [read_rule_five] -> !failedLater && !saidHusrev -> EndingEpilogue.Kara -> EndingController.Trigger #end.kara.title, resetProgress=true).
+# Names: Door_Front (HouseBlockoutBuilder.cs), end.kara.title (Strings.txt), MainMenu (SaveSystem.cs).
+limit 240
+lang tr
+save act5_door
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+until finaleready 25
+go 3 1.8
+until questions 20
+answer 4
+answer 3
+answer 3
+wait 3
+stick 0 1 12
+shot kara_epilogue
+until body:Üşüdüm 45
+shot kara_last_call
+until card:Kara 30
+shot ending_kara
+until ending:end.kara.title 5
+log endings
+until scene:MainMenu 25
+until menuopen 20
+shot ending_kara_menu
+end

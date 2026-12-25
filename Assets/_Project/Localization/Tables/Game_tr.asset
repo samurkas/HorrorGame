@@ -603,7 +603,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10940579811346
-    m_Localized: "ZEMHER\u0130\n\nTasar\u0131m, kod ve hik\xE2ye: \u0130smail Samurka\u015F\n\nAnadolu folklorundaki Karakoncolos inan\u0131\u015F\u0131ndan esinlenilmi\u015Ftir.\n\nSesler, bir\xE7ok ses efekti ve eski foto\u011Fraf: Yapay zek\xE2 ile \xFCretilmi\u015Ftir (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nEk dokular: ambientCG.com (CC0)\nYarat\u0131k modeli: HorrorGameMaker.com, OpenGameArt \xFCzerinden (CC0)\nEl modeli: WebXR Input Profiles genel el modeli, \xA9 2019 Amazon (MIT Lisans\u0131)\nYaz\u0131 tipleri: Inter, \xA9 The Inter Project Authors; Cormorant Garamond, \xA9 The Cormorant Project Authors (SIL Open Font License 1.1)\nLisans metinlerinin tamam\u0131: oyun klas\xF6r\xFCnde StreamingAssets/ThirdPartyNotices.txt\n\nUnity ile yap\u0131lm\u0131\u015Ft\u0131r.\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
+    m_Localized: "ZEMHER\u0130\n\nTasar\u0131m, kod ve hik\xE2ye: \u0130smail Samurka\u015F\n\nAnadolu folklorundaki Karakoncolos inan\u0131\u015F\u0131ndan esinlenilmi\u015Ftir.\n\nSesler, bir\xE7ok ses efekti ve eski foto\u011Fraf: Yapay zek\xE2 ile \xFCretilmi\u015Ftir (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nEk dokular: ambientCG.com (CC0)\nYarat\u0131k modeli: HorrorGameMaker.com, OpenGameArt \xFCzerinden (CC0)\nEl modeli: WebXR Input Profiles genel el modeli, \xA9 2019 Amazon (MIT Lisans\u0131)\nYaz\u0131 tipleri: Inter, \xA9 The Inter Project Authors; Cormorant Garamond, \xA9 The Cormorant Project Authors; Marck Script, \xA9 Denis Masharov, Marck Fogel; Caveat, \xA9 The Caveat Project Authors; Bad Script, \xA9 The Bad Script Project Authors; Kalam, \xA9 Indian Type Foundry; Courier Prime, \xA9 The Courier Prime Project Authors; Old Standard, \xA9 The Old Standard Project Authors (hepsi SIL Open Font License 1.1)\nLisans metinlerinin tamam\u0131: oyun klas\xF6r\xFCnde StreamingAssets/ThirdPartyNotices.txt\n\nUnity ile yap\u0131lm\u0131\u015Ft\u0131r.\n\nOynad\u0131\u011F\u0131n i\xE7in te\u015Fekk\xFCrler."
     m_Metadata:
       m_Items: []
   - m_Id: 34108497432576
@@ -2712,6 +2712,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4346158024482816
     m_Localized: "El yaz\u0131s\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4455200340303872
+    m_Localized: "Akreple yelkovan\u0131 s\xFCr\xFCkle ya da y\xF6n tu\u015Flar\u0131yla \xE7evir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936187006976
+    m_Localized: "Yata\u011F\u0131n alt\u0131na saklan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936304447488
+    m_Localized: "Masan\u0131n alt\u0131na saklan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936304447489
+    m_Localized: "Alt\u0131ndan \xE7\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936304447490
+    m_Localized: Efendim?
     m_Metadata:
       m_Items: []
   references:

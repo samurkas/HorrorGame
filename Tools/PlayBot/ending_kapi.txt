@@ -1,0 +1,27 @@
+# Ending Kapi (The Door): DoorVoiceSystem.cs:190-209 & EndingController.cs:41-83 (interacting with Door_Front via Door.InteractAttempted while DoorVoiceSystem._state == Calling -> DoorDeathSequence -> EndingController.Trigger #end.door.title, resetProgress=false -> reloads House_Blockout).
+# Started from act3_crowbar: latest save where Grandfather's door voice (NightManager.cs:225-231, mirror_uncovered set, beat_door_grandfather unset) still triggers.
+# Names: Door_Front (HouseBlockoutBuilder.cs), end.door.title (Strings.txt).
+limit 180
+lang tr
+save act3_crowbar
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+# Wait right in front of Door_Front (plan 3, 0; HouseMap.cs) for Grandfather's voice at the door.
+go 3 2
+look Door_Front
+until voice 30
+shot kapi_voice_calling
+use Door_Front
+wait 1.5
+shot kapi_death_sequence
+until card:Kapı 25
+shot ending_kapi
+until ending:end.door.title 5
+log endings
+until !card 15
+until free 30
+shot ending_kapi_reloaded
+end

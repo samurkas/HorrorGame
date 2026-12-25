@@ -42,6 +42,12 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | Leaking004 (2K PBR) | https://ambientcg.com/view?id=Leaking004 | CC0 | Assets/ThirdParty/AmbientCG/Leaking004/ | Hayır |
 | Ice003 (2K PBR) | https://ambientcg.com/view?id=Ice003 | CC0 | Assets/ThirdParty/AmbientCG/Ice003/ | Hayır |
 | Cormorant Garamond (font, variable TTF) | https://fonts.google.com/specimen/Cormorant+Garamond | SIL OFL 1.1 (OFL.txt dahil) | Assets/ThirdParty/GoogleFonts/CormorantGaramond/ | Hayır |
+| Marck Script (font, sayfalarda el yazısı) | https://fonts.google.com/specimen/Marck+Script | SIL OFL 1.1 (OFL.txt dahil) | Assets/ThirdParty/GoogleFonts/MarckScript/ | Hayır |
+| Caveat (font, sayfalarda el yazısı) | https://fonts.google.com/specimen/Caveat | SIL OFL 1.1 (OFL.txt dahil) | Assets/ThirdParty/GoogleFonts/Caveat/ | Hayır |
+| Bad Script (font, sayfalarda el yazısı) | https://fonts.google.com/specimen/Bad+Script | SIL OFL 1.1 (OFL.txt dahil) | Assets/ThirdParty/GoogleFonts/BadScript/ | Hayır |
+| Kalam (font, sayfalarda el yazısı) | https://fonts.google.com/specimen/Kalam | SIL OFL 1.1 (OFL.txt dahil) | Assets/ThirdParty/GoogleFonts/Kalam/ | Hayır |
+| Courier Prime (font, daktiloyla yazılmış sayfalar) | https://fonts.google.com/specimen/Courier+Prime | SIL OFL 1.1 (OFL.txt dahil) | Assets/ThirdParty/GoogleFonts/CourierPrime/ | Hayır |
+| Old Standard TT (font, basılı takvim ve belgeler) | https://fonts.google.com/specimen/Old+Standard+TT | SIL OFL 1.1 (OFL.txt dahil) | Assets/ThirdParty/GoogleFonts/OldStandardTT/ | Hayır |
 | wooden_broom (model, 1K PBR) | https://polyhaven.com/a/wooden_broom | CC0 | Assets/ThirdParty/PolyHaven/wooden_broom/ | Hayır |
 | wooden_axe (model, 1K PBR) | https://polyhaven.com/a/wooden_axe | CC0 | Assets/ThirdParty/PolyHaven/wooden_axe/ | Hayır |
 | wooden_ladder (model, 1K PBR) | https://polyhaven.com/a/wooden_ladder | CC0 | Assets/ThirdParty/PolyHaven/wooden_ladder/ | Hayır |
@@ -62,7 +68,7 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | fir_sapling_medium (Faz 5 dış dünya) | https://polyhaven.com/a/fir_sapling_medium | CC0 | Assets/ThirdParty/PolyHaven/fir_sapling_medium/ | Hayır |
 | Inter Regular & SemiBold Font (Unity App UI paketi kaynaklı TMP SDF) | https://rsms.me/inter/ | SIL Open Font License 1.1 | Assets/_Project/Fonts/Zemheri_Body_SDF.asset, Zemheri_Display_SDF.asset | Hayır |
 | WebXR Generic Hand 3D Mesh (Amazon / W3C Immersive Web, Blender'da pozlanıp kışlık kol eklendi) | https://github.com/immersive-web/webxr-input-profiles | MIT License (LICENSE.md dahil) | Assets/ThirdParty/WebXRHand/, Assets/_Project/Models/Hand_R.fbx, Hand_L.fbx | Hayır |
-| OldMan Zombie (Donmuş / Frozen karakteri modeli — Studio New Punch) | Unity Asset Store — Studio New Punch ("OldMan Zombie") | Standard Unity Asset Store EULA | Assets/ThirdParty/AssetStore/OldManZombie/ | Hayır |
+| OldMan Zombie (Donmuş / Frozen karakteri modeli — Studio New Punch) | Unity Asset Store — Studio New Punch ("OldMan Zombie") | Standard Unity Asset Store EULA | Assets/ThirdParty/AssetStore/OldManZombie/; doku kopyaları FrozenLookBuilder ile buz ve kar için yeniden boyandı (Assets/_Project/Textures/Frozen/) | Hayır |
 | Child (kırmızı atkılı çocuk modeli, iskeleti ve animasyonları) | Kendi yapımımız (Blender, prosedürel betikle) | Projeye ait | Assets/_Project/Models/Child/Child.fbx | Evet (Claude tarafından modellendi) |
 | Prosedürel gökyüzü, fener cookie, Anadolu kilim, dökme demir, pencere kırağısı ve is/rutubet/ıslak eşik dekal dokuları | Kod ile üretildi | Proje içi, üçüncü taraf lisansı yok | Assets/_Project/Textures/ | Hayır (prosedürel) |
 | Anne sesi: N01_DOOR_MOTHER_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Anne" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
@@ -70,6 +76,7 @@ Oyuna eklenen her dış asset buraya yazılır. Steam yayını öncesi bu liste 
 | Karakoncolos sesi: N12_QUESTION_KARAKONCOLOS_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Karakoncolos" | ElevenLabs ücretli abonelik (starter), ticari kullanım aktifken üretildi | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
 | Anne sesi (telefon): N01_MOTHER_01/03/04, N01_CHECK_01/03, N07_FAKE_01..03 (TR) | ElevenLabs TTS (eleven_v4), voice "Zemheri - Anne" | ElevenLabs ücretli abonelik (starter), 2026-12-13 | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
 | Muhtar sesi (telefon): N03_MUHTAR_01..03 (TR) | ElevenLabs Voice Design + TTS (eleven_v4), voice "Zemheri - Muhtar" | ElevenLabs ücretli abonelik (starter), 2026-12-13 | Assets/_Project/Audio/Voice/tr/ | **Evet (AI: ElevenLabs)** |
+| Dede sesi (kuyu): WELL_GRANDFATHER_01 (TR + EN) | ElevenLabs TTS (eleven_v4), voice "Zemheri - Dede" | ElevenLabs ücretli abonelik (starter), 2026-12-26 | Assets/_Project/Audio/Voice/tr/ ve en/ | **Evet (AI: ElevenLabs)** |
 | Anne sesi (EN çeviri + v2.0 TR/EN): N01_CHECK_01/03, N01_DOOR_MOTHER_01..03, N01_MOTHER_01/03/04, N07_FAKE_01..03 (EN); N11_MOTHER_01..02 (TR, EN); END_MOTHER_01 (TR ve EN ortak dosya) | ElevenLabs TTS (eleven_v4, 1 take), voice "Zemheri - Anne" (`6aPWuEzqMuo2yGu0TqKS`) | ElevenLabs ücretli plan aktifken üretildi, 2026-12-24 | Assets/_Project/Audio/Voice/tr/, Assets/_Project/Audio/Voice/en/ | **Evet (AI: ElevenLabs)** |
 | Muhtar sesi (EN çeviri): N03_MUHTAR_01..03 (EN) | ElevenLabs TTS (eleven_v4, 1 take), voice "Zemheri - Muhtar" (`YHb6hJAXV0V0OhWg9UQu`) | ElevenLabs ücretli plan aktifken üretildi, 2026-12-24 | Assets/_Project/Audio/Voice/en/ | **Evet (AI: ElevenLabs)** |
 | Dede sesi (EN çeviri + v2.0 TR/EN): N07_DOOR_GRANDFATHER_01..03, TAPE_01..03 (EN); TAPE_04, TAPE_05, FB_GRANDFATHER_01 (TR, EN) | ElevenLabs TTS (eleven_v4, 1 take), voice "Zemheri - Dede" (`iZRtELwCeARaViBN9yS1`) | ElevenLabs ücretli plan aktifken üretildi, 2026-12-24 | Assets/_Project/Audio/Voice/tr/, Assets/_Project/Audio/Voice/en/ | **Evet (AI: ElevenLabs)** |
@@ -129,6 +136,10 @@ Made with NumPy by the scripts in `Tools/AudioSynth/` (fixed random seeds, so re
 | Monster_Eye.png | Assets/_Project/Textures/ | Tools/gen_monster_eye.py |
 | Soup_Tarhana.png, Copper_Hammered_N.png, Copper_Worn.png | Assets/_Project/Textures/ | Tools/gen_tableware.py |
 | Winters_Frost.png, Winters_Patch.png, Winters_SnowPatch.png, Winters_NightView.png | Assets/_Project/Textures/ | Tools/gen_winters_textures.py |
+| Note sheets: the paper every page is written on | Assets/_Project/Textures/Sheets/ | Tools/gen_note_sheets.py |
+| Phone_Plate.png, Phone_Wheel.png (telephone dial) | Assets/_Project/Textures/Papers/ | Tools/gen_phone_dial.py |
+| Knit, Journal_Open, Jar_Labels, Clock_Face, Clock_Hour, Clock_Minute | Assets/_Project/Textures/Keepsakes/ | Tools/gen_keepsakes.py |
+| Monster_FurStrands.png | Assets/_Project/Textures/ | Tools/gen_fur.py |
 | Dress_Cobweb.png, Memory_*.png, Yard_Backdrop.png, Barn_New_Stain.png | Assets/_Project/Textures/ | drawn by the editor builders (SetDressingBuilder, FinaleBuilder.MemorySet, YardBuilder, StoveAndBarnBuilder) |
 | Candles, papers, cassettes, keys, crowbar, window frost, furniture, stove, barn, well, fences, graves, trees and similar meshes | Assets/_Project/Models/Generated/ | the editor builders (CandleBuilder, PropBuilder, TablewareBuilder, WindowBuilder, MenuDioramaBuilder, SetDressingBuilder, YardBuilder, StoveAndBarnBuilder, FurnitureBuilder, WintersCorridorBuilder, FinaleBuilder) |
 

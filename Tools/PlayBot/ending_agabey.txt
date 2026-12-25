@@ -1,0 +1,26 @@
+# Ending Agabey (Brother): InterrogationSystem.cs:478-480,501-505 & Phase3Builder.Interrogation.cs:102,108-118 (Q1 option 2 husrev/Husrev + Q2 option 3 fromsnow/Correct [first_memory_seen] + Q3 option 3 kara/Correct [read_rule_five] -> !failedLater && saidHusrev -> EndingEpilogue.Brother -> EndingController.Trigger #end.brother.title, resetProgress=true).
+# Names: Door_Front (HouseBlockoutBuilder.cs), end.brother.title (Strings.txt), MainMenu (SaveSystem.cs).
+limit 240
+lang tr
+save act5_door
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+until finaleready 25
+go 3 1.8
+until questions 20
+answer 2
+answer 3
+answer 3
+wait 10
+shot brother_epilogue
+until card:Ağabey 45
+shot ending_agabey
+until ending:end.brother.title 5
+log endings
+until scene:MainMenu 25
+until menuopen 20
+shot ending_agabey_menu
+end

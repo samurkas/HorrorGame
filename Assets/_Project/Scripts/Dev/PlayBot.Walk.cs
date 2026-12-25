@@ -341,7 +341,10 @@ public partial class PlayBot
             if (owner == null) { Fail(name + " is gone"); yield break; }
             Collider handle = HandleOf(target);
             if (handle == null) { Fail(name + " has nothing to touch"); yield break; }
-            Vector3 aim = handle.bounds.center;
+            // The middle of a hiding place is inside its bed: look at the side one crawls in from.
+            Vector3 aim = target is HideSpot low
+                ? handle.ClosestPoint(low.FrontPoint + Vector3.up * handle.bounds.extents.y)
+                : handle.bounds.center;
 
             Flood(0.31f);
             int best = -1;
@@ -373,7 +376,7 @@ public partial class PlayBot
                 if (owner == null || !InControl) break;
                 Bounds b = handle.bounds;
                 Vector3 offset = k == 0 ? Vector3.zero : new Vector3(k == 1 ? 0.5f : k == 2 ? -0.5f : 0f, k == 3 ? 0.6f : 0f, k == 1 ? 0.5f : k == 2 ? -0.5f : 0f);
-                Vector3 point = b.center + Vector3.Scale(b.extents, offset);
+                Vector3 point = aim + Vector3.Scale(b.extents, offset);
                 yield return Face(() => point, 1.2f, 1.6f);
                 yield return new WaitForSeconds(0.1f);
                 if (ReferenceEquals(LookedAt, target)) break;
@@ -390,6 +393,27 @@ public partial class PlayBot
         }
         Fail("could not aim at " + name + ", the crosshair finds " + saw);
         yield return Shot("cannot_" + name);
+    }
+
+    // Runs toward the active hunter using normal walking until caught or the hunt ends.
+    private IEnumerator SeekHunter(float timeout)
+    {
+        bool wasRunning = _run;
+        _run = true;
+        float end = Time.time + timeout;
+        while (Time.time < end && Ready && HuntDirector.IsHunting && InControl)
+        {
+            Transform hunter = Hunter;
+            if (hunter == null) { yield return null; continue; }
+            Flood(0.31f);
+            int node = Nearest(hunter.position, out _);
+            if (node < 0) { yield return null; continue; }
+            WayTo(node);
+            if (_way.Count == 0) { yield return null; continue; }
+            yield return Follow(Mathf.Min(end, Time.time + 1.2f));
+        }
+        _run = wasRunning;
+        LetGo();
     }
 }
 #endif

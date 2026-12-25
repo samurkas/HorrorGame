@@ -972,6 +972,11 @@ public class HuntDirector : MonoBehaviour
         System.Func<bool> gone = () => !_held && (Time.time - started > 25f
             || (Time.time - started > 3f && FlatDistance(_body.position, _player.position) > 3.5f && !PlayerSees(_body.position)));
 
+        // Out by the nearest door while someone hides here: no breath lasts through a walk past the hiding place.
+        HouseRoom here = HouseMap.RoomAt(_body.position);
+        int door = HideSpot.IsPlayerHidden && HouseMap.RoomAt(_player.position) == here ? NearestDoorway(here) : -1;
+        if (door >= 0) yield return WalkTo(RoomPoint(_links[door].A == here ? _links[door].B : _links[door].A), speed, gone);
+
         yield return WalkTo(RoomPoint(FarthestRoom()), speed, gone);
         while (!Interrupted && !gone()) yield return null;
         // Still being stared at after all this: the light stutters and he is not there.
@@ -1600,16 +1605,29 @@ public class HuntDirector : MonoBehaviour
         return p;
     }
 
+    // The way in that is nearest to him. Any other could lead him right across the room, past a hidden player.
     private Vector3 DoorwayInside(HouseRoom room)
     {
+        int door = NearestDoorway(room);
+        if (door < 0) return RoomPoint(room);
+        Link l = _links[door];
+        return Floor(HouseMap.ToWorld(l.Plan + l.AtoB * (l.B == room ? 0.35f : -0.35f)), _body.position.y);
+    }
+
+    private int NearestDoorway(HouseRoom room)
+    {
+        int best = -1;
+        float bestDistance = float.MaxValue;
         for (int i = 0; i < _links.Length; i++)
         {
             Link l = _links[i];
-            if (!l.Open) continue;
-            if (l.B == room) return Floor(HouseMap.ToWorld(l.Plan + l.AtoB * 0.35f), _body.position.y);
-            if (l.A == room) return Floor(HouseMap.ToWorld(l.Plan - l.AtoB * 0.35f), _body.position.y);
+            if (!l.Open || (l.A != room && l.B != room)) continue;
+            float distance = FlatDistance(HouseMap.ToWorld(l.Plan), _body.position);
+            if (distance >= bestDistance) continue;
+            bestDistance = distance;
+            best = i;
         }
-        return RoomPoint(room);
+        return best;
     }
 
     private HideSpot SpotIn(HouseRoom room)

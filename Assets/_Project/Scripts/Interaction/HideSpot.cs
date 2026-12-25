@@ -15,9 +15,13 @@ using UnityEngine.UI;
 /// Running out of breath causes an audible gasp that brings it over.
 /// </summary>
 [NoAutoStaticsCleanup]
-public class HideSpot : MonoBehaviour, IInteractable
+public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
 {
     private const string LockOwner = "hide_spot";
+    private const float SlideDuration = 0.42f;
+    private const float CrouchHeight = 1.05f;
+    private const float CrouchCenterY = 0.525f;
+    private const float CrouchEyeHeight = 0.90f;
 
     public static bool IsPlayerHidden { get; private set; }
     public static bool IsHoldingBreath { get; private set; }
@@ -47,10 +51,26 @@ public class HideSpot : MonoBehaviour, IInteractable
     [SerializeField] private Vector3 _exitLocalOffset = new Vector3(-1.05f, 0f, 0f);
     [SerializeField] private Vector3 _peekLocalForward = new Vector3(-1f, 0f, 0f);
 
+    [Header("View")]
+    [SerializeField] private float _eyeHeight;
+    [SerializeField] private float _peekYawLimit = 34f;
+    [SerializeField] private float _peekPitchMin = -22f;
+    [SerializeField] private float _peekPitchMax = 22f;
+
+    [Header("Prompts")]
+    [SerializeField] private string _enterKey = "#ui.hide_enter";
+    [SerializeField] private string _exitKey = "#ui.hide_exit";
+
+    [Header("Cloth (Optional)")]
+    [SerializeField] private GameObject _clothDown;
+    [SerializeField] private GameObject _clothUp;
+
     [Header("Breath")]
     [SerializeField] private float _maxBreathSeconds = 9.0f;
     [SerializeField] private float _breathRegenRate = 0.42f;
     [SerializeField] private AudioClip _doorCreakClip;
+    [SerializeField] private AudioClip _exitClip;
+    [SerializeField] private AudioClip _tornClip;
     [SerializeField] private AudioClip _gaspClip;
 
     private FirstPersonController _fpc;
@@ -63,6 +83,7 @@ public class HideSpot : MonoBehaviour, IInteractable
 
     private Vector3 _savedWorldPos;
     private Quaternion _savedWorldRot;
+    private Vector3 _savedCamLocalPos;
     private bool _flashlightWasOn;
     private float _breath = 1f;
     private bool _breathExhausted;
@@ -70,6 +91,29 @@ public class HideSpot : MonoBehaviour, IInteractable
     private float _exitedAt = -10f;
     private float _peekYaw;
     private float _peekPitch;
+
+    // Low-spot crawl-in animation: drops down first so the camera never clips through the frame.
+    private bool _sliding;
+    private float _slideTime;
+    private Vector3 _slideStartPos;
+    private Vector3 _slideEndPos;
+    private Quaternion _slideStartBodyRot;
+    private Quaternion _slideEndBodyRot;
+    private float _slideStartEyeY;
+    private float _slideStartPitch;
+
+    private bool _hasDoors;
+    private bool _doorsChecked;
+
+    /// <summary>True for wardrobes with swinging leaves; cached so encounters never call Find in Update.</summary>
+    public bool HasDoors
+    {
+        get
+        {
+            if (!_doorsChecked) CacheDoors();
+            return _hasDoors;
+        }
+    }
 
     // Shared lightweight HUD overlay for breath meter & exit hint
     private static GameObject _uiRoot;
@@ -85,17 +129,36 @@ public class HideSpot : MonoBehaviour, IInteractable
 
     private static bool UsesTouch => Application.isMobilePlatform || PlayerInputReader.CurrentDevice == InputDeviceKind.Touch;
 
+    private void Awake() => CacheDoors();
+
+    private void CacheDoors()
+    {
+        _doorsChecked = true;
+        _hasDoors = transform.Find("W_DoorL") != null || transform.Find("W_DoorR") != null;
+    }
+
+    private void SetClothLifted(bool lifted)
+    {
+        if (_clothDown != null && _clothDown.activeSelf == lifted) _clothDown.SetActive(!lifted);
+        if (_clothUp != null && _clothUp.activeSelf != lifted) _clothUp.SetActive(lifted);
+    }
+
+    private string EnterPromptKey => string.IsNullOrEmpty(_enterKey) ? "#ui.hide_enter" : _enterKey;
+    private string ExitPromptKey => string.IsNullOrEmpty(_exitKey) ? "#ui.hide_exit" : _exitKey;
+
     private void OnEnable() => LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
 
     private void OnDisable()
     {
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
-        if (ActiveSpot == this) ExitHide();
+        if (ActiveSpot == this) ExitHideInternal(false);
+        else SetClothLifted(false);
     }
 
     private void OnDestroy()
     {
-        if (ActiveSpot == this) ExitHide();
+        if (ActiveSpot == this) ExitHideInternal(false);
+        else SetClothLifted(false);
     }
 
     private void OnLocaleChanged(UnityEngine.Localization.Locale _)
@@ -108,13 +171,13 @@ public class HideSpot : MonoBehaviour, IInteractable
         _textDevice = PlayerInputReader.CurrentDevice;
         if (_hintText != null) _hintText.text = Loc.T(Loc.ForDevice("#ui.hide_controls"));
         if (_holdLabel != null) _holdLabel.text = Loc.T("#touch.hold_breath");
-        if (_exitLabel != null) _exitLabel.text = Loc.T("#ui.hide_exit");
+        if (_exitLabel != null) _exitLabel.text = Loc.T(ExitPromptKey);
     }
 
     public string GetPrompt()
     {
-        if (ActiveSpot == this) return "#ui.hide_exit";
-        return IsPlayerHidden ? string.Empty : "#ui.hide_enter";
+        if (ActiveSpot == this) return ExitPromptKey;
+        return IsPlayerHidden ? string.Empty : EnterPromptKey;
     }
 
     public void Interact(PlayerInteractor interactor)
@@ -143,19 +206,47 @@ public class HideSpot : MonoBehaviour, IInteractable
         _savedWorldRot = _fpc.transform.rotation;
 
         Vector3 hideWorld = transform.TransformPoint(_hideLocalOffset);
-        hideWorld.y = _savedWorldPos.y;
+        if (_eyeHeight <= 0f) hideWorld.y = _savedWorldPos.y;
         Vector3 peekDir = transform.TransformDirection(_peekLocalForward);
         peekDir.y = 0f;
         if (peekDir.sqrMagnitude < 0.01f) peekDir = -_fpc.transform.forward;
+        Quaternion targetBodyRot = Quaternion.LookRotation(peekDir.normalized, Vector3.up);
 
         if (_cc != null) _cc.enabled = false;
         _fpc.enabled = false;
         if (_look != null) _look.enabled = false;
 
-        _fpc.transform.position = hideWorld;
-        _fpc.transform.rotation = Quaternion.LookRotation(peekDir.normalized, Vector3.up);
+        _savedCamLocalPos = _camRoot != null ? _camRoot.localPosition : Vector3.zero;
         _peekYaw = 0f;
         _peekPitch = 0f;
+
+        if (_eyeHeight > 0f)
+        {
+            // Keep world eye position seamless on frame 0 while re-basing the body onto the floor height.
+            float currentCamWorldY = _camRoot != null ? _camRoot.position.y : _savedWorldPos.y + 1.55f;
+            _slideStartPos = new Vector3(_savedWorldPos.x, hideWorld.y, _savedWorldPos.z);
+            _slideEndPos = hideWorld;
+            _slideStartBodyRot = _savedWorldRot;
+            _slideEndBodyRot = targetBodyRot;
+            _slideStartEyeY = currentCamWorldY - hideWorld.y;
+            float startPitch = _camRoot != null ? _camRoot.localEulerAngles.x : 0f;
+            if (startPitch > 180f) startPitch -= 360f;
+            _slideStartPitch = startPitch;
+            _slideTime = 0f;
+            _sliding = true;
+
+            _fpc.transform.position = _slideStartPos;
+            if (_camRoot != null)
+                _camRoot.localPosition = new Vector3(_savedCamLocalPos.x, _slideStartEyeY, _savedCamLocalPos.z);
+        }
+        else
+        {
+            _sliding = false;
+            _fpc.transform.position = hideWorld;
+            _fpc.transform.rotation = targetBodyRot;
+        }
+
+        SetClothLifted(true);
 
         if (_flashlight != null)
         {
@@ -180,11 +271,17 @@ public class HideSpot : MonoBehaviour, IInteractable
         PlaytestLog.Write("hide_enter", NightEvents.CurrentAct, NightEvents.NightSeconds, name);
     }
 
-    public void ExitHide()
+    public void ExitHide() => ExitHideInternal(true);
+
+    private void ExitHideInternal(bool playSound)
     {
         if (ActiveSpot != this) return;
+        _sliding = false;
+        SetClothLifted(false);
+
         Vector3 exitWorld = transform.TransformPoint(_exitLocalOffset);
-        exitWorld.y = _savedWorldPos.y;
+        if (_eyeHeight > 0f) exitWorld.y += _cc != null ? _cc.skinWidth : 0.05f;
+        else exitWorld.y = _savedWorldPos.y;
         // Fallback to saved pos if exit offset would clip a wall
         if (Physics.CheckCapsule(exitWorld + Vector3.up * 0.4f, exitWorld + Vector3.up * 1.5f, 0.25f, ~0, QueryTriggerInteraction.Ignore))
             exitWorld = _savedWorldPos;
@@ -193,17 +290,35 @@ public class HideSpot : MonoBehaviour, IInteractable
         {
             _fpc.transform.position = exitWorld;
             _fpc.transform.rotation = _savedWorldRot;
-            if (_camRoot != null) _camRoot.localRotation = Quaternion.identity;
+            if (_camRoot != null)
+            {
+                if (_eyeHeight > 0f)
+                    _camRoot.localPosition = new Vector3(_savedCamLocalPos.x, CrouchEyeHeight, _savedCamLocalPos.z);
+                _camRoot.localRotation = Quaternion.identity;
+            }
         }
         if (_look != null) _look.ResetPitch();
         if (_hands != null) _hands.SetFearSource("breath_hold", 0f);
-        if (_cc != null) _cc.enabled = true;
+        if (_cc != null)
+        {
+            // Restore crawl-out at crouch height so FirstPersonController raises the camera smoothly.
+            if (_eyeHeight > 0f)
+            {
+                _cc.height = CrouchHeight;
+                _cc.center = new Vector3(0f, CrouchCenterY, 0f);
+            }
+            _cc.enabled = true;
+        }
         if (_fpc != null) _fpc.enabled = true;
         if (_look != null) _look.enabled = true;
         if (_flashlight != null && _flashlightWasOn) _flashlight.SetOn(true);
         if (_input != null) _input.PopLock(LockOwner);
 
-        if (_doorCreakClip != null) AudioRouting.PlayOneShotAt(_doorCreakClip, transform.position + Vector3.up, AudioRouting.Bus.Sfx, 0.65f);
+        if (playSound)
+        {
+            AudioClip exitClip = _exitClip != null ? _exitClip : _doorCreakClip;
+            if (exitClip != null) AudioRouting.PlayOneShotAt(exitClip, transform.position + Vector3.up, AudioRouting.Bus.Sfx, 0.65f);
+        }
 
         _exitedAt = Time.time;
         ClearStaticState();
@@ -217,8 +332,13 @@ public class HideSpot : MonoBehaviour, IInteractable
     public void PullOpen()
     {
         if (ActiveSpot != this) return;
-        AudioClip creak = _doorCreakClip != null ? _doorCreakClip : ProceduralAudio.Creak();
-        FoleyBank.Play(Foley.WardrobeTornOpen, transform.position + Vector3.up, 1f, creak);
+        if (_tornClip != null)
+            AudioRouting.PlayOneShotAt(_tornClip, transform.position + Vector3.up, AudioRouting.Bus.Sfx, 1f);
+        else
+        {
+            AudioClip creak = _doorCreakClip != null ? _doorCreakClip : ProceduralAudio.Creak();
+            FoleyBank.Play(Foley.WardrobeTornOpen, transform.position + Vector3.up, 1f, creak);
+        }
         ExitHide();
     }
 
@@ -256,12 +376,16 @@ public class HideSpot : MonoBehaviour, IInteractable
         if (_touchRoot != null && _touchRoot.activeSelf != UsesTouch) _touchRoot.SetActive(UsesTouch);
         if (_textDevice != PlayerInputReader.CurrentDevice) RefreshTexts();
 
-        // Allow subtle peeking left/right/up/down while inside the wardrobe (cursor stays locked)
-        if (_input != null)
+        if (_sliding)
         {
+            UpdateSlide();
+        }
+        else if (_input != null)
+        {
+            // Allow subtle peeking left/right/up/down while inside the hiding place (cursor stays locked)
             Vector2 look = _input.LookDeltaRaw;
-            _peekYaw = Mathf.Clamp(_peekYaw + look.x * 0.65f, -34f, 34f);
-            _peekPitch = Mathf.Clamp(_peekPitch - look.y * 0.65f, -22f, 22f);
+            _peekYaw = Mathf.Clamp(_peekYaw + look.x * 0.65f, -_peekYawLimit, _peekYawLimit);
+            _peekPitch = Mathf.Clamp(_peekPitch - look.y * 0.65f, _peekPitchMin, _peekPitchMax);
             if (_camRoot != null)
                 _camRoot.localRotation = Quaternion.Euler(_peekPitch, _peekYaw, 0f);
         }
@@ -292,7 +416,8 @@ public class HideSpot : MonoBehaviour, IInteractable
                 _breathExhausted = true;
                 IsHoldingBreath = false;
                 _gaspNoiseUntil = Time.time + 3.2f;
-                if (_gaspClip != null) AudioRouting.PlayOneShotAt(_gaspClip, transform.position + Vector3.up * 1.4f, AudioRouting.Bus.Sfx, 0.95f);
+                float gaspY = _eyeHeight > 0f ? _eyeHeight : 1.4f;
+                if (_gaspClip != null) AudioRouting.PlayOneShotAt(_gaspClip, transform.position + Vector3.up * gaspY, AudioRouting.Bus.Sfx, 0.95f);
             }
         }
         else
@@ -311,6 +436,32 @@ public class HideSpot : MonoBehaviour, IInteractable
                 ? new Color(0.85f, 0.22f, 0.16f, 0.92f)
                 : (IsHoldingBreath ? new Color(0.55f, 0.80f, 1f, 0.92f) : new Color(0.82f, 0.84f, 0.86f, 0.65f));
         }
+    }
+
+    private void UpdateSlide()
+    {
+        if (_fpc == null) { _sliding = false; return; }
+        _slideTime += Time.deltaTime;
+        float u = Mathf.Clamp01(_slideTime / SlideDuration);
+
+        // Drop height quickly in the first half so the view clears the frame before sliding under.
+        float h = Mathf.Clamp01(u / 0.55f);
+        float invH = 1f - h;
+        float dropT = 1f - invH * invH * invH;
+        float m = Mathf.Clamp01((u - 0.35f) / 0.65f);
+        float moveT = m * m * (3f - 2f * m);
+        float rotT = Mathf.SmoothStep(0f, 1f, u);
+
+        _fpc.transform.position = Vector3.Lerp(_slideStartPos, _slideEndPos, moveT);
+        _fpc.transform.rotation = Quaternion.Slerp(_slideStartBodyRot, _slideEndBodyRot, rotT);
+        if (_camRoot != null)
+        {
+            float eyeY = Mathf.Lerp(_slideStartEyeY, _eyeHeight, dropT);
+            _camRoot.localPosition = new Vector3(_savedCamLocalPos.x, eyeY, _savedCamLocalPos.z);
+            _camRoot.localRotation = Quaternion.Euler(Mathf.Lerp(_slideStartPitch, 0f, rotT), 0f, 0f);
+        }
+
+        if (u >= 1f) _sliding = false;
     }
 
     private static void EnsureHud()

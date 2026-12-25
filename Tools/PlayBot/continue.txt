@@ -1,0 +1,34 @@
+# Proves Continue persistence from the middle of Act 2 (act2_well): walk to another room, quit to MainMenu via PauseMenu with gamepad only, press Continue, and verify same room, spot and open doors.
+# Names: Pantry, Living (HouseMap.cs), Ocak_Stove (Phase2Builder.cs:54), MainMenuButton (Phase4Builder.cs:169), Continue (Phase4Builder.cs:256), ResumePoint (ResumePoint.cs), Door (Door.cs).
+limit 180
+lang tr
+save act2_well
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+shot continue_start_pantry
+# Walk from Pantry to Living so the saved ResumePoint moves to another room.
+room Living
+look Ocak_Stove
+# ResumePoint.Update records the spot every 0.5 s while grounded and in control (ResumePoint.cs:11,36).
+wait 1.2
+markspot
+log doors
+shot continue_before_quit
+# Quit to MainMenu through PauseMenu using the gamepad only.
+pause
+until paused 5
+shot continue_pause_menu
+ui MainMenuButton
+press south
+until menuopen 20
+shot continue_main_menu
+ui Continue
+press south
+until free 30
+shot continue_after_reload
+checkspot 1.0
+log doors
+end

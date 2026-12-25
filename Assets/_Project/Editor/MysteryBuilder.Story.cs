@@ -39,6 +39,9 @@ public static partial class MysteryBuilder
 
         P(interactable, "_keyItem", key);
         P(interactable, "_hangingKey", root);
+        SerializedObject answering = new SerializedObject(interactable);
+        Phase3Builder.SetFinaleVoice(answering.FindProperty("_answer"), "WELL_GRANDFATHER_01");
+        answering.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(interactable);
     }
 

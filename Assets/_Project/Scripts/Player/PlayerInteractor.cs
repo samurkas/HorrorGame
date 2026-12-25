@@ -68,6 +68,7 @@ public class PlayerInteractor : MonoBehaviour
         // 1) Exact hit: walk hits nearest-first, skipping player self-colliders (CharacterController)
         //    and non-interactable room/zone triggers (Indoor_House, Zone_Pantry, Indoor_Annex).
         float blockDistance = _reach;
+        IInteractable background = null;
         int directCount = Physics.RaycastNonAlloc(ray, _hits, _reach, _mask, QueryTriggerInteraction.Collide);
         if (directCount > 0)
         {
@@ -79,7 +80,13 @@ public class PlayerInteractor : MonoBehaviour
                 IInteractable direct = InteractableFor(h.collider);
                 if (direct != null)
                 {
-                    if (!string.IsNullOrEmpty(direct.GetPrompt())) return direct;
+                    if (!string.IsNullOrEmpty(direct.GetPrompt()))
+                    {
+                        if (!(direct is IBackgroundTarget)) return direct;
+                        background = direct;
+                        blockDistance = h.distance + _assistRadius;
+                        break;
+                    }
                     // Interactable currently has no prompt (e.g. idle phone); treat non-trigger geometry as solid.
                     if (!h.collider.isTrigger) { blockDistance = h.distance + _assistRadius; break; }
                     continue;
@@ -100,7 +107,7 @@ public class PlayerInteractor : MonoBehaviour
             RaycastHit h = _hits[i];
             if (IsSelfCollider(h.collider)) continue;
             IInteractable candidate = InteractableFor(h.collider);
-            if (candidate == null || string.IsNullOrEmpty(candidate.GetPrompt())) continue;
+            if (candidate == null || candidate is IBackgroundTarget || string.IsNullOrEmpty(candidate.GetPrompt())) continue;
             Vector3 toPoint = h.collider.bounds.center - ray.origin;
             if (Vector3.Dot(toPoint, ray.direction) <= 0f) continue;
             if (toPoint.magnitude > _reach + _assistRadius) continue;
@@ -109,7 +116,7 @@ public class PlayerInteractor : MonoBehaviour
             bestOffset = offset;
             best = candidate;
         }
-        return best;
+        return best ?? background;
     }
 
     // True when no solid non-player surface stands between the camera and the collider.

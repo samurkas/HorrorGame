@@ -74,6 +74,7 @@ namespace Zemheri.Editor
             Step("Materials", PbrMaterialFixer.Run);
             Step("Candles", CandleBuilder.Build);
             Step("Props and papers", PropBuilder.Build);
+            Step("Hiding places", HidePlaceBuilder.Build);
             Step("Look", LookBuilder.Build);
             Step("Wall damage", WallDamageBuilder.Build);   // after the windows are cut and the walls have their colour
             Step("Set dressing", SetDressingBuilder.Build);   // tests against everything already standing: keep it last of the object builders

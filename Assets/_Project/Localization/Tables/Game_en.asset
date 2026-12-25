@@ -668,7 +668,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10940579811346
-    m_Localized: "ZEMHERI\n\nDesign, code and story: \u0130smail Samurka\u015F\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices, many sound effects and the old photograph: AI-generated (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nAdditional textures: ambientCG.com (CC0)\nCreature model: HorrorGameMaker.com, via OpenGameArt (CC0)\nHand model: WebXR Input Profiles generic hand, \xA9 2019 Amazon (MIT License)\nFonts: Inter, \xA9 The Inter Project Authors; Cormorant Garamond, \xA9 The Cormorant Project Authors (SIL Open Font License 1.1)\nFull license texts: StreamingAssets/ThirdPartyNotices.txt in the game folder\n\nBuilt with Unity.\n\nThank you for playing."
+    m_Localized: "ZEMHERI\n\nDesign, code and story: \u0130smail Samurka\u015F\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices, many sound effects and the old photograph: AI-generated (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nAdditional textures: ambientCG.com (CC0)\nCreature model: HorrorGameMaker.com, via OpenGameArt (CC0)\nHand model: WebXR Input Profiles generic hand, \xA9 2019 Amazon (MIT License)\nFonts: Inter, \xA9 The Inter Project Authors; Cormorant Garamond, \xA9 The Cormorant Project Authors; Marck Script, \xA9 Denis Masharov, Marck Fogel; Caveat, \xA9 The Caveat Project Authors; Bad Script, \xA9 The Bad Script Project Authors; Kalam, \xA9 Indian Type Foundry; Courier Prime, \xA9 The Courier Prime Project Authors; Old Standard, \xA9 The Old Standard Project Authors (all SIL Open Font License 1.1)\nFull license texts: StreamingAssets/ThirdPartyNotices.txt in the game folder\n\nBuilt with Unity.\n\nThank you for playing."
     m_Metadata:
       m_Items: []
   - m_Id: 34108497432576
@@ -2891,6 +2891,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4346158024482816
     m_Localized: Handwriting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4455200340303872
+    m_Localized: Drag the hands, or turn them with the arrow keys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936187006976
+    m_Localized: Hide under the bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936304447488
+    m_Localized: Hide under the table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936304447489
+    m_Localized: Crawl out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4461936304447490
+    m_Localized: Yes...? Yes... You called?
     m_Metadata:
       m_Items: []
   references:

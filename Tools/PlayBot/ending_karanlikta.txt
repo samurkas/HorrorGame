@@ -1,0 +1,31 @@
+# Ending Karanlikta (In the Dark): HuntDirector.cs:594-598,1017-1037 & EndingController.cs:41-83 (caught by hunter while GameFlags.Has("hunt_caught_once") is already true — second catch -> EndingController.Trigger #end.hunted.title, resetProgress=false -> reloads House_Blockout).
+# Started from act4_cellar: latest save where hunts are still active (!HuntsOver, before first_memory_seen) and all Act 4 phone calls are already settled.
+# Names: Karakoncolos (EncounterActorId, HuntDirector.cs), hunt_caught_once (HuntDirector.cs:22), Corridor/Kitchen (HouseMap.cs), end.hunted.title (Strings.txt).
+limit 240
+lang tr
+save act4_cellar
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+# Move from Cellar up to the main floor (HuntDirector graph requires main-floor room).
+room Corridor
+# First catch -> thrown down to Living room, sets hunt_caught_once.
+hunt Karakoncolos Kitchen
+seek 45
+until flag:hunt_caught_once 60
+until !hunt 30
+until free 25
+shot caught_once_awake
+# Second catch -> Karanlikta ending card and act reload.
+hunt Karakoncolos Kitchen
+seek 45
+until card:Karanlıkta 45
+shot ending_karanlikta
+until ending:end.hunted.title 5
+log endings
+until !card 15
+until free 30
+shot ending_karanlikta_reloaded
+end

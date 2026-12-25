@@ -1,0 +1,74 @@
+# Proves Act 5 from act4_end: first memory, fifteen winters, front door unlock, act5_door save, three questions, true ending (Kara), last call, and return to MainMenu.
+# Names: TapeRecorder, tape_5_played (MysteryBuilder.cs, CassettePlayer.cs, NightManager.cs);
+# Door_Front (HouseBlockoutBuilder.cs); MemorySet/first_memory_seen (Flashback1985Director.cs);
+# WintersCorridor bays 0..4 and CHILD_04 (WintersCorridor.cs); Interrogation options 4/3/3 and Kara epilogue/last call CHILD_05 (Phase3Builder.Interrogation.cs, EndingEpilogue.cs, Strings.txt).
+limit 600
+lang tr
+save act4_end
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+# Cellar lead-in runs into the first memory automatically once picked_Pickup_Mitten, read_rule_five and tape_5 are set.
+until memory 35
+until free 15
+shot memory_snow_start
+# Walk straight forward along MemorySet +Z toward the lit doorway (27.5 m, opens at 3.4 m).
+stick 0 1 12
+shot memory_snow_walk
+stick 0 1 25 text:Deniz
+shot memory_grandfather_door
+# Transition into Fifteen Winters (bays 0..3 = 2010..2025, bay 4 = mirror room).
+until winters 25
+wait 2
+shot winters_2010
+stick 0 1 20 bay:1
+shot winters_2015
+stick 0 1 20 bay:2
+shot winters_2020
+stick 0 1 20 bay:3
+shot winters_2025
+stick 0 1 25 bay:4
+until text:Deniz 10
+shot winters_mirror
+until !memory 25
+until act:5 10
+until free 15
+shot act5_cellar_return
+# Play Tape 5 in the kitchen so act5_door reloads cleanly into the front-door unlock (NightManager.cs:433).
+use TapeRecorder
+until flag:tape_5_played 180
+until !tape 15
+# Wait for the front door to unlock and open (NightManager.OpenFinaleDoorRoutine).
+until finaleready 30
+# Stand inside Living at plan (3, 4.3): >4.5 m from Door_Front at (2.5, 0) so interrogation does not start yet (HouseMap.cs, HouseBlockoutBuilder.cs).
+go 3 4.3
+look Door_Front
+shot front_door_unlocked
+wait 1.2
+keep act5_door
+# Walk up to the open front door (<4.5 m) to begin the three questions.
+go 3 1.8
+until questions 20
+shot interrogation_start
+# Q1: Bir adim yok (4), Q2: Kardan (3), Q3: Kara (3) -> true ending Kara.
+answer 4
+answer 3
+answer 3
+# Walk out into the snow (EndingEpilogue.KaraRoutine reads MoveRaw.y > 0.3).
+wait 3
+shot kara_doorway
+stick 0 1 12
+shot kara_snow_child
+# Black screen last call: CHILD_05 ("Anne? Ben Deniz. Usudum.") then END_MOTHER_01, then Kara ending card.
+until body:Üşüdüm 45
+shot kara_last_call
+until card:Kara 30
+shot ending_kara
+until ending:end.kara.title 5
+log endings
+until scene:MainMenu 25
+until menuopen 20
+shot back_at_main_menu
+end

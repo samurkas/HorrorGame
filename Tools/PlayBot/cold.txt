@@ -1,0 +1,43 @@
+# Proves cold progression in Act 2: lets the stove die (NightManager.BlowOutStoveRoutine, Act 2 rule one) and logs exact seconds to each ColdUI stage (0.15, 0.38, 0.60, 0.82) and the Donma freezing ending (210 s).
+# Names: Ocak_Stove (Phase2Builder.cs:54), Living (HouseMap.cs), ColdUI.Steps {0.15, 0.38, 0.60, 0.82} (ColdUI.cs:29), ColdSystem._deadStoveSeconds=210 (ColdSystem.cs:19), end.frozen.title (Strings.txt).
+limit 360
+lang tr
+save act2_start
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+shots off
+room Living
+look Ocak_Stove
+log stove
+log cold
+# In act2_start, unlocked_Door_Pantry is set and beat_stove_out is unset, so NightManager snuffs the stove within ~4 s.
+until stoveout 25
+log stove
+log cold
+shot cold_stove_out
+# Watch() logs the exact second each ColdUI stage (1..4) and ColdSystem._frozen trigger after stoveout.
+until cold:0.15 60
+log cold
+wait 2
+shot cold_stage_1
+until cold:0.38 80
+log cold
+wait 2
+shot cold_stage_2
+until cold:0.60 80
+log cold
+wait 2
+shot cold_stage_3
+until cold:0.82 80
+log cold
+wait 2
+shot cold_stage_4
+until card:Donma 100
+log cold
+shot cold_ending_donma
+until ending:end.frozen.title 5
+log endings
+end

@@ -1,0 +1,46 @@
+# Proves English mode (lang en) from act2_start to the well: English prompts, notes, spoken voices (Muhtar call & Tape 2) and English subtitles.
+# Names: Pantry, Corridor (HouseMap.cs); Doc_WallMarks, Doc_PantryJars, Tape2, TapeRecorder, Pantry_Strongbox, Note_WellKey_Obj, Note_YusufNameTag_Obj, PhotoPiece1, Doc_Well (MysteryBuilder.cs); Pickup_WoolComb (PlayerAndPropsBuilder.Decor.cs:127); Well_Base, picked_Pickup_GrandfatherKey (WellInteractable.cs, act2.txt); call_muhtar_3 (NightManager.cs:253); tape_2_played (CassettePlayer.cs).
+limit 500
+lang en
+save act2_start
+menu
+until free 30
+until lang:en 5
+log lang
+log voice
+shot en_start
+room Pantry
+# Reading Doc_WallMarks sets note_Note_WallMarks and triggers Muhtar's call 6 s later (NightManager.cs:253-259).
+read Doc_WallMarks
+read Doc_PantryJars
+read Tape2
+use Pickup_WoolComb
+use Pantry_Strongbox
+code 0740
+read Note_WellKey_Obj
+read Note_YusufNameTag_Obj
+read PhotoPiece1
+# Reflex answers Muhtar's call automatically; Watch() logs resolved voice locale/clip and every English subtitle.
+until flag:call_muhtar_3 90
+log voice
+# Play Tape 2 in English on the kitchen TapeRecorder (tape_1_played is already set in act2_start).
+use TapeRecorder
+until flag:tape_2_played 45
+until !tape 10
+shot en_after_tape2
+# Go out to the yard well (plan -2, 6 verified in act2.txt:30), read the well note and pull up Grandfather's key.
+go -2 6
+read Doc_Well
+use Well_Base
+wait 1
+shot en_well_look
+until free 12
+use Well_Base
+wait 1
+shot en_well_pull
+until flag:picked_Pickup_GrandfatherKey 25
+shot en_well_key
+room Corridor
+log lang
+log voice
+end

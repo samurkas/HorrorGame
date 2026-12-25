@@ -399,24 +399,57 @@ public static class PlaythroughAuditRunner
         }
 
         // HideSpot.ForceExit must give control back.
-        HideSpot wardrobe = UnityEngine.Object.FindAnyObjectByType<HideSpot>();
+        HideSpot[] hideSpots = UnityEngine.Object.FindObjectsByType<HideSpot>(FindObjectsInactive.Exclude);
+        Check(hideSpots.Length >= 3, "HIDESPOT_COUNT", "Expected at least 3 HideSpots, found " + hideSpots.Length + ".");
+        HideSpot wardrobe = null;
+        for (int i = 0; i < hideSpots.Length; i++)
+            if (hideSpots[i] != null && (hideSpots[i].HasDoors || hideSpots[i].name == "Wardrobe")) { wardrobe = hideSpots[i]; break; }
         Check(wardrobe != null, "FIND_WARDROBE", "HideSpot Wardrobe not found.");
-        if (wardrobe != null)
+
+        Transform camRoot = _fpc != null ? _fpc.transform.Find("CameraRoot") : null;
+        CharacterController cc = _fpc != null ? _fpc.GetComponent<CharacterController>() : null;
+        for (int i = 0; i < hideSpots.Length; i++)
         {
-            TeleportPlayer(new Vector3(wardrobe.transform.position.x - 1.3f, wardrobe.transform.position.y + 0.05f, wardrobe.transform.position.z));
+            HideSpot spot = hideSpots[i];
+            if (spot == null) continue;
+            bool isWardrobe = spot == wardrobe;
+            string tag = isWardrobe ? string.Empty : "_" + spot.name.ToUpperInvariant();
+            Vector3 front = spot.FrontPoint;
+            float floorY = front.y;
+            TeleportPlayer(new Vector3(front.x, floorY + 0.05f, front.z));
             yield return 0.05f;
-            wardrobe.Interact(_interactor);
-            yield return 0.1f;
-            Check(HideSpot.IsPlayerHidden, "HIDESPOT_ENTER", "Failed to enter Wardrobe.");
+            spot.Interact(_interactor);
+            yield return 0.7f;
+
+            Check(HideSpot.IsPlayerHidden && HideSpot.ActiveSpot == spot,
+                isWardrobe ? "HIDESPOT_ENTER" : "HIDESPOT_ENTER" + tag,
+                "Failed to enter " + spot.name + ".");
+
+            float eyeHeight = GetField<float>(spot, "_eyeHeight");
+            if (eyeHeight > 0f)
+            {
+                float targetY = floorY + eyeHeight;
+                float camY = Camera.main != null ? Camera.main.transform.position.y : (camRoot != null ? camRoot.position.y : 0f);
+                Check(Mathf.Abs(camY - targetY) <= 0.05f,
+                    "HIDESPOT_EYE" + tag,
+                    spot.name + " camera y=" + camY.ToString("F3") + " not within 5 cm of " + targetY.ToString("F3") + ".");
+            }
+
             HideSpot.ForceExit();
             yield return 0.1f;
-            CharacterController cc = _fpc.GetComponent<CharacterController>();
-            Check(!HideSpot.IsPlayerHidden && _fpc.enabled && _look.enabled && cc.enabled,
-                "HIDESPOT_FORCEEXIT_RESTORES", "HideSpot.ForceExit() trapped player with disabled FPC/Look/CharacterController!");
+            Check(!HideSpot.IsPlayerHidden && _fpc.enabled && _look.enabled && cc != null && cc.enabled,
+                isWardrobe ? "HIDESPOT_FORCEEXIT_RESTORES" : "HIDESPOT_FORCEEXIT_RESTORES" + tag,
+                "HideSpot.ForceExit() on " + spot.name + " trapped player with disabled FPC/Look/CharacterController!");
             // Restore if broken so the rest of the playthrough can proceed.
-            _fpc.enabled = true;
-            _look.enabled = true;
-            cc.enabled = true;
+            if (_fpc != null) _fpc.enabled = true;
+            if (_look != null) _look.enabled = true;
+            if (cc != null) cc.enabled = true;
+
+            yield return 0.8f;
+            float standY = Camera.main != null ? Camera.main.transform.position.y : (camRoot != null ? camRoot.position.y : 0f);
+            Check(standY > 1.35f,
+                "HIDESPOT_STAND" + tag,
+                spot.name + " camera y=" + standY.ToString("F2") + " did not rise above 1.35 m after exit.");
         }
 
         NoteInteractable emptyGrave = FindByName<NoteInteractable>("Grave_Yusuf_Empty");
@@ -491,8 +524,9 @@ public static class PlaythroughAuditRunner
                 "The first look down the well never finished.");
             Check(well.GetPrompt() == "#prompt.take_well_key", "WELL_KEY_PROMPT", "Well does not offer the key: " + well.GetPrompt());
             well.Interact(_interactor);
-            yield return WaitFor("WELL_KEY_PULLED", () => GameFlags.Has("picked_Pickup_GrandfatherKey"), 8f,
+            yield return WaitFor("WELL_KEY_PULLED", () => GameFlags.Has("picked_Pickup_GrandfatherKey"), 16f,
                 "The key never came up out of the well.");
+            Check(GameFlags.Has("well_tugged") && !WellInteractable.AnyBusy, "WELL_ANSWERS", "Nothing pulled back at the string, or the well stayed busy.");
             Check(GameFlags.Has("picked_Pickup_GrandfatherKey") && grandfatherKey != null && _inventory.Has(grandfatherKey),
                 "HAVE_GF_KEY", "Grandfather's key was not taken from the well.");
         }
