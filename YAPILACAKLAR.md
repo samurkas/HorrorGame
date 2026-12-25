@@ -1,6 +1,6 @@
 # Yapılacaklar — ZEMHERİ
 
-Durum: 25 Aralık 2026. Oyun baştan sona oynanabiliyor ve bitirilebiliyor.
+Durum: 26 Aralık 2026. Oyun baştan sona oynanabiliyor ve bitirilebiliyor.
 Buradaki işler sırayla yazıldı; ilk üçü bitmeden yayına geçme.
 
 Gece neyin değiştiği `Docs/Design/Gece_Raporu.md` içinde. Hikâye `Docs/Lore/Zemheri_Hikaye.md` içinde (**içinde bütün sırlar var**, önce oyunu oyna).
@@ -15,12 +15,14 @@ Otomatik test oyunun **bitirilebildiğini** gösteriyor. Korkutucu mu, sıkıcı
 2. Yeni oyun başlat. Kulaklık tak, odanın ışığını kapat.
 3. Oynarken şunları not et: nerede korktun, nerede sıkıldın, nerede ne yapacağını bilemedin.
 
-Şu sahneleri ben yalnızca kısaca ya da parça parça denedim. Oynarken bunlara özellikle bak:
+Bölümleri deneme oyuncusuyla (oyunu kendi oynayan bir program) parça parça geçtim: 1–4. bölümler, ilk anı ve "Kırk Kış Daha" sonu hatasız bitti. Diğer yedi son, soğuk, gamepad menüleri ve İngilizce bu hâliyle denenmedi. Oynarken bunlara özellikle bak:
 
+- [ ] **Kuyu, ip (yeni):** İpi çekerken bir şey geri çekiyor ve aşağıdan dedenin sesi "Efendim?" diyor. Korkuttu mu?
 - [ ] **Kuyu (2. bölüm):** Anahtarı çektikten sonra eve dönüş. Biri odun yığınının oradan geliyor mu, avlu kapısı takılıyor mu, içeride sobanın başında çocuk var mı?
 - [ ] **Örtülü ayna (3. bölüm):** Arkana hiç dönmezsen, hemen dönersen ve odadan çıkmazsan ne oluyor? Üçünü de dene.
 - [ ] **Bodrum (4. bölüm):** Kapağın çarpması, tavandaki adımlar, taşlara dokunmak, çocuğa cevap vermek.
 - [ ] **Bodrumda el aynası:** Eldiveni aldıktan sonra aynayı kaldır. Omzunun arkasında çocuk, onun arkasında Karakoncolos görünmeli.
+- [ ] **Yeni saklanma yerleri:** Mutfak masasının altı ve dedenin yatağının altı. Girip çıkmayı denedim, kovalama sırasında denemedim.
 - [ ] **Kovalama:** Dolaba saklan, yakalan, bir kere daha yakalan. Süre ve hız adil mi?
 - [ ] **Soğuk:** Ocak sönünce ne kadar dayanabiliyorsun?
 - [ ] **Telefon:** Zili duyuyor musun, açman gerektiğini anlıyor musun?
@@ -54,7 +56,7 @@ Kod yazmana gerek yok:
 **Bir şey değiştirdikten sonra** şu ikisini çalıştır:
 
 1. `Zemheri > Tools > Scene Health Check` → Console'da "OK (0 problems)" yazmalı.
-2. `Zemheri > Debug > Run Full Playthrough Audit` → Console'da "PASS 117 / FAIL 0" yazmalı. Yaklaşık 1,5 dakika sürer; o sırada Unity'ye dokunma.
+2. `Zemheri > Debug > Run Full Playthrough Audit` → Console'da "FAIL 0" yazmalı. Yaklaşık 1,5 dakika sürer; o sırada Unity'ye dokunma.
 
 ## 3. Çalışmayı ana dala al
 
@@ -66,7 +68,7 @@ Her şey `gece-calismasi` dalında, `master` eski hâliyle duruyor. Oyunu beğen
 
 ## 4. Windows sürümü
 
-Son sahnelerle yeni sürüm alındı (25 Aralık 01.11, hatasız). Oyun açılıyor, ana menü düzgün geliyor. İçeride bölüm oynanmadı.
+**`Builds/Windows` içindeki .exe eski (25 Aralık 01.11).** 26 Aralık gecesinin değişiklikleri onda yok. Önce Unity içinde dene, beğenince yeni sürüm al.
 
 Yeni sürüm almak için: `Zemheri > Build Windows (.exe)`. Çıktı `Builds/Windows/Zemheri.exe` olur. Uzun sürebilir; Unity o sırada donmuş gibi görünür, kapatma.
 
@@ -87,19 +89,21 @@ Ayrıntı ve hazır metinler: `Docs/Design/Steam_Sayfasi.md`.
 
 Hiçbiri oyunun bitirilmesini engellemiyor:
 
-- [ ] Kapıdaki konuşmanın ya da sahte telefonun ortasında çıkarsan, dönünce baştan oynuyor.
-- [ ] Kapıların açık ya da kapalı olması kaydedilmiyor.
-- [ ] Duvar saati bulmacası 1. bölümde bile çözülebiliyor.
-- [ ] 3. kaset, 4. kasetten sonra bulunabiliyor.
+- [x] Kapıların açık ya da kapalı olması kaydediliyor.
+- [x] Duvar saati bulmacası 1. bölümde çözülemiyor.
+- [x] 3. ve 4. kaset doğru sırada.
+- [ ] Kapıdaki konuşmanın ya da sahte telefonun ortasında çıkarsan, dönünce baştan oynuyor. Bilerek böyle: yarım kalan konuşma kaçmasın.
 - [ ] Yakalanma sahnesi sırasında (yaklaşık 3 saniye) oyunu kapatmak denenmedi.
-- [ ] Oyuncunun gövdesi yok. Aynalar bu yüzden Deniz'i hiç göstermiyor.
+- [ ] Aynalar Deniz'i hiç göstermiyor. Bir gövde denedim, kötü durdu ve çıkardım; boş ayna hikâyeye de uyuyor.
+- [ ] İngilizce sesler ilk seslendirmeye göre. Yazıda yapılan küçük düzeltmeler sese yansımaz.
 
 ## 7. İstersen: oyunu daha iyi yapacak fikirler
 
 - [ ] Kod ve performans için ikinci bir göz: Gemini'nin kotası bittiği için son değişiklikleri inceleyemedi. "Neon'a son değişiklikleri incelet" demen yeterli.
 - [ ] Bütün yazıların son yazım denetimi (Gemini Carbon).
-- [ ] 4. bölümde, telefon hattı kesildikten sonra anneden gelen bir arama.
-- [ ] Deniz'e aynada görünecek bir gövde.
+- [x] 4. bölümde, telefon hattı kesildikten sonra anneden gelen bir arama.
+- [ ] Avlu kapısı açık bırakılırsa rüzgâr onu çarpsın, mumlar titresin.
+- [ ] Kod kilidi ve fotoğraf bulmacası ekranları düz kutu gibi duruyor, güzelleşebilir.
 
 ## 8. Temizlik
 

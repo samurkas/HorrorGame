@@ -1,4 +1,4 @@
-# Gece Raporu — 23–25 Aralık 2026
+# Gece Raporu — 23–26 Aralık 2026
 
 **Sırada ne var?** Kalan işler ve senin yapabileceğin adımlar: proje klasöründeki `YAPILACAKLAR.md`.
 
@@ -48,6 +48,16 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 - Odalara kilimler, sedir, perdeler, asılı paltolar, bakır raf ve takvim eklendi.
 - Dedenin odasındaki yıldız kalktı; yerine hikâyeye uyan, kırk çentikli kül halkası çizildi.
 
+### 26 Aralık gecesi eklenenler
+- **Kuyu:** İpi çekerken yarı yolda bir şey geri çekiyor ve aşağıdan dedenin sesi "Efendim?" diyor (TR + EN).
+- **İki yeni saklanma yeri:** Mutfak masasının altı ve dedenin yatağının altı.
+- **Avcılar** artık kendilerine en yakın kapıyı kullanıyor.
+- **Aynalar** odayı gerçekten yansıtıyor. Deniz görünmüyor; gövde denendi, kötü durduğu için çıkarıldı.
+- **Kâğıtlar** el yazısıyla yazıldı; ev telefonu, duvar saati paneli ve hatıra eşyaları yeniden modellendi.
+- **Donmuş'un** derisi ve giysisi yeniden boyandı.
+- **Fener** çok yakındaki taşı bembeyaz yakmasın diye düzeltildi (derlendi, oyunda görülmedi).
+- **Kayıt:** Açık kapılar ve durduğun yer de kaydediliyor.
+
 ### Düzeltilen hatalar (öne çıkanlar)
 - **Devam Et:** Her basışta bölüm başı kaydının üstüne yazıyordu; ölünce bölüm doğru yerden başlamıyordu.
 - Oyunu ölüm ekranında kapatınca başarısız deneme kayıtta kalıyordu.
@@ -62,12 +72,14 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 
 | Test | Sonuç | Ne zaman |
 |---|---|---|
-| Baştan sona otomatik oynanış | 117 / 117 geçti | 25 Aralık 00.48, son sahnelerle |
-| Sahne sağlık denetimi | 0 sorun | 25 Aralık 00.47, son sahnelerle |
+| Baştan sona otomatik oynanış | 118 / 118 geçti | 25 Aralık, eski sahnelerle; 26 Aralık değişikliklerinden sonra çalıştırılmadı |
+| Sahne sağlık denetimi | 0 sorun | 26 Aralık 02.42, son sahnelerle |
+| Yeni saklanma yerleri, oyun içinde | Girme, içeriden bakış ve çıkma çalıştı; kovalama sırasında denenmedi | 26 Aralık 02.44 |
+| Kuyudaki çekişme, oyun içinde | Çekiş, ses, yazı ve anahtar çalıştı | 26 Aralık 02.46 |
 | Ayna sahnesi, oyun içinde | Yazı, camdaki adam, dedenin sesi ve kovalama çalıştı | 25 Aralık |
 | Bodrum sahnesi, oyun içinde | Soru, cevap, taşların düşmesi ve ay ışığı çalıştı; el aynalı kısmı denenmedi | 25 Aralık |
 | Kuyu sahnesi, oyun içinde | Hatasız başladı; peşinden geleni ve sobadaki çocuğu görmedim | 25 Aralık |
-| Windows sürümü | Derleme hatasız bitti, oyun açılıyor ve ana menü geliyor; içeride bölüm oynanmadı | 25 Aralık 01.11, son sahnelerle |
+| Windows sürümü | Derleme hatasız bitti, oyun açılıyor ve ana menü geliyor; içeride bölüm oynanmadı | 25 Aralık 01.11; 26 Aralık değişiklikleri bu sürümde yok |
 | Kodun derlenmesi | 0 hata | Her değişiklikten sonra |
 
 Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da dengeli olduğunu göstermez; bunu yalnızca sen oynayınca anlarız.
@@ -83,8 +95,8 @@ Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da 
 - **Hub erişim anahtarı:** Unity'nin komut satırına bakarken Unity Hub'ın geçici erişim anahtarı bir kez bu oturumun çıktısında göründü. İçin rahat etsin istersen Hub'da çıkış yapıp yeniden gir.
 - 09.51'de oyunun penceresini deneme için açtım; tuşa basmadığım hâlde giriş sahnesi başladı. O sırada sen oynadıysan pencereyi kapatan bendim.
 
-## Kaldığımız yer (25 Aralık)
+## Kaldığımız yer (26 Aralık)
 
-- Sahneler son hâliyle kuruldu, ışık pişirildi, iki test de temiz.
-- Gemini'nin kotası 24 Aralık 23.53'te yine doldu. Son değişikliklerin kod incelemesi, performans incelemesi ve yazım denetimi yapılamadı.
+- Sahneler son hâliyle kuruldu, ışık pişirildi, sağlık denetimi temiz.
+- Oynanış denemesi İsmail'de. Performans incelemesi yapılmadı.
 - Kalan her şey `YAPILACAKLAR.md` içinde.

@@ -191,8 +191,9 @@ public class Flashlight : MonoBehaviour
         for (int i = 0; i < AdaptRays.Length; i++)
         {
             Vector3 dir = (t.forward + t.right * AdaptRays[i].x + t.up * AdaptRays[i].y).normalized;
-            float d = Physics.Raycast(t.position + dir * 0.35f, dir, out RaycastHit hit, _light.range, ~0, QueryTriggerInteraction.Ignore) ? hit.distance + 0.35f : _light.range;
-            inverse += 1f / Mathf.Max(0.4f, d);
+            // From the lens itself: a ray that began further ahead would start inside a stone held up close and miss it.
+            float d = Physics.Raycast(t.position, dir, out RaycastHit hit, _light.range, ~0, QueryTriggerInteraction.Ignore) ? hit.distance : _light.range;
+            inverse += 1f / Mathf.Max(0.3f, d);
         }
         float distance = AdaptRays.Length / inverse;
 
