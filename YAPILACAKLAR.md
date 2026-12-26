@@ -96,7 +96,7 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - [ ] Yakalanma sahnesi sırasında (yaklaşık 3 saniye) oyunu kapatmak denenmedi.
 - [ ] Aynalar Deniz'i hiç göstermiyor. Bir gövde denedim, kötü durdu ve çıkardım; boş ayna hikâyeye de uyuyor.
 - [x] Kod incelemesinden kalan 11 küçük bulgu düzeltildi (`Docs/Design/Kod_Incelemesi.md`).
-- [ ] **İLK BAKILACAK:** Oynayan bot 4. bölümün sonundaki kayıttan (`act4_end`) devam edince ilk anı sahnesi 35 saniye içinde başlamadı; bodrumda kaldı. Gerçek hata mı, yoksa botun kaydı mı eksik, henüz bilinmiyor. Baştan sona denetimde sahne geçiyor. Deneme: `Tools/PlayBot/act5.txt`, günlük: `Logs/Bot/1226_101442_plan/log.txt`.
+- [ ] **Buradan devam:** 5. bölüm botla denenecek (`Tools/PlayBot/act5.txt`). İlk denemede anı sahnesi başlamadı, çünkü botun kaydında (`act4_end`) kırmızı eldiven alınmamıştı; anı eldiven alınınca başlıyor. Oyun hatası görünmüyor. Plana eldiveni alma adımı eklendi, yeniden çalıştırılmadı.
 - [ ] 26 Aralık düzeltmelerinden sonra botla denenmeyenler: 5. bölüm ve sonlar, avlanma, soğuk, devam et, menüler, İngilizce, bodrum aynası.
 
 ## 7. İstersen: oyunu daha iyi yapacak fikirler
