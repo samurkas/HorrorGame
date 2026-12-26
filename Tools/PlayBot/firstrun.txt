@@ -3,7 +3,6 @@ limit 90
 lang tr
 save fresh
 firstrun
-reload MainMenu
 until there:FirstRunPanel 15
 shot firstrun_during_fade
 wait 6

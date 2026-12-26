@@ -33,7 +33,7 @@ using UnityEngine.UI;
 /// log cold|stove|lang|voice|doors|spot|endings|mirror|flag:NAME
 /// markspot | checkspot [M]                     remember and verify room, spot and open doors
 /// shove SECONDS                                leans on the door ahead and keeps pressing "interact": held shut, it must stay a wall
-/// firstrun                                     the next "reload MainMenu" is somebody's very first start
+/// firstrun                                     with "save fresh": this run is somebody's very first start
 /// </code>
 /// </summary>
 public partial class PlayBot
@@ -91,6 +91,7 @@ public partial class PlayBot
             if (w[0] == "save" && w.Length > 1) save = w[1];
             else if (w[0] == "limit") _realTimeLimit = Number(w[1]);
             else if (w[0] == "sound") _mute = w[1] == "off";
+            else if (w[0] == "firstrun") GameSettings.FirstRunDone = false;
             else if (w[0] == "lang")
             {
                 PlayerPrefs.SetString(GameSettings.LocaleKey, w[1]);
@@ -183,7 +184,7 @@ public partial class PlayBot
     {
         switch (w[0])
         {
-            case "limit": case "lang": case "save": case "sound": break;   // read before the scene loaded
+            case "limit": case "lang": case "save": case "sound": case "firstrun": break;   // read before the scene loaded
             case "say": break;
             case "end": End(); break;
 
@@ -193,7 +194,6 @@ public partial class PlayBot
                 break;
 
             case "menu": yield return StartFromMenu(); break;
-            case "firstrun": GameSettings.FirstRunDone = false; break;
             case "reload": SceneManager.LoadScene(Arg(w, 1, SaveSystem.GameScene)); yield return new WaitForSecondsRealtime(1f); break;
 
             case "use": yield return Use(w[1]); if (_ok) yield return AfterUse(false); break;
