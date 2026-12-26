@@ -5,16 +5,19 @@ lang tr
 save act3_end
 menu
 until free 30
-phone off
+# no hunt starts while the phone rings or somebody speaks at the door, so the phone is answered and the quiet awaited
+phone on
 stove off
 hunts hide
 room Grandfather
+until calm 90
 hunt Karakoncolos Kitchen
 until !hunt 120
 until free 15
 until !flag:hunt_caught_once 2
 shot survived_under_the_bed
 room Kitchen
+until calm 90
 hunt Karakoncolos Living
 until !hunt 120
 until free 15

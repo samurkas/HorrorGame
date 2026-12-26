@@ -470,7 +470,11 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
         GameObject hud = GameObject.Find("HUD");
         if (hud == null) return;
 
-        _uiRoot = new GameObject("HideSpotHud", typeof(RectTransform));
+        // A dark plate, for the torch may lie on a pale floor right behind the words; low enough to end below the subtitles.
+        _uiRoot = new GameObject("HideSpotHud", typeof(RectTransform), typeof(Image));
+        Image plate = _uiRoot.GetComponent<Image>();
+        plate.color = new Color(0.012f, 0.014f, 0.02f, 0.6f);
+        plate.raycastTarget = false;
         _uiRoot.transform.SetParent(hud.transform, false);
         // Keep below Subtitle / Fade / PauseMenu so pause & ending screens always cover HideSpotHud.
         Transform fade = hud.transform.Find("Fade");
@@ -479,8 +483,8 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
         RectTransform rt = _uiRoot.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
         rt.pivot = new Vector2(0.5f, 0f);
-        rt.anchoredPosition = new Vector2(0f, 36f);
-        rt.sizeDelta = new Vector2(540f, 66f);
+        rt.anchoredPosition = new Vector2(0f, 10f);
+        rt.sizeDelta = new Vector2(540f, 60f);
 
         GameObject barBg = new GameObject("BreathBg", typeof(RectTransform), typeof(Image));
         barBg.transform.SetParent(_uiRoot.transform, false);
@@ -488,7 +492,7 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
         brt.anchorMin = new Vector2(0.15f, 0f);
         brt.anchorMax = new Vector2(0.85f, 0f);
         brt.pivot = new Vector2(0.5f, 0f);
-        brt.anchoredPosition = new Vector2(0f, 4f);
+        brt.anchoredPosition = new Vector2(0f, 9f);
         brt.sizeDelta = new Vector2(0f, 12f);
         barBg.GetComponent<Image>().color = new Color(0.02f, 0.02f, 0.03f, 0.72f);
 
