@@ -66,10 +66,27 @@ Horror, Psychological Horror, Atmospheric, First-Person, Singleplayer, Folklore,
 
 (Not: Steam formunda "pre-generated content" olarak işaretlenir. Oyun içi çalışma anında üretim yoktur.)
 
-## Sistem gereksinimleri (hedef)
-Windows 10/11 64-bit, orta seviye PC, 1080p / 60 FPS hedefi. Gereksinim tablosu build ölçümünden sonra doldurulacak.
+## Sistem gereksinimleri
+
+**Ölçülen** (26 Aralık 2026, .exe, 1920×1080, i5-12500H + RTX 4060 Laptop + 16 GB): ortalama 142 FPS, yani 144 Hz ekranın sınırında; ekran kartı çoğu zaman %45, en çok %73 yükte. Oyun 1–1,1 GB bellek, 0,9 GB ekran kartı belleği ve 530 MB disk kullanıyor.
+
+**Tahmin** (bu sayılardan; başka bilgisayarda denenmedi):
+
+| | En düşük | Önerilen |
+|---|---|---|
+| İşletim sistemi | Windows 10 64-bit | Windows 10/11 64-bit |
+| İşlemci | 4 çekirdek (ör. i5-6500, Ryzen 3 1200) | 6 çekirdek (ör. i5-10400, Ryzen 5 3600) |
+| Bellek | 8 GB | 16 GB |
+| Ekran kartı | GTX 1050 Ti / RX 560, 4 GB | GTX 1660 / RX 5600 XT, 6 GB |
+| DirectX | 11 | 11 |
+| Disk | 1 GB | 1 GB |
+
+Mağazaya yazmadan önce en az bir eski bilgisayarda dene.
 
 ## Yapılacaklar (İsmail)
 1. Steamworks hesabı + AppID (100 USD Steam Direct ücreti — **parayla ilgili, senin kararın**).
-2. Capsule görselleri (header 460x215, capsule 616x353, 231x87, library 600x900), 5+ gerçek ekran görüntüsü, kısa oynanış fragmanı.
+2. Mağaza görselleri, 5+ gerçek ekran görüntüsü (en az 1920×1080, 16:9), kısa oynanış fragmanı. Steam eski küçük ölçüleri Ağustos 2024'ten beri kabul etmiyor; güncel ölçüler:
+   - **Mağaza:** header 920×430, small 462×174, main 1232×706, vertical 748×896
+   - **Kütüphane:** capsule 600×900, header 920×430, hero 3840×1240 (üstünde yazı olmadan), logo en çok 1280×720 (saydam zemin)
+   - Kaynak: [mağaza görselleri](https://partner.steamgames.com/doc/store/assets/standard), [kütüphane görselleri](https://partner.steamgames.com/doc/store/assets/libraryassets). Yüklemeden önce oradan bir kez daha bak.
 3. Steamworks.NET paketini ekle, `STEAMWORKS_NET` define'ını aç, `SteamService._appId` ve `steam_appid.txt` değerini gir, yukarıdaki 14 başarımı ve Auto-Cloud `save.json` yolunu Steamworks panelinde tanımla.

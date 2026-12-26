@@ -73,6 +73,9 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 - Dedenin odasının kapısı içeri açılırken oyuncuyu duvarla masa arasındaki köşeye süpürüyordu. Kapılar artık hareket ederken oyuncuyu itmiyor.
 - İlk açılış ekranının yazıları masanın üstünde okunmuyordu; gamepad ile parlaklığın "+" düğmesine ulaşılamıyordu.
 - Duvar saati ayarlanırken kapıdan gelen sesin altyazısı düğmeleri örtüyordu.
+- Etkileşim yazısı ("Aç", "Oku", "Cevap ver") fenerin aydınlattığı duvarda ve ekoseli örtüde okunmuyordu; koyu zemin eklendi. Girişteki kartların arkasına da yumuşak gölge geldi.
+- Girişte ve saklanırken ekranın ortasındaki nişan noktası yazıların içinde duruyordu; artık yalnızca nişan alabildiğin zaman görünüyor.
+- Saklanma ipucunun zemini yoktu ve altyazıyla çakışabiliyordu.
 - Kayıt dosyası ana döngüde yazılıyor, her kapıda ve eşyada kısa bir takılma yapıyordu. Artık arka planda yazılıyor.
 
 ## Testler
@@ -101,7 +104,8 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 | Bot, içeri açılan kapı (`door_corner.txt`) | 0 hata: aynı köşeden iki kez çıktı | 26 Aralık 12.51 |
 | Bot, ilk açılış ekranı (`firstrun.txt`) | 0 hata: dil, parlaklık ve "Devam", hepsi gamepad ile | 26 Aralık 12.56 |
 | Bot, duvar saati (`clock.txt`) | 0 hata: ses gelirken düğmeler açıkta | 26 Aralık 13.06 |
-| Windows sürümü | Derleme hatasız bitti, oyun açılıyor ve ana menü geliyor; içeride bölüm oynanmadı | 25 Aralık 01.11; 26 Aralık değişiklikleri bu sürümde yok |
+| Bot, .exe içinde (1920×1080) | 0 hata: beş bölüm, "Kara" sonu, kovalamalar, yeni saklanma yerleri, menüler, "Devam Et", ilk açılış ve İngilizce | 26 Aralık 13.39–14.18 |
+| .exe'nin hızı | Ortalama 142 FPS (ekranın sınırı 144); yüklemelerden sonra en uzun kare genelde 60 ms'nin altında; ev yaklaşık 2 saniyede açılıyor | 26 Aralık, aynı koşular |
 | Kodun derlenmesi | 0 hata | Her değişiklikten sonra |
 
 Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da dengeli olduğunu göstermez; bunu yalnızca sen oynayınca anlarız.
@@ -113,7 +117,8 @@ Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da 
 - Çalışmayan eski olaylar duruyor: `Scare_N03_WINDOW`, `N11_WINDOW`, `N11_TOUCH` artık tetiklenmiyor. Silmedim.
 - Yedinci tarak (`Item_SeventhComb`) hikâyeden çıktı ama dosyası duruyor.
 - **Unity donması:** Işık pişirme 24 Aralık'ta birkaç kez Unity'yi kilitledi. Nedeni, bazı modellerin ışık haritası koordinatlarının ara sıra bozuk üretilmesi. Artık her pişirmeden önce denetleniyor ve pişirme yaklaşık 30 saniyede sorunsuz bitiyor.
-- **Windows sürümü eskisinin üstüne yazıldı** (`Builds/Windows`, 13–18 Aralık tarihli dosyalar) ve yalnızca Direct3D 11 kullanıyor.
+- **Windows sürümü eskisinin üstüne yazıldı** (`Builds/Windows`) ve yalnızca Direct3D 11 kullanıyor.
+- **.exe'nin ayarları Unity'dekinden ayrı.** Eski bir oyundan kalma: dört ses düzeyi 0, altyazı kapalı, parlaklık +1,4. Onları değiştirmedim; ses gelmezse `Ayarlar`dan aç.
 - **Hub erişim anahtarı:** Unity'nin komut satırına bakarken Unity Hub'ın geçici erişim anahtarı bir kez bu oturumun çıktısında göründü. İçin rahat etsin istersen Hub'da çıkış yapıp yeniden gir.
 - 09.51'de oyunun penceresini deneme için açtım; tuşa basmadığım hâlde giriş sahnesi başladı. O sırada sen oynadıysan pencereyi kapatan bendim.
 
@@ -121,6 +126,7 @@ Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da 
 
 - Sahneler son hâliyle kuruldu, ışık pişirildi, sağlık denetimi temiz.
 - Oynanış denemesi İsmail'de.
-- Performans incelendi: her karede çalışan kodda pahalı bir iş yok. Botun ölçtüğü hız Unity içinde ortalama 71–103 FPS.
+- `Builds/Windows/Zemheri.exe` son kodla derlendi; aynı koddan derlenen deneme sürümünü (`Builds/Test`) bot baştan sona oynadı.
+- Performans incelendi: her karede çalışan kodda pahalı bir iş yok. Botun ölçtüğü hız Unity içinde (4K) ortalama 71–103 FPS, .exe'de (1080p) 142 FPS.
 - Korku ritmi hesaplandı: yavaş oynanan gecede korkular tükeniyordu. Kullanılmış bir korku artık son gelişinden 15 dakika sonra geri dönebiliyor (`EncounterDirector`, Renew Seconds). Gecede bir kez olması gerekenler dönmüyor.
 - Kalan her şey `YAPILACAKLAR.md` içinde.

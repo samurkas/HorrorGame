@@ -22,7 +22,7 @@ Bölümleri deneme oyuncusuyla (oyunu kendi oynayan bir program) parça parça g
 - [ ] **Örtülü ayna (3. bölüm):** Arkana hiç dönmezsen, hemen dönersen ve odadan çıkmazsan ne oluyor? Üçünü de dene.
 - [ ] **Bodrum (4. bölüm):** Kapağın çarpması, tavandaki adımlar, taşlara dokunmak, çocuğa cevap vermek.
 - [ ] **Bodrumda el aynası:** Eldiveni aldıktan sonra aynayı kaldır. Omzunun arkasında çocuk, onun arkasında Karakoncolos görünmeli.
-- [ ] **Yeni saklanma yerleri:** Mutfak masasının altı ve dedenin yatağının altı. Girip çıkmayı denedim, kovalama sırasında denemedim.
+- [ ] **Yeni saklanma yerleri:** Mutfak masasının altı ve dedenin yatağının altı. Bot ikisinde de kovalamadan kurtuldu. Sen de dene: oradan bakmak korkutucu mu?
 - [ ] **Kovalama:** Dolaba saklan, yakalan, bir kere daha yakalan. Süre ve hız adil mi?
 - [ ] **Soğuk:** Ocak sönünce ne kadar dayanabiliyorsun?
 - [ ] **Telefon:** Zili duyuyor musun, açman gerektiğini anlıyor musun?
@@ -68,9 +68,13 @@ Her şey `gece-calismasi` dalında, `master` eski hâliyle duruyor. Oyunu beğen
 
 ## 4. Windows sürümü
 
-**`Builds/Windows` içindeki .exe eski (25 Aralık 01.11).** 26 Aralık gecesinin değişiklikleri onda yok. Önce Unity içinde dene, beğenince yeni sürüm al.
+**`Builds/Windows/Zemheri.exe` güncel (26 Aralık 14.08).** Bütün değişiklikler içinde; Unity'yi açmadan çift tıklayıp oynayabilirsin.
 
-Yeni sürüm almak için: `Zemheri > Build Windows (.exe)`. Çıktı `Builds/Windows/Zemheri.exe` olur. Uzun sürebilir; Unity o sırada donmuş gibi görünür, kapatma.
+- **Ses gelmezse:** .exe'nin ayarları Unity'dekinden ayrı durur ve eski bir oyundan kalma: dört ses düzeyi de 0, altyazı kapalı, parlaklık +1,4. Ana menüde `Ayarlar`dan sesleri aç.
+- Bot aynı kodla derlenen deneme sürümünü oynadı: beş bölüm, "Kara" sonu, kovalamalar ve İngilizce hatasız. Hız 1920×1080'de ortalama 142 FPS, ev yaklaşık 2 saniyede açılıyor.
+- `Builds/Test` içindeki sürüm botun oynadığı deneme sürümü. Kimseye verme, istersen sil.
+
+Bir şey değiştirirsen yeni sürüm al: `Zemheri > Build Windows (.exe)`. Bir iki dakika sürer; Unity o sırada donmuş gibi görünür, kapatma.
 
 - [ ] Oyunu .exe olarak baştan sona bir kez oyna.
 - [ ] Başka bir bilgisayarda da dene. Hedef: orta seviye bilgisayarda 1080p / 60 FPS. Yalnızca senin bilgisayarında denendi.
@@ -80,7 +84,7 @@ Yeni sürüm almak için: `Zemheri > Build Windows (.exe)`. Çıktı `Builds/Win
 Ayrıntı ve hazır metinler: `Docs/Design/Steam_Sayfasi.md`.
 
 - [ ] Steamworks hesabı ve AppID (100 USD, senin kararın).
-- [ ] Mağaza görselleri: 460×215, 616×353, 231×87, 600×900.
+- [ ] Mağaza görselleri. Eski listedeki ölçüler geçersizmiş, Steam artık daha büyüklerini istiyor: 920×430, 462×174, 1232×706, 748×896, kütüphane için 600×900 ve 3840×1240 (`Steam_Sayfasi.md` içinde).
 - [ ] En az 5 gerçek ekran görüntüsü ve kısa bir oynanış fragmanı.
 - [ ] **Yayıncı adı:** Proje hâlâ "DefaultCompany" diyor. Kullanmak istediğin adı bana söyle, değiştireyim. Kayıt klasörü de bu ada bağlı, o yüzden yayından önce yapılmalı.
 - [ ] **Oyun simgesi:** .exe'de Unity'nin kendi simgesi görünüyor. Mağaza görsellerini yaparken bir simge de seç.
@@ -106,6 +110,7 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - [x] Oyunu ilk kez açana gelen ekranın yazıları masanın üstünde okunmuyordu ve gamepad ile parlaklığın "+" düğmesine ulaşılamıyordu; düzeltildi.
 - [x] Oyunu gamepad ile başlatınca ilk ipucu klavye tuşlarını yazıyordu; düzeltildi.
 - [x] Duvar saatini ayarlarken kapıdan ses gelirse altyazı düğmelerin üstüne biniyordu; düzeltildi.
+- [x] "Aç", "Oku" gibi etkileşim yazıları aydınlık duvarda ve ekoseli örtüde okunmuyordu; arkalarına koyu zemin geldi.
 
 ## 7. İstersen: oyunu daha iyi yapacak fikirler
 

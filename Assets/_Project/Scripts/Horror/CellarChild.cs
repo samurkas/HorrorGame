@@ -525,7 +525,7 @@ public class CellarChild : MonoBehaviour
         _promptPlate = (RectTransform)new GameObject("Plate", typeof(RectTransform), typeof(Image)).transform;
         _promptPlate.SetParent(_prompt.transform, false);
         Image plate = _promptPlate.GetComponent<Image>();
-        plate.color = new Color(0.02f, 0.02f, 0.03f, 0.5f);
+        plate.color = new Color(0.02f, 0.02f, 0.03f, 0.72f);
         plate.raycastTarget = false;
 
         GameObject text = new GameObject("Label", typeof(RectTransform));

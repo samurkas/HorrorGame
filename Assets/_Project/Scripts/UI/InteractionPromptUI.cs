@@ -41,7 +41,7 @@ public class InteractionPromptUI : MonoBehaviour
         _plate.pivot = words.pivot;
         _plate.anchoredPosition = words.anchoredPosition;
         Image image = _plate.GetComponent<Image>();
-        image.color = new Color(0.02f, 0.02f, 0.03f, 0.5f);
+        image.color = new Color(0.02f, 0.02f, 0.03f, 0.72f);   // as behind the subtitles
         image.raycastTarget = false;
         _plate.gameObject.SetActive(false);
     }
