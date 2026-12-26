@@ -9,7 +9,7 @@ ui.page_print | Plain print | Düz yazı
 ui.page_hand | Handwriting | El yazısı
 ui.locked | Locked | Kilitli
 ui.locked_key | Locked - needs a key | Kilitli - anahtar lazım
-ui.take | Take | Al
+ui.take | Take | Al:
 ui.add_wood | Add wood | Odun at
 ui.need_wood | The stove needs wood | Ocağa odun lazım
 ui.stove_full | The stove is full | Ocak dolu
@@ -206,6 +206,8 @@ sys.baby | Somewhere in the house, a baby cries. | Evin bir yerinde bir bebek a�
 # ---- Case file (Dava Defteri) ----
 ui.journal_updated | Journal updated (J) | Not defteri güncellendi (J)
 case.footer | J: close    Left / Right: switch page | J: kapat    Sol / Sağ: sayfa değiştir
+case.footer.pad | B / ○: close    Left / Right: switch page | B / ○: kapat    Sol / Sağ: sayfa değiştir
+case.footer.touch | Tap a heading to switch page | Sayfa değiştirmek için başlığa dokun
 case.tab.q1 | WHAT WAS GRANDFATHER AFRAID OF? | DEDEM NEDEN KORKUYORDU?
 case.tab.q2 | WHO CAME BACK IN 1985? | 1985'TE KİM GERİ DÖNDÜ?
 case.tab.q3 | WHAT WILL IT ASK ME? | BANA NE SORACAK?
@@ -599,10 +601,14 @@ ui.clock_m_minus | -15 Min | -15 Dk
 ui.clock_m_plus | +15 Min | +15 Dk
 ui.clock_stop_btn | STOP CLOCK | SAATİ DURDUR
 ui.clock_how | Drag the hands, or turn them with the arrow keys | Akreple yelkovanı sürükle ya da yön tuşlarıyla çevir
+ui.clock_how.pad | Turn the hands with the D-pad    A / ×: stop the clock | Akreple yelkovanı yön tuşlarıyla çevir    A / ×: durdur
+ui.clock_how.touch | Drag the hands | Akreple yelkovanı sürükle
 ui.photo_board_prompt | Examine torn photograph board | Yırtık fotoğraf panosunu incele
 ui.photo_board_title | THE TORN PHOTOGRAPH | YIRTIK FOTOĞRAF
 ui.photo_piece_missing | You haven't found this torn corner yet. | Bu yırtık parçayı henüz bulmadın.
 ui.photo_click_place | Click to fit piece | Yerleştirmek için tıkla
+ui.photo_click_place.pad | A / ×: fit the piece | A / ×: yerleştir
+ui.photo_click_place.touch | Tap to fit the piece | Yerleştirmek için dokun
 ui.photo_progress | Pieces found: {0}/4  •  Placed: {1}/4 | Bulunan parça: {0}/4  •  Yerleştirilen: {1}/4
 ui.photo_flip | FLIP PHOTO OVER | FOTOĞRAFI ÇEVİR
 ui.photo_back_text | "Kardere, winter of 1984.\n\nThe short one came home.\n\nOnly the picture still knows." | "Kardere, 1984 kışı.\n\nEve kısa olan döndü.\n\nBunu bir tek resim biliyor."

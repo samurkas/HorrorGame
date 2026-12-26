@@ -256,9 +256,12 @@ public class MainMenuController : MonoBehaviour
         SetBlackout(1f);
         yield return null;
         // In the background: on a slow disk the window would otherwise stand still long enough for Windows to call it
-        // "not responding", and the wind would stutter.
+        // "not responding", and the wind would stutter. The screen is black, so the load may take most of every frame;
+        // by default it gets 4 ms, and the wait is many times longer.
+        ThreadPriority usual = Application.backgroundLoadingPriority;
+        Application.backgroundLoadingPriority = ThreadPriority.High;
         AsyncOperation load = SceneManager.LoadSceneAsync(SaveSystem.GameScene);
-        while (load != null && !load.isDone) yield return null;
+        if (load != null) load.completed += _ => Application.backgroundLoadingPriority = usual;   // this object is gone by then
     }
 
     private void Quit()

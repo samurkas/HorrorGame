@@ -94,6 +94,7 @@ public partial class PlayBot : MonoBehaviour
         _startedAt = Time.realtimeSinceStartup;
         _oldBackground = InputSystem.settings.backgroundBehavior;
         InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        PauseMenu.StayWithoutFocus = true;
 #if UNITY_EDITOR
         _oldEditorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
         InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
@@ -114,6 +115,7 @@ public partial class PlayBot : MonoBehaviour
         if (Mouse.current != null) InputSystem.EnableDevice(Mouse.current);
         if (Keyboard.current != null) InputSystem.EnableDevice(Keyboard.current);
         InputSystem.settings.backgroundBehavior = _oldBackground;
+        PauseMenu.StayWithoutFocus = false;
 #if UNITY_EDITOR
         InputSystem.settings.editorInputBehaviorInPlayMode = _oldEditorInput;
 #endif

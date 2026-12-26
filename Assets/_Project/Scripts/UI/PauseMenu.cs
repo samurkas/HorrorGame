@@ -64,12 +64,15 @@ public class PauseMenu : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(_resume.gameObject);
     }
 
+    /// <summary>For the test bot: whoever works at the computer meanwhile takes the focus away from it.</summary>
+    public static bool StayWithoutFocus { get; set; }
+
     // Player Settings keep "Run In Background" on, so without this an Alt-Tab (or a phone call on
     // Android) leaves the night running: the stove burns down, cold and hunts carry on unattended.
     // Skipped in the Editor, where clicking the Inspector or Console would pause every Play session.
     private void OnApplicationFocus(bool hasFocus)
     {
-        if (!hasFocus && !Application.isEditor) PauseOnFocusLoss();
+        if (!hasFocus && !Application.isEditor && !StayWithoutFocus) PauseOnFocusLoss();
     }
 
     private void OnApplicationPause(bool pauseStatus)

@@ -1,5 +1,6 @@
-# Proves that quitting while being caught (the seconds on the floor after the first catch) does no harm: pause, main menu, Continue, and the night goes on with the controls back.
-# Names: hunt_caught_once (HuntDirector.cs:21), HuntDirector.OnDisable aborts the hunt, MainMenuButton (PauseMenu), Continue (MainMenu).
+# Proves that leaving while being caught (the seconds on the floor after the first catch) does no harm: the house is torn down in the middle of it, Continue, and the night goes on with the controls back.
+# The pause button does nothing during the catch, on purpose. A player leaves then by closing the window or by switching to another one, which opens the pause menu; both end in the same teardown as "reload".
+# Names: hunt_caught_once (HuntDirector.cs:21), HuntDirector.OnDisable aborts the hunt, Continue (MainMenu).
 limit 200
 lang tr
 save act3_end
@@ -13,11 +14,8 @@ hunt Karakoncolos Kitchen
 seek 45
 until flag:hunt_caught_once 60
 wait 0.4
-pause
-until paused 5
-shot quit_caught_paused
-ui MainMenuButton
-press south
+shot quit_caught_moment
+reload MainMenu
 until menuopen 20
 ui Continue
 press south

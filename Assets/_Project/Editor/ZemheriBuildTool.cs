@@ -14,6 +14,7 @@ namespace Zemheri.Editor
     public static class ZemheriBuildTool
     {
         private const string OutputPath = "Builds/Windows/Zemheri.exe";
+        private const string TestOutputPath = "Builds/Test/Zemheri.exe";
         private const string MainScenePath = "Assets/_Project/Scenes/House_Blockout.unity";
 
         [MenuItem("Zemheri/Rebuild All Scenes (No Exe)")]
@@ -145,7 +146,16 @@ namespace Zemheri.Editor
         }
 
         [MenuItem("Zemheri/Build Windows (.exe)")]
-        public static void BuildWindows64()
+        public static void BuildWindows64() => BuildPlayer(OutputPath, BuildOptions.CompressWithLz4);
+
+        /// <summary>
+        /// The same game with the play bot left in, to test the player itself and not only the editor. Start it from the
+        /// project folder: Builds/Test/Zemheri.exe -playbot Tools/PlayBot/act1.txt. Never give this one to players.
+        /// </summary>
+        [MenuItem("Zemheri/Debug/Build Windows Test (.exe with the bot)")]
+        public static void BuildWindowsTest() => BuildPlayer(TestOutputPath, BuildOptions.CompressWithLz4 | BuildOptions.Development);
+
+        private static void BuildPlayer(string outputPath, BuildOptions buildOptions)
         {
             // Force Direct3D 11 only on Windows Standalone to avoid compiling duplicate DX11 + DX12 shader trees.
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64, false);
@@ -176,19 +186,19 @@ namespace Zemheri.Editor
                 return;
             }
 
-            string outDir = Path.GetDirectoryName(OutputPath);
+            string outDir = Path.GetDirectoryName(outputPath);
             if (!string.IsNullOrEmpty(outDir) && !Directory.Exists(outDir))
                 Directory.CreateDirectory(outDir);
 
             var options = new BuildPlayerOptions
             {
                 scenes = scenes,
-                locationPathName = OutputPath,
+                locationPathName = outputPath,
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.CompressWithLz4
+                options = buildOptions
             };
 
-            Debug.Log($"[ZemheriBuildTool] Starting Windows64 build -> {OutputPath} ({scenes.Length} scenes, DX11 only, LZ4)");
+            Debug.Log($"[ZemheriBuildTool] Starting Windows64 build -> {outputPath} ({scenes.Length} scenes, DX11 only, LZ4)");
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
 

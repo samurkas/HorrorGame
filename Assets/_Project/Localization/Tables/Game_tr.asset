@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3089076227
-    m_Localized: Al
+    m_Localized: 'Al:'
     m_Metadata:
       m_Items: []
   - m_Id: 3089076228
@@ -2732,6 +2732,30 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4461936304447490
     m_Localized: Efendim?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490099941376
+    m_Localized: "B / \u25CB: kapat    Sol / Sa\u011F: sayfa de\u011Fi\u015Ftir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301504
+    m_Localized: "Sayfa de\u011Fi\u015Ftirmek i\xE7in ba\u015Fl\u0131\u011Fa dokun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301505
+    m_Localized: "Akreple yelkovan\u0131 y\xF6n tu\u015Flar\u0131yla \xE7evir    A / \xD7: durdur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301506
+    m_Localized: "Akreple yelkovan\u0131 s\xFCr\xFCkle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301507
+    m_Localized: "A / \xD7: yerle\u015Ftir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301508
+    m_Localized: "Yerle\u015Ftirmek i\xE7in dokun"
     m_Metadata:
       m_Items: []
   references:

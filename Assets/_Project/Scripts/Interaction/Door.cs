@@ -41,6 +41,11 @@ public class Door : MonoBehaviour, IInteractable
     public Vector3 ClosedCenter { get; private set; }
     /// <summary>The leaf no longer answers to the player's hand (the finale stands in this doorway).</summary>
     public bool HoldOpen { get; set; }
+    /// <summary>
+    /// The bolt is on, but the player's hand would draw it (a voice is outside). The label then says "open", not
+    /// "locked": whoever only wants to check the lock must not die of it.
+    /// </summary>
+    public bool HandDrawsBolt { get; set; }
     public string UnlockFlag => "unlocked_" + gameObject.name;
 
     // Opening the front door is an ending or the finale, never a state to come back to.
@@ -88,7 +93,7 @@ public class Door : MonoBehaviour, IInteractable
     public string GetPrompt()
     {
         if (HoldOpen && _open) return string.Empty;
-        if (_locked)
+        if (_locked && !HandDrawsBolt)
         {
             if (_requiredKey != null && _inventory != null && _inventory.Has(_requiredKey))
                 return Loc.T("#ui.unlock_with") + " (" + Loc.T(_requiredKey.DisplayName) + ")";

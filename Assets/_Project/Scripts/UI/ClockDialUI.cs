@@ -111,7 +111,7 @@ public class ClockDialUI : MonoBehaviour, IInteractable
     {
         if (_titleLabel != null) _titleLabel.text = Loc.T("#lock.clock");
         if (_hintLabel != null) _hintLabel.text = GameFlags.Has(TriedFlag) ? Loc.T("#lock.hint.clock") : string.Empty;
-        if (_howLabel != null) _howLabel.text = Loc.T("#ui.clock_how");
+        if (_howLabel != null) _howLabel.text = Loc.T(Loc.ForDevice("#ui.clock_how"));
         if (_btnHMinus != null) _btnHMinus.text = Loc.T("#ui.clock_h_minus");
         if (_btnHPlus != null) _btnHPlus.text = Loc.T("#ui.clock_h_plus");
         if (_btnMMinus != null) _btnMMinus.text = Loc.T("#ui.clock_m_minus");

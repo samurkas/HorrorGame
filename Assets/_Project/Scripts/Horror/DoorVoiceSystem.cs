@@ -32,6 +32,12 @@ public class DoorVoiceSystem : MonoBehaviour
 
     public bool EncounterActive => _state == State.Calling;
 
+    private void SetState(State state)
+    {
+        _state = state;
+        if (_door != null) _door.HandDrawsBolt = state == State.Calling;
+    }
+
     private void Awake()
     {
         // Use a dedicated AudioSource for Voice so ScareDirector's Door_Front SFX source never races on AudioRouting bus.
@@ -72,7 +78,7 @@ public class DoorVoiceSystem : MonoBehaviour
         if (_hands != null) _hands.SetFearSource("door_voice", 0f);
         if (_state == State.Calling)
         {
-            _state = State.Idle;
+            SetState(State.Idle);
             NightEvents.SetDoorEncounterState(false, false);
         }
     }
@@ -84,7 +90,7 @@ public class DoorVoiceSystem : MonoBehaviour
         if (_hands != null) _hands.SetFearSource("door_voice", 0f);   // the last visit's fear may still have been fading
         _data = data;
         _answered = false;
-        _state = State.Calling;
+        SetState(State.Calling);
         NightEvents.SetDoorEncounterState(true);
         _routine = StartCoroutine(Encounter());
     }
@@ -139,7 +145,7 @@ public class DoorVoiceSystem : MonoBehaviour
     {
         if (_state == State.Calling)
         {
-            _state = State.Idle;
+            SetState(State.Idle);
             NightEvents.SetDoorEncounterState(false, false);
         }
         if (_voiceSource != null) _voiceSource.Stop();
@@ -179,7 +185,7 @@ public class DoorVoiceSystem : MonoBehaviour
 
         // End the active door encounter once the violent knocking stops, while letting fear linger.
         yield return new WaitForSeconds(Mathf.Min(knockBeat, _data.FearSeconds));
-        _state = State.Resolved;
+        SetState(State.Resolved);
         NightEvents.SetDoorEncounterState(false, true);
 
         float remainingFear = _data.FearSeconds - knockBeat;
@@ -194,7 +200,7 @@ public class DoorVoiceSystem : MonoBehaviour
         if (_routine != null) StopCoroutine(_routine);
         _voiceSource.Stop();
         if (_hands != null) _hands.SetFearSource("door_voice", 0f);
-        _state = State.Resolved;
+        SetState(State.Resolved);
         NightEvents.SetDoorEncounterState(false, true);
         // The night is over from here: no call, hunt or scare may start over the death in the doorway.
         NightEvents.SetRunning(false);
@@ -208,7 +214,7 @@ public class DoorVoiceSystem : MonoBehaviour
 
     private void Resolve()
     {
-        _state = State.Resolved;
+        SetState(State.Resolved);
         int nightTag = EncounterNightTag();
         if (nightTag > 0) GameFlags.Set("silent_door_n" + nightTag);
         NightEvents.SetDoorEncounterState(false, true);

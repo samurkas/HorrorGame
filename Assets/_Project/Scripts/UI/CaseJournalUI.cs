@@ -41,6 +41,7 @@ public class CaseJournalUI : MonoBehaviour
     private readonly List<TMP_Text> _tabButtonLabels = new List<TMP_Text>();
     private ScrollRect _scrollRect;
     private TMP_Text _closeBtnLabel;
+    private LocText _footer;
     private bool _open;
     private int _tab;
     private int _known = -1;
@@ -171,6 +172,7 @@ public class CaseJournalUI : MonoBehaviour
         FoleyBank.PlayInHands(Foley.BookOpen, 0.8f);
         _panel.SetActive(true);
         if (_input != null) _input.PushLock(LockOwner, Close);
+        if (_input != null && _footer != null) _footer.SetKey(Loc.ForDevice("#case.footer", _input.ActiveDevice));
         if (_closeBtnLabel != null) _closeBtnLabel.text = Loc.T("#ui.close");
         Refresh();
         if (_scrollRect != null) _scrollRect.verticalNormalizedPosition = 1f;
@@ -327,6 +329,7 @@ public class CaseJournalUI : MonoBehaviour
             frt.pivot = new Vector2(0.5f, 0f);
             frt.anchoredPosition = new Vector2(-100f, 28f);
             frt.sizeDelta = new Vector2(1100f, 48f);
+            _footer = footerTr.GetComponent<LocText>();
         }
 
         if (panelTr.Find("CloseButton") == null)

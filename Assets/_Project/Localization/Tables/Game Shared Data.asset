@@ -2731,6 +2731,30 @@ MonoBehaviour:
     m_Key: voice.WELL_GRANDFATHER_01
     m_Metadata:
       m_Items: []
+  - m_Id: 4612490099941376
+    m_Key: case.footer.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301504
+    m_Key: case.footer.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301505
+    m_Key: ui.clock_how.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301506
+    m_Key: ui.clock_how.touch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301507
+    m_Key: ui.photo_click_place.pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301508
+    m_Key: ui.photo_click_place.touch
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

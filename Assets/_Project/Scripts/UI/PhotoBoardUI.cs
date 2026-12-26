@@ -337,7 +337,7 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         {
             _slotLabels[i].text = _placed[i]
                 ? string.Empty
-                : (has ? Loc.T("#ui.photo_click_place") : "??? (" + (i + 1) + "/4)");
+                : (has ? Loc.T(Loc.ForDevice("#ui.photo_click_place")) : "??? (" + (i + 1) + "/4)");
             _slotLabels[i].fontSize = loose ? 18f : 20f;
             _slotLabels[i].color = loose ? LooseText : LightText;
         }
@@ -355,7 +355,7 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         {
             _slotLabels[i].text = _placed[i]
                 ? caption
-                : (has ? Loc.T("#ui.photo_click_place") + "\n(" + (i + 1) + ")" : "??? (" + (i + 1) + "/4)");
+                : (has ? Loc.T(Loc.ForDevice("#ui.photo_click_place")) + "\n(" + (i + 1) + ")" : "??? (" + (i + 1) + "/4)");
             _slotLabels[i].color = _placed[i] ? new Color(0.10f, 0.08f, 0.06f) : LightText;
         }
     }

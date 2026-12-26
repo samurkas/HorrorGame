@@ -2913,6 +2913,30 @@ MonoBehaviour:
     m_Localized: Yes...? Yes... You called?
     m_Metadata:
       m_Items: []
+  - m_Id: 4612490099941376
+    m_Localized: "B / \u25CB: close    Left / Right: switch page"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301504
+    m_Localized: Tap a heading to switch page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301505
+    m_Localized: "Turn the hands with the D-pad    A / \xD7: stop the clock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301506
+    m_Localized: Drag the hands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301507
+    m_Localized: "A / \xD7: fit the piece"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129301508
+    m_Localized: Tap to fit the piece
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

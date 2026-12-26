@@ -644,6 +644,7 @@ public class CellarSetPiece : MonoBehaviour
     {
         PlaceChild();
         if (_child == null) return;
+        HandMirror.Instance.Level = 1f;   // the mitten lay in a box on the floor: they are still looking down
         Vector3 back = -_ctx.LookFlat;
         Vector3 side = Vector3.Cross(Vector3.up, back);
 
@@ -681,6 +682,7 @@ public class CellarSetPiece : MonoBehaviour
 
     private void ClearFigures()
     {
+        if (HandMirror.Instance != null) HandMirror.Instance.Level = 0f;
         if (_child != null && _actors != null)
         {
             _actors.SetAnimationSpeed(EncounterActorId.Child, 1f);

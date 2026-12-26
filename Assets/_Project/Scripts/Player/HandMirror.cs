@@ -49,6 +49,14 @@ public class HandMirror : MonoBehaviour
     /// <summary>Fully up.</summary>
     public bool IsRaised { get; private set; }
 
+    /// <summary>
+    /// 0, the usual: looking up or down, the glass does too. 1: it shows what stands behind the player at their own
+    /// height, wherever they look. For a scene that has to be seen by someone bent over a box on the floor.
+    /// </summary>
+    public float Level { get; set; }
+
+    private const float LevelPitch = 7f;   // a little downwards: a child is as tall as the player's belt
+
     public event Action<bool> RaisedChanged;
 
     private readonly RaycastHit[] _hits = new RaycastHit[24];
@@ -199,7 +207,8 @@ public class HandMirror : MonoBehaviour
     {
         Transform eye = _mainCam.transform;
         Vector3 e = eye.eulerAngles;
-        _rearCam.transform.SetPositionAndRotation(eye.position, Quaternion.Euler(e.x, e.y + 180f, 0f));
+        float pitch = Mathf.Lerp(Mathf.DeltaAngle(0f, e.x), LevelPitch, Level);
+        _rearCam.transform.SetPositionAndRotation(eye.position, Quaternion.Euler(pitch, e.y + 180f, 0f));
     }
 
     private void RenderReflection()
