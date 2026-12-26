@@ -9,6 +9,8 @@ hunts ignore
 phone off
 stove off
 shots off
+# act4_end was written before the mitten was picked up, and the child's breath waits for it.
+use Pickup_Mitten
 # Face Cellar_Lockbox on the south wall so open cellar floor lies behind the player's back for PlaceChild/ComposeReflection.
 look Cellar_Lockbox
 until flag:setpiece_breath 15

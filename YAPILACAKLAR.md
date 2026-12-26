@@ -102,9 +102,9 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 ## 7. İstersen: oyunu daha iyi yapacak fikirler
 
 - [x] Kod incelemesi yapıldı; oyunu bozan hatalar düzeltildi (oyunda denenmedi).
-- [ ] Performans incelemesi.
+- [x] Performans incelemesi (26 Aralık). Her karede çalışan 89 yer okundu, pahalı bir şey yok. Ölçülen hız odaya göre ortalama 71–103 FPS (Unity içinde, senin bilgisayarında); en yavaş yer koridor ve tavan arası. Kalan tek konu ara sıra olan kısa takılmalar.
 - [x] Bütün yazıların son yazım denetimi yapıldı (İngilizce ve Türkçe).
-- [ ] Gecenin korku ritmi incelemesi yarıda. Kod okundu: korkular 3-4'lük dalgalarla gelip 70-110 saniye susuyor, set sahneleri ötekileri durduruyor. Yeni sürümle oynanmış uzun bir kayıt olmadığı için gerçek ritim ölçülemedi; en az 20 dakika oynarsan `playtest_log.csv` dosyasından ölçülebilir.
+- [x] Gecenin korku ritmi incelemesi (26 Aralık). Oyunun gerçek değerleriyle yüzlerce gece bilgisayarda canlandırıldı. Yavaş oynanan gecede korkular 4. bölümde bitiyordu (5 dakikaya varan boşluklar). Artık bir korku, son gelişinden 15 dakika sonra geri dönebiliyor; en uzun boşluk yaklaşık 2 dakikaya indi. Bu bir hesap, gerçek oyunda ölçülmedi: en az 20 dakika oynarsan `playtest_log.csv` dosyasından ölçülebilir.
 - [x] 4. bölümde, telefon hattı kesildikten sonra anneden gelen bir arama.
 - [ ] Avlu kapısı açık bırakılırsa rüzgâr onu çarpsın, mumlar titresin.
 - [ ] Kod kilidi ve fotoğraf bulmacası ekranları düz kutu gibi duruyor, güzelleşebilir.

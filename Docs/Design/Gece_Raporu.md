@@ -99,5 +99,7 @@ Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da 
 ## Kaldığımız yer (26 Aralık)
 
 - Sahneler son hâliyle kuruldu, ışık pişirildi, sağlık denetimi temiz.
-- Oynanış denemesi İsmail'de. Performans incelemesi yapılmadı.
+- Oynanış denemesi İsmail'de.
+- Performans incelendi: her karede çalışan kodda pahalı bir iş yok. Botun ölçtüğü hız Unity içinde ortalama 71–103 FPS.
+- Korku ritmi hesaplandı: yavaş oynanan gecede korkular tükeniyordu. Kullanılmış bir korku artık son gelişinden 15 dakika sonra geri dönebiliyor (`EncounterDirector`, Renew Seconds). Gecede bir kez olması gerekenler dönmüyor.
 - Kalan her şey `YAPILACAKLAR.md` içinde.

@@ -68,6 +68,7 @@ public partial class PlayBot : MonoBehaviour
     // Frame times, without the frames in which the bot itself did something heavy
     private readonly List<float> _frames = new List<float>(4096);
     private int _heavyFrame = -10;
+    private int _collections;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void StartWhenAsked()
@@ -159,7 +160,15 @@ public partial class PlayBot : MonoBehaviour
         GamepadState state = new GamepadState { leftStick = _leftStick, rightStick = _rightStick, leftTrigger = _mirrorUp ? 1f : 0f, buttons = _buttons };
         InputSystem.QueueStateEvent(_pad, state);
 
-        if (Time.frameCount > _heavyFrame + 1 && Time.timeScale > 0f) _frames.Add(Time.unscaledDeltaTime * 1000f);
+        int collections = GC.CollectionCount(0);
+        if (Time.frameCount > _heavyFrame + 1 && Time.timeScale > 0f)
+        {
+            float ms = Time.unscaledDeltaTime * 1000f;
+            _frames.Add(ms);
+            // The moment matters more than the average: a player feels a stall in the middle of a scare.
+            if (ms > 100f) Say("stall of " + F(ms, 0) + " ms" + (collections != _collections ? ", garbage collected" : string.Empty));
+        }
+        _collections = collections;
         if (_plan.Count > 0 && Time.realtimeSinceStartup - _startedAt > _realTimeLimit)
         {
             Fail("time limit of " + F(_realTimeLimit, 0) + " s reached at plan line " + _line);
