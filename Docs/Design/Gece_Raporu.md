@@ -90,7 +90,9 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 | Bot, yakalanırken oyundan çıkma (`quit_caught.txt`) | 0 hata: "Devam Et" yakalanmadan önceki yerden sürüyor | 26 Aralık 12.30 |
 | Bot, gamepad ile menüler (`menus.txt`) | 0 hata: ayarlar, arşiv, envanter, defter, kod kilidi, fotoğraf | 26 Aralık 12.31 |
 | Sahne sağlık denetimi | 0 sorun | 26 Aralık 12.26, son sahnelerle |
-| Yeni saklanma yerleri, oyun içinde | Girme, içeriden bakış ve çıkma çalıştı; kovalama sırasında denenmedi | 26 Aralık 02.44 |
+| Bot, yeni saklanma yerleri (`hide_new.txt`) | 0 hata: yatağın ve masanın altında birer kovalamadan kurtuldu | 26 Aralık 13.26 |
+| Bot, 4. bölüm (`act4.txt`) | 0 hata: ahır, bodrum, tavan arası, fotoğraf; masanın altında Donmuş'tan kurtuldu | 26 Aralık 13.11 |
+| Bot, aynanın tuttuğu kapı (`mirror_door.txt`) | 0 hata: tutulan kapının içinden geçilemiyor | 26 Aralık 13.22 |
 | Kuyudaki çekişme, oyun içinde | Çekiş, ses, yazı ve anahtar çalıştı | 26 Aralık 02.46 |
 | Ayna sahnesi, oyun içinde | Yazı, camdaki adam, dedenin sesi ve kovalama çalıştı | 25 Aralık |
 | Bodrum sahnesi, oyun içinde | Soru, cevap, taşların düşmesi ve ay ışığı çalıştı | 25 Aralık |

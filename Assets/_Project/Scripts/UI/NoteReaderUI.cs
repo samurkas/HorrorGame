@@ -252,7 +252,7 @@ public class NoteReaderUI : MonoBehaviour
         else if (sheet != null && sheet.Art != null) LayPaper(note, sheet, written, second);
         else held = false;
         _page.gameObject.SetActive(held);
-        _dim.color = new Color(0f, 0f, 0f, held ? 0.82f : 0.52f);
+        _dim.color = new Color(0f, 0f, 0f, held ? 0.82f : 0.66f);
 
         float top = 262f;
         Place(_title.rectTransform, top, 118f);

@@ -14,6 +14,9 @@ public class HudMessages : MonoBehaviour
     [SerializeField] private TMP_Text _cardTitle;
     [SerializeField] private TMP_Text _cardBody;
 
+    private GameObject _cardShade;
+    private Texture2D _cardShadeTexture;
+
     private Coroutine _subtitleRoutine;
     private PlayerInputReader _input;
     private IntroCinematicPlayer _intro;
@@ -73,6 +76,7 @@ public class HudMessages : MonoBehaviour
             _cardBody.textWrappingMode = TextWrappingModes.Normal;
         }
         SetSubtitleText(string.Empty);
+        BuildCardShade();
         _cardTitle.text = string.Empty;
         _cardBody.text = string.Empty;
         SetFade(1f);   // every scene starts black; NightManager fades in
@@ -225,6 +229,42 @@ public class HudMessages : MonoBehaviour
     {
         _cardTitle.text = Loc.T(title);
         _cardBody.text = Loc.T(body);
+        if (_cardShade != null) _cardShade.SetActive(_cardTitle.text.Length > 0 || _cardBody.text.Length > 0);
+    }
+
+    // A soft dark patch behind the cards: the opening shows them over lit walls and snow. On the black of the endings it is unseen.
+    private void BuildCardShade()
+    {
+        const int width = 128, height = 64;
+        _cardShadeTexture = new Texture2D(width, height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "CardShade" };
+        Color32[] pixels = new Color32[width * height];
+        for (int y = 0; y < height; y++)
+        for (int x = 0; x < width; x++)
+        {
+            float u = (x + 0.5f) / width * 2f - 1f, v = (y + 0.5f) / height * 2f - 1f;
+            float away = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 1f, Mathf.Sqrt(u * u + v * v)));
+            pixels[y * width + x] = new Color32(0, 0, 0, (byte)(away * 255f));
+        }
+        _cardShadeTexture.SetPixels32(pixels);
+        _cardShadeTexture.Apply(false, true);
+
+        _cardShade = new GameObject("CardShade", typeof(RectTransform), typeof(RawImage));
+        RectTransform rt = (RectTransform)_cardShade.transform;
+        rt.SetParent(_cardTitle.transform.parent, false);
+        rt.SetSiblingIndex(_cardTitle.transform.GetSiblingIndex());
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = new Vector2(0f, 40f);
+        rt.sizeDelta = new Vector2(1700f, 520f);
+        RawImage image = _cardShade.GetComponent<RawImage>();
+        image.texture = _cardShadeTexture;
+        image.color = new Color(1f, 1f, 1f, 0.62f);
+        image.raycastTarget = false;
+        _cardShade.SetActive(false);
+    }
+
+    private void OnDestroy()
+    {
+        if (_cardShadeTexture != null) Destroy(_cardShadeTexture);
     }
 
     public IEnumerator ShowCard(string title, string body, float hold)

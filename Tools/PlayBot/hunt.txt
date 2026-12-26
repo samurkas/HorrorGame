@@ -6,11 +6,13 @@ lang tr
 save act3_end
 menu
 until free 30
-phone off
+# No hunt begins while the telephone rings or a voice is at the door, so the bot answers and waits for quiet.
+phone on
 stove off
 hunts hide
 # 1. Forced Karakoncolos hunt: wait in Bedroom so it checks Wardrobe and the bot holds breath.
 room Bedroom
+until calm 90
 hunt Karakoncolos Kitchen
 until !hunt 120
 until free 15
@@ -18,6 +20,7 @@ until !flag:hunt_caught_once 2
 log flag:hunt_caught_once
 shot hunt_survived_karakoncolos
 # 2. Forced Frozen hunt: hide in Wardrobe, hold breath, survive.
+until calm 90
 room Bedroom
 hunt Frozen Living
 until !hunt 120
@@ -26,6 +29,7 @@ until !flag:hunt_caught_once 2
 log flag:hunt_caught_once
 shot hunt_survived_frozen
 # 3. Caught once: thrown down to Living room, then verify control returns by walking to Kitchen.
+until calm 90
 room Corridor
 hunts ignore
 hunt Karakoncolos Kitchen

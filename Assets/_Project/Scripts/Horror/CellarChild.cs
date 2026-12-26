@@ -79,6 +79,7 @@ public class CellarChild : MonoBehaviour
     private AmbientAudio _ambient;
     private GameObject _prompt;
     private TMP_Text _promptLabel;
+    private RectTransform _promptPlate;
     private int _corner = -1;
     private float _nextAskAt;
     private float _nextLabelAt;
@@ -520,6 +521,13 @@ public class CellarChild : MonoBehaviour
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.onClick.AddListener(OnAnswer);
 
+        // The same dark plate as behind the crosshair prompt; cut to the words when they are set.
+        _promptPlate = (RectTransform)new GameObject("Plate", typeof(RectTransform), typeof(Image)).transform;
+        _promptPlate.SetParent(_prompt.transform, false);
+        Image plate = _promptPlate.GetComponent<Image>();
+        plate.color = new Color(0.02f, 0.02f, 0.03f, 0.5f);
+        plate.raycastTarget = false;
+
         GameObject text = new GameObject("Label", typeof(RectTransform));
         text.transform.SetParent(_prompt.transform, false);
         TextMeshProUGUI label = text.AddComponent<TextMeshProUGUI>();
@@ -553,7 +561,9 @@ public class CellarChild : MonoBehaviour
         int close = text.IndexOf(']');
         if (text.StartsWith("[") && close > 0)
             text = "<color=#E6B86A>" + text.Substring(0, close + 1) + "</color>" + text.Substring(close + 1);
+        if (_promptLabel.text == text) return;
         _promptLabel.text = text;
+        _promptPlate.sizeDelta = _promptLabel.GetPreferredValues(text, 420f, 2000f) + new Vector2(32f, 12f);
     }
 
     // Above everything on the HUD (including the touch look pad) but still under the screen fade.
