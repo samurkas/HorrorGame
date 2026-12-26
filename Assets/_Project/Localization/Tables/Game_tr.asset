@@ -1271,7 +1271,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94587560386560
-    m_Localized: "Ocak s\xF6n\xFCyor. Odun al (\xF6n odan\u0131n yak\u0131n\u0131nda bir par\xE7a var), E ile oca\u011Fa at"
+    m_Localized: "Ocak s\xF6n\xFCyor. Odun al (biri oturma odas\u0131nda, biri mutfakta), E ile oca\u011Fa at"
     m_Metadata:
       m_Items: []
   - m_Id: 94587656855552
@@ -1359,7 +1359,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205715
-    m_Localized: "Y-Eksenini Ters \xC7evir"
+    m_Localized: "Y Eksenini Ters \xC7evir"
     m_Metadata:
       m_Items: []
   - m_Id: 328829410205716
@@ -1559,7 +1559,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027730
-    m_Localized: "14 Ocak gecesi eve tek ba\u015F\u0131ma d\xF6nd\xFC\u011F\xFCmde ayna ortas\u0131ndan \xE7atlad\u0131. Bir daha de\u011Fi\u015Ftirmedim; kendimi b\xFCt\xFCn g\xF6rmeye dayanamad\u0131m.\n\nKilerdeki demir kutuya, raftaki \xE7eteleye bak. Son s\xF6z\xFCm a\u015Fa\u011F\u0131da, bodrumdaki kasada kilitli."
+    m_Localized: "14 Ocak'ta eve tek ba\u015F\u0131ma d\xF6nd\xFC\u011F\xFCmde ayna ortas\u0131ndan \xE7atlad\u0131. Bir daha de\u011Fi\u015Ftirmedim; kendimi b\xFCt\xFCn g\xF6rmeye dayanamad\u0131m.\n\nKilerdeki demir kutuya, raftaki \xE7eteleye bak. Son s\xF6z\xFCm a\u015Fa\u011F\u0131da, bodrumdaki kasada kilitli."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027731
@@ -1591,7 +1591,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027738
-    m_Localized: "Ayna, eve tek d\xF6nd\xFC\u011F\xFC gece \xE7atlam\u0131\u015F. Son s\xF6z\xFCn\xFC bodrumdaki bir kasaya kilitlemi\u015F."
+    m_Localized: "Ayna, eve tek ba\u015F\u0131na d\xF6nd\xFC\u011F\xFCnde \xE7atlam\u0131\u015F. Son s\xF6z\xFCn\xFC bodrumdaki bir kasaya kilitlemi\u015F."
     m_Metadata:
       m_Items: []
   - m_Id: 384152087027739
@@ -1679,7 +1679,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 426029356146691
-    m_Localized: "Dedenin odas\u0131ndaki \u015Fifreli sand\u0131k kilitli; do\u011Fru y\u0131l\u0131 bul."
+    m_Localized: "Dedemin odas\u0131ndaki \u015Fifreli sand\u0131k kilitli; do\u011Fru y\u0131l\u0131 bul."
     m_Metadata:
       m_Items: []
   - m_Id: 426029356146692
@@ -1987,7 +1987,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941064
-    m_Localized: "Saat \xFC\xE7 kez a\u011F\u0131r a\u011F\u0131r vurur ve 03:00'te durur; alt\u0131na a\u011F\u0131r bir \u015Fey d\xFC\u015Fer."
+    m_Localized: "Saat \xFC\xE7 kez a\u011F\u0131r a\u011F\u0131r vurur ve 03.00'te durur; alt\u0131na a\u011F\u0131r bir \u015Fey d\xFC\u015Fer."
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941065
@@ -2191,11 +2191,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2127716366147595
-    m_Localized: "Ocak s\xF6n\xFCyor. Odun al (\xF6n odan\u0131n yak\u0131n\u0131nda bir par\xE7a var), A / \xD7 tu\u015Fuyla oca\u011Fa at"
+    m_Localized: "Ocak s\xF6n\xFCyor. Odun al (biri oturma odas\u0131nda, biri mutfakta), A / \xD7 tu\u015Fuyla oca\u011Fa at"
     m_Metadata:
       m_Items: []
   - m_Id: 2127716366147596
-    m_Localized: "Ocak s\xF6n\xFCyor. Odun al (\xF6n odan\u0131n yak\u0131n\u0131nda bir par\xE7a var), Kullan ile oca\u011Fa at"
+    m_Localized: "Ocak s\xF6n\xFCyor. Odun al (biri oturma odas\u0131nda, biri mutfakta), Kullan ile oca\u011Fa at"
     m_Metadata:
       m_Items: []
   - m_Id: 2127716366147597
@@ -2235,7 +2235,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2322573084844032
-    m_Localized: "\xC7\xF6melme"
+    m_Localized: "E\u011Filme"
     m_Metadata:
       m_Items: []
   - m_Id: 2322573084844033

@@ -102,7 +102,7 @@ ui.kuymak_done | You set the bowl on the threshold. The steam leans toward the d
 obj.07 | Cook kuymak with cornmeal, butter and cheese from the pantry. Leave it on the doorstep. | Kilerdeki mısır unu, tereyağı ve peynirle kuymak pişir. Eşiğe bırak.
 
 # --- Night 11 / 12 objectives ---
-obj.11 | The trapdoor in the barn is open. Find what grandfather hid below. | Ahırdaki kapak açık. Dedenin aşağıda sakladığını bul.
+obj.11 | The trapdoor in the barn is open. Find what Grandfather hid below. | Ahırdaki kapak açık. Dedenin aşağıda sakladığını bul.
 obj.12 | Keep the stove alive. Something is coming to the door. | Ocağı yanık tut. Kapıya bir şey geliyor.
 
 # --- Speakers ---
@@ -297,7 +297,7 @@ tape.1 | "Nobody should hear this tape. I whisper it by day while the stove roar
 tape.2 | "It stood in front of me. It was taller than the door. The snow went out from under my feet. It asked my name. My brother's came out of my mouth." | "Karşıma çıktı. Boyu kapıyı aşıyordu. Ayaklarımın altından kar çekildi. Adımı sordu. Ağzımdan kardeşimin adı çıktı."
 tape.3 | "I walked home till morning. There was no trace of Yusuf. They told the village he froze, and I said so too. Grandchild, if you hear this, know the debt belongs to my name — Hüsrev. I left my last word on the final page of my notebook." | "Sabaha kadar eve yürüdüm. Yusuf'un izi yoktu. Köye dondu dediler, ben de dedim. Torunum, bunu dinliyorsan bil: borç benim adımındır — Hüsrev. Son sözümü defterin son sayfasına bıraktım."
 # ---- Case file: new entries ----
-case.c15 | Gülsüm Nine kept an envelope and a line for me: the chest in grandfather's north-east room opens with "the year it took him". | Gülsüm Nine bana bir zarf ve bir satır saklamış: dedemin kuzeydoğu odasındaki sandık "onu aldığı yılla" açılıyor.
+case.c15 | Gülsüm Nine kept an envelope and a line for me: the chest in Grandfather's north-east room opens with "the year it took him". | Gülsüm Nine bana bir zarf ve bir satır saklamış: dedemin kuzeydoğu odasındaki sandık "onu aldığı yılla" açılıyor.
 case.c16 | The wood ledger: double wood every winter since 1985. "The fire must never be low." | Odun defteri: 1985'ten beri her kış iki kat odun. "Ateş hiç azalmasın."
 case.c17 | Mother's letter: "Has not felt the cold once since that night." She is writing about me. I do not remember any such night. | Annemin mektubu: "O geceden sonra bir kez bile üşümedi." Beni anlatıyor. Ben öyle bir gece hatırlamıyorum.
 case.c18 | Seven combs forged in 1984, seven household names cut in the handles, one of them Yusuf's. | 1984'te dövülen yedi tarak, saplarında ev halkının yedi ismi, biri Yusuf'un.
@@ -375,11 +375,11 @@ phone.N11_UNKNOWN_02 | (Far away, something scrapes like iron on wool.) | (Çok 
 sys.stalker | Far out in the snow, something is walking toward the house. | Karların içinde, uzakta bir şey eve doğru yürüyor.
 ui.phone_answer | Answer the phone | Telefonu aç
 ui.phone_hangup | Hang up | Telefonu kapat
-ui.phone_call_mother | Call mother | Annemi ara
+ui.phone_call_mother | Call Mother | Annemi ara
 phone.landline_ring | The landline is ringing | Sabit telefon çalıyor
-tut.wood | The stove is dying. Pick up wood (one piece lies near the front room) and feed it with E | Ocak sönüyor. Odun al (ön odanın yakınında bir parça var), E ile ocağa at
-tut.wood.pad | The stove is dying. Pick up wood (one piece lies near the front room) and feed it with A / × | Ocak sönüyor. Odun al (ön odanın yakınında bir parça var), A / × tuşuyla ocağa at
-tut.wood.touch | The stove is dying. Pick up wood (one piece lies near the front room) and feed it with Use | Ocak sönüyor. Odun al (ön odanın yakınında bir parça var), Kullan ile ocağa at
+tut.wood | The stove is dying. Pick up wood (one piece in the living room, one in the kitchen) and feed it with E | Ocak sönüyor. Odun al (biri oturma odasında, biri mutfakta), E ile ocağa at
+tut.wood.pad | The stove is dying. Pick up wood (one piece in the living room, one in the kitchen) and feed it with A / × | Ocak sönüyor. Odun al (biri oturma odasında, biri mutfakta), A / × tuşuyla ocağa at
+tut.wood.touch | The stove is dying. Pick up wood (one piece in the living room, one in the kitchen) and feed it with Use | Ocak sönüyor. Odun al (biri oturma odasında, biri mutfakta), Kullan ile ocağa at
 tut.door | R: answer from where you stand. Or stay silent. | R: olduğun yerden cevap ver. Ya da sus.
 tut.door.pad | RB / R1: answer from where you stand. Or stay silent. | RB / R1: olduğun yerden cevap ver. Ya da sus.
 tut.door.touch | Answer: reply from where you stand. Or stay silent. | Cevap Ver: olduğun yerden cevap ver. Ya da sus.
@@ -409,7 +409,7 @@ settings.voice_volume | Voice Volume | Seslendirme Sesi
 settings.ambience_volume | Ambience Volume | Ortam Sesi
 settings.brightness | Brightness | Parlaklık
 settings.fov | Field of View | Görüş Açısı (FOV)
-settings.invert_y | Invert Y-Axis | Y-Eksenini Ters Çevir
+settings.invert_y | Invert Y-Axis | Y Eksenini Ters Çevir
 settings.reduced_motion | Reduce Motion / Head Bob | Baş Sallanmasını Azalt
 settings.display_mode | Display Mode | Ekran Modu
 settings.display_borderless | Borderless Fullscreen | Çerçevesiz Tam Ekran
@@ -474,7 +474,7 @@ lock.cellar_box | Cellar Iron Lockbox | Bodrum Demir Kasası
 note.calendar1985.title | Torn 1985 Calendar Page | Yırtık 1985 Takvim Yaprağı
 note.calendar1985.body | Behind the cracked mirror in the hall, four digits: first the day, then the month it began.\n> January 1985. The 14th is circled in dark red ink. The edge is torn.\n> Under the date is a line in Hüsrev's hand. | Koridordaki çatlak aynanın arkası, dört rakam: önce gün, sonra başladığı ay.\n> Ocak 1985. 14'ü koyu kırmızı mürekkeple daire içine alınmış, kenarı yırtık.\n> Tarihin altında Hüsrev'in el yazısı.
 note.mirror_secret.title | Note Behind the Mirror | Aynanın Arkasındaki Not
-note.mirror_secret.body | The glass split down the middle the night of 14 January when I came home alone. I never replaced it; I could not bear to see myself whole.\n\nCheck the iron box in the pantry and the tally on the shelf. My last word is locked down in the cellar. | 14 Ocak gecesi eve tek başıma döndüğümde ayna ortasından çatladı. Bir daha değiştirmedim; kendimi bütün görmeye dayanamadım.\n\nKilerdeki demir kutuya, raftaki çeteleye bak. Son sözüm aşağıda, bodrumdaki kasada kilitli.
+note.mirror_secret.body | The glass split down the middle on 14 January, when I came home alone. I never replaced it; I could not bear to see myself whole.\n\nCheck the iron box in the pantry and the tally on the shelf. My last word is locked down in the cellar. | 14 Ocak'ta eve tek başıma döndüğümde ayna ortasından çatladı. Bir daha değiştirmedim; kendimi bütün görmeye dayanamadım.\n\nKilerdeki demir kutuya, raftaki çeteleye bak. Son sözüm aşağıda, bodrumdaki kasada kilitli.
 note.wall_marks.title | Doorframe Tally Strip | Pervaz Çetelesi
 note.wall_marks.body | Seven iron combs forged in winter. Forty zemheris notched into the wood.\n\nThe iron box here takes both counts, two digits each: combs first, then winters.\n> A strip of birch bark, tucked in on the pantry shelf. The words are scratched into it. | Kışın dövülen yedi demir tarak. Ahşaba çentilen kırk zemheri.\n\nBuradaki demir kutu iki sayıyı ikişer hane ister: önce taraklar, sonra kışlar.\n> Kiler rafına sıkıştırılmış bir huş kabuğu. Yazı üstüne kazınmış.
 note.yusuf_tag.title | Yusuf's Comb Tag | Yusuf'un Tarak Künyesi
@@ -482,7 +482,7 @@ note.yusuf_tag.body | A tarnished brass tag on red wool, stamped "YUSUF - 7". Th
 note.last_will.title | A Folded Letter | Katlı Mektup
 note.last_will.body | Deniz,\n\nIf you opened this box, you know what happened on 14 January 1985 — and what came to the door in January 2010.\n\nTonight the latch will lift by itself. I cannot tell you what to answer. Only this: look in the mirror before you step to the threshold. | Deniz,\n\nBu kasayı açtıysan 14 Ocak 1985'te ne olduğunu da, Ocak 2010'da kapıya kimin geldiğini de biliyorsun.\n\nBu gece sürgü kendiliğinden kalkacak. Ne cevap vereceğini ben söyleyemem. Yalnız şunu bil: eşiğe varmadan aynaya bak.
 case.c29 | Torn 1985 calendar: 14 January is circled. Behind the cracked hall mirror lies a four-digit compartment (day then month). | Yırtık 1985 takvimi: 14 Ocak daire içinde. Koridordaki çatlak aynanın arkasında dört haneli gizli bir bölme var (önce gün, sonra ay).
-case.c30 | The mirror cracked the night he came home alone. He hid his last word in a lockbox down in the cellar. | Ayna, eve tek döndüğü gece çatlamış. Son sözünü bodrumdaki bir kasaya kilitlemiş.
+case.c30 | The mirror cracked when he came home alone. He hid his last word in a lockbox down in the cellar. | Ayna, eve tek başına döndüğünde çatlamış. Son sözünü bodrumdaki bir kasaya kilitlemiş.
 case.c31 | Pantry tally strip: the iron box wants two counts, two digits each — forged combs first, then counted winters. | Kiler çetelesi: demir kutu iki sayıyı ikişer hane istiyor — önce dövülen taraklar, sonra sayılan kışlar.
 case.c32 | Yusuf's brass tag, worn thin, as if someone had carried it against their skin for forty years. | Yusuf'un pirinç künyesi. İpi incelmiş; sanki biri kırk yıl teninde taşımış.
 case.c33 | The fifth rule: look for your breath in the mirror. | Beşinci kural: aynada nefesine bak.
@@ -507,7 +507,7 @@ case.hint.journal01 | There is a paper on the kitchen table, between the two bow
 case.hint.envelope | The envelope from Gülsüm Nine lies on the bedroom nightstand. | Gülsüm Nine'nin verdiği zarf yatak odasındaki komodinde duruyor.
 case.hint.calendar1985 | An old calendar page rests on top of the kitchen cabinet. | Mutfak dolabının üstünde eski bir takvim yaprağı kalmış.
 case.hint.mirror | Behind the cracked mirror in the hall lies a four-digit compartment. | Koridordaki çatlak aynanın arkasında dört haneli gizli bir bölme var.
-case.hint.chest | The coded chest in grandfather's room is locked; look for the year. | Dedenin odasındaki şifreli sandık kilitli; doğru yılı bul.
+case.hint.chest | The coded chest in Grandfather's room is locked; look for the year. | Dedemin odasındaki şifreli sandık kilitli; doğru yılı bul.
 case.hint.clock | The living room wall clock waits to be set to the right hour. | Oturma odasındaki duvar saati doğru vakte ayarlanmayı bekliyor.
 case.hint.wall_marks | A tally scratched on birch bark is tucked on the pantry shelf. | Kiler rafında huş kabuğuna kazınmış bir çetele duruyor.
 case.hint.pantry_box | The iron box in the pantry asks for two numbers in order. Something inside it carries a name. | Kilerdeki demir kutu iki sayıyı sırayla istiyor. İçinde üstünde ad yazan bir şey var.
@@ -592,7 +592,7 @@ sys.hunt_warning | Iron scrapes overhead. It is inside. Hide in the wardrobe. | 
 sys.hunt_survived | The heavy steps fade down the hall. The house goes quiet. | Ağır adımlar koridordan uzaklaşır. Ev susar.
 end.hunted.title | In the Dark | Karanlıkta
 end.hunted.body | It did not need to look for you. It only had to wait until you breathed. | Seni araması gerekmedi. Nefes almanı beklemesi yetti.
-sys.clock_stopped | Three slow chimes ring through the house. The clock stops at 03:00; something heavy drops beneath it. | Saat üç kez ağır ağır vurur ve 03:00'te durur; altına ağır bir şey düşer.
+sys.clock_stopped | Three slow chimes ring through the house. The clock stops at 03:00; something heavy drops beneath it. | Saat üç kez ağır ağır vurur ve 03.00'te durur; altına ağır bir şey düşer.
 ui.clock_h_minus | -1 Hr | -1 Saat
 ui.clock_h_plus | +1 Hr | +1 Saat
 ui.clock_m_minus | -15 Min | -15 Dk
@@ -634,7 +634,7 @@ archive.endings | UNLOCKED ENDINGS | AÇILAN SONLAR
 archive.cards | VILLAGE LORE CARDS | KÖY KARTLARI
 archive.locked | Not yet discovered | Henüz keşfedilmedi
 settings.reduced_flashing | Reduce Flashing / Flicker | Titremeyi ve Yanıp Sönmeyi Azalt
-settings.crouch_mode | Crouch | Çömelme
+settings.crouch_mode | Crouch | Eğilme
 settings.sprint_mode | Sprint | Koşma
 settings.mode_hold | Hold | Basılı Tut
 settings.mode_toggle | Toggle | Aç / Kapat
