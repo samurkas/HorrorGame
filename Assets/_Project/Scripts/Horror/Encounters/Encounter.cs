@@ -20,7 +20,7 @@ public abstract class Encounter : MonoBehaviour
     [Header("When")]
     [SerializeField, Range(1, 5)] private int _minAct = 1;
     [SerializeField, Range(1, 5)] private int _maxAct = 4;
-    [SerializeField, Tooltip("How many times one playthrough may see it.")] private int _maxRuns = 3;
+    [SerializeField, Tooltip("How many times it may come before it has to stay away for a long while (see the director). 1 means once a night.")] private int _maxRuns = 3;
     [SerializeField, Tooltip("Seconds before the same encounter may come back.")] private float _cooldown = 150f;
     [SerializeField, Tooltip("Relative chance among the encounters that fit the moment.")] private float _chance = 1f;
 

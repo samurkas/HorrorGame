@@ -32,6 +32,8 @@ public class EncounterDirector : MonoBehaviour
     [SerializeField, Range(1, 5), Tooltip("From this act on a wave may open with a figure, not only with a doubt.")] private int _strongerFromAct = 3;
     [SerializeField, Tooltip("How long an overdue encounter holds out for the wanted strength before it takes what fits.")] private float _weightPatience = 30f;
     [SerializeField, Tooltip("Never closer together than this, whatever the player does.")] private float _floorGap = 10f;
+    [SerializeField, Tooltip("An encounter that has used up its runs may come back this long after its last one. Without it a night of two hours has seen them all, and the last act is empty. Those meant for once a night never return.")]
+    private float _renewSeconds = 900f;
 
     [Header("Answering the player")]
     [SerializeField, Range(0f, 1f), Tooltip("Chance that a signal sets one off right after the last encounter.")] private float _signalChanceMin = 0.12f;
@@ -307,7 +309,7 @@ public class EncounterDirector : MonoBehaviour
             Encounter e = _library[i];
             if (e == null || !e.isActiveAndEnabled || e == _last) continue;
             if ((e.Triggers & trigger) == 0 || _ctx.Act < e.MinAct || _ctx.Act > e.MaxAct) continue;
-            if (e.Runs >= e.MaxRuns || Time.time - e.LastEnded < e.Cooldown) continue;
+            if (IsSpent(e) || Time.time - e.LastEnded < e.Cooldown) continue;
             if (e.Weight == EncounterWeight.Strike && _lastWeight == EncounterWeight.Strike) continue;
             if (e.Weight < min || e.Weight > max) continue;
             // The peak takes only the strongest of those that fit.
@@ -333,6 +335,9 @@ public class EncounterDirector : MonoBehaviour
         Begin(pick, false);
         return true;
     }
+
+    private bool IsSpent(Encounter e) =>
+        e.Runs >= e.MaxRuns && (e.MaxRuns == 1 || Time.time - e.LastEnded < _renewSeconds);
 
     private static string SpentFlag(Encounter e) => "encounter_" + e.GetType().Name;
 
