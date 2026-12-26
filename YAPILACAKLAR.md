@@ -15,7 +15,7 @@ Otomatik test oyunun **bitirilebildiğini** gösteriyor. Korkutucu mu, sıkıcı
 2. Yeni oyun başlat. Kulaklık tak, odanın ışığını kapat.
 3. Oynarken şunları not et: nerede korktun, nerede sıkıldın, nerede ne yapacağını bilemedin.
 
-Bölümleri deneme oyuncusuyla (oyunu kendi oynayan bir program) parça parça geçtim: beş bölüm, iki anı, sekiz sonun hepsi, avlanma ve dolaba saklanma hatasız bitti. O program korkmaz, sıkılmaz ve ipucu aramaz; bunları ancak sen görürsün. Oynarken özellikle bak:
+Bölümleri deneme oyuncusuyla (oyunu kendi oynayan bir program) parça parça geçtim: beş bölüm, iki anı, sekiz sonun hepsi, avlanma, soğuk, "Devam Et", gamepad ile menüler ve İngilizce hatasız bitti. O program korkmaz, sıkılmaz ve ipucu aramaz; bunları ancak sen görürsün. Oynarken özellikle bak:
 
 - [ ] **Kuyu, ip (yeni):** İpi çekerken bir şey geri çekiyor ve aşağıdan dedenin sesi "Efendim?" diyor. Korkuttu mu?
 - [ ] **Kuyu (2. bölüm):** Anahtarı çektikten sonra eve dönüş. Biri odun yığınının oradan geliyor mu, avlu kapısı takılıyor mu, içeride sobanın başında çocuk var mı?
@@ -93,11 +93,13 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - [x] Duvar saati bulmacası 1. bölümde çözülemiyor.
 - [x] 3. ve 4. kaset doğru sırada.
 - [ ] Kapıdaki konuşmanın ya da sahte telefonun ortasında çıkarsan, dönünce baştan oynuyor. Bilerek böyle: yarım kalan konuşma kaçmasın.
-- [ ] Yakalanma sahnesi sırasında (yaklaşık 3 saniye) oyunu kapatmak denenmedi.
+- [x] Yakalanma sahnesinin ortasında ana menüye dönüp "Devam Et"e basmak denendi: oyun yakalanmadan önceki yerden, hatasız sürüyor.
 - [ ] Aynalar Deniz'i hiç göstermiyor. Bir gövde denedim, kötü durdu ve çıkardım; boş ayna hikâyeye de uyuyor.
 - [x] Kod incelemesinden kalan 11 küçük bulgu düzeltildi (`Docs/Design/Kod_Incelemesi.md`).
 - [x] 5. bölüm ve sekiz son botla denendi (26 Aralık öğlen), hepsi hatasız.
-- [ ] 26 Aralık düzeltmelerinden sonra botla denenmeyenler: soğuk, devam et, menüler, İngilizce, bodrum aynası.
+- [x] Bodrumdaki el aynasında çocuğun başı kesiliyor, arkasındaki Karakoncolos görünmüyordu; düzeltildi.
+- [x] Kapıda ses varken etiket "Kilitli" diyordu, oysa basınca kapı açılıyor ve ölüyordun. Artık "Aç" diyor.
+- [x] Defter, duvar saati ve fotoğraf ekranında gamepad tuşları yazmıyordu; eklendi.
 
 ## 7. İstersen: oyunu daha iyi yapacak fikirler
 

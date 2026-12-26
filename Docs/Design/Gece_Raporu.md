@@ -55,7 +55,7 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 - **Aynalar** odayı gerçekten yansıtıyor. Deniz görünmüyor; gövde denendi, kötü durduğu için çıkarıldı.
 - **Kâğıtlar** el yazısıyla yazıldı; ev telefonu, duvar saati paneli ve hatıra eşyaları yeniden modellendi.
 - **Donmuş'un** derisi ve giysisi yeniden boyandı.
-- **Fener** çok yakındaki taşı bembeyaz yakmasın diye düzeltildi (derlendi, oyunda görülmedi).
+- **Fener** çok yakındaki taşı bembeyaz yakmıyor (kuyuda görüldü).
 - **Kayıt:** Açık kapılar ve durduğun yer de kaydediliyor.
 
 ### Düzeltilen hatalar (öne çıkanlar)
@@ -67,20 +67,30 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 - Yırtık fotoğrafın parçaları, birleşince görünen resme uymuyordu.
 - Hedef yazıları bazen yanlış yeri gösteriyordu (ahır anahtarı, kiler kutusu, bodrum).
 - Gamepad'de B tuşu menüleri kapatırken aynı anda eğiltiyordu.
+- Kapıda ses varken ön kapının etiketi "Kilitli" diyordu, oysa basınca kapı açılıyor ve gece bitiyordu. Artık "Aç" diyor.
+- Bodrumda kasaya eğilmişken el aynası çocuğun başını kesiyor, arkasındaki Karakoncolos'u hiç göstermiyordu.
+- Defter, duvar saati ve fotoğraf ekranları gamepad'de klavye tuşlarını yazıyordu.
+- Kayıt dosyası ana döngüde yazılıyor, her kapıda ve eşyada kısa bir takılma yapıyordu. Artık arka planda yazılıyor.
 
 ## Testler
 
 | Test | Sonuç | Ne zaman |
 |---|---|---|
-| Baştan sona otomatik oynanış | 129 / 129 geçti | 26 Aralık 10.15, son kodla |
+| Baştan sona otomatik oynanış | 129 / 129 geçti | 26 Aralık 12.27, son kodla |
 | Bot, 5. bölüm (`act5.txt`) | 0 hata: eldiven, On Beş Kış, üç soru, "Kara" sonu | 26 Aralık 11.56 |
 | Bot, sekiz sonun hepsi (`ending_*.txt`) | 0 hata; ölünce bölüm başına, bitince ana menüye dönüyor | 26 Aralık 12.03–12.13 |
 | Bot, avlanma (`hunt.txt`) | 0 hata: dolapta iki avdan kurtuldu, sonra yakalandı ve kontrol geri geldi | 26 Aralık 12.13 |
-| Sahne sağlık denetimi | 0 sorun | 26 Aralık 02.42, son sahnelerle |
+| Bot, soğuk (`cold.txt`) | 0 hata: dört aşama sırayla geldi, sonunda "Donma" | 26 Aralık 12.15 |
+| Bot, "Devam Et" (`continue.txt`) | 0 hata: aynı oda, aynı yer, kapılar bıraktığın gibi | 26 Aralık 12.18 |
+| Bot, İngilizce (`english.txt`) | 0 hata: telefon, kaset ve kuyudaki ses İngilizce | 26 Aralık 12.20 |
+| Bot, bodrumda el aynası (`cellar_mirror.txt`) | 0 hata: camda çocuğun yüzü, arkasında Karakoncolos | 26 Aralık 12.29 |
+| Bot, yakalanırken oyundan çıkma (`quit_caught.txt`) | 0 hata: "Devam Et" yakalanmadan önceki yerden sürüyor | 26 Aralık 12.30 |
+| Bot, gamepad ile menüler (`menus.txt`) | 0 hata: ayarlar, arşiv, envanter, defter, kod kilidi, fotoğraf | 26 Aralık 12.31 |
+| Sahne sağlık denetimi | 0 sorun | 26 Aralık 12.26, son sahnelerle |
 | Yeni saklanma yerleri, oyun içinde | Girme, içeriden bakış ve çıkma çalıştı; kovalama sırasında denenmedi | 26 Aralık 02.44 |
 | Kuyudaki çekişme, oyun içinde | Çekiş, ses, yazı ve anahtar çalıştı | 26 Aralık 02.46 |
 | Ayna sahnesi, oyun içinde | Yazı, camdaki adam, dedenin sesi ve kovalama çalıştı | 25 Aralık |
-| Bodrum sahnesi, oyun içinde | Soru, cevap, taşların düşmesi ve ay ışığı çalıştı; el aynalı kısmı denenmedi | 25 Aralık |
+| Bodrum sahnesi, oyun içinde | Soru, cevap, taşların düşmesi ve ay ışığı çalıştı | 25 Aralık |
 | Kuyu sahnesi, oyun içinde | Hatasız başladı; peşinden geleni ve sobadaki çocuğu görmedim | 25 Aralık |
 | Windows sürümü | Derleme hatasız bitti, oyun açılıyor ve ana menü geliyor; içeride bölüm oynanmadı | 25 Aralık 01.11; 26 Aralık değişiklikleri bu sürümde yok |
 | Kodun derlenmesi | 0 hata | Her değişiklikten sonra |
