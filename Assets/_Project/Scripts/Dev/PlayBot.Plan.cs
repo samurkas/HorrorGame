@@ -32,6 +32,7 @@ using UnityEngine.UI;
 /// pause | ui NAME                              open pause menu / step UI focus with D-pad
 /// log cold|stove|lang|voice|doors|spot|endings|mirror|flag:NAME
 /// markspot | checkspot [M]                     remember and verify room, spot and open doors
+/// firstrun                                     the next "reload MainMenu" is somebody's very first start
 /// </code>
 /// </summary>
 public partial class PlayBot
@@ -191,6 +192,7 @@ public partial class PlayBot
                 break;
 
             case "menu": yield return StartFromMenu(); break;
+            case "firstrun": GameSettings.FirstRunDone = false; break;
             case "reload": SceneManager.LoadScene(Arg(w, 1, SaveSystem.GameScene)); yield return new WaitForSecondsRealtime(1f); break;
 
             case "use": yield return Use(w[1]); if (_ok) yield return AfterUse(false); break;
@@ -567,6 +569,7 @@ public partial class PlayBot
         float until = Time.realtimeSinceStartup + 20f;
         while (Time.realtimeSinceStartup < until && (EventSystem.current == null || EventSystem.current.currentSelectedGameObject == null)) yield return null;
         yield return new WaitForSecondsRealtime(4f);
+        while (Time.realtimeSinceStartup < until && !MenuReady()) yield return null;   // a press now would only end the fade
         yield return Shot("menu");
         for (int i = 0; i < 4 && SceneManager.GetActiveScene().name == SaveSystem.MenuScene; i++)
         {

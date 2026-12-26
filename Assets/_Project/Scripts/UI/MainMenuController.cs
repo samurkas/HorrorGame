@@ -232,6 +232,7 @@ public class MainMenuController : MonoBehaviour
     {
         if (_leaving) return;
         _leaving = true;
+        PlayerInputReader.StartedWith(Gamepad.current != null && Gamepad.current.buttonSouth.isPressed);
         // A game can be started by script while the menu is still fading in; the two fades must not fight.
         if (_introRunning && _intro != null) StopCoroutine(_intro);
         _introRunning = false;

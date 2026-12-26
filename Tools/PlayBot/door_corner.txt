@@ -1,0 +1,29 @@
+# Grandfather's door opens toward whoever stands before it. The leaf used to sweep them into the corner between the wall
+# and the mirror's table. The save stands on that very spot, right after the mirror (kept by act3.txt).
+limit 120
+lang tr
+save act3_barnkey
+menu
+until free 30
+stove off
+phone off
+hunts ignore
+log spot
+shot corner_door_closed
+use Door_Grandfather
+wait 0.3
+shot corner_door_moving
+wait 1.2
+log spot
+shot corner_door_open
+room Corridor
+log spot
+# and back in, and out again from close by
+room Grandfather
+use Door_Grandfather
+wait 1.5
+use Door_Grandfather
+wait 0.2
+room Corridor
+log spot
+end

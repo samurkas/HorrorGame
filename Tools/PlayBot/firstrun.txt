@@ -1,0 +1,29 @@
+# What somebody sees who starts the game for the very first time: the notice before the menu, used with a gamepad.
+limit 90
+lang tr
+save fresh
+firstrun
+reload MainMenu
+until there:FirstRunPanel 15
+shot firstrun_during_fade
+wait 6
+shot firstrun_tr
+press south
+wait 0.5
+shot firstrun_other_language
+press south
+wait 0.5
+# the plus is only selected, not pressed: brightness is the developer's own setting
+ui Btn_BrightnessDown
+press dpadright
+wait 0.3
+shot firstrun_brightness
+ui Btn_Continue
+shot firstrun_continue
+press south
+until !there:FirstRunPanel 5
+until menuopen 10
+wait 0.5
+shot firstrun_menu
+menu
+end

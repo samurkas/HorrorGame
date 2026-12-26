@@ -17,6 +17,8 @@ public class FirstRunNotice : MonoBehaviour
     private readonly List<Action> _refresh = new List<Action>();
     private GameObject _panel;
     private Action _onClosed;
+    private Button _less;
+    private Button _more;
 
     /// <summary>Builds the screen when it has not been confirmed yet (no-op for returning players).</summary>
     public static void ShowIfNeeded(Action onShown = null, Action onClosed = null)
@@ -39,7 +41,11 @@ public class FirstRunNotice : MonoBehaviour
     {
         Canvas canvas = FindAnyObjectByType<Canvas>();
         if (canvas == null) { Destroy(gameObject); return; }
-        TMP_FontAsset font = canvas.GetComponentInChildren<TMP_Text>(true)?.font;
+        TMP_FontAsset titleFont = canvas.GetComponentInChildren<TMP_Text>(true)?.font;
+        // Everything but the title in the plain font of the menu's items: small text in the title's is hard to read.
+        Button item = canvas.GetComponentInChildren<Button>(true);
+        TMP_Text itemLabel = item != null ? item.GetComponentInChildren<TMP_Text>(true) : null;
+        TMP_FontAsset font = itemLabel != null ? itemLabel.font : titleFont;
 
         _panel = new GameObject("FirstRunPanel", typeof(RectTransform), typeof(Image));
         _panel.transform.SetParent(canvas.transform, false);
@@ -51,9 +57,18 @@ public class FirstRunNotice : MonoBehaviour
         // Translucent so the menu scene stays visible for the brightness check; it is also the raycast blocker.
         dim.color = new Color(0.012f, 0.014f, 0.02f, 0.62f);
 
-        TMP_Text title = MakeText(_panel.transform, "Title", font, 44f, new Vector2(0f, 330f), new Vector2(1300f, 70f),
+        // The rows lie over the candlelit paper and the table: on those the grey note could not be read.
+        RectTransform plate = (RectTransform)new GameObject("Plate", typeof(RectTransform), typeof(Image)).transform;
+        plate.SetParent(_panel.transform, false);
+        plate.anchoredPosition = new Vector2(0f, -153f);
+        plate.sizeDelta = new Vector2(1200f, 436f);
+        Image plateImage = plate.GetComponent<Image>();
+        plateImage.color = new Color(0.012f, 0.014f, 0.02f, 0.66f);
+        plateImage.raycastTarget = false;
+
+        TMP_Text title = MakeText(_panel.transform, "Title", titleFont, 44f, new Vector2(0f, 330f), new Vector2(1300f, 70f),
             new Color(0.95f, 0.84f, 0.60f), TextAlignmentOptions.Center);
-        TMP_Text body = MakeText(_panel.transform, "Body", font, 27f, new Vector2(0f, 175f), new Vector2(1180f, 220f),
+        TMP_Text body = MakeText(_panel.transform, "Body", font, 27f, new Vector2(0f, 175f), new Vector2(1420f, 220f),
             new Color(0.92f, 0.88f, 0.80f), TextAlignmentOptions.Top);
         body.textWrappingMode = TextWrappingModes.Normal;
         body.enableAutoSizing = true;
@@ -65,7 +80,7 @@ public class FirstRunNotice : MonoBehaviour
             GameSettings.Language = GameSettings.Language == "tr" ? "en" : "tr";
             RefreshAll();
         });
-        MakeRow(font, "Flashing", -50f, "#firstrun.flash", () => Loc.T(GameSettings.ReducedFlashing ? "#settings.on" : "#settings.off"), () =>
+        Button flashBtn = MakeRow(font, "Flashing", -50f, "#firstrun.flash", () => Loc.T(GameSettings.ReducedFlashing ? "#settings.on" : "#settings.off"), () =>
         {
             GameSettings.ReducedFlashing = !GameSettings.ReducedFlashing;
             RefreshAll();
@@ -73,7 +88,7 @@ public class FirstRunNotice : MonoBehaviour
         BuildBrightnessRow(font, -120f);
 
         TMP_Text note = MakeText(_panel.transform, "Note", font, 21f, new Vector2(0f, -215f), new Vector2(1180f, 40f),
-            new Color(0.72f, 0.68f, 0.60f), TextAlignmentOptions.Center);
+            new Color(0.84f, 0.80f, 0.72f), TextAlignmentOptions.Center);
 
         TMP_Text continueLabel;
         Button go = MakeButton(_panel.transform, "Continue", font, new Vector2(0f, -300f), new Vector2(360f, 62f), Confirm, out continueLabel);
@@ -87,19 +102,28 @@ public class FirstRunNotice : MonoBehaviour
         });
         RefreshAll();
 
+        // Left to itself, "right" on the minus jumps to the row above: with a gamepad the plus could never be reached.
+        Link(langBtn, null, flashBtn);
+        Link(flashBtn, langBtn, _less);
+        Link(_less, flashBtn, go, null, _more);
+        Link(_more, flashBtn, go, _less);
+        Link(go, _less, null);
+
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(langBtn != null ? langBtn.gameObject : go.gameObject);
     }
 
     private void BuildBrightnessRow(TMP_FontAsset font, float y)
     {
-        TMP_Text label = MakeText(_panel.transform, "BrightnessLabel", font, 26f, new Vector2(-330f, y), new Vector2(460f, 52f),
+        TMP_Text label = MakeText(_panel.transform, "BrightnessLabel", font, 26f, new Vector2(-265f, y), new Vector2(590f, 52f),
             new Color(0.92f, 0.88f, 0.80f), TextAlignmentOptions.MidlineLeft);
         TMP_Text value = null;
         TMP_Text unused;
-        MakeButton(_panel.transform, "BrightnessDown", font, new Vector2(120f, y), new Vector2(70f, 52f), () => AdjustBrightness(-BrightnessStep), out unused).GetComponentInChildren<TMP_Text>().text = "\u2212";
+        _less = MakeButton(_panel.transform, "BrightnessDown", font, new Vector2(120f, y), new Vector2(70f, 52f), () => AdjustBrightness(-BrightnessStep), out unused);
+        _less.GetComponentInChildren<TMP_Text>().text = "\u2212";
         value = MakeText(_panel.transform, "BrightnessValue", font, 24f, new Vector2(260f, y), new Vector2(170f, 52f),
             new Color(0.92f, 0.80f, 0.55f), TextAlignmentOptions.Center);
-        MakeButton(_panel.transform, "BrightnessUp", font, new Vector2(400f, y), new Vector2(70f, 52f), () => AdjustBrightness(BrightnessStep), out unused).GetComponentInChildren<TMP_Text>().text = "+";
+        _more = MakeButton(_panel.transform, "BrightnessUp", font, new Vector2(400f, y), new Vector2(70f, 52f), () => AdjustBrightness(BrightnessStep), out unused);
+        _more.GetComponentInChildren<TMP_Text>().text = "+";
 
         _refresh.Add(() =>
         {
@@ -118,7 +142,7 @@ public class FirstRunNotice : MonoBehaviour
 
     private Button MakeRow(TMP_FontAsset font, string id, float y, string labelKey, Func<string> valueGetter, Action onClick)
     {
-        TMP_Text label = MakeText(_panel.transform, id + "Label", font, 26f, new Vector2(-330f, y), new Vector2(460f, 52f),
+        TMP_Text label = MakeText(_panel.transform, id + "Label", font, 26f, new Vector2(-265f, y), new Vector2(590f, 52f),
             new Color(0.92f, 0.88f, 0.80f), TextAlignmentOptions.MidlineLeft);
         TMP_Text valueText;
         Button btn = MakeButton(_panel.transform, id + "Button", font, new Vector2(260f, y), new Vector2(350f, 52f), () => onClick(), out valueText);
@@ -128,6 +152,14 @@ public class FirstRunNotice : MonoBehaviour
             valueText.text = valueGetter();
         });
         return btn;
+    }
+
+    private static void Link(Button button, Button up, Button down, Button left = null, Button right = null)
+    {
+        button.navigation = new Navigation
+        {
+            mode = Navigation.Mode.Explicit, selectOnUp = up, selectOnDown = down, selectOnLeft = left, selectOnRight = right
+        };
     }
 
     private void RefreshAll()

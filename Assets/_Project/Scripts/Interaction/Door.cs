@@ -34,6 +34,12 @@ public class Door : MonoBehaviour, IInteractable
     private HudMessages _hud;
     private Inventory _inventory;
 
+    // Opened toward the player, a solid leaf sweeps them into the corner behind it. So while it moves, and after that
+    // until they have stepped out of it, it lets them through.
+    private Collider[] _leaf;
+    private CharacterController _body;
+    private bool _letsThrough;
+
     public bool IsOpen => _open;
     public bool IsLocked => _locked;
     /// <summary>Pose and middle of the closed leaf, also when the save has opened it before anybody's Start.</summary>
@@ -56,8 +62,8 @@ public class Door : MonoBehaviour, IInteractable
     private void Awake()
     {
         _closedRot = transform.localRotation;
-        Collider leaf = GetComponentInChildren<Collider>();
-        ClosedCenter = leaf != null ? leaf.bounds.center : transform.position + Vector3.up;
+        _leaf = GetComponentsInChildren<Collider>();
+        ClosedCenter = _leaf.Length > 0 ? _leaf[0].bounds.center : transform.position + Vector3.up;
         // Before any Start, so that nobody who reads the doors there takes this for a door that has just moved.
         if (_locked && GameFlags.Has(UnlockFlag)) _locked = false;
         if (!_locked && RemembersOpen && SaveSystem.IsDoorOpen(gameObject.name))
@@ -83,6 +89,8 @@ public class Door : MonoBehaviour, IInteractable
     {
         _hud = FindAnyObjectByType<HudMessages>();
         _inventory = FindAnyObjectByType<Inventory>();
+        FirstPersonController player = FindAnyObjectByType<FirstPersonController>();
+        if (player != null) _body = player.GetComponent<CharacterController>();
     }
 
     private void Remember()
@@ -191,11 +199,35 @@ public class Door : MonoBehaviour, IInteractable
         if (Mathf.Approximately(_angle, target) && Mathf.Abs(_angleVelocity) < 0.01f)
         {
             transform.localRotation = _closedRot * Quaternion.Euler(0f, _angle, 0f);
+            if (_letsThrough && !PlayerInLeaf()) LetThrough(false);
             return;
         }
+        if (!_letsThrough) LetThrough(true);
         _angle = Mathf.SmoothDamp(_angle, target, ref _angleVelocity, _open ? 0.38f : 0.3f, _speed * 2f);
         if (Mathf.Abs(_angle - target) < 0.05f && Mathf.Abs(_angleVelocity) < 0.5f) { _angle = target; _angleVelocity = 0f; }
         transform.localRotation = _closedRot * Quaternion.Euler(0f, _angle, 0f);
+    }
+
+    private void LetThrough(bool on)
+    {
+        if (_body == null) return;
+        _letsThrough = on;
+        for (int i = 0; i < _leaf.Length; i++)
+            if (_leaf[i] != null) Physics.IgnoreCollision(_leaf[i], _body, on);
+    }
+
+    private bool PlayerInLeaf()
+    {
+        Vector3 middle = _body.transform.TransformPoint(_body.center);
+        float reach = _body.radius + _body.skinWidth;
+        for (int i = 0; i < _leaf.Length; i++)
+        {
+            if (_leaf[i] == null) continue;
+            Vector3 gap = _leaf[i].ClosestPoint(middle) - middle;
+            gap.y = 0f;
+            if (gap.sqrMagnitude < reach * reach) return true;
+        }
+        return false;
     }
 
     private void Play(AudioClip clip)

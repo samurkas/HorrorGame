@@ -100,6 +100,16 @@ public class PlayerInputReader : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetDomain() => CurrentDevice = InputDeviceKind.KeyboardMouse;
 
+    /// <summary>
+    /// The menu has no reader: it tells what the game was started with, so that the very first hint in the house names
+    /// the right buttons.
+    /// </summary>
+    public static void StartedWith(bool gamepad)
+    {
+        if (gamepad) CurrentDevice = InputDeviceKind.Gamepad;
+        else if (CurrentDevice == InputDeviceKind.Gamepad) CurrentDevice = InputDeviceKind.KeyboardMouse;
+    }
+
     /// <summary>Re-reads saved sensitivity and invert-Y preferences.</summary>
     public void ReloadSettings()
     {
@@ -397,8 +407,9 @@ public class PlayerInputReader : MonoBehaviour
 
     private void Awake()
     {
-        _activeDevice = Application.isMobilePlatform ? InputDeviceKind.Touch : InputDeviceKind.KeyboardMouse;
-        CurrentDevice = _activeDevice;
+        // Kept from the menu, or from before a death reloaded the night: it is the same player at the same controls.
+        if (Application.isMobilePlatform) CurrentDevice = InputDeviceKind.Touch;
+        _activeDevice = CurrentDevice;
         ReloadSettings();
 
         InputActionMap map = _actions.FindActionMap("Player", true);
