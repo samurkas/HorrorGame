@@ -274,7 +274,8 @@ public static class PlaythroughAuditRunner
         Check(newGameBtn != null, "MAINMENU_NEWGAME_BTN", "New Game button null.");
         newGameBtn.onClick.Invoke();
 
-        yield return WaitFor("LOAD_HOUSE", () => SceneManager.GetActiveScene().name == "House_Blockout", 10f,
+        // The first load after the computer was started takes over twenty seconds in the editor.
+        yield return WaitFor("LOAD_HOUSE", () => SceneManager.GetActiveScene().name == "House_Blockout", 60f,
             "House_Blockout failed to load.");
         yield return 0.6f;
     }
@@ -1079,6 +1080,7 @@ public static class PlaythroughAuditRunner
 
     private static void BackupPlayerState()
     {
+        SaveSystem.FinishWriting();
         string save = SaveSystem.SavePath;
         bool hadSave = File.Exists(save);
         if (hadSave) File.Copy(save, BackupPath, true);
@@ -1103,6 +1105,7 @@ public static class PlaythroughAuditRunner
         if (!SessionState.GetBool(RestorePendingKey, false)) return;
         try
         {
+            SaveSystem.FinishWriting();   // or its last write would land on top of the restored file
             string save = SaveSystem.SavePath;
             string backup = BackupPath;
             if (SessionState.GetBool(HadSaveKey, false))

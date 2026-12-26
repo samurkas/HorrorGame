@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -69,10 +70,13 @@ public static class SaveSystem
         _testPath = null;
 #endif
         ResetDomain();
+        Application.quitting -= FinishWriting;
+        Application.quitting += FinishWriting;
     }
 
     private static void ResetDomain()
     {
+        FinishWriting();
         _data = null;
         _flagSet = null;
         _endingSet = null;
@@ -124,7 +128,7 @@ public static class SaveSystem
     {
         EnsureLoaded();
         _data.StoveFuel = Mathf.Clamp01(fuel);
-        WriteAtomic();
+        Write();
     }
 
     /// <summary>True when the named door stood open the last time it moved in this run.</summary>
@@ -141,7 +145,7 @@ public static class SaveSystem
         if (_data.OpenDoors.Contains(door) == open) return;
         if (open) _data.OpenDoors.Add(door);
         else _data.OpenDoors.Remove(door);
-        WriteAtomic();
+        Write();
     }
 
     /// <summary>
@@ -164,10 +168,11 @@ public static class SaveSystem
         return _data.HasSpot;
     }
 
-    /// <summary>Writes what is only in memory so far.</summary>
+    /// <summary>Writes what is only in memory so far, and returns when it is on the disk.</summary>
     public static void Flush()
     {
-        if (_data != null) WriteAtomic();
+        if (_data != null) Write();
+        FinishWriting();
     }
 
     // The house as the act found it: every door shut, the player by the front door.
@@ -181,7 +186,7 @@ public static class SaveSystem
     {
         EnsureLoaded();
         _data.NightIndex = Mathf.Max(0, index);
-        WriteAtomic();
+        Write();
     }
 
     public static void SaveInventoryIds(List<string> itemIds)
@@ -189,7 +194,7 @@ public static class SaveSystem
         EnsureLoaded();
         _data.InventoryItemIds.Clear();
         if (itemIds != null) _data.InventoryItemIds.AddRange(itemIds);
-        WriteAtomic();
+        Write();
     }
 
     public static void RegisterNightNumbers(IReadOnlyList<NightData> nights)
@@ -206,7 +211,7 @@ public static class SaveSystem
         if (changed)
         {
             _data.NightNumbers = nums;
-            WriteAtomic();
+            Write();
         }
     }
 
@@ -234,7 +239,7 @@ public static class SaveSystem
         _data.StoveFuel = _data.NightStartStoveFuel = -1f;
         ForgetHouseState();
         _flagSet.Clear();
-        WriteAtomic();
+        Write();
     }
 
     public static void RecordEnding(string endingId)
@@ -244,7 +249,7 @@ public static class SaveSystem
         if (_endingSet.Add(endingId))
         {
             _data.UnlockedEndings.Add(endingId);
-            WriteAtomic();
+            Write();
         }
     }
 
@@ -262,7 +267,7 @@ public static class SaveSystem
         if (_cardSet.Add(cardFlag))
         {
             _data.CollectedCards.Add(cardFlag);
-            WriteAtomic();
+            Write();
         }
     }
 
@@ -287,7 +292,7 @@ public static class SaveSystem
         _data.Flags.Add(id);
         if (id.StartsWith("card_", StringComparison.Ordinal) && _cardSet.Add(id))
             _data.CollectedCards.Add(id);
-        WriteAtomic();
+        Write();
     }
 
     internal static void SnapshotNightStartFlags()
@@ -298,7 +303,7 @@ public static class SaveSystem
         _data.NightStartInventoryItemIds.Clear();
         _data.NightStartInventoryItemIds.AddRange(_data.InventoryItemIds);
         _data.NightStartStoveFuel = _data.StoveFuel;
-        WriteAtomic();
+        Write();
     }
 
     /// <summary>False until the first act of a run has begun.</summary>
@@ -321,7 +326,7 @@ public static class SaveSystem
         _data.StoveFuel = _data.NightStartStoveFuel < 0f ? -1f : Mathf.Max(RetryFuelFloor, _data.NightStartStoveFuel);
         ForgetHouseState();
         RebuildSets();
-        WriteAtomic();
+        Write();
     }
 
     internal static void ClearRunFlags()
@@ -334,7 +339,7 @@ public static class SaveSystem
         _data.StoveFuel = _data.NightStartStoveFuel = -1f;
         ForgetHouseState();
         _flagSet.Clear();
-        WriteAtomic();
+        Write();
     }
 
     private static void EnsureLoaded()
@@ -408,20 +413,68 @@ public static class SaveSystem
         _cardSet = new HashSet<string>(_data.CollectedCards);
     }
 
-    private static void WriteAtomic()
+    // Every door, note and item saves the game. Replacing the file takes around 7 ms on a fast disk and far longer
+    // on a slow one, so a worker does it. One worker at a time, and only the newest state waits for it: a save can
+    // be skipped by a newer one but never written after it.
+    private static readonly object WriteGate = new object();
+    private static string _waitingJson;
+    private static string _waitingPath;
+    private static bool _writing;
+
+    private static void Write()
+    {
+        string json = JsonUtility.ToJson(_data, true);
+        string path = SavePath;
+        lock (WriteGate)
+        {
+            _waitingJson = json;
+            _waitingPath = path;
+            if (_writing) return;
+            _writing = true;
+        }
+        ThreadPool.QueueUserWorkItem(_ => WriteWaiting());
+    }
+
+    private static void WriteWaiting()
+    {
+        while (true)
+        {
+            string json, path;
+            lock (WriteGate)
+            {
+                json = _waitingJson;
+                path = _waitingPath;
+                _waitingJson = null;
+                if (json == null)
+                {
+                    _writing = false;
+                    Monitor.PulseAll(WriteGate);
+                    return;
+                }
+            }
+            WriteAtomic(path, json);
+        }
+    }
+
+    /// <summary>Returns when every save handed to the worker is on the disk. Before anyone else touches the file, and on quitting.</summary>
+    public static void FinishWriting()
+    {
+        lock (WriteGate)
+            while (_writing) Monitor.Wait(WriteGate);
+    }
+
+    private static void WriteAtomic(string path, string json)
     {
         try
         {
-            string path = SavePath;
             string dir = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
 
             string tmp = path + ".tmp";
-            string json = JsonUtility.ToJson(_data, true);
             File.WriteAllText(tmp, json);
 
             if (File.Exists(path))
-                File.Replace(tmp, path, BackupPath);   // the previous save becomes save.json.bak
+                File.Replace(tmp, path, path + ".bak");   // the previous save becomes save.json.bak
             else
                 File.Move(tmp, path);
         }
