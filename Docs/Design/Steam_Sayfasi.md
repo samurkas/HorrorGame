@@ -89,4 +89,6 @@ Mağazaya yazmadan önce en az bir eski bilgisayarda dene.
    - **Mağaza:** header 920×430, small 462×174, main 1232×706, vertical 748×896
    - **Kütüphane:** capsule 600×900, header 920×430, hero 3840×1240 (üstünde yazı olmadan), logo en çok 1280×720 (saydam zemin)
    - Kaynak: [mağaza görselleri](https://partner.steamgames.com/doc/store/assets/standard), [kütüphane görselleri](https://partner.steamgames.com/doc/store/assets/libraryassets). Yüklemeden önce oradan bir kez daha bak.
+   - **Ekran görüntüsü adayları** (`Logs/Bot` altında, yalnızca bu bilgisayarda; 3840×2160, 1920×1080'e küçültülecek): `1226_125923_act3/026`, `1226_130122_well/007`, `1226_121312_hunt/013`, `1226_132349_hide_new/007` ve `012`, `1226_115628_act5/003`, `004`, `006`, `008`. İngilizce ayarla çekilen 11 kare daha `1226_141904_store_a` içinde; onlara henüz bakılmadı.
+   - **Kapak fikri:** `1226_115628_act5/011` (açık ön kapıda duran Karakoncolos). Bu karede yazı ve el var, kapak için temiz bir çekim gerekiyor.
 3. Steamworks.NET paketini ekle, `STEAMWORKS_NET` define'ını aç, `SteamService._appId` ve `steam_appid.txt` değerini gir, yukarıdaki 14 başarımı ve Auto-Cloud `save.json` yolunu Steamworks panelinde tanımla.

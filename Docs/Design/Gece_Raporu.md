@@ -82,7 +82,7 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 
 | Test | Sonuç | Ne zaman |
 |---|---|---|
-| Baştan sona otomatik oynanış | 129 / 129 geçti | 26 Aralık 12.27, son kodla |
+| Baştan sona otomatik oynanış | 129 / 129 geçti | 26 Aralık 14.05; ondan sonra yalnızca iki yazı zemininin koyuluğu değişti |
 | Bot, 5. bölüm (`act5.txt`) | 0 hata: eldiven, On Beş Kış, üç soru, "Kara" sonu | 26 Aralık 11.56 |
 | Bot, sekiz sonun hepsi (`ending_*.txt`) | 0 hata; ölünce bölüm başına, bitince ana menüye dönüyor | 26 Aralık 12.03–12.13 |
 | Bot, avlanma (`hunt.txt`) | 0 hata: dolapta iki avdan kurtuldu, sonra yakalandı ve kontrol geri geldi | 26 Aralık 12.13 |
@@ -92,7 +92,7 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 | Bot, bodrumda el aynası (`cellar_mirror.txt`) | 0 hata: camda çocuğun yüzü, arkasında Karakoncolos | 26 Aralık 12.29 |
 | Bot, yakalanırken oyundan çıkma (`quit_caught.txt`) | 0 hata: "Devam Et" yakalanmadan önceki yerden sürüyor | 26 Aralık 12.30 |
 | Bot, gamepad ile menüler (`menus.txt`) | 0 hata: ayarlar, arşiv, envanter, defter, kod kilidi, fotoğraf | 26 Aralık 12.31 |
-| Sahne sağlık denetimi | 0 sorun | 26 Aralık 12.26, son sahnelerle |
+| Sahne sağlık denetimi | 0 sorun | 26 Aralık 12.56, son sahnelerle |
 | Bot, yeni saklanma yerleri (`hide_new.txt`) | 0 hata: yatağın ve masanın altında birer kovalamadan kurtuldu | 26 Aralık 13.26 |
 | Bot, 4. bölüm (`act4.txt`) | 0 hata: ahır, bodrum, tavan arası, fotoğraf; masanın altında Donmuş'tan kurtuldu | 26 Aralık 13.11 |
 | Bot, aynanın tuttuğu kapı (`mirror_door.txt`) | 0 hata: tutulan kapının içinden geçilemiyor | 26 Aralık 13.22 |
@@ -104,8 +104,9 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 | Bot, içeri açılan kapı (`door_corner.txt`) | 0 hata: aynı köşeden iki kez çıktı | 26 Aralık 12.51 |
 | Bot, ilk açılış ekranı (`firstrun.txt`) | 0 hata: dil, parlaklık ve "Devam", hepsi gamepad ile | 26 Aralık 12.56 |
 | Bot, duvar saati (`clock.txt`) | 0 hata: ses gelirken düğmeler açıkta | 26 Aralık 13.06 |
-| Bot, .exe içinde (1920×1080) | 0 hata: beş bölüm, "Kara" sonu, kovalamalar, yeni saklanma yerleri, menüler, "Devam Et", ilk açılış ve İngilizce | 26 Aralık 13.39–14.18 |
-| .exe'nin hızı | Ortalama 142 FPS (ekranın sınırı 144); yüklemelerden sonra en uzun kare genelde 60 ms'nin altında; ev yaklaşık 2 saniyede açılıyor | 26 Aralık, aynı koşular |
+| Bot, .exe içinde (1920×1080) | 0 hata: 1. ve 2. bölüm, kovalamalar, menüler, "Devam Et" | 26 Aralık 14.08–14.18, 14.06'daki deneme sürümü |
+| Bot, .exe içinde (1920×1080) | 0 hata: 3., 4. ve 5. bölüm, "Kara" sonu, yeni saklanma yerleri, ilk açılış, İngilizce | 26 Aralık 13.39–14.02, 13.39'daki deneme sürümü (aradaki fark yalnızca yazıların okunurluğu) |
+| .exe'nin hızı | Ortalama 142 FPS (ekranın sınırı 144); arada kısa takılmalar var: 20 saniyelik dilimlerde en uzun karenin ortancası 62 ms, ev açılırken bir kez 330–410 ms; ev yaklaşık 2 saniyede açılıyor | 26 Aralık, aynı koşular |
 | Kodun derlenmesi | 0 hata | Her değişiklikten sonra |
 
 Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da dengeli olduğunu göstermez; bunu yalnızca sen oynayınca anlarız.
@@ -126,7 +127,8 @@ Otomatik test oyunun **bitirilebildiğini** gösterir. Korkutucu, akıcı ya da 
 
 - Sahneler son hâliyle kuruldu, ışık pişirildi, sağlık denetimi temiz.
 - Oynanış denemesi İsmail'de.
-- `Builds/Windows/Zemheri.exe` son kodla derlendi; aynı koddan derlenen deneme sürümünü (`Builds/Test`) bot baştan sona oynadı.
+- `Builds/Windows/Zemheri.exe` 14.08'de derlendi, henüz hiç açılmadı. Bot deneme sürümünü (`Builds/Test`) oynadı. Sonraki tek değişiklik (yazı zeminlerinin koyuluğu) iki sürümde de yok.
+- Sıradaki işler `YAPILACAKLAR.md` dosyasının başında.
 - Performans incelendi: her karede çalışan kodda pahalı bir iş yok. Botun ölçtüğü hız Unity içinde (4K) ortalama 71–103 FPS, .exe'de (1080p) 142 FPS.
 - Korku ritmi hesaplandı: yavaş oynanan gecede korkular tükeniyordu. Kullanılmış bir korku artık son gelişinden 15 dakika sonra geri dönebiliyor (`EncounterDirector`, Renew Seconds). Gecede bir kez olması gerekenler dönmüyor.
 - Kalan her şey `YAPILACAKLAR.md` içinde.

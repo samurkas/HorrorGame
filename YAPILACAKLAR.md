@@ -7,6 +7,24 @@ Gece neyin değiştiği `Docs/Design/Gece_Raporu.md` içinde. Hikâye `Docs/Lore
 
 ---
 
+## Kaldığımız yer (26 Aralık, ara verdik)
+
+**Sende olanlar:**
+
+- [ ] Oyunu oyna ve notlarını yaz (1. bölüm). En önemlisi bu.
+- [ ] Yayıncı adını ve oyun simgesini seç (5. bölüm).
+- [ ] Beğendiysen çalışmayı ana dala al (3. bölüm).
+
+**Bende olanlar.** Bana "YAPILACAKLAR'dan devam et" yazman yeter:
+
+- [ ] Yeni .exe almak. Son küçük düzeltme (etkileşim yazılarının zemini daha koyu) 14.08'deki sürümde yok.
+- [ ] `Builds/Windows/Zemheri.exe` dosyasını açıp denemek. Bot yalnızca deneme sürümünü oynadı; bu dosya derlendi ama henüz hiç açılmadı.
+- [ ] Steam için en az 5 ekran görüntüsü seçmek. Adaylar çekildi, listesi `Docs/Design/Steam_Sayfasi.md` içinde.
+- [ ] Mağaza kapaklarını yeni ölçülerde hazırlamak. Fikir: açık kapıda duran Karakoncolos ve oyunun adı.
+- [ ] Oynarken yazdığın sorunları düzeltmek.
+
+---
+
 ## 1. Oyunu baştan sona oyna (en önemlisi)
 
 Otomatik test oyunun **bitirilebildiğini** gösteriyor. Korkutucu mu, sıkıcı mı, ipuçları yetiyor mu, bunu ancak sen oynayınca anlarız.
@@ -68,11 +86,11 @@ Her şey `gece-calismasi` dalında, `master` eski hâliyle duruyor. Oyunu beğen
 
 ## 4. Windows sürümü
 
-**`Builds/Windows/Zemheri.exe` güncel (26 Aralık 14.08).** Bütün değişiklikler içinde; Unity'yi açmadan çift tıklayıp oynayabilirsin.
+**`Builds/Windows/Zemheri.exe` 26 Aralık 14.08'de alındı.** Unity'yi açmadan çift tıklayıp oynayabilirsin. Tek eksiği son küçük düzeltme: etkileşim yazılarının zemini Unity'de biraz daha koyu.
 
 - **Ses gelmezse:** .exe'nin ayarları Unity'dekinden ayrı durur ve eski bir oyundan kalma: dört ses düzeyi de 0, altyazı kapalı, parlaklık +1,4. Ana menüde `Ayarlar`dan sesleri aç.
-- Bot aynı kodla derlenen deneme sürümünü oynadı: beş bölüm, "Kara" sonu, kovalamalar ve İngilizce hatasız. Hız 1920×1080'de ortalama 142 FPS, ev yaklaşık 2 saniyede açılıyor.
-- `Builds/Test` içindeki sürüm botun oynadığı deneme sürümü. Kimseye verme, istersen sil.
+- Bot deneme sürümünü oynadı: beş bölüm, "Kara" sonu, kovalamalar ve İngilizce hatasız. 3., 4. ve 5. bölümü yarım saat önceki sürümde oynadı; aradaki fark yalnızca yazıların okunurluğu. Hız 1920×1080'de ortalama 142 FPS, ev yaklaşık 2 saniyede açılıyor.
+- `Builds/Test` (610 MB) botun oynadığı deneme sürümü. Kimseye verme, istersen sil.
 
 Bir şey değiştirirsen yeni sürüm al: `Zemheri > Build Windows (.exe)`. Bir iki dakika sürer; Unity o sırada donmuş gibi görünür, kapatma.
 
@@ -117,7 +135,7 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - [x] Kod incelemesi yapıldı; oyunu bozan hatalar düzeltildi (oyunda denenmedi).
 - [x] Performans incelemesi (26 Aralık). Her karede çalışan 89 yer okundu, pahalı bir şey yok. Ölçülen hız odaya göre ortalama 71–103 FPS (Unity içinde, 4K çözünürlükte, senin bilgisayarında); en yavaş yer koridor ve tavan arası. Kalan tek konu ara sıra olan kısa takılmalar.
 - [x] Bütün yazıların son yazım denetimi yapıldı (İngilizce ve Türkçe).
-- [x] Gecenin korku ritmi incelemesi (26 Aralık). Oyunun gerçek değerleriyle yüzlerce gece bilgisayarda canlandırıldı. Yavaş oynanan gecede korkular 4. bölümde bitiyordu (5 dakikaya varan boşluklar). Artık bir korku, son gelişinden 15 dakika sonra geri dönebiliyor; en uzun boşluk yaklaşık 2 dakikaya indi. Bu bir hesap, gerçek oyunda ölçülmedi: en az 20 dakika oynarsan `playtest_log.csv` dosyasından ölçülebilir.
+- [x] Gecenin korku ritmi incelemesi (26 Aralık). Oyunun gerçek değerleriyle yüzlerce gece bilgisayarda canlandırıldı. Yavaş oynanan gecede korkular 4. bölümde bitiyordu (5 dakikaya varan boşluklar). Artık bir korku, son gelişinden 15 dakika sonra geri dönebiliyor; en uzun boşluk yaklaşık 2 dakikaya indi. Bu bir hesap, gerçek oyunda ölçülmedi: Unity içinde en az 20 dakika oynarsan `playtest_log.csv` dosyasından ölçülebilir (.exe bu dosyayı yazmıyor).
 - [x] 4. bölümde, telefon hattı kesildikten sonra anneden gelen bir arama.
 - [ ] Avlu kapısı açık bırakılırsa rüzgâr onu çarpsın, mumlar titresin.
 - [ ] Kod kilidi ve fotoğraf bulmacası ekranları düz kutu gibi duruyor, güzelleşebilir.
@@ -126,4 +144,6 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 
 - **Kayıt yedeklerin:** `Logs/SaveBackup_user_1719` (son kaydın, şu an oyunda bu var) ve `Logs/SaveBackup_night` (geceden önceki). İkisine de ihtiyacın kalmayınca silebilirsin.
 - `Logs/Shots` ve `Logs/Tour` benim deneme fotoğraflarım, silebilirsin.
+- `Logs/Bot` (676 MB) botun fotoğrafları. **Steam için aday kareler burada**; ekran görüntüleri seçilmeden silme.
+- `Logs/SaveBackup_1226` ve `Logs/prefs_exe_before_1226.reg`: bugünkü testlerden önceki kaydın ve .exe ayarların. Testlerden sonra ikisi de eski hâlinde, bu yedekleri silebilirsin.
 - `.agents/` klasörünü ben oluşturmadım, bu yüzden dokunmadım.
