@@ -95,13 +95,16 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - [ ] Kapıdaki konuşmanın ya da sahte telefonun ortasında çıkarsan, dönünce baştan oynuyor. Bilerek böyle: yarım kalan konuşma kaçmasın.
 - [ ] Yakalanma sahnesi sırasında (yaklaşık 3 saniye) oyunu kapatmak denenmedi.
 - [ ] Aynalar Deniz'i hiç göstermiyor. Bir gövde denedim, kötü durdu ve çıkardım; boş ayna hikâyeye de uyuyor.
-- [ ] Kod incelemesinden kalan 11 küçük bulgu: `Docs/Design/Kod_Incelemesi.md` (4, 6, 10–14, 16–18, 20).
+- [x] Kod incelemesinden kalan 11 küçük bulgu düzeltildi (`Docs/Design/Kod_Incelemesi.md`).
+- [ ] **İLK BAKILACAK:** Oynayan bot 4. bölümün sonundaki kayıttan (`act4_end`) devam edince ilk anı sahnesi 35 saniye içinde başlamadı; bodrumda kaldı. Gerçek hata mı, yoksa botun kaydı mı eksik, henüz bilinmiyor. Baştan sona denetimde sahne geçiyor. Deneme: `Tools/PlayBot/act5.txt`, günlük: `Logs/Bot/1226_101442_plan/log.txt`.
+- [ ] 26 Aralık düzeltmelerinden sonra botla denenmeyenler: 5. bölüm ve sonlar, avlanma, soğuk, devam et, menüler, İngilizce, bodrum aynası.
 
 ## 7. İstersen: oyunu daha iyi yapacak fikirler
 
 - [x] Kod incelemesi yapıldı; oyunu bozan hatalar düzeltildi (oyunda denenmedi).
 - [ ] Performans incelemesi.
-- [ ] Bütün yazıların son yazım denetimi ve gecenin korku ritmi incelemesi. İkisi de başladı, bitmeden durduruldu.
+- [x] Bütün yazıların son yazım denetimi yapıldı (İngilizce ve Türkçe).
+- [ ] Gecenin korku ritmi incelemesi yarıda. Kod okundu: korkular 3-4'lük dalgalarla gelip 70-110 saniye susuyor, set sahneleri ötekileri durduruyor. Yeni sürümle oynanmış uzun bir kayıt olmadığı için gerçek ritim ölçülemedi; en az 20 dakika oynarsan `playtest_log.csv` dosyasından ölçülebilir.
 - [x] 4. bölümde, telefon hattı kesildikten sonra anneden gelen bir arama.
 - [ ] Avlu kapısı açık bırakılırsa rüzgâr onu çarpsın, mumlar titresin.
 - [ ] Kod kilidi ve fotoğraf bulmacası ekranları düz kutu gibi duruyor, güzelleşebilir.

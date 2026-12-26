@@ -1,7 +1,6 @@
 # ZEMHERİ — Kod incelemesi (Gemini Neon, 26 Aralık 2026)
 
-Düzeltilenler: 1, 2, 3, 5, 7, 8, 9, 15, 19, 21. Düzeltmeler derlendi, oyunda denenmedi.
-Bekleyenler: 4, 6, 10, 11, 12, 13, 14, 16, 17, 18, 20. Bunlar koda bakılarak doğrulanmadı.
+21 bulgunun hepsi düzeltildi. Kod Unity'de derlendi ve tam denetim geçti (129 / 129); düzeltmeler oyunda tek tek denenmedi.
 
 Sorted by harm to a player. Every `CERTAIN` finding was verified against all involved callers and state machines in the current source (`Assets/_Project`).
 

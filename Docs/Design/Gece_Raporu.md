@@ -72,7 +72,8 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 
 | Test | Sonuç | Ne zaman |
 |---|---|---|
-| Baştan sona otomatik oynanış | 118 / 118 geçti | 25 Aralık, eski sahnelerle; 26 Aralık değişikliklerinden sonra çalıştırılmadı |
+| Baştan sona otomatik oynanış | 129 / 129 geçti | 26 Aralık 10.15, son kodla |
+| Bot, 5. bölüm (`act5.txt`) | Yarıda kesildi | `act4_end` kaydından ilk anı sahnesi başlamadı; nedeni bilinmiyor |
 | Sahne sağlık denetimi | 0 sorun | 26 Aralık 02.42, son sahnelerle |
 | Yeni saklanma yerleri, oyun içinde | Girme, içeriden bakış ve çıkma çalıştı; kovalama sırasında denenmedi | 26 Aralık 02.44 |
 | Kuyudaki çekişme, oyun içinde | Çekiş, ses, yazı ve anahtar çalıştı | 26 Aralık 02.46 |
