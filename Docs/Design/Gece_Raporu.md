@@ -69,7 +69,10 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 - Gamepad'de B tuşu menüleri kapatırken aynı anda eğiltiyordu.
 - Kapıda ses varken ön kapının etiketi "Kilitli" diyordu, oysa basınca kapı açılıyor ve gece bitiyordu. Artık "Aç" diyor.
 - Bodrumda kasaya eğilmişken el aynası çocuğun başını kesiyor, arkasındaki Karakoncolos'u hiç göstermiyordu.
-- Defter, duvar saati ve fotoğraf ekranları gamepad'de klavye tuşlarını yazıyordu.
+- Defter, duvar saati ve fotoğraf ekranları gamepad'de klavye tuşlarını yazıyordu. Oyunu gamepad ile başlatınca gelen ilk ipucu da öyleydi.
+- Dedenin odasının kapısı içeri açılırken oyuncuyu duvarla masa arasındaki köşeye süpürüyordu. Kapılar artık hareket ederken oyuncuyu itmiyor.
+- İlk açılış ekranının yazıları masanın üstünde okunmuyordu; gamepad ile parlaklığın "+" düğmesine ulaşılamıyordu.
+- Duvar saati ayarlanırken kapıdan gelen sesin altyazısı düğmeleri örtüyordu.
 - Kayıt dosyası ana döngüde yazılıyor, her kapıda ve eşyada kısa bir takılma yapıyordu. Artık arka planda yazılıyor.
 
 ## Testler
@@ -91,7 +94,11 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 | Kuyudaki çekişme, oyun içinde | Çekiş, ses, yazı ve anahtar çalıştı | 26 Aralık 02.46 |
 | Ayna sahnesi, oyun içinde | Yazı, camdaki adam, dedenin sesi ve kovalama çalıştı | 25 Aralık |
 | Bodrum sahnesi, oyun içinde | Soru, cevap, taşların düşmesi ve ay ışığı çalıştı | 25 Aralık |
-| Kuyu sahnesi, oyun içinde | Hatasız başladı; peşinden geleni ve sobadaki çocuğu görmedim | 25 Aralık |
+| Bot, kuyudan dönüş (`well.txt`) | 0 hata: odun yığınının oradan gelen figür ve karda bıraktığı izler, sonra sobanın başındaki çocuk | 26 Aralık 13.02 |
+| Bot, 3. bölüm (`act3.txt`) | 0 hata: sandık, örtülü ayna, duvar saati, kuymak, ahır kapısı | 26 Aralık 13.01 |
+| Bot, içeri açılan kapı (`door_corner.txt`) | 0 hata: aynı köşeden iki kez çıktı | 26 Aralık 12.51 |
+| Bot, ilk açılış ekranı (`firstrun.txt`) | 0 hata: dil, parlaklık ve "Devam", hepsi gamepad ile | 26 Aralık 12.56 |
+| Bot, duvar saati (`clock.txt`) | 0 hata: ses gelirken düğmeler açıkta | 26 Aralık 13.06 |
 | Windows sürümü | Derleme hatasız bitti, oyun açılıyor ve ana menü geliyor; içeride bölüm oynanmadı | 25 Aralık 01.11; 26 Aralık değişiklikleri bu sürümde yok |
 | Kodun derlenmesi | 0 hata | Her değişiklikten sonra |
 

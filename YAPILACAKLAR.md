@@ -100,6 +100,10 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - [x] Bodrumdaki el aynasında çocuğun başı kesiliyor, arkasındaki Karakoncolos görünmüyordu; düzeltildi.
 - [x] Kapıda ses varken etiket "Kilitli" diyordu, oysa basınca kapı açılıyor ve ölüyordun. Artık "Aç" diyor.
 - [x] Defter, duvar saati ve fotoğraf ekranında gamepad tuşları yazmıyordu; eklendi.
+- [x] Dedenin odasının kapısı içeri açılırken seni duvarla masa arasındaki köşeye itiyordu. Artık hiçbir kapı itmiyor, hareket ederken içinden geçebiliyorsun.
+- [x] Oyunu ilk kez açana gelen ekranın yazıları masanın üstünde okunmuyordu ve gamepad ile parlaklığın "+" düğmesine ulaşılamıyordu; düzeltildi.
+- [x] Oyunu gamepad ile başlatınca ilk ipucu klavye tuşlarını yazıyordu; düzeltildi.
+- [x] Duvar saatini ayarlarken kapıdan ses gelirse altyazı düğmelerin üstüne biniyordu; düzeltildi.
 
 ## 7. İstersen: oyunu daha iyi yapacak fikirler
 
