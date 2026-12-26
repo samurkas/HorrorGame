@@ -73,7 +73,9 @@ Ayrıntı: `Docs/Lore/Zemheri_Hikaye.md`.
 | Test | Sonuç | Ne zaman |
 |---|---|---|
 | Baştan sona otomatik oynanış | 129 / 129 geçti | 26 Aralık 10.15, son kodla |
-| Bot, 5. bölüm (`act5.txt`) | Yarıda kesildi | `act4_end` kaydında eldiven alınmamış, anı bu yüzden başlamadı; plan düzeltildi, yeniden çalıştırılmadı |
+| Bot, 5. bölüm (`act5.txt`) | 0 hata: eldiven, On Beş Kış, üç soru, "Kara" sonu | 26 Aralık 11.56 |
+| Bot, sekiz sonun hepsi (`ending_*.txt`) | 0 hata; ölünce bölüm başına, bitince ana menüye dönüyor | 26 Aralık 12.03–12.13 |
+| Bot, avlanma (`hunt.txt`) | 0 hata: dolapta iki avdan kurtuldu, sonra yakalandı ve kontrol geri geldi | 26 Aralık 12.13 |
 | Sahne sağlık denetimi | 0 sorun | 26 Aralık 02.42, son sahnelerle |
 | Yeni saklanma yerleri, oyun içinde | Girme, içeriden bakış ve çıkma çalıştı; kovalama sırasında denenmedi | 26 Aralık 02.44 |
 | Kuyudaki çekişme, oyun içinde | Çekiş, ses, yazı ve anahtar çalıştı | 26 Aralık 02.46 |

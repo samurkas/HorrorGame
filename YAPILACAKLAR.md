@@ -15,7 +15,7 @@ Otomatik test oyunun **bitirilebildiğini** gösteriyor. Korkutucu mu, sıkıcı
 2. Yeni oyun başlat. Kulaklık tak, odanın ışığını kapat.
 3. Oynarken şunları not et: nerede korktun, nerede sıkıldın, nerede ne yapacağını bilemedin.
 
-Bölümleri deneme oyuncusuyla (oyunu kendi oynayan bir program) parça parça geçtim: 1–4. bölümler, ilk anı ve "Kırk Kış Daha" sonu hatasız bitti. Diğer yedi son, soğuk, gamepad menüleri ve İngilizce bu hâliyle denenmedi. Oynarken bunlara özellikle bak:
+Bölümleri deneme oyuncusuyla (oyunu kendi oynayan bir program) parça parça geçtim: beş bölüm, iki anı, sekiz sonun hepsi, avlanma ve dolaba saklanma hatasız bitti. O program korkmaz, sıkılmaz ve ipucu aramaz; bunları ancak sen görürsün. Oynarken özellikle bak:
 
 - [ ] **Kuyu, ip (yeni):** İpi çekerken bir şey geri çekiyor ve aşağıdan dedenin sesi "Efendim?" diyor. Korkuttu mu?
 - [ ] **Kuyu (2. bölüm):** Anahtarı çektikten sonra eve dönüş. Biri odun yığınının oradan geliyor mu, avlu kapısı takılıyor mu, içeride sobanın başında çocuk var mı?
@@ -56,7 +56,7 @@ Kod yazmana gerek yok:
 **Bir şey değiştirdikten sonra** şu ikisini çalıştır:
 
 1. `Zemheri > Tools > Scene Health Check` → Console'da "OK (0 problems)" yazmalı.
-2. `Zemheri > Debug > Run Full Playthrough Audit` → Console'da "FAIL 0" yazmalı. Yaklaşık 1,5 dakika sürer; o sırada Unity'ye dokunma.
+2. `Zemheri > Debug > Run Full Playthrough Audit` → Console'da "FAIL 0" yazmalı. Yaklaşık 2,5 dakika sürer; o sırada Unity'ye dokunma.
 
 ## 3. Çalışmayı ana dala al
 
@@ -96,13 +96,13 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - [ ] Yakalanma sahnesi sırasında (yaklaşık 3 saniye) oyunu kapatmak denenmedi.
 - [ ] Aynalar Deniz'i hiç göstermiyor. Bir gövde denedim, kötü durdu ve çıkardım; boş ayna hikâyeye de uyuyor.
 - [x] Kod incelemesinden kalan 11 küçük bulgu düzeltildi (`Docs/Design/Kod_Incelemesi.md`).
-- [ ] **Buradan devam:** 5. bölüm botla denenecek (`Tools/PlayBot/act5.txt`). İlk denemede anı sahnesi başlamadı, çünkü botun kaydında (`act4_end`) kırmızı eldiven alınmamıştı; anı eldiven alınınca başlıyor. Oyun hatası görünmüyor. Plana eldiveni alma adımı eklendi, yeniden çalıştırılmadı.
-- [ ] 26 Aralık düzeltmelerinden sonra botla denenmeyenler: 5. bölüm ve sonlar, avlanma, soğuk, devam et, menüler, İngilizce, bodrum aynası.
+- [x] 5. bölüm ve sekiz son botla denendi (26 Aralık öğlen), hepsi hatasız.
+- [ ] 26 Aralık düzeltmelerinden sonra botla denenmeyenler: soğuk, devam et, menüler, İngilizce, bodrum aynası.
 
 ## 7. İstersen: oyunu daha iyi yapacak fikirler
 
 - [x] Kod incelemesi yapıldı; oyunu bozan hatalar düzeltildi (oyunda denenmedi).
-- [x] Performans incelemesi (26 Aralık). Her karede çalışan 89 yer okundu, pahalı bir şey yok. Ölçülen hız odaya göre ortalama 71–103 FPS (Unity içinde, senin bilgisayarında); en yavaş yer koridor ve tavan arası. Kalan tek konu ara sıra olan kısa takılmalar.
+- [x] Performans incelemesi (26 Aralık). Her karede çalışan 89 yer okundu, pahalı bir şey yok. Ölçülen hız odaya göre ortalama 71–103 FPS (Unity içinde, 4K çözünürlükte, senin bilgisayarında); en yavaş yer koridor ve tavan arası. Kalan tek konu ara sıra olan kısa takılmalar.
 - [x] Bütün yazıların son yazım denetimi yapıldı (İngilizce ve Türkçe).
 - [x] Gecenin korku ritmi incelemesi (26 Aralık). Oyunun gerçek değerleriyle yüzlerce gece bilgisayarda canlandırıldı. Yavaş oynanan gecede korkular 4. bölümde bitiyordu (5 dakikaya varan boşluklar). Artık bir korku, son gelişinden 15 dakika sonra geri dönebiliyor; en uzun boşluk yaklaşık 2 dakikaya indi. Bu bir hesap, gerçek oyunda ölçülmedi: en az 20 dakika oynarsan `playtest_log.csv` dosyasından ölçülebilir.
 - [x] 4. bölümde, telefon hattı kesildikten sonra anneden gelen bir arama.
