@@ -193,6 +193,7 @@ public class Door : MonoBehaviour, IInteractable
         {
             float shake = Mathf.Sin(Time.time * 52f) * 2.2f + Mathf.Cos(Time.time * 37f) * 1.1f;
             transform.localRotation = _closedRot * Quaternion.Euler(0f, shake, 0f);
+            if (_letsThrough && !PlayerInLeaf()) LetThrough(false);   // nobody walks through a leaf that is being shaken
             return;
         }
         float target = _open ? _openAngle : 0f;

@@ -1,0 +1,17 @@
+# The wall clock's screen while somebody speaks outside: the subtitle must not lie on the buttons.
+# Starts right after the mirror (kept by act3.txt).
+limit 120
+lang tr
+save act3_barnkey
+menu
+until free 30
+stove off
+phone off
+hunts ignore
+use WallClock
+until text:Dede 45
+shot clock_voice
+clock 3 0
+wait 1
+shot clock_open
+end

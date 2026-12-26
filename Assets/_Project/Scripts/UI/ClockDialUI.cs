@@ -309,27 +309,29 @@ public class ClockDialUI : MonoBehaviour, IInteractable
         _titleLabel = MakeLabel(board, "Title", font, 34f, new Vector2(0f, 468f), new Vector2(1100f, 52f), new Color(0.95f, 0.84f, 0.58f));
         _hintLabel = MakeLabel(board, "Hint", font, 24f, new Vector2(0f, 422f), new Vector2(1100f, 40f), new Color(0.82f, 0.78f, 0.70f, 0.85f));
 
-        // The clock itself: a round face in its wooden ring, the hands laid over it.
-        const float face = 660f;
-        RawImage dial = MakePicture(board, "DialFace", _faceArt, new Vector2(face, face), new Vector2(0f, 62f), new Vector2(0.5f, 0.5f));
+        // The clock itself: a round face in its wooden ring, the hands laid over it. The buttons end above y = -370:
+        // below that lie the subtitles, and somebody outside likes to speak while the player turns the hands.
+        const float face = 600f;
+        const float hand = face / 660f;
+        RawImage dial = MakePicture(board, "DialFace", _faceArt, new Vector2(face, face), new Vector2(0f, 94f), new Vector2(0.5f, 0.5f));
         dial.raycastTarget = true;
         ClockHandDrag drag = dial.gameObject.AddComponent<ClockHandDrag>();
         drag.Dragged = Drag;
         drag.InnerRadius = face * 0.21f;
-        _hourHand = MakePicture(dial.transform, "HourHand", _hourArt, new Vector2(48f, 160f), Vector2.zero, new Vector2(0.5f, 0.12f)).rectTransform;
-        _minuteHand = MakePicture(dial.transform, "MinuteHand", _minuteArt, new Vector2(40f, 249f), Vector2.zero, new Vector2(0.5f, 0.10f)).rectTransform;
+        _hourHand = MakePicture(dial.transform, "HourHand", _hourArt, new Vector2(48f, 160f) * hand, Vector2.zero, new Vector2(0.5f, 0.12f)).rectTransform;
+        _minuteHand = MakePicture(dial.transform, "MinuteHand", _minuteArt, new Vector2(40f, 249f) * hand, Vector2.zero, new Vector2(0.5f, 0.10f)).rectTransform;
         MakeLabel(dial.transform, "Pin", font, 30f, new Vector2(0f, 1f), new Vector2(30f, 30f), new Color(0.72f, 0.54f, 0.26f)).text = "\u2022";
 
-        _digitalReadout = MakeLabel(board, "Readout", font, 30f, new Vector2(0f, -300f), new Vector2(220f, 40f), new Color(0.96f, 0.86f, 0.60f));
+        _digitalReadout = MakeLabel(board, "Readout", font, 30f, new Vector2(0f, -233f), new Vector2(220f, 40f), new Color(0.96f, 0.86f, 0.60f));
 
-        _btnHMinus = MakeButton(board, "HMinus", Loc.T("#ui.clock_h_minus"), font, new Vector2(-228f, -352f), new Vector2(136f, 44f), () => StepHour(-1));
-        _btnHPlus = MakeButton(board, "HPlus", Loc.T("#ui.clock_h_plus"), font, new Vector2(-82f, -352f), new Vector2(136f, 44f), () => StepHour(1));
-        _btnMMinus = MakeButton(board, "MMinus", Loc.T("#ui.clock_m_minus"), font, new Vector2(82f, -352f), new Vector2(136f, 44f), () => StepMinute(-15));
-        _btnMPlus = MakeButton(board, "MPlus", Loc.T("#ui.clock_m_plus"), font, new Vector2(228f, -352f), new Vector2(136f, 44f), () => StepMinute(15));
+        _btnHMinus = MakeButton(board, "HMinus", Loc.T("#ui.clock_h_minus"), font, new Vector2(-228f, -284f), new Vector2(136f, 44f), () => StepHour(-1));
+        _btnHPlus = MakeButton(board, "HPlus", Loc.T("#ui.clock_h_plus"), font, new Vector2(-82f, -284f), new Vector2(136f, 44f), () => StepHour(1));
+        _btnMMinus = MakeButton(board, "MMinus", Loc.T("#ui.clock_m_minus"), font, new Vector2(82f, -284f), new Vector2(136f, 44f), () => StepMinute(-15));
+        _btnMPlus = MakeButton(board, "MPlus", Loc.T("#ui.clock_m_plus"), font, new Vector2(228f, -284f), new Vector2(136f, 44f), () => StepMinute(15));
 
-        _btnStop = MakeButton(board, "Stop", Loc.T("#ui.clock_stop_btn"), font, new Vector2(-82f, -412f), new Vector2(282f, 50f), ConfirmTime);
-        _btnClose = MakeButton(board, "Close", Loc.T("#ui.close"), font, new Vector2(155f, -412f), new Vector2(154f, 50f), CloseInternal);
-        _howLabel = MakeLabel(board, "How", font, 20f, new Vector2(0f, -472f), new Vector2(1100f, 32f), new Color(0.82f, 0.78f, 0.70f, 0.62f));
+        _btnStop = MakeButton(board, "Stop", Loc.T("#ui.clock_stop_btn"), font, new Vector2(-82f, -344f), new Vector2(282f, 50f), ConfirmTime);
+        _btnClose = MakeButton(board, "Close", Loc.T("#ui.close"), font, new Vector2(155f, -344f), new Vector2(154f, 50f), CloseInternal);
+        _howLabel = MakeLabel(board, "How", font, 20f, new Vector2(0f, -490f), new Vector2(1100f, 32f), new Color(0.82f, 0.78f, 0.70f, 0.62f));
 
         _panel.SetActive(false);
     }
