@@ -166,6 +166,7 @@ public class InventoryWheelUI : MonoBehaviour
         if (!_open) return;
         // Another modal (pause menu, a note, a scare cutscene) took over: give way.
         if (_input != null && !_input.HasLock(LockOwner)) { _open = false; _group.blocksRaycasts = false; return; }
+        if (_input != null && _input.HasLock(PauseMenu.LockOwner)) return;   // paused over the open wheel
 
         Vector2 aim = Vector2.zero;
         Gamepad pad = Gamepad.current;

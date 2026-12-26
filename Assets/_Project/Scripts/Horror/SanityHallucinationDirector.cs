@@ -62,6 +62,7 @@ public class SanityHallucinationDirector : MonoBehaviour
             || (_input != null && !_input.GameplayEnabled)
             || Time.time < _quietUntil || HuntDirector.IsHunting
             || HideSpot.IsPlayerHidden || Flashback1985Director.IsRunning
+            || NightManager.StagedScene || CellarChild.IsPresent
             || (_doorVoice != null && _doorVoice.EncounterActive)
             || (_phone != null && _phone.Busy)
             || InterrogationSystem.IsDawnPlaying

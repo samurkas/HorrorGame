@@ -89,7 +89,7 @@ public class MonsterPresence : MonoBehaviour
                                        Random.Range(-1f, 1f) * _twitchDegrees);
         }
         // A twitch snaps in at once and creeps back out.
-        _twitch = Quaternion.Slerp(_twitch, Quaternion.identity, Time.deltaTime * 2.2f);
+        _twitch = Quaternion.Slerp(_twitch, Quaternion.identity, 1f - Mathf.Exp(-2.2f * Time.deltaTime));
 
         UpdateEyes();
     }

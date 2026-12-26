@@ -123,7 +123,7 @@ public class DoorDeathSequence : MonoBehaviour
             t += Time.deltaTime;
             float k = t / _lungeSeconds;
             if (_figure != null) _figure.position = Vector3.Lerp(from, to, k * k);
-            if (head != null) camT.rotation = Quaternion.Slerp(camT.rotation, Quaternion.LookRotation(head.position - camT.position), Time.deltaTime * 12f);
+            if (head != null) camT.rotation = Quaternion.Slerp(camT.rotation, Quaternion.LookRotation(head.position - camT.position), 1f - Mathf.Exp(-12f * Time.deltaTime));
             if (!calm) cam.fieldOfView = Mathf.Lerp(baseFov, baseFov + 12f, k);
             camT.position = startPos + Shake(calm ? 0.01f : 0.035f, 30f);
             yield return null;
@@ -150,7 +150,7 @@ public class DoorDeathSequence : MonoBehaviour
             Vector3 lookAt = head != null ? head.position : fallTo + outDir + Vector3.up;
             Quaternion lying = Quaternion.LookRotation(lookAt - camT.position) * Quaternion.Euler(0f, 0f, calm ? 8f : 24f);
             camT.rotation = Quaternion.Slerp(rotFrom, lying, k);
-            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, baseFov, Time.deltaTime * 4f);
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, baseFov, 1f - Mathf.Exp(-4f * Time.deltaTime));
             // Snap to black just before the end of the hold.
             if (_hud != null && t > _fallSeconds + _holdOnFloor * 0.45f) _hud.SetFade(1f);
             yield return null;

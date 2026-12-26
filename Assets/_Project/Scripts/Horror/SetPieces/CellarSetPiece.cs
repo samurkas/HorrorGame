@@ -119,6 +119,12 @@ public class CellarSetPiece : MonoBehaviour
     private Texture2D _cookie;
 
     private bool _leading;
+
+    /// <summary>The breath in the cellar plays, just before the first memory.</summary>
+    public static bool IsLeadingIn { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetDomain() => IsLeadingIn = false;
     private bool _torchDimmed;
     private Transform _child;
     private ChildPresence _childPose;
@@ -448,6 +454,7 @@ public class CellarSetPiece : MonoBehaviour
         GameFlags.Set(BreathFlag);
         Finish(true);
         _leading = true;
+        IsLeadingIn = true;
         Hold(true);
         SetMoon(1f);
         EnsureOverheadSources();
@@ -574,6 +581,7 @@ public class CellarSetPiece : MonoBehaviour
     {
         if (!_leading) return;
         _leading = false;
+        IsLeadingIn = false;
         ClearFigures();
         StopLeadInSounds();
         if (_wind != null) _wind.Stop();

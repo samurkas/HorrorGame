@@ -94,16 +94,22 @@ public class NoteReaderUI : MonoBehaviour
         if (_input != null) _input.PopLock(LockOwner);
     }
 
-    /// <summary>Scrolls with either gamepad stick or the d-pad; the journal and the archive use it.</summary>
-    public static void ScrollWithPad(ScrollRect scroll)
+    /// <summary>
+    /// Scrolls with either gamepad stick or the d-pad. Where those already move between buttons, pass
+    /// <paramref name="rightStickOnly"/>.
+    /// </summary>
+    public static void ScrollWithPad(ScrollRect scroll, bool rightStickOnly = false)
     {
         Gamepad pad = Gamepad.current;
         if (pad == null || scroll == null || scroll.content == null || scroll.viewport == null) return;
-        float y = pad.leftStick.y.ReadValue();
-        float right = pad.rightStick.y.ReadValue();
-        if (Mathf.Abs(right) > Mathf.Abs(y)) y = right;
-        float dpad = pad.dpad.y.ReadValue();
-        if (Mathf.Abs(dpad) > Mathf.Abs(y)) y = dpad;
+        float y = pad.rightStick.y.ReadValue();
+        if (!rightStickOnly)
+        {
+            float left = pad.leftStick.y.ReadValue();
+            if (Mathf.Abs(left) > Mathf.Abs(y)) y = left;
+            float dpad = pad.dpad.y.ReadValue();
+            if (Mathf.Abs(dpad) > Mathf.Abs(y)) y = dpad;
+        }
         if (Mathf.Abs(y) < 0.2f) return;
 
         float hidden = scroll.content.rect.height - scroll.viewport.rect.height;

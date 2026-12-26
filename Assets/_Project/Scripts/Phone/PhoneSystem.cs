@@ -128,7 +128,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         || (_interrogation != null && _interrogation.IsActive)
         || Flashback1985Director.IsRunning
         || HuntDirector.IsHunting
-        || NightManager.MirrorPieceOwnsAct3 || NightManager.WellPieceOwnsReturn || CellarChild.IsTalking
+        || NightManager.StagedScene
         || NightEvents.CurrentAct >= 5;
 
     /// <summary>Start an incoming call (queued cleanly if busy or during another story beat).</summary>

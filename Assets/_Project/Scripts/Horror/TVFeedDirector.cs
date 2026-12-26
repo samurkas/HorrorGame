@@ -188,7 +188,7 @@ public class TVFeedDirector : MonoBehaviour
         float shimmer = (Mathf.PerlinNoise(Time.time * 1.7f, 3.1f) - 0.5f) * 0.18f;
         Signal = Mathf.Clamp01(_base - dip + shimmer);
         Tear = Mathf.Clamp01((1f - Signal) * 1.3f);
-        Roll = Signal < 0.35f ? Roll + Time.deltaTime * (0.35f - Signal) * 2.5f : Mathf.Lerp(Roll, Mathf.Round(Roll), Time.deltaTime * 6f);
+        Roll = Signal < 0.35f ? Roll + Time.deltaTime * (0.35f - Signal) * 2.5f : Mathf.Lerp(Roll, Mathf.Round(Roll), 1f - Mathf.Exp(-6f * Time.deltaTime));
     }
 
     private void LateUpdate()

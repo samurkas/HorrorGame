@@ -36,6 +36,10 @@ public class NightManager : MonoBehaviour
     /// </summary>
     public static bool WellPieceOwnsReturn { get; set; }
 
+    /// <summary>One of the staged scenes plays: calls, small scares and the television wait until it is over.</summary>
+    public static bool StagedScene =>
+        MirrorPieceOwnsAct3 || WellPieceOwnsReturn || CellarChild.IsTalking || CellarSetPiece.IsLeadingIn;
+
     [SerializeField] private List<NightData> _nights = new List<NightData>();
     [SerializeField] private HudMessages _hud;
     [SerializeField] private IntroCinematicPlayer _introCinematic;
@@ -240,7 +244,7 @@ public class NightManager : MonoBehaviour
         || (_phone != null && _phone.Busy)
         || (_interrogation != null && _interrogation.IsActive)
         || Flashback1985Director.IsRunning
-        || CellarChild.IsPresent || CellarChild.IsTalking
+        || CellarChild.IsPresent || CellarChild.IsTalking || CellarSetPiece.IsLeadingIn
         || HuntActive;
 
     private bool PlayerIsFree => _input == null || _input.GameplayEnabled || HideSpot.IsPlayerHidden;

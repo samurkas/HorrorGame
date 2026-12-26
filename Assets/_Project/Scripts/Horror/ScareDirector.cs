@@ -447,6 +447,7 @@ public class ScareDirector : MonoBehaviour
         if (_behindYou == null) _behindYou = FindAnyObjectByType<BehindYouDirector>();
         return (_houseMutation != null && _houseMutation.IsHunting)
             || (_behindYou != null && _behindYou.EncounterActive)
+            || EncounterDirector.Busy || NightManager.StagedScene
             || Flashback1985Director.IsRunning
             || HideSpot.IsPlayerHidden;
     }

@@ -1288,7 +1288,7 @@ public class HuntDirector : MonoBehaviour
             _body.position = next;
             if (dist > 0.05f)
                 _body.rotation = Quaternion.Slerp(_body.rotation, Quaternion.LookRotation(to / dist, Vector3.up),
-                    (IsFrozenHunting ? 2.5f : 8f) * Time.deltaTime);
+                    1f - Mathf.Exp(-(IsFrozenHunting ? 2.5f : 8f) * Time.deltaTime));
             if (dist <= step) i++;
             yield return null;
         }

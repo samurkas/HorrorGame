@@ -152,7 +152,7 @@ public class HauntedTelevision : MonoBehaviour, IInteractable
     /// <summary>Something that needs the player's full attention is happening: never start, and stop if running.</summary>
     private bool Interrupted() =>
         !NightEvents.IsRunning
-        || NightManager.MirrorPieceOwnsAct3 || NightManager.WellPieceOwnsReturn
+        || NightManager.StagedScene
         || (_interrogation != null && _interrogation.IsActive)
         || (_doorVoice != null && _doorVoice.EncounterActive)
         || (_phone != null && _phone.Busy)
@@ -184,7 +184,7 @@ public class HauntedTelevision : MonoBehaviour, IInteractable
         _awayFor = 0f;
         Play(_powerOn, 0.9f);
         if (_glow != null) _glow.enabled = true;
-        if (_hiss != null) { _hiss.volume = _hissBase; _hiss.Play(); }
+        if (_hiss != null) { _hiss.volume = _hissBase * AudioRouting.GetBusVolume(AudioRouting.Bus.Sfx); _hiss.Play(); }
 
         // The feed starts first so the tube opens onto a live picture.
         _feed.Begin(act, glimpse);
@@ -240,7 +240,7 @@ public class HauntedTelevision : MonoBehaviour, IInteractable
             float flicker = 0.75f + 0.25f * Mathf.PerlinNoise(Time.time * 9f, 0.4f);
             _glow.intensity = _glowBase * _power * Mathf.Lerp(0.85f, 0.55f, s) * flicker;
         }
-        if (_hiss != null) _hiss.volume = _hissBase * Mathf.Lerp(1f, 0.28f, s);
+        if (_hiss != null) _hiss.volume = _hissBase * Mathf.Lerp(1f, 0.28f, s) * AudioRouting.GetBusVolume(AudioRouting.Bus.Sfx);
     }
 
     private void SetPower(float p)

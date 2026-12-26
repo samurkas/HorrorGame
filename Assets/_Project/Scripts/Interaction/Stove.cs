@@ -64,6 +64,7 @@ public class Stove : MonoBehaviour, IInteractable
             _emberRenderer.sharedMaterial.EnableKeyword("_EMISSION");
         _fuel = SaveSystem.StoveFuel(_fuel);
         _inventory = FindAnyObjectByType<Inventory>();
+        _input = FindAnyObjectByType<PlayerInputReader>();
         _logThump = _logThumpClip != null ? _logThumpClip : FoleyBank.Get(Foley.LogOnFire);
         if (_logThump == null) _logThump = ProceduralAudio.Thump();
         if (_crackle != null)
@@ -144,11 +145,18 @@ public class Stove : MonoBehaviour, IInteractable
         }
     }
 
+    private PlayerInputReader _input;
+
+    // The fire stands still whenever the cold does: over a letter, a lock, or the memory.
+    private bool Paused => Flashback1985Director.IsRunning
+        || (_input != null && !_input.GameplayEnabled && !HideSpot.IsPlayerHidden);
+
     private static bool NightRunning() => NightEvents.CurrentNight == null || NightEvents.IsRunning;
 
     private void Update()
     {
-        if (_fuel > 0f && NightRunning())
+        // Being blown out is a story beat and does not wait.
+        if (_fuel > 0f && NightRunning() && (BurnMultiplier >= 50f || !Paused))
         {
             float effectiveBurn = BurnMultiplier * NightEvents.OvertimeMultiplier;
             _fuel = Mathf.Max(0f, _fuel - effectiveBurn * Time.deltaTime / _burnSecondsFromFull);

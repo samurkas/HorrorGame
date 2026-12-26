@@ -153,7 +153,7 @@ public class TensionDirector : MonoBehaviour
         {
             _fright = Mathf.MoveTowards(_fright, 0f, _frightDecayPerSecond * 4f * Time.deltaTime);
             _tension = Mathf.MoveTowards(_tension, 0f, 0.5f * Time.deltaTime);
-            if (_chromatic != null) _chromatic.intensity.value = Mathf.Lerp(_chromatic.intensity.value, _baseChromatic, 2f * Time.deltaTime);
+            if (_chromatic != null) _chromatic.intensity.value = Mathf.Lerp(_chromatic.intensity.value, _baseChromatic, 1f - Mathf.Exp(-2f * Time.deltaTime));
             if (_hands != null) _hands.TensionTremble = 0f;
             return;
         }
@@ -208,7 +208,7 @@ public class TensionDirector : MonoBehaviour
         if (_behindDirector != null && _behindDirector.EncounterActive) return false;
         if (_houseMutation != null && _houseMutation.IsHunting) return false;
         if (EncounterDirector.Busy || HuntDirector.IsHunting || CellarChild.IsPresent) return false;
-        if (NightManager.MirrorPieceOwnsAct3 || NightManager.WellPieceOwnsReturn || CellarChild.IsTalking) return false;
+        if (NightManager.StagedScene) return false;
         if (Flashback1985Director.IsRunning || HideSpot.IsPlayerHidden) return false;
         return true;
     }

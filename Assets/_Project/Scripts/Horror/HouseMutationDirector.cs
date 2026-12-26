@@ -108,6 +108,8 @@ public class HouseMutationDirector : MonoBehaviour
         if (_phone != null && _phone.Busy) return false;
         if (_interrogation != null && _interrogation.IsActive) return false;
         if (_behind != null && _behind.EncounterActive) return false;
+        if (NightManager.StagedScene || CellarChild.IsPresent) return false;
+        if (Flashback1985Director.IsRunning || InterrogationSystem.IsDawnPlaying) return false;
         return !EncounterDirector.Busy;
     }
 

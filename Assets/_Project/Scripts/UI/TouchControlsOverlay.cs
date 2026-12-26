@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -31,6 +33,8 @@ public class TouchControlsOverlay : MonoBehaviour
     private bool _hasPrompt;
     private GameObject _replayButtonGo;
     private InterrogationSystem _interrogation;
+    private TMP_FontAsset _font;   // the HUD's own: TextMeshPro's default has no Turkish letters
+    private readonly Dictionary<TMP_Text, string> _labels = new Dictionary<TMP_Text, string>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void RegisterSceneHook()
@@ -66,11 +70,20 @@ public class TouchControlsOverlay : MonoBehaviour
         if (_input == null) return;
 
         BuildTouchCanvas();
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         if (_interactor != null) _interactor.PromptChanged += OnPromptChanged;
+    }
+
+    private void OnLocaleChanged(UnityEngine.Localization.Locale _)
+    {
+        foreach (KeyValuePair<TMP_Text, string> pair in _labels)
+            if (pair.Key != null) pair.Key.text = Loc.T(pair.Value);
     }
 
     private void OnDestroy()
     {
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        if (_replayButtonGo != null) Destroy(_replayButtonGo);
         if (_interactor != null) _interactor.PromptChanged -= OnPromptChanged;
         if (_root != null) Destroy(_root);
     }
@@ -112,6 +125,8 @@ public class TouchControlsOverlay : MonoBehaviour
         if (hud != null) canvas = hud.GetComponentInParent<Canvas>();
         if (canvas == null) canvas = FindAnyObjectByType<Canvas>();
         if (canvas == null) return;
+        TMP_Text sample = canvas.GetComponentInChildren<TMP_Text>(true);
+        if (sample != null) _font = sample.font;
 
         _root = new GameObject("TouchControlsOverlay", typeof(RectTransform), typeof(SafeAreaFitter));
         _root.transform.SetParent(canvas.transform, false);
@@ -199,7 +214,7 @@ public class TouchControlsOverlay : MonoBehaviour
             _crouchLabel.color = _crouchToggled ? new Color(1f, 0.85f, 0.45f) : Color.white;
     }
 
-    private static GameObject CreateTouchButton(Transform parent, string name, string labelKey, Vector2 anchor, Vector2 pos, Vector2 size, UnityEngine.Events.UnityAction onClick, out TMP_Text label)
+    private GameObject CreateTouchButton(Transform parent, string name, string labelKey, Vector2 anchor, Vector2 pos, Vector2 size, UnityEngine.Events.UnityAction onClick, out TMP_Text label)
     {
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
@@ -217,7 +232,9 @@ public class TouchControlsOverlay : MonoBehaviour
         GameObject txtGo = new GameObject("Label", typeof(RectTransform));
         txtGo.transform.SetParent(go.transform, false);
         TextMeshProUGUI tmp = txtGo.AddComponent<TextMeshProUGUI>();
+        if (_font != null) tmp.font = _font;
         tmp.text = Loc.T(labelKey);
+        _labels[tmp] = labelKey;
         tmp.fontSize = 20f;
         tmp.enableAutoSizing = true;
         tmp.fontSizeMin = 13f;

@@ -53,7 +53,7 @@ public class ArchiveGalleryUI : MonoBehaviour
 
     private void Update()
     {
-        if (IsOpen) NoteReaderUI.ScrollWithPad(_scrollRect);
+        if (IsOpen) NoteReaderUI.ScrollWithPad(_scrollRect, true);
     }
 
     private void OnLocaleChanged(UnityEngine.Localization.Locale _)

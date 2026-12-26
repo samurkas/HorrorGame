@@ -45,16 +45,18 @@ public class MainMenuController : MonoBehaviour
     private bool _introRunning;
     private bool _skipIntro;
     private bool _leaving;
+    private ScrollRect _creditsScroll;
 
     private void Awake()
     {
+        if (_creditsPanel != null) _creditsScroll = _creditsPanel.GetComponentInChildren<ScrollRect>(true);
         _archive = GetComponent<ArchiveGalleryUI>();
         if (_archive == null) _archive = gameObject.AddComponent<ArchiveGalleryUI>();
         if (_continue != null) _continue.onClick.AddListener(() => LoadGame());
         if (_newGame != null) _newGame.onClick.AddListener(OnNewGame);
         if (_settingsButton != null) _settingsButton.onClick.AddListener(() => { if (_mainPanel != null) _mainPanel.SetActive(false); if (_settings != null) _settings.gameObject.SetActive(true); });
         if (_archiveButton != null) _archiveButton.onClick.AddListener(OpenArchive);
-        if (_creditsButton != null) _creditsButton.onClick.AddListener(() => { if (_mainPanel != null) _mainPanel.SetActive(false); if (_creditsPanel != null) _creditsPanel.SetActive(true); if (EventSystem.current != null && _creditsBack != null) EventSystem.current.SetSelectedGameObject(_creditsBack.gameObject); });
+        if (_creditsButton != null) _creditsButton.onClick.AddListener(() => { if (_mainPanel != null) _mainPanel.SetActive(false); if (_creditsPanel != null) _creditsPanel.SetActive(true); if (_creditsScroll != null) _creditsScroll.verticalNormalizedPosition = 1f; if (EventSystem.current != null && _creditsBack != null) EventSystem.current.SetSelectedGameObject(_creditsBack.gameObject); });
         if (_creditsBack != null) _creditsBack.onClick.AddListener(() => ShowMain());
         if (_settings != null) _settings.Closed += ShowMain;
         if (_archive != null) _archive.Closed += ShowMain;
@@ -74,6 +76,7 @@ public class MainMenuController : MonoBehaviour
     {
         if (_leaving) return;
         if (_introRunning && SkipPressed()) _skipIntro = true;
+        if (_creditsPanel != null && _creditsPanel.activeSelf) NoteReaderUI.ScrollWithPad(_creditsScroll);
 
         bool cancel = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame);

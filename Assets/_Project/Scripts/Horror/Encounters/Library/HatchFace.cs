@@ -92,7 +92,7 @@ public class HatchFace : Encounter
             // Keep the hanging head subtly turned toward the player.
             Vector3 toPlayer = FlatDirection(hatchWorld, ctx.Player.position);
             Quaternion upsideDown = Quaternion.LookRotation(toPlayer, Vector3.down);
-            fig.rotation = Quaternion.Slerp(fig.rotation, upsideDown, Time.deltaTime * 3.5f);
+            fig.rotation = Quaternion.Slerp(fig.rotation, upsideDown, 1f - Mathf.Exp(-3.5f * Time.deltaTime));
 
             bool looking = ctx.AngleTo(headTarget) < 28f && ctx.CanSee(headTarget, 0.04f, fig);
             if (looking)
