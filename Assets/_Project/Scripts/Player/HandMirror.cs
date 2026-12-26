@@ -52,6 +52,7 @@ public class HandMirror : MonoBehaviour
     /// <summary>
     /// 0, the usual: looking up or down, the glass does too. 1: it shows what stands behind the player at their own
     /// height, wherever they look. For a scene that has to be seen by someone bent over a box on the floor.
+    /// A raised mirror tilts there within a moment instead of jumping.
     /// </summary>
     public float Level { get; set; }
 
@@ -68,6 +69,7 @@ public class HandMirror : MonoBehaviour
     private Renderer[] _bodyRenderers;
     private bool[] _bodyWasOff;
     private float _pose;
+    private float _level;
     private bool _modelShown;
     private bool _slowed;
     private float _speedBefore;
@@ -172,6 +174,7 @@ public class HandMirror : MonoBehaviour
 
     private void LateUpdate()
     {
+        _level = _pose <= 0.001f ? Level : Mathf.MoveTowards(_level, Level, Time.deltaTime * 4f);
         if (_pose <= 0.001f) return;
         RenderReflection();
         // Flashlight rewrites the intensity every Update while it is on, so scaling it here never accumulates.
@@ -207,7 +210,7 @@ public class HandMirror : MonoBehaviour
     {
         Transform eye = _mainCam.transform;
         Vector3 e = eye.eulerAngles;
-        float pitch = Mathf.Lerp(Mathf.DeltaAngle(0f, e.x), LevelPitch, Level);
+        float pitch = Mathf.Lerp(Mathf.DeltaAngle(0f, e.x), LevelPitch, Mathf.SmoothStep(0f, 1f, _level));
         _rearCam.transform.SetPositionAndRotation(eye.position, Quaternion.Euler(pitch, e.y + 180f, 0f));
     }
 

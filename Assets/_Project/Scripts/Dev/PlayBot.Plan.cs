@@ -329,7 +329,7 @@ public partial class PlayBot
             case "reflection":
             {
                 CellarSetPiece sp = FindAnyObjectByType<CellarSetPiece>();
-                return sp != null && Peek<bool>(sp, "_monsterShown") && HandMirror.Instance != null && HandMirror.Instance.IsRaised;
+                return sp != null && Peek<bool>(sp, "_monsterShown") && ChildInGlass();
             }
             case "paused": { PauseMenu pm = FindAnyObjectByType<PauseMenu>(FindObjectsInactive.Include); return pm != null && Peek<bool>(pm, "_paused"); }
             case "menuopen": return MenuReady();
@@ -534,14 +534,21 @@ public partial class PlayBot
                 Transform child = Peek<Transform>(sp, "_child");
                 bool monster = Peek<bool>(sp, "_monsterShown");
                 bool raised = HandMirror.Instance != null && HandMirror.Instance.IsRaised;
-                bool showsChild = raised && child != null && HandMirror.Instance.Shows(child.position + Vector3.up * 0.95f, child);
-                Say("value mirror raised=" + raised + " child=" + (child != null) + " showsChild=" + showsChild + " monster=" + monster);
+                Say("value mirror raised=" + raised + " child=" + (child != null) + " showsChild=" + ChildInGlass() + " monster=" + monster);
                 break;
             }
             default:
                 Fail("unknown log value " + what);
                 break;
         }
+    }
+
+    // The cellar's reflection is only worth something when the child's face is in the raised mirror.
+    private static bool ChildInGlass()
+    {
+        Transform child = Peek<Transform>(FindAnyObjectByType<CellarSetPiece>(), "_child");
+        return child != null && HandMirror.Instance != null && HandMirror.Instance.IsRaised
+            && HandMirror.Instance.Shows(child.position + Vector3.up * 0.95f, child);
     }
 
     private IEnumerator Idle(Func<bool> until, float seconds)
