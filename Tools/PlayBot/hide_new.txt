@@ -1,0 +1,23 @@
+# The two newer hiding places during a real hunt: under grandfather's bed and under the kitchen table.
+# Started from act3_end (kept by act3.txt). Names: HidePlace_Bed, HidePlace_Kitchen (HidePlaceBuilder.cs).
+limit 330
+lang tr
+save act3_end
+menu
+until free 30
+phone off
+stove off
+hunts hide
+room Grandfather
+hunt Karakoncolos Kitchen
+until !hunt 120
+until free 15
+until !flag:hunt_caught_once 2
+shot survived_under_the_bed
+room Kitchen
+hunt Karakoncolos Living
+until !hunt 120
+until free 15
+until !flag:hunt_caught_once 2
+shot survived_under_the_table
+end

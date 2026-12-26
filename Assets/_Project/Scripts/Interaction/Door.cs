@@ -34,8 +34,10 @@ public class Door : MonoBehaviour, IInteractable
     private HudMessages _hud;
     private Inventory _inventory;
 
-    // Opened toward the player, a solid leaf sweeps them into the corner behind it. So while it moves, and after that
-    // until they have stepped out of it, it lets them through.
+    // Opened toward the player, a solid leaf sweeps them into the corner behind it. So while it swings, and after that
+    // until they have stepped out of it, it lets them through. Hardly ajar it is still a wall: somebody may be holding it
+    // shut from the other side.
+    private const float SwingsFrom = 12f;   // degrees
     private Collider[] _leaf;
     private CharacterController _body;
     private bool _letsThrough;
@@ -203,7 +205,9 @@ public class Door : MonoBehaviour, IInteractable
             if (_letsThrough && !PlayerInLeaf()) LetThrough(false);
             return;
         }
-        if (!_letsThrough) LetThrough(true);
+        bool swings = Mathf.Abs(_angle) > SwingsFrom;
+        if (swings && !_letsThrough) LetThrough(true);
+        else if (!swings && _letsThrough && !PlayerInLeaf()) LetThrough(false);
         _angle = Mathf.SmoothDamp(_angle, target, ref _angleVelocity, _open ? 0.38f : 0.3f, _speed * 2f);
         if (Mathf.Abs(_angle - target) < 0.05f && Mathf.Abs(_angleVelocity) < 0.5f) { _angle = target; _angleVelocity = 0f; }
         transform.localRotation = _closedRot * Quaternion.Euler(0f, _angle, 0f);

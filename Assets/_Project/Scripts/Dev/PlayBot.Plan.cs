@@ -32,6 +32,7 @@ using UnityEngine.UI;
 /// pause | ui NAME                              open pause menu / step UI focus with D-pad
 /// log cold|stove|lang|voice|doors|spot|endings|mirror|flag:NAME
 /// markspot | checkspot [M]                     remember and verify room, spot and open doors
+/// shove SECONDS                                leans on the door ahead and keeps pressing "interact": held shut, it must stay a wall
 /// firstrun                                     the next "reload MainMenu" is somebody's very first start
 /// </code>
 /// </summary>
@@ -255,6 +256,20 @@ public partial class PlayBot
                     yield return null;
                 }
                 _leftStick = Vector2.zero;
+                break;
+            }
+            case "shove":
+            {
+                HouseRoom before = HouseMap.RoomAt(_fpc.transform.position);
+                float end = Time.realtimeSinceStartup + Number(w[1]);
+                while (Time.realtimeSinceStartup < end)
+                {
+                    _leftStick = Vector2.up;
+                    yield return Press(GamepadButton.South);
+                }
+                _leftStick = Vector2.zero;
+                HouseRoom after = HouseMap.RoomAt(_fpc.transform.position);
+                if (after != before) Fail("went from " + before + " to " + after + " through a door that is held shut");
                 break;
             }
             case "light":

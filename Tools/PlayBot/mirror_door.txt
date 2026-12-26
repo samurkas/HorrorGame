@@ -1,0 +1,22 @@
+# Uncovering the mirror shuts the door of the room, and somebody outside holds it for up to 18 seconds.
+# Whoever leans on it and hammers the button must stay in the room; afterwards the door opens as always.
+limit 120
+lang tr
+save act3_mirror
+menu
+until free 30
+phone off
+stove off
+hunts ignore
+use Covered_Mirror
+# straight before the closed leaf (its middle is at 10.25, 7)
+go 10.25 8.4
+face 10.25 1.1 7
+shot at_the_door
+shove 5
+log spot
+shot held_shut
+wait 12
+room Corridor
+log spot
+end

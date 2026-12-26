@@ -82,6 +82,8 @@ Ayrıntı ve hazır metinler: `Docs/Design/Steam_Sayfasi.md`.
 - [ ] Steamworks hesabı ve AppID (100 USD, senin kararın).
 - [ ] Mağaza görselleri: 460×215, 616×353, 231×87, 600×900.
 - [ ] En az 5 gerçek ekran görüntüsü ve kısa bir oynanış fragmanı.
+- [ ] **Yayıncı adı:** Proje hâlâ "DefaultCompany" diyor. Kullanmak istediğin adı bana söyle, değiştireyim. Kayıt klasörü de bu ada bağlı, o yüzden yayından önce yapılmalı.
+- [ ] **Oyun simgesi:** .exe'de Unity'nin kendi simgesi görünüyor. Mağaza görsellerini yaparken bir simge de seç.
 - [ ] AppID gelince bana söyle: Steamworks.NET paketini, başarımları ve bulut kaydını bağlayayım.
 - [ ] Yapay zekâ beyanı: metni hazır. Yeni eklenen 36 ses efekti ve yırtık fotoğraf da ElevenLabs ile üretildi, beyana dâhil.
 
