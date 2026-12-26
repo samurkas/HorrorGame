@@ -1,0 +1,42 @@
+# The way back from the well: the tall thing steps out from behind the woodpile, and the child crouches at the dead stove.
+# The bot leaves the stove alone, or it would run in to light it. Needs the save that act2.txt keeps.
+limit 240
+lang tr
+save act2_well
+menu
+until free 30
+stove off
+phone off
+hunts ignore
+go -2 6
+use Well_Base
+wait 1
+until free 12
+use Well_Base
+until flag:picked_Pickup_GrandfatherKey 25
+# about three seconds after the key
+wait 2.2
+face -2.2 1.7 10
+shot well_stalker_a
+wait 1.2
+face -2.8 1.7 9.6
+shot well_stalker_b
+wait 1.6
+face -3.4 1.7 9
+shot well_stalker_c
+wait 2.5
+face -4.2 1.7 8.2
+shot well_stalker_d
+go 3 5.4
+face 1.4 0.6 2.5
+shot stove_child_from_door
+go 3 4.2
+face 1.4 0.6 2.5
+shot stove_child
+go 1.9 3
+wait 0.4
+shot stove_child_turns
+wait 1.2
+shot stove_child_gone
+until flag:setpiece_well 5
+end

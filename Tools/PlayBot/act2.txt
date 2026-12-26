@@ -47,29 +47,7 @@ wait 1
 shot well_pull
 until flag:picked_Pickup_GrandfatherKey 20
 shot well_key
-# about three seconds after the key the tall thing steps out from behind the woodpile and only walks
-wait 2.4
-face -2.2 1.7 10
-shot well_stalker_a
-wait 1.3
-face -2.8 1.7 9.6
-shot well_stalker_b
-wait 1.3
-face -3.4 1.7 9
-shot well_stalker_c
 room Corridor
-# the child crouches at the dead stove until somebody comes close
-go 3 5.4
-face 1.4 0.6 2.5
-shot stove_child_from_door
-go 3 4.2
-face 1.4 0.6 2.5
-shot stove_child
-go 1.9 3
-wait 0.4
-shot stove_child_turns
-wait 1.2
-shot stove_child_gone
 room Living
 wait 4
 sweep living_after_well
