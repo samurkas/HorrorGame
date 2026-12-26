@@ -62,11 +62,22 @@ public static class PlayBotRunner
         string log = Path.Combine(folder, "log.txt");
         if (File.Exists(log) && File.ReadAllText(log).Contains("  done: "))
         {
-            EditorApplication.delayCall += Run;
+            // Not delayCall: that one waits until somebody clicks on the editor.
+            _nextRunAt = EditorApplication.timeSinceStartup + 2.0;
+            EditorApplication.update += RunNext;
             return;
         }
         File.Delete(QueuePath);
         Debug.Log("[PlayBot] stopped by hand, the rest of the queue was dropped");
+    }
+
+    private static double _nextRunAt;
+
+    private static void RunNext()
+    {
+        if (EditorApplication.timeSinceStartup < _nextRunAt) return;
+        EditorApplication.update -= RunNext;
+        Run();
     }
 
     private static string TakeFromQueue()

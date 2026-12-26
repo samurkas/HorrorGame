@@ -255,7 +255,10 @@ public class MainMenuController : MonoBehaviour
         }
         SetBlackout(1f);
         yield return null;
-        SceneManager.LoadScene(SaveSystem.GameScene);
+        // In the background: on a slow disk the window would otherwise stand still long enough for Windows to call it
+        // "not responding", and the wind would stutter.
+        AsyncOperation load = SceneManager.LoadSceneAsync(SaveSystem.GameScene);
+        while (load != null && !load.isDone) yield return null;
     }
 
     private void Quit()

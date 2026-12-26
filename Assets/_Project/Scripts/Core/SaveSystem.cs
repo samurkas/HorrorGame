@@ -69,9 +69,16 @@ public static class SaveSystem
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         _testPath = null;
 #endif
+        _quitting = false;
         ResetDomain();
-        Application.quitting -= FinishWriting;
-        Application.quitting += FinishWriting;
+        Application.quitting -= OnQuitting;
+        Application.quitting += OnQuitting;
+    }
+
+    private static void OnQuitting()
+    {
+        _quitting = true;
+        FinishWriting();
     }
 
     private static void ResetDomain()
@@ -420,19 +427,22 @@ public static class SaveSystem
     private static string _waitingJson;
     private static string _waitingPath;
     private static bool _writing;
+    private static bool _quitting;
 
     private static void Write()
     {
         string json = JsonUtility.ToJson(_data, true);
         string path = SavePath;
+        bool idle;
         lock (WriteGate)
         {
             _waitingJson = json;
             _waitingPath = path;
-            if (_writing) return;
+            idle = !_writing;
             _writing = true;
         }
-        ThreadPool.QueueUserWorkItem(_ => WriteWaiting());
+        if (idle) ThreadPool.QueueUserWorkItem(_ => WriteWaiting());
+        if (_quitting) FinishWriting();   // objects still save while the last scene is torn down, and nobody waits after that
     }
 
     private static void WriteWaiting()

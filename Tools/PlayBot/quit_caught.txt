@@ -1,0 +1,29 @@
+# Proves that quitting while being caught (the seconds on the floor after the first catch) does no harm: pause, main menu, Continue, and the night goes on with the controls back.
+# Names: hunt_caught_once (HuntDirector.cs:21), HuntDirector.OnDisable aborts the hunt, MainMenuButton (PauseMenu), Continue (MainMenu).
+limit 200
+lang tr
+save act3_end
+menu
+until free 30
+phone off
+stove off
+hunts ignore
+room Corridor
+hunt Karakoncolos Kitchen
+seek 45
+until flag:hunt_caught_once 60
+wait 0.4
+pause
+until paused 5
+shot quit_caught_paused
+ui MainMenuButton
+press south
+until menuopen 20
+ui Continue
+press south
+until free 30
+log spot
+shot quit_caught_after_continue
+room Kitchen
+shot quit_caught_walks_again
+end

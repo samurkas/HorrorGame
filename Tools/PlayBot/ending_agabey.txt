@@ -9,7 +9,9 @@ hunts ignore
 phone off
 stove off
 until finaleready 25
-go 3 1.8
+# The questions begin within 4.5 m of the door and take the controls, so walk by the stick: "go" would wait to arrive while the time to answer runs out.
+look Door_Front
+stick 0 1 8 questions
 until questions 20
 answer 2
 answer 3

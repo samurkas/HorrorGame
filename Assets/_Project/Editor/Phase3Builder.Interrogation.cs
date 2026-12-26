@@ -70,7 +70,7 @@ public static partial class Phase3Builder
             opts4[i].fontSizeMax = 28f;
             opts4[i].raycastTarget = false;
         }
-        TextMeshProUGUI hint = Phase2Builder.MakeHudText(panel.transform, "Hint", 22f, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 95f), new Vector2(1380f, 110f));
+        TextMeshProUGUI hint = Phase2Builder.MakeHudText(panel.transform, "Hint", 22f, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 66f), new Vector2(1380f, 110f));   // clear of the fourth answer
         hint.color = new Color(1f, 1f, 1f, 0.72f);
         hint.enableAutoSizing = true; hint.fontSizeMin = 16f; hint.fontSizeMax = 22f;
         panel.SetActive(false);

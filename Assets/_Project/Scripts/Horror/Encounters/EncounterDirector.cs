@@ -399,7 +399,8 @@ public class EncounterDirector : MonoBehaviour
         if (Time.time - _runStartedAt < 0.75f)
         {
             // It could not get going (the player turned towards the spot). That is not a scare: do not spend the gap on it.
-            e.LastEnded = Time.time - e.Cooldown + 12f;
+            float wait = e.Runs >= e.MaxRuns ? Mathf.Max(e.Cooldown, _renewSeconds) : e.Cooldown;
+            e.LastEnded = Time.time - wait + 12f;
             _running = null;
             _routine = null;
             Busy = false;

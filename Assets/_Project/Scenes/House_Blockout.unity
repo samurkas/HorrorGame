@@ -89849,6 +89849,7 @@ MonoBehaviour:
   _strongerFromAct: 3
   _weightPatience: 30
   _floorGap: 6
+  _renewSeconds: 900
   _signalChanceMin: 0.12
   _signalChanceMax: 0.8
   _signalRampSeconds: 55
@@ -197006,7 +197007,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 95}
+  m_AnchoredPosition: {x: 0, y: 66}
   m_SizeDelta: {x: 1380, y: 110}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!1 &1462682350

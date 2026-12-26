@@ -51,7 +51,9 @@ shot front_door_unlocked
 wait 1.2
 keep act5_door
 # Walk up to the open front door (<4.5 m) to begin the three questions.
-go 3 1.8
+# The questions begin within 4.5 m of the door and take the controls, so walk by the stick: "go" would wait to arrive while the time to answer runs out.
+look Door_Front
+stick 0 1 8 questions
 until questions 20
 shot interrogation_start
 # Q1: Bir adim yok (4), Q2: Kardan (3), Q3: Kara (3) -> true ending Kara.
