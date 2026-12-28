@@ -145,6 +145,20 @@ MonoBehaviour:
           _overrides:
           - LocaleCode: en
             Clip: {fileID: 8300000, guid: 9fff614f577557847be63550fee63b51, type: 3}
+  _knowsVoice:
+    LineKey: '#voice.N12_DOOR_KNOWN'
+    Voice:
+      Clip: {fileID: 0}
+      Localized:
+        _overrides: []
+    QuestionSeconds: 14
+  _silentNight:
+    LineKey: '#voice.N12_DOOR_SILENT'
+    Voice:
+      Clip: {fileID: 0}
+      Localized:
+        _overrides: []
+    QuestionSeconds: 24
   _kara:
     TitleKey: '#end.kara.title'
     BodyKey: '#end.kara.body'

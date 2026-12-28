@@ -11,7 +11,8 @@ using UnityEngine.UI;
 /// and Interact. Options whose flag is missing show as "..." and cannot be chosen (or stay hidden when
 /// marked HideWhenLocked). Each question presses: the longer the player hesitates, the closer it leans,
 /// the darker it gets and the louder it breathes; running out of time on the first question counts as
-/// answering "Deniz", on the second or third as a wrong answer.
+/// answering "Deniz", on the second or third as a wrong answer. Whoever answered a borrowed voice during the night is
+/// told so first and gets less time; whoever kept silent gets more (InterrogationData.KnowsVoice / SilentNight).
 /// "Deniz" and "Yusuf" end the questions at once. Otherwise all three are asked: a wrong 2nd or 3rd
 /// answer is the comb ending, "Husrev" with both right is the elder brother's, no name with both right
 /// is the true one. <see cref="EndingEpilogue"/> plays the closing before the card; "Yusuf" has its own
@@ -44,7 +45,7 @@ public class InterrogationSystem : MonoBehaviour
     [SerializeField] private Color _selected = new Color(1f, 0.82f, 0.45f, 1f);
 
     [Header("Pressure")]
-    [SerializeField] private float _questionSeconds = 20f;
+    [SerializeField, Tooltip("Used when the data sets no time of its own.")] private float _questionSeconds = 20f;
     [SerializeField] private float _leanMetres = 0.7f;
     [SerializeField] private float _leanDegrees = 14f;
     [SerializeField] private Vector2 _dimAlpha = new Vector2(0.24f, 0.72f);
@@ -71,6 +72,7 @@ public class InterrogationSystem : MonoBehaviour
     private bool _confronting;
     private float _elapsed;
     private float _pressure;
+    private float _secondsToAnswer;
     private float _advance;
     private Color _ambientSky;
     private Color _ambientEquator;
@@ -268,6 +270,21 @@ public class InterrogationSystem : MonoBehaviour
         PrepareLiveConfrontation();
         StartPressure();
         UpdateHintText();
+        StartCoroutine(Open());
+    }
+
+    // It has listened at the door all night. What it heard there decides how it begins.
+    private IEnumerator Open()
+    {
+        InterrogationOpening opening = DoorVoiceSystem.ImitationKnowsVoice ? _data.KnowsVoice : _data.SilentNight;
+        _secondsToAnswer = opening != null && opening.QuestionSeconds > 0f ? opening.QuestionSeconds : _questionSeconds;
+        if (opening != null && !string.IsNullOrEmpty(opening.LineKey))
+        {
+            _question.text = string.Empty;
+            HideOptions();
+            yield return new WaitForSeconds(0.9f);
+            yield return SpeakLine(opening.LineKey, opening.Voice);
+        }
         ShowQuestion();
     }
 
@@ -523,8 +540,8 @@ public class InterrogationSystem : MonoBehaviour
         if (_awaitingAnswer && Time.unscaledTime >= _acceptAfter)
         {
             _elapsed += Time.deltaTime;
-            target = Mathf.Clamp01(_elapsed / Mathf.Max(1f, _questionSeconds));
-            if (_elapsed >= _questionSeconds)
+            target = Mathf.Clamp01(_elapsed / Mathf.Max(1f, _secondsToAnswer));
+            if (_elapsed >= _secondsToAnswer)
             {
                 _awaitingAnswer = false;
                 StartCoroutine(Resolve(null));
@@ -625,11 +642,16 @@ public class InterrogationSystem : MonoBehaviour
             yield break;
         }
 
+        yield return SpeakLine(option.ReactionLineKey, option.ReactionVoice);
+    }
+
+    private IEnumerator SpeakLine(string lineKey, FinaleVoice voice)
+    {
         string locale = string.Empty;
-        AudioClip clip = option.ReactionVoice != null ? option.ReactionVoice.Resolve(out locale) : null;
+        AudioClip clip = voice != null ? voice.Resolve(out locale) : null;
         bool show = LocalizedAudio.ShouldShowVoiceSubtitle(locale, clip != null);
         _question.gameObject.SetActive(show);
-        _question.text = show ? Loc.T(option.ReactionLineKey) : string.Empty;
+        _question.text = show ? Loc.T(lineKey) : string.Empty;
         if (clip != null && _voiceSource != null) _voiceSource.PlayOneShot(clip);
         yield return new WaitForSeconds(clip != null ? clip.length + 0.6f : 2.6f);
     }

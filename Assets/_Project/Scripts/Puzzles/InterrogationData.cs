@@ -55,6 +55,15 @@ public class InterrogationQuestion
     public AudioClip ResolveVoice(out string resolvedLocale) => LocalizedAudio.Resolve(Voice, LocalizedVoice, out resolvedLocale);
 }
 
+/// <summary>What it says before the first question, and how long it then lets the player think.</summary>
+[Serializable]
+public class InterrogationOpening
+{
+    [Tooltip("Localization key. Empty = it asks at once.")] public string LineKey;
+    public FinaleVoice Voice = new FinaleVoice();
+    [Tooltip("Seconds for each answer. 0 = the usual time.")] public float QuestionSeconds;
+}
+
 [Serializable]
 public class InterrogationEndingText
 {
@@ -72,6 +81,12 @@ public class InterrogationData : ScriptableObject
     [SerializeField] private string _speakerKey = "#speaker.karakoncolos";
     [SerializeField] private List<InterrogationQuestion> _questions = new List<InterrogationQuestion>();
 
+    [Header("What the night has taught it")]
+    [Tooltip("The player answered a borrowed voice at the door or on the phone.")]
+    [SerializeField] private InterrogationOpening _knowsVoice = new InterrogationOpening();
+    [Tooltip("The player gave it nothing all night.")]
+    [SerializeField] private InterrogationOpening _silentNight = new InterrogationOpening();
+
     [Header("Endings")]
     [SerializeField] private InterrogationEndingText _kara;
     [SerializeField] private InterrogationEndingText _stay;
@@ -81,6 +96,8 @@ public class InterrogationData : ScriptableObject
 
     public string SpeakerKey => _speakerKey;
     public IReadOnlyList<InterrogationQuestion> Questions => _questions;
+    public InterrogationOpening KnowsVoice => _knowsVoice;
+    public InterrogationOpening SilentNight => _silentNight;
     public InterrogationEndingText Kara => _kara;
     public InterrogationEndingText Stay => _stay;
     public InterrogationEndingText Brother => _brother;
