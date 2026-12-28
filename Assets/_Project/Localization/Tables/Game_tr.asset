@@ -2758,6 +2758,66 @@ MonoBehaviour:
     m_Localized: "Yerle\u015Ftirmek i\xE7in dokun"
     m_Metadata:
       m_Items: []
+  - m_Id: 4612490129305604
+    m_Localized: "Evlad\u0131m, ben muhtar. Bacan\u0131n duman\u0131 kesilmi\u015Fti, ona geldim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305605
+    m_Localized: "Kap\u0131y\u0131 a\xE7ma. Ben sana zaten a\xE7t\u0131rmam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305606
+    m_Localized: "Ya\u015F\u0131yorsan bir seslen, bana yeter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305607
+    m_Localized: "\xC7ok \u015F\xFCk\xFCr. Avlu kap\u0131s\u0131n\u0131n yan\u0131na odun b\u0131rakt\u0131m, \xE7\u0131k\u0131nca al\u0131rs\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305608
+    m_Localized: "Bir de... kap\u0131na kadar k\xFC\xE7\xFCk ayak izleri var. \xC7\u0131plak ayak. Bu havada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305609
+    m_Localized: Ses yok... Sabah imamla gelirim.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305610
+    m_Localized: "Evlad\u0131m, ben muhtar. Odun getirdim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305611
+    m_Localized: "Ellerim dolu. A\xE7 da i\xE7eri b\u0131rakay\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305612
+    m_Localized: "Demin bana seslenmi\u015Ftin. Bir daha s\xF6yle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305613
+    m_Localized: "Seni duyuyorum. Nefes alm\u0131yorsun ama duyuyorum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305614
+    m_Localized: Sesini biliyorum. Bu gece bana cevap verdin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305615
+    m_Localized: "B\xFCt\xFCn gece sustun. \u015Eimdi konu\u015Facaks\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305616
+    m_Localized: "Sana a\xE7ma demi\u015Fti.\nArkas\u0131nda biri daha duruyordu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305617
+    m_Localized: "Kap\u0131da kimse yoktu. Karda k\xFC\xE7\xFCk izler vard\u0131,\nonlar\u0131n arkas\u0131nda da b\xFCy\xFCkleri."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305618
+    m_Localized: "Elleri bo\u015Ftu.\nK\u0131\u015F e\u015Fi\u011Fi ge\xE7ti."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

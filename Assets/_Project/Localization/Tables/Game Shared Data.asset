@@ -2755,6 +2755,66 @@ MonoBehaviour:
     m_Key: ui.photo_click_place.touch
     m_Metadata:
       m_Items: []
+  - m_Id: 4612490129305604
+    m_Key: voice.N03_DOOR_MUHTAR_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305605
+    m_Key: voice.N03_DOOR_MUHTAR_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305606
+    m_Key: voice.N03_DOOR_MUHTAR_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305607
+    m_Key: voice.N03_DOOR_MUHTAR_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305608
+    m_Key: voice.N03_DOOR_MUHTAR_05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305609
+    m_Key: voice.N03_DOOR_MUHTAR_06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305610
+    m_Key: voice.N11_DOOR_MUHTAR_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305611
+    m_Key: voice.N11_DOOR_MUHTAR_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305612
+    m_Key: voice.N11_DOOR_MUHTAR_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305613
+    m_Key: voice.N11_DOOR_MUHTAR_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305614
+    m_Key: voice.N12_DOOR_KNOWN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305615
+    m_Key: voice.N12_DOOR_SILENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305616
+    m_Key: end.door_muhtar.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305617
+    m_Key: end.door_child.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305618
+    m_Key: end.door_false.body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

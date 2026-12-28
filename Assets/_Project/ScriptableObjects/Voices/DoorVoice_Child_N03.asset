@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 647f174780b828b4d88190d65675a4c2, type: 3}
+  m_Name: DoorVoice_Child_N03
+  m_EditorClassIdentifier: Assembly-CSharp::DoorVoiceData
+  _speaker: '#speaker.child'
+  _knockCount: 3
+  _lines: []
+  _patienceSeconds: 8
+  _fearOnAnswer: 0
+  _fearSeconds: 1
+  _onAnswer: {fileID: 0}
+  _answeredSubtitle: '#sys.answered'
+  _endingTitle: '#end.door.title'
+  _endingBody: '#end.door_child.body'
+  _resolvedSubtitle: '#sys.resolved'
+  _caller: 1
+  _visitId: child
+  _knockGaps:
+  - 0.6
+  - 0.6
+  _knockVolume: 0.45
+  _knockLower: 0.7
+  _answeredLines: []
+  _silentLines: []
+  _knocksBack: 1

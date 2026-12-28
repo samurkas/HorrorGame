@@ -178,3 +178,23 @@ Klasördeki mevcut numaralı varyantlar (`_1.._4`, eksik numaralar üretilmeyen/
 | Tarih | Ne | Model | Plan / Not |
 |---|---|---|---|
 | 2026-12-24 | 23 mevcut konuşmalı repliğin EN sesleri (`Voice/en/`) + 11 yeni v2.0 repliği (`Voice/tr/` ve `Voice/en/`, her biri 1 take; `END_MOTHER_01` iki dilde aynı dosya; `CHILD_01..05` seslendirilmedi) + 12 yeni SFX grubu (34 dosya, `Audio/SFX/`) | `eleven_v4` (konuşma) / `eleven_text_to_sound_v3` (SFX) | ElevenLabs ücretli plan aktif |
+
+## Kapıya gelenler (28 Aralık 2026, `gelistirme` dalı)
+
+Durum: **metinler oyunda, sesler henüz üretilmedi.** Sesi olmayan replik oyunda her zaman altyazıyla görünür. Üretmeden önce İsmail metinleri ve krediyi onaylar.
+Ses dosyası `Voice/tr/<ID>.mp3` ve `Voice/en/<ID>.mp3` olarak eklenince asset'teki `Clip` alanına bağlanır. Kurallar: `Zemheri_Hikaye.md`, "Kapıya gelenler".
+
+| ID | Konuşan | TR | EN | Ses |
+|---|---|---|---|---|
+| `N03_DOOR_MUHTAR_01` | Muhtar (gerçek) | Evladım, ben muhtar. Bacanın dumanı kesilmişti, ona geldim. | Child, it's the headman. Your chimney had stopped smoking, so I came. | Muhtar (`YHb6hJAXV0V0OhWg9UQu`), nefes nefese |
+| `N03_DOOR_MUHTAR_02` | Muhtar (gerçek) | Kapıyı açma. Ben sana zaten açtırmam. | Don't open the door. I would never ask you to. | aynı, kesin |
+| `N03_DOOR_MUHTAR_03` | Muhtar (gerçek) | Yaşıyorsan bir seslen, bana yeter. | If you're alive, just call out. That's enough for me. | aynı, yumuşak |
+| `N03_DOOR_MUHTAR_04` | Muhtar (cevap verilirse) | Çok şükür. Avlu kapısının yanına odun bıraktım, çıkınca alırsın. | Thank God. I left firewood by the yard door. Take it when you go out. | aynı, rahatlamış |
+| `N03_DOOR_MUHTAR_05` | Muhtar (cevap verilirse) | Bir de... kapına kadar küçük ayak izleri var. Çıplak ayak. Bu havada. | One more thing... there are small footprints up to your door. Bare feet. In this weather. | aynı, alçak sesle |
+| `N03_DOOR_MUHTAR_06` | Muhtar (susulursa) | Ses yok... Sabah imamla gelirim. | No answer... I'll come back with the imam in the morning. | aynı, kendi kendine |
+| `N11_DOOR_MUHTAR_01` | Sahte Muhtar | Evladım, ben muhtar. Odun getirdim. | Child, it's the headman. I brought firewood. | Muhtar sesi, düz ve soğuk (`N07_FAKE` gibi) |
+| `N11_DOOR_MUHTAR_02` | Sahte Muhtar | Ellerim dolu. Aç da içeri bırakayım. | My hands are full. Open the door, I'll set it inside. | aynı |
+| `N11_DOOR_MUHTAR_03` | Sahte Muhtar (gerçeğine cevap verildiyse) | Demin bana seslenmiştin. Bir daha söyle. | You called out to me before. Say it again. | aynı, yavaş |
+| `N11_DOOR_MUHTAR_04` | Sahte Muhtar (verilmediyse) | Seni duyuyorum. Nefes almıyorsun ama duyuyorum. | I can hear you. You're not breathing, but I can hear you. | aynı, yavaş |
+| `N12_DOOR_KNOWN` | Karakoncolos (final, taklide cevap verildiyse) | Sesini biliyorum. Bu gece bana cevap verdin. | I know your voice. You answered me tonight. | Karakoncolos (`JtGRvrr1ZYUJcI2n0XbC`) |
+| `N12_DOOR_SILENT` | Karakoncolos (final, hep susulduysa) | Bütün gece sustun. Şimdi konuşacaksın. | All night you kept quiet. Now you will speak. | aynı |

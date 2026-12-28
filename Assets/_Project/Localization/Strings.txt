@@ -769,3 +769,20 @@ touch.mirror | Mirror | Ayna
 touch.hold_breath | Hold breath | Nefesini tut
 ui.hide_controls.touch | Keep the button pressed to hold your breath | Nefesini tutmak için düğmeyi basılı tut
 ui.hide_controls.pad | [A / ×] Hold Breath  •  [B] Exit | [A / ×] Nefesini Tut  •  [B] Çık
+
+# --- Callers at the front door (Resources/DoorVisits) ---
+voice.N03_DOOR_MUHTAR_01 | Child, it's the headman. Your chimney had stopped smoking, so I came. | Evladım, ben muhtar. Bacanın dumanı kesilmişti, ona geldim.
+voice.N03_DOOR_MUHTAR_02 | Don't open the door. I would never ask you to. | Kapıyı açma. Ben sana zaten açtırmam.
+voice.N03_DOOR_MUHTAR_03 | If you're alive, just call out. That's enough for me. | Yaşıyorsan bir seslen, bana yeter.
+voice.N03_DOOR_MUHTAR_04 | Thank God. I left firewood by the yard door. Take it when you go out. | Çok şükür. Avlu kapısının yanına odun bıraktım, çıkınca alırsın.
+voice.N03_DOOR_MUHTAR_05 | One more thing... there are small footprints up to your door. Bare feet. In this weather. | Bir de... kapına kadar küçük ayak izleri var. Çıplak ayak. Bu havada.
+voice.N03_DOOR_MUHTAR_06 | No answer... I'll come back with the imam in the morning. | Ses yok... Sabah imamla gelirim.
+voice.N11_DOOR_MUHTAR_01 | Child, it's the headman. I brought firewood. | Evladım, ben muhtar. Odun getirdim.
+voice.N11_DOOR_MUHTAR_02 | My hands are full. Open the door, I'll set it inside. | Ellerim dolu. Aç da içeri bırakayım.
+voice.N11_DOOR_MUHTAR_03 | You called out to me before. Say it again. | Demin bana seslenmiştin. Bir daha söyle.
+voice.N11_DOOR_MUHTAR_04 | I can hear you. You're not breathing, but I can hear you. | Seni duyuyorum. Nefes almıyorsun ama duyuyorum.
+voice.N12_DOOR_KNOWN | I know your voice. You answered me tonight. | Sesini biliyorum. Bu gece bana cevap verdin.
+voice.N12_DOOR_SILENT | All night you kept quiet. Now you will speak. | Bütün gece sustun. Şimdi konuşacaksın.
+end.door_muhtar.body | He had told you not to open.\nSomeone was standing behind him. | Sana açma demişti.\nArkasında biri daha duruyordu.
+end.door_child.body | Nobody was at the door. There were small prints in the snow,\nand larger ones behind them. | Kapıda kimse yoktu. Karda küçük izler vardı,\nonların arkasında da büyükleri.
+end.door_false.body | His hands were empty.\nThe winter let itself in. | Elleri boştu.\nKış eşiği geçti.

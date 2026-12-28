@@ -1,0 +1,35 @@
+# Callers at the front door in act 2: the small low knock, then the real headman, and the wood he leaves.
+# Started from act2_start (kept by act1.txt).
+limit 480
+lang tr
+save act2_start
+menu
+until free 30
+phone on
+stove on
+hunts hide
+flag beat_door_mother
+flag beat_stove_out
+until calm 90
+until voice 150
+shot small_knock
+press RightShoulder
+until !voice 40
+until flag:answered_door_child 2
+room Pantry
+read Doc_WallMarks
+until flag:beat_call_muhtar 150
+room Living
+until voice 150
+wait 9
+shot headman_speaks
+press RightShoulder
+wait 3
+shot headman_answers
+until !voice 60
+until flag:answered_door_muhtar 2
+go -2 6
+shot headmans_wood
+use Pickup_HeadmanWood_0
+use Pickup_HeadmanWood_1
+end

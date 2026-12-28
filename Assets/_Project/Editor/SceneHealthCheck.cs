@@ -348,8 +348,16 @@ public static class SceneHealthCheck
         {
             "answered_door_any", "answered_door_n1", "answered_door_n3", "answered_door_n7", "answered_door_n11",
             "silent_door_n1", "silent_door_n3", "silent_door_n7", "silent_door_n11",
-            "answered_fake_call", "mystery_mastered", "sealed_truth_found", "all_cards_collected", "intro_seen", "finale_ready"
+            "answered_fake_call", "mystery_mastered", "sealed_truth_found", "all_cards_collected", "intro_seen", "finale_ready",
+            DoorVisitDirector.YardDoorOpenedFlag
         };
+        foreach (DoorVoiceData voice in LoadAssets<DoorVoiceData>())
+        {
+            if (string.IsNullOrEmpty(voice.VisitId)) continue;
+            flags.Add("answered_door_" + voice.VisitId);
+            flags.Add("silent_door_" + voice.VisitId);
+        }
+        foreach (DoorVisitData visit in LoadAssets<DoorVisitData>()) flags.Add(visit.BeatFlag);
 
         foreach (Door d in UnityEngine.Object.FindObjectsByType<Door>(FindObjectsInactive.Include))
             flags.Add(d.UnlockFlag);
@@ -532,6 +540,8 @@ public static class SceneHealthCheck
             Verify(dv.ResolvedSubtitle, dv.name + ".ResolvedSubtitle");
             if (dv.Lines != null)
                 foreach (DoorVoiceLine l in dv.Lines) Verify(l.Text, dv.name + "." + l.Id);
+            foreach (DoorVoiceLine l in dv.AnsweredLines) Verify(l.Text, dv.name + "." + l.Id);
+            foreach (DoorVoiceLine l in dv.SilentLines) Verify(l.Text, dv.name + "." + l.Id);
         }
 
         foreach (PhoneCallData call in LoadAssets<PhoneCallData>())

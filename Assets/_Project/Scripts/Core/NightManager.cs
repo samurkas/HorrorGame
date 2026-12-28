@@ -150,6 +150,7 @@ public class NightManager : MonoBehaviour
         UnlockActAchievements(_act);   // also grants earlier acts for saves made before Steam was in
         RefreshGatedObjects();   // after the act is published: NightOnly maps legacy night ranges onto acts
         UpdateObjectiveLead();
+        if (GetComponent<DoorVisitDirector>() == null) gameObject.AddComponent<DoorVisitDirector>();
         StartCoroutine(Intro());
     }
 
@@ -381,6 +382,25 @@ public class NightManager : MonoBehaviour
             if (cold != null) cold.Comfort(0.35f);
             if (_hud != null) _hud.ShowSystemMessage("#sys.kuymak_ward", 5.0f, true);
         }
+    }
+
+    // ---------- Callers at the door ----------
+
+    /// <summary>
+    /// Nobody else has the stage or is waiting for it, and the player is up and about on the main floor: somebody may
+    /// knock at the front door.
+    /// </summary>
+    public bool DoorIsFree => _running && NightEvents.IsRunning && !StoryBusy && !StagedScene && !EncounterDirector.Busy
+        && _queuedBeats.Count == 0 && !_grandfatherVoicePending && !_stoveOutPending && !_snuffingStove
+        && !_finaleDoorOpening && !_finaleDoorOpened
+        && PlayerIsFree && !HideSpot.IsPlayerHidden && PlayerOnMainFloor();
+
+    /// <summary>Starts a visit now. Its flag is saved once it was heard to the end, as with the other voices.</summary>
+    public bool RequestDoorVisit(string beatFlag, DoorVoiceData voice)
+    {
+        if (voice == null || !DoorIsFree || !BeatOpen(beatFlag)) return false;
+        StartCoroutine(FireDoorVoiceAfterDelay(beatFlag, voice, 0f));
+        return true;
     }
 
     // ---------- Requests from the set pieces ----------

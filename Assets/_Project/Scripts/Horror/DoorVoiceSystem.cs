@@ -1,12 +1,14 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// The voice at the front door. Knocks, calls out in a loved one's voice, then waits.
+/// The voice at the front door. Knocks, calls out, then waits.
 /// Player options while it lasts:
-///   E on the door  = open it       -> fatal ending (the folklore's core rule)
-///   R (Answer)     = answer back   -> survives, but the hands shake and a follow-up scare plays
-///   do nothing     = stay silent   -> the voice gives up and leaves
+///   E on the door  = open it       -> fatal ending, whoever knocked (the folklore's core rule)
+///   R (Answer)     = answer back   -> an imitation: the hands shake, the fire sinks and a follow-up scare plays;
+///                                     a living caller (DoorCaller.Living): they say what they came to say and go
+///   do nothing     = stay silent   -> the caller gives up and leaves
 /// </summary>
 public class DoorVoiceSystem : MonoBehaviour
 {
@@ -31,6 +33,9 @@ public class DoorVoiceSystem : MonoBehaviour
     private bool _answered;
 
     public bool EncounterActive => _state == State.Calling;
+
+    /// <summary>The player has answered a borrowed voice tonight, at the door or on the phone: it knows theirs.</summary>
+    public static bool ImitationKnowsVoice => GameFlags.Has("answered_door_any") || GameFlags.Has("answered_fake_call");
 
     private void SetState(State state)
     {
@@ -95,26 +100,28 @@ public class DoorVoiceSystem : MonoBehaviour
         _routine = StartCoroutine(Encounter());
     }
 
-    private int EncounterNightTag()
+    private const string AnsweredPrefix = "answered_door_";
+
+    // The end of this visit's flags. The two oldest voices keep the names they had when every act was a night: n1, n7.
+    private string SaveTag()
     {
-        if (_data != null && (_data.name.IndexOf("N07", System.StringComparison.OrdinalIgnoreCase) >= 0
-            || _data.name.IndexOf("Grandfather", System.StringComparison.OrdinalIgnoreCase) >= 0))
-            return 7;
-        return NightEvents.CurrentNight != null ? NightEvents.CurrentNight.NightNumber : 1;
+        if (_data == null) return "n1";
+        if (!string.IsNullOrEmpty(_data.VisitId)) return _data.VisitId;
+        if (_data.name.IndexOf("N07", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || _data.name.IndexOf("Grandfather", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            return "n7";
+        return "n" + (NightEvents.CurrentNight != null ? NightEvents.CurrentNight.NightNumber : 1);
     }
 
     private IEnumerator Encounter()
     {
-        AudioClip kClip = _knockClip != null ? _knockClip : ProceduralAudio.Knock(_data.KnockCount, 0.42f);
-        if (_voiceSource != null && kClip != null) AudioRouting.PlayOneShotAt(kClip, _voiceSource.transform.position, AudioRouting.Bus.Sfx, 1f, 1.5f, 32f);
-        if (_door != null) _door.Rattle(0.65f);
-        HapticsService.Knocks(_data.KnockCount, 0.42f, 0.45f);
-        yield return new WaitForSeconds(_data.KnockCount * 0.42f + 1.6f);
+        yield return Knock();
+        yield return new WaitForSeconds(1.6f);
         if (!NightEvents.IsRunning || _state != State.Calling) { CancelSilent(); yield break; }
 
         // If the player answered an earlier night's door or the fake call, the creature remembers their voice:
         // it holds a longer silence after the knock. Nothing is written on screen.
-        if (GameFlags.Has("answered_door_any") || GameFlags.Has("answered_fake_call"))
+        if (_data.Caller == DoorCaller.Imitation && ImitationKnowsVoice)
         {
             yield return new WaitForSeconds(3.2f);
             if (!NightEvents.IsRunning || _state != State.Calling) { CancelSilent(); yield break; }
@@ -123,11 +130,7 @@ public class DoorVoiceSystem : MonoBehaviour
         foreach (DoorVoiceLine line in _data.Lines)
         {
             if (_state != State.Calling || !NightEvents.IsRunning) { CancelSilent(); yield break; }
-            AudioClip clip = line.ResolveClip(out string voiceLocale);
-            float dur = clip != null ? clip.length : line.FallbackSeconds;
-            if (_hud != null) _hud.ShowVoiceSubtitle(Loc.T(_data.Speaker) + ": " + Loc.T(line.Text), dur, voiceLocale, clip != null);
-            if (clip != null && _voiceSource != null) _voiceSource.PlayOneShot(clip);
-            yield return new WaitForSeconds(dur + line.PauseAfter);
+            if (line.Applies) yield return Say(line);
         }
 
         // Last line said: the player must now stay silent for the patience time.
@@ -138,7 +141,70 @@ public class DoorVoiceSystem : MonoBehaviour
             yield return null;
         }
         if (!NightEvents.IsRunning) { CancelSilent(); yield break; }
-        if (_state == State.Calling) Resolve();
+        if (_state != State.Calling) yield break;
+        if (_data.Caller == DoorCaller.Living)
+        {
+            // Too late to answer now: they have made up their mind.
+            _answered = true;
+            yield return TakeLeave(_data.SilentLines, "silent_door_");
+        }
+        else Resolve();
+    }
+
+    private IEnumerator Say(DoorVoiceLine line)
+    {
+        AudioClip clip = line.ResolveClip(out string voiceLocale);
+        float dur = clip != null ? clip.length : line.FallbackSeconds;
+        if (_hud != null) _hud.ShowVoiceSubtitle(Loc.T(_data.Speaker) + ": " + Loc.T(line.Text), dur, voiceLocale, clip != null);
+        if (clip != null && _voiceSource != null) _voiceSource.PlayOneShot(clip);
+        yield return new WaitForSeconds(dur + line.PauseAfter);
+    }
+
+    // An imitation always knocks with the same recording, evenly. A caller with a knock of their own has a hand, and habits.
+    private IEnumerator Knock()
+    {
+        Vector3 at = _voiceSource != null ? _voiceSource.transform.position : transform.position;
+        if (!_data.HasOwnKnock)
+        {
+            AudioClip clip = _knockClip != null ? _knockClip : ProceduralAudio.Knock(_data.KnockCount, 0.42f);
+            AudioRouting.PlayOneShotAt(clip, at, AudioRouting.Bus.Sfx, 1f, 1.5f, 32f);
+            if (_door != null) _door.Rattle(0.65f);
+            HapticsService.Knocks(_data.KnockCount, 0.42f, 0.45f);
+            yield return new WaitForSeconds(_data.KnockCount * 0.42f);
+            yield break;
+        }
+
+        at += Vector3.down * _data.KnockLower;
+        AudioClip single = ProceduralAudio.Knock(1, 0.42f);
+        for (int i = 0; i <= _data.KnockGaps.Count; i++)
+        {
+            if (i > 0) yield return new WaitForSeconds(_data.KnockGaps[i - 1]);
+            AudioRouting.PlayOneShotAt(single, at, AudioRouting.Bus.Sfx, _data.KnockVolume, 1.5f, 32f);
+            HapticsService.Knocks(1, 0.1f, 0.45f * _data.KnockVolume);
+        }
+        yield return new WaitForSeconds(0.42f);
+    }
+
+    // Whoever means no harm goes without a scratch or a blow: some last words, and steps in the snow.
+    private IEnumerator TakeLeave(IReadOnlyList<DoorVoiceLine> lines, string flagPrefix)
+    {
+        if (_data.KnocksBack && flagPrefix == AnsweredPrefix)
+        {
+            yield return new WaitForSeconds(1.3f);
+            if (!NightEvents.IsRunning || _state != State.Calling) { CancelSilent(); yield break; }
+            yield return Knock();
+        }
+        foreach (DoorVoiceLine line in lines)
+        {
+            if (!NightEvents.IsRunning || _state != State.Calling) { CancelSilent(); yield break; }
+            if (line.Applies) yield return Say(line);
+        }
+        if (!NightEvents.IsRunning || _state != State.Calling) { CancelSilent(); yield break; }
+        // Only a visit heard to its end counts. Cut short by a quit it comes again, with what it brings.
+        if (!string.IsNullOrEmpty(_data.VisitId)) GameFlags.Set(flagPrefix + _data.VisitId);
+        SetState(State.Resolved);
+        NightEvents.SetDoorEncounterState(false, true);
+        _routine = null;
     }
 
     private void CancelSilent()
@@ -156,13 +222,17 @@ public class DoorVoiceSystem : MonoBehaviour
     {
         if (_state != State.Calling || _answered || _data == null) return;
         _answered = true;
-        int nightTag = EncounterNightTag();
-        GameFlags.Set("answered_door_any");
-        if (nightTag > 0) GameFlags.Set("answered_door_n" + nightTag);
-        PlaytestLog.Write("door_answered", nightTag, NightEvents.NightSeconds);
+        PlaytestLog.Write("door_answered", NightEvents.CurrentAct, NightEvents.NightSeconds, _data.name);
         if (_routine != null) StopCoroutine(_routine);
         if (_voiceSource != null) _voiceSource.Stop();
         if (_hud != null) _hud.ClearSubtitle();   // the voice stops mid-line; its words go with it
+        if (_data.Caller == DoorCaller.Living)
+        {
+            _routine = StartCoroutine(TakeLeave(_data.AnsweredLines, AnsweredPrefix));
+            return;
+        }
+        GameFlags.Set("answered_door_any");
+        GameFlags.Set(AnsweredPrefix + SaveTag());
         _routine = StartCoroutine(Aftermath());
     }
 
@@ -215,8 +285,7 @@ public class DoorVoiceSystem : MonoBehaviour
     private void Resolve()
     {
         SetState(State.Resolved);
-        int nightTag = EncounterNightTag();
-        if (nightTag > 0) GameFlags.Set("silent_door_n" + nightTag);
+        GameFlags.Set("silent_door_" + SaveTag());
         NightEvents.SetDoorEncounterState(false, true);
         if (_director != null) _director.PlayAt("Door_Front", _scratchClip, ProceduralSound.Scratch, 0.55f);
     }

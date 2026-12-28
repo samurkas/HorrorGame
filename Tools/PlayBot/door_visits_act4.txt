@@ -1,0 +1,25 @@
+# The false headman in act 4, and the wood on the barn's stack. Started from act4_start (kept by act3.txt).
+limit 420
+lang tr
+save act4_start
+menu
+until free 30
+phone on
+stove on
+hunts hide
+flag answered_door_muhtar
+until flag:beat_call_mother_last 150
+room Living
+until calm 90
+until voice 150
+wait 14
+shot false_headman
+press RightShoulder
+wait 3
+shot he_is_answered
+until !voice 40
+until flag:answered_door_false_muhtar 2
+room Barn
+shot barn_stack
+use Pickup_BarnWood_1
+end

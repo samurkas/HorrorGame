@@ -92,6 +92,26 @@ Oyun **tek gecedir** (23.00-03.00). Bölümler bayraklarla ilerler (`NightManage
 
 **Bölüm 5 — Beşinci Kural.** Oyuncu Kaset 5'i mutfaktaki teypte dinleyebilir. Oturma odasına girince ön kapının sürgüsü kendiliğinden açılır. Eşikte Karakoncolos, arkasında kırmızı atkılı çocuk. Üç soru.
 
+## Kapıya gelenler
+
+Ön kapı gecede beş kez çalınır. Ses olması tehlike demek değildir; kimin geldiğini oyuncu ayırt etmelidir. Oyun hangisinin gerçek olduğunu **hiçbir zaman söylemez**. İki adil işaret vardır:
+
+1. **Gerçek gelen kapıyı açtırmaz.** Taklit ise her seferinde kapıyı ister.
+2. **Taklit hep aynı biçimde çalar** (eşit aralıklı üç vuruş). Gerçek olanın kendi eli ve kendi alışkanlığı vardır.
+
+| Sıra | Bölüm | Gelen | Gerçekte | Cevap verirsen | Susarsan |
+|---|---|---|---|---|---|
+| 1 | 1 | Annenin sesi | Taklit | Ocak alçalır, korku uzar | Gider |
+| 2 | 2 (avlu kapısı açılmadan) | Alçaktan üç hafif vuruş, ses yok | **Çocuk (gerçek Deniz)** | Aynı üç vuruşu bir daha yapar | Gider |
+| 3 | 2 (Muhtar'ın aramasından sonra) | Muhtar: iki kısa, bir geç vuruş | **Muhtar'ın kendisi** | Avlu kapısının yanına üç odun bırakır, çıplak ayak izlerini söyler | "Sabah imamla gelirim" der, odun yok |
+| 4 | 3 | Dedenin sesi | Gerçek Hüsrev'in yerine konuşan taklit (bkz. ipuçları tablosu) | Ocak alçalır, korku uzar | Gider |
+| 5 | 4 (bodrum açılmadan) | "Muhtar": eşit üç vuruş, elleri dolu, kapıyı ister | Taklit | Ocak alçalır, korku uzar | Gider |
+
+- Kapı **kim gelirse gelsin** açılırsa ölümdür: gerçek gelenin arkasında bir başkası bekler.
+- Sahte Muhtar'ın *"Nefes almıyorsun ama duyuyorum"* sözü ilk duyuşta "nefesini tutuyorsun" demektir, ikinci oynayışta itiraftır.
+- Çocuğun üç vuruşu "Kırk Kış Daha" sonunda bir kez daha duyulur; bodrumdaki ayna yazısı (*"KAPIYI KİM ÇALDI?"*) onu sorar.
+- **Finalde hesap:** Bir taklide cevap veren oyuncuya Karakoncolos *"Sesini biliyorum. Bu gece bana cevap verdin."* der ve her soruda düşünme süresi 14 saniyeye iner. Bütün gece susan oyuncuya *"Bütün gece sustun. Şimdi konuşacaksın."* der ve 24 saniye tanır. Gerçek gelenlere cevap vermek bu hesaba girmez.
+
 ## Soğuk kimin soğuğu?
 
 Deniz hiç üşümez. Oyun bunu söylemez, ama çelişmez de: can çubuğu yoktur, Deniz titremez, dışarıda kalmak onu öldürmez. Soğuyan **evdir**. Ocak sönünce kırağı kenarlardan yürür, dışarıdaki sesler yaklaşır ve Karakoncolos daha sık içeri girer. Ocak Deniz'i ısıtmak için değil, onu dışarıda tutmak için yanar.

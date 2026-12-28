@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 647f174780b828b4d88190d65675a4c2, type: 3}
+  m_Name: DoorVoice_FalseMuhtar_N11
+  m_EditorClassIdentifier: Assembly-CSharp::DoorVoiceData
+  _speaker: '#speaker.muhtar'
+  _knockCount: 3
+  _lines:
+  - Id: N11_DOOR_MUHTAR_01
+    Clip: {fileID: 0}
+    LocalizedClip:
+      _overrides: []
+    Text: '#voice.N11_DOOR_MUHTAR_01'
+    FallbackSeconds: 3.4
+    PauseAfter: 1.8
+    OnlyIfFlag: 
+    NotIfFlag: 
+  - Id: N11_DOOR_MUHTAR_02
+    Clip: {fileID: 0}
+    LocalizedClip:
+      _overrides: []
+    Text: '#voice.N11_DOOR_MUHTAR_02'
+    FallbackSeconds: 3.6
+    PauseAfter: 2.2
+    OnlyIfFlag: 
+    NotIfFlag: 
+  - Id: N11_DOOR_MUHTAR_03
+    Clip: {fileID: 0}
+    LocalizedClip:
+      _overrides: []
+    Text: '#voice.N11_DOOR_MUHTAR_03'
+    FallbackSeconds: 3.8
+    PauseAfter: 2.4
+    OnlyIfFlag: answered_door_muhtar
+    NotIfFlag: 
+  - Id: N11_DOOR_MUHTAR_04
+    Clip: {fileID: 0}
+    LocalizedClip:
+      _overrides: []
+    Text: '#voice.N11_DOOR_MUHTAR_04'
+    FallbackSeconds: 4.2
+    PauseAfter: 2.4
+    OnlyIfFlag: 
+    NotIfFlag: answered_door_muhtar
+  _patienceSeconds: 9
+  _fearOnAnswer: 0.75
+  _fearSeconds: 45
+  _onAnswer: {fileID: 11400000, guid: ec4f4dfc3bc44824f9400f8603130b83, type: 2}
+  _answeredSubtitle: '#sys.answered'
+  _endingTitle: '#end.door.title'
+  _endingBody: '#end.door_false.body'
+  _resolvedSubtitle: '#sys.resolved'
+  _caller: 0
+  _visitId: false_muhtar
+  _knockGaps: []
+  _knockVolume: 1
+  _knockLower: 0
+  _answeredLines: []
+  _silentLines: []
+  _knocksBack: 0

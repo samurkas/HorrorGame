@@ -2937,6 +2937,66 @@ MonoBehaviour:
     m_Localized: Tap to fit the piece
     m_Metadata:
       m_Items: []
+  - m_Id: 4612490129305604
+    m_Localized: Child, it's the headman. Your chimney had stopped smoking, so I came.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305605
+    m_Localized: Don't open the door. I would never ask you to.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305606
+    m_Localized: If you're alive, just call out. That's enough for me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305607
+    m_Localized: Thank God. I left firewood by the yard door. Take it when you go out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305608
+    m_Localized: One more thing... there are small footprints up to your door. Bare feet. In this weather.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305609
+    m_Localized: No answer... I'll come back with the imam in the morning.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305610
+    m_Localized: Child, it's the headman. I brought firewood.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305611
+    m_Localized: My hands are full. Open the door, I'll set it inside.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305612
+    m_Localized: You called out to me before. Say it again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305613
+    m_Localized: I can hear you. You're not breathing, but I can hear you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305614
+    m_Localized: I know your voice. You answered me tonight.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305615
+    m_Localized: All night you kept quiet. Now you will speak.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305616
+    m_Localized: "He had told you not to open.\nSomeone was standing behind him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305617
+    m_Localized: "Nobody was at the door. There were small prints in the snow,\nand larger ones behind them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129305618
+    m_Localized: "His hands were empty.\nThe winter let itself in."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
