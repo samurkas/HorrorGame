@@ -12,6 +12,7 @@ public class Stove : MonoBehaviour, IInteractable
     [SerializeField] private float _burnSecondsFromFull = 1400f;
     [SerializeField] private float _fuelPerWood = 0.38f;
     [SerializeField] private ItemData _woodItem;
+    [SerializeField, Range(0.2f, 1f), Tooltip("How fast it burns in story mode.")] private float _storyModeBurn = 0.55f;
 
     [Header("Light")]
     [SerializeField] private Light _light;
@@ -159,6 +160,7 @@ public class Stove : MonoBehaviour, IInteractable
         if (_fuel > 0f && NightRunning() && (BurnMultiplier >= 50f || !Paused))
         {
             float effectiveBurn = BurnMultiplier * NightEvents.OvertimeMultiplier;
+            if (GameSettings.StoryMode && BurnMultiplier < 50f) effectiveBurn *= _storyModeBurn;
             _fuel = Mathf.Max(0f, _fuel - effectiveBurn * Time.deltaTime / _burnSecondsFromFull);
             // Blown out (NightManager burns the last ember away in a moment) it has a sound of its own.
             if (_fuel <= 0f && BurnMultiplier < 50f) FoleyBank.Play(Foley.StoveDies, transform.position + Vector3.up * 0.5f, 0.9f, null, 16f);

@@ -52,7 +52,7 @@ public class MainMenuController : MonoBehaviour
         if (_creditsPanel != null) _creditsScroll = _creditsPanel.GetComponentInChildren<ScrollRect>(true);
         _archive = GetComponent<ArchiveGalleryUI>();
         if (_archive == null) _archive = gameObject.AddComponent<ArchiveGalleryUI>();
-        if (_continue != null) _continue.onClick.AddListener(() => LoadGame());
+        if (_continue != null) _continue.onClick.AddListener(OnContinue);
         if (_newGame != null) _newGame.onClick.AddListener(OnNewGame);
         if (_settingsButton != null) _settingsButton.onClick.AddListener(() => { if (_mainPanel != null) _mainPanel.SetActive(false); if (_settings != null) _settings.gameObject.SetActive(true); });
         if (_archiveButton != null) _archiveButton.onClick.AddListener(OpenArchive);
@@ -68,8 +68,18 @@ public class MainMenuController : MonoBehaviour
 
     private void OnLocaleChanged(UnityEngine.Localization.Locale _)
     {
-        if (_mainPanel != null && _mainPanel.activeSelf && SaveSystem.HasSave && _continueLabel != null)
-            _continueLabel.text = Loc.T("#menu.continue") + " — " + string.Format(Loc.T("#menu.act"), SaveSystem.NightNumber());
+        if (_mainPanel != null && _mainPanel.activeSelf) LabelContinue();
+    }
+
+    // After an ending there is no run to continue, but its last act can be played again for another ending.
+    private static bool CanContinue => SaveSystem.HasSave || SaveSystem.CanReturnToLastAct;
+
+    private void LabelContinue()
+    {
+        if (_continueLabel == null || !CanContinue) return;
+        _continueLabel.text = SaveSystem.HasSave
+            ? Loc.T("#menu.continue") + " — " + string.Format(Loc.T("#menu.act"), SaveSystem.NightNumber())
+            : Loc.T("#menu.last_act");
     }
 
     private void Update()
@@ -114,9 +124,8 @@ public class MainMenuController : MonoBehaviour
         if (_mainPanel != null) _mainPanel.SetActive(true);
         _confirmPending = false;
         if (_confirmHint != null) _confirmHint.text = string.Empty;
-        bool save = SaveSystem.HasSave;
-        if (_continue != null) _continue.gameObject.SetActive(save);
-        if (save && _continueLabel != null) _continueLabel.text = Loc.T("#menu.continue") + " — " + string.Format(Loc.T("#menu.act"), SaveSystem.NightNumber());
+        if (_continue != null) _continue.gameObject.SetActive(CanContinue);
+        LabelContinue();
 
         SelectFirstItem();
     }
@@ -126,7 +135,7 @@ public class MainMenuController : MonoBehaviour
     {
         EventSystem es = EventSystem.current;
         if (es == null) return;
-        GameObject target = SaveSystem.HasSave && _continue != null ? _continue.gameObject : (_newGame != null ? _newGame.gameObject : null);
+        GameObject target = CanContinue && _continue != null ? _continue.gameObject : (_newGame != null ? _newGame.gameObject : null);
         es.SetSelectedGameObject(target);
     }
 
@@ -214,6 +223,13 @@ public class MainMenuController : MonoBehaviour
     }
 
     // ---------- Into the game ----------
+
+    private void OnContinue()
+    {
+        if (_leaving) return;
+        SaveSystem.ReturnToLastAct();   // does nothing while there is a run to continue
+        LoadGame();
+    }
 
     private void OnNewGame()
     {

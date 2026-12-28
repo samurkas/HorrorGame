@@ -83,8 +83,8 @@ One class, `HuntDirector`. No HUD text, no fixed warning time.
   silent except a shiver, always knows roughly where you are, opens doors, stands and listens. He leaves when he has reached a room and stood in it.
 - It moves through rooms by doorways (graph from `HouseMap`), chooses the next room by last heard/seen player position plus noise, and may double back.
 - Hiding works only while holding breath when it is within 3.5 m. Not holding breath gets the door pulled open.
-- Being caught: the first time in a playthrough it throws the player down (cold shock, darkness, wakes on the living-room floor, stove low);
-  the second time it is the `end.hunted` ending. The player must learn that it can touch them without losing progress at once.
+- Being caught: the first time in each act it throws the player down (cold shock, darkness, wakes on the living-room floor, stove low);
+  the second time in the same act it is the `end.hunted` ending. In story mode (`GameSettings.StoryMode`) it only ever throws the player down. The player must learn that it can touch them without losing progress at once.
 - A hunt starts from: noise (running, dropping the mirror, forcing a lock wrong three times), staying too long in the dark, or the story.
 
 ## 6. Files and owners

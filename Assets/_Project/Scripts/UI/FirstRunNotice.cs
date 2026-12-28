@@ -6,8 +6,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// One-time "Before you begin" screen shown on the very first launch of the main menu: language, a content
-/// notice (flicker, sudden sounds, blood), the Reduce Flashing option and a brightness check. Everything
+/// One-time "Before you begin" screen shown on the very first launch of the main menu: language, subtitles, story
+/// mode, a content notice (flicker, sudden sounds, blood), the Reduce Flashing option and a brightness check. Everything
 /// here is also available in Settings later. Players who already have a save never see it.
 /// </summary>
 public class FirstRunNotice : MonoBehaviour
@@ -60,38 +60,50 @@ public class FirstRunNotice : MonoBehaviour
         // The rows lie over the candlelit paper and the table: on those the grey note could not be read.
         RectTransform plate = (RectTransform)new GameObject("Plate", typeof(RectTransform), typeof(Image)).transform;
         plate.SetParent(_panel.transform, false);
-        plate.anchoredPosition = new Vector2(0f, -153f);
-        plate.sizeDelta = new Vector2(1200f, 436f);
+        plate.anchoredPosition = new Vector2(0f, -85f);
+        plate.sizeDelta = new Vector2(1200f, 510f);
         Image plateImage = plate.GetComponent<Image>();
         plateImage.color = new Color(0.012f, 0.014f, 0.02f, 0.66f);
         plateImage.raycastTarget = false;
 
-        TMP_Text title = MakeText(_panel.transform, "Title", titleFont, 44f, new Vector2(0f, 330f), new Vector2(1300f, 70f),
+        TMP_Text title = MakeText(_panel.transform, "Title", titleFont, 44f, new Vector2(0f, 440f), new Vector2(1300f, 70f),
             new Color(0.95f, 0.84f, 0.60f), TextAlignmentOptions.Center);
-        TMP_Text body = MakeText(_panel.transform, "Body", font, 27f, new Vector2(0f, 175f), new Vector2(1420f, 220f),
+        TMP_Text body = MakeText(_panel.transform, "Body", font, 27f, new Vector2(0f, 290f), new Vector2(1420f, 220f),
             new Color(0.92f, 0.88f, 0.80f), TextAlignmentOptions.Top);
         body.textWrappingMode = TextWrappingModes.Normal;
         body.enableAutoSizing = true;
         body.fontSizeMin = 20f;
         body.fontSizeMax = 27f;
 
-        Button langBtn = MakeRow(font, "Language", 20f, "#settings.language", () => Loc.T("#settings.language_name"), () =>
+        Button langBtn = MakeRow(font, "Language", 130f, "#settings.language", () => Loc.T("#settings.language_name"), () =>
         {
             GameSettings.Language = GameSettings.Language == "tr" ? "en" : "tr";
             RefreshAll();
         });
-        Button flashBtn = MakeRow(font, "Flashing", -50f, "#firstrun.flash", () => Loc.T(GameSettings.ReducedFlashing ? "#settings.on" : "#settings.off"), () =>
+        Button subtitlesBtn = MakeRow(font, "Subtitles", 65f, "#settings.subtitles",
+            () => Loc.T(LocalizedAudio.RequiresSubtitlesForTranslation ? "#settings.subtitles_required" : GameSettings.SubtitlesEnabled ? "#settings.on" : "#settings.off"), () =>
+        {
+            if (LocalizedAudio.RequiresSubtitlesForTranslation) return;
+            GameSettings.SubtitlesEnabled = !GameSettings.SubtitlesEnabled;
+            RefreshAll();
+        });
+        Button storyBtn = MakeRow(font, "StoryMode", 0f, "#settings.story_mode", () => Loc.T(GameSettings.StoryMode ? "#settings.on" : "#settings.off"), () =>
+        {
+            GameSettings.StoryMode = !GameSettings.StoryMode;
+            RefreshAll();
+        });
+        Button flashBtn = MakeRow(font, "Flashing", -65f, "#firstrun.flash", () => Loc.T(GameSettings.ReducedFlashing ? "#settings.on" : "#settings.off"), () =>
         {
             GameSettings.ReducedFlashing = !GameSettings.ReducedFlashing;
             RefreshAll();
         });
-        BuildBrightnessRow(font, -120f);
+        BuildBrightnessRow(font, -130f);
 
-        TMP_Text note = MakeText(_panel.transform, "Note", font, 21f, new Vector2(0f, -215f), new Vector2(1180f, 40f),
+        TMP_Text note = MakeText(_panel.transform, "Note", font, 21f, new Vector2(0f, -205f), new Vector2(1180f, 40f),
             new Color(0.84f, 0.80f, 0.72f), TextAlignmentOptions.Center);
 
         TMP_Text continueLabel;
-        Button go = MakeButton(_panel.transform, "Continue", font, new Vector2(0f, -300f), new Vector2(360f, 62f), Confirm, out continueLabel);
+        Button go = MakeButton(_panel.transform, "Continue", font, new Vector2(0f, -285f), new Vector2(360f, 62f), Confirm, out continueLabel);
 
         _refresh.Add(() =>
         {
@@ -103,8 +115,10 @@ public class FirstRunNotice : MonoBehaviour
         RefreshAll();
 
         // Left to itself, "right" on the minus jumps to the row above: with a gamepad the plus could never be reached.
-        Link(langBtn, null, flashBtn);
-        Link(flashBtn, langBtn, _less);
+        Link(langBtn, null, subtitlesBtn);
+        Link(subtitlesBtn, langBtn, storyBtn);
+        Link(storyBtn, subtitlesBtn, flashBtn);
+        Link(flashBtn, storyBtn, _less);
         Link(_less, flashBtn, go, null, _more);
         Link(_more, flashBtn, go, _less);
         Link(go, _less, null);

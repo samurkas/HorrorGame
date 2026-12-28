@@ -2803,7 +2803,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4612490129305615
-    m_Localized: "B\xFCt\xFCn gece sustun. \u015Eimdi konu\u015Facaks\u0131n."
+    m_Localized: "B\xFCt\xFCn gece bana cevap vermedin. \u015Eimdi vereceksin."
     m_Metadata:
       m_Items: []
   - m_Id: 4612490129305616
@@ -2816,6 +2816,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4612490129305618
     m_Localized: "Elleri bo\u015Ftu.\nK\u0131\u015F e\u015Fi\u011Fi ge\xE7ti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129309714
+    m_Localized: "Son B\xF6l\xFCme D\xF6n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129309715
+    m_Localized: "Hik\xE2ye Modu (daha yumu\u015Fak gece)"
     m_Metadata:
       m_Items: []
   references:

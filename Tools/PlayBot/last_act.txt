@@ -1,0 +1,29 @@
+# After an ending the menu offers the last act again: the Yusuf ending, back to the menu, "Return to the last act",
+# and the questions are asked a second time. Started from act5_door (kept by act5.txt).
+# Names: Continue (MainMenu; the same button carries both labels), end.yusuf.title (Strings.txt).
+limit 300
+lang tr
+save act5_door
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+until finaleready 25
+look Door_Front
+stick 0 1 8 questions
+until questions 30
+answer 3
+until ending:end.yusuf.title 60
+until scene:MainMenu 40
+until menuopen 20
+shot last_act_offered
+menu
+until free 30
+until act:5 2
+until finaleready 60
+look Door_Front
+stick 0 1 12 questions
+until questions 30
+shot asked_again
+end

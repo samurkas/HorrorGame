@@ -197,4 +197,4 @@ Ses dosyası `Voice/tr/<ID>.mp3` ve `Voice/en/<ID>.mp3` olarak eklenince asset't
 | `N11_DOOR_MUHTAR_03` | Sahte Muhtar (gerçeğine cevap verildiyse) | Demin bana seslenmiştin. Bir daha söyle. | You called out to me before. Say it again. | aynı, yavaş |
 | `N11_DOOR_MUHTAR_04` | Sahte Muhtar (verilmediyse) | Seni duyuyorum. Nefes almıyorsun ama duyuyorum. | I can hear you. You're not breathing, but I can hear you. | aynı, yavaş |
 | `N12_DOOR_KNOWN` | Karakoncolos (final, taklide cevap verildiyse) | Sesini biliyorum. Bu gece bana cevap verdin. | I know your voice. You answered me tonight. | Karakoncolos (`JtGRvrr1ZYUJcI2n0XbC`) |
-| `N12_DOOR_SILENT` | Karakoncolos (final, hep susulduysa) | Bütün gece sustun. Şimdi konuşacaksın. | All night you kept quiet. Now you will speak. | aynı |
+| `N12_DOOR_SILENT` | Karakoncolos (final, taklide hiç cevap verilmediyse) | Bütün gece bana cevap vermedin. Şimdi vereceksin. | All night you would not answer me. Now you will. | aynı |

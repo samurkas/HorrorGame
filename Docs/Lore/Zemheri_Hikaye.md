@@ -110,7 +110,7 @@ Oyun **tek gecedir** (23.00-03.00). Bölümler bayraklarla ilerler (`NightManage
 - Kapı **kim gelirse gelsin** açılırsa ölümdür: gerçek gelenin arkasında bir başkası bekler.
 - Sahte Muhtar'ın *"Nefes almıyorsun ama duyuyorum"* sözü ilk duyuşta "nefesini tutuyorsun" demektir, ikinci oynayışta itiraftır.
 - Çocuğun üç vuruşu "Kırk Kış Daha" sonunda bir kez daha duyulur; bodrumdaki ayna yazısı (*"KAPIYI KİM ÇALDI?"*) onu sorar.
-- **Finalde hesap:** Bir taklide cevap veren oyuncuya Karakoncolos *"Sesini biliyorum. Bu gece bana cevap verdin."* der ve her soruda düşünme süresi 14 saniyeye iner. Bütün gece susan oyuncuya *"Bütün gece sustun. Şimdi konuşacaksın."* der ve 24 saniye tanır. Gerçek gelenlere cevap vermek bu hesaba girmez.
+- **Finalde hesap:** Bir taklide cevap veren oyuncuya Karakoncolos *"Sesini biliyorum. Bu gece bana cevap verdin."* der ve her soruda düşünme süresi 14 saniyeye iner. Ona hiç cevap vermeyen oyuncuya *"Bütün gece bana cevap vermedin. Şimdi vereceksin."* der ve 24 saniye tanır. Gerçek gelenlere cevap vermek bu hesaba girmez.
 
 ## Soğuk kimin soğuğu?
 

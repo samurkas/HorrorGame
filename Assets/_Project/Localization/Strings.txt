@@ -782,7 +782,9 @@ voice.N11_DOOR_MUHTAR_02 | My hands are full. Open the door, I'll set it inside.
 voice.N11_DOOR_MUHTAR_03 | You called out to me before. Say it again. | Demin bana seslenmiştin. Bir daha söyle.
 voice.N11_DOOR_MUHTAR_04 | I can hear you. You're not breathing, but I can hear you. | Seni duyuyorum. Nefes almıyorsun ama duyuyorum.
 voice.N12_DOOR_KNOWN | I know your voice. You answered me tonight. | Sesini biliyorum. Bu gece bana cevap verdin.
-voice.N12_DOOR_SILENT | All night you kept quiet. Now you will speak. | Bütün gece sustun. Şimdi konuşacaksın.
+voice.N12_DOOR_SILENT | All night you would not answer me. Now you will. | Bütün gece bana cevap vermedin. Şimdi vereceksin.
 end.door_muhtar.body | He had told you not to open.\nSomeone was standing behind him. | Sana açma demişti.\nArkasında biri daha duruyordu.
 end.door_child.body | Nobody was at the door. There were small prints in the snow,\nand larger ones behind them. | Kapıda kimse yoktu. Karda küçük izler vardı,\nonların arkasında da büyükleri.
 end.door_false.body | His hands were empty.\nThe winter let itself in. | Elleri boştu.\nKış eşiği geçti.
+menu.last_act | Return to the Last Act | Son Bölüme Dön
+settings.story_mode | Story Mode (a gentler night) | Hikâye Modu (daha yumuşak gece)

@@ -7,6 +7,30 @@ Gece neyin değiştiği `Docs/Design/Gece_Raporu.md` içinde. Hikâye `Docs/Lore
 
 ---
 
+## Yeni: `gelistirme` dalı (28 Aralık)
+
+Kod yazıldı ve derleme denetiminden geçti, ama **Unity'de henüz hiç açılmadı**. Ana dala almadan önce:
+
+- [ ] Unity'de aç. Console'da kırmızı hata var mı?
+- [ ] `Zemheri/...` sahne sağlık denetimini çalıştır: yeni metinler ve bayraklar için sorun çıkmamalı.
+- [ ] Bot planları: `door_visits.txt`, `door_visits_act4.txt`, `last_act.txt`, sonra eskilerden `act2.txt`, `act4.txt`, `hunt.txt`, `firstrun.txt`.
+- [ ] Kendin oyna ve bak: kapıya yeni gelenlerden hangisine cevap vereceğini anlayabiliyor musun?
+
+Yenilikler:
+
+| Ne | Nerede ayarlanır |
+|---|---|
+| Kapıya üç yeni ziyaret (2. bölümde iki, 4. bölümde bir) | `Resources/DoorVisits/` içindeki dosyalar: hangi bölüm, ne kadar sessizlikten sonra |
+| Son sahne kapıda verdiğin cevapları hatırlar | `ScriptableObjects/Interrogation_Night12`: cümle ve düşünme süresi |
+| Bir sonu gördükten sonra menüde "Son Bölüme Dön" | Kendiliğinden çıkar |
+| Hikâye Modu ve altyazı, ilk açılışta sorulur; Ayarlar'da da var | `HuntDirector` "Story mode", `Stove`, `InterrogationSystem` |
+| Her bölümün ilk yakalanması affedilir (eskiden bütün gecede bir kez) | - |
+| Odun tükenip kilitlenme düzeltildi: ahırda üç odun daha, Muhtar'dan üç odun, tekrar denemede daha dolu ocak | - |
+
+Bekleyen: 12 yeni repliğin seslendirilmesi (`Docs/Lore/Diyaloglar.md`, "Kapıya gelenler"). Onayın olmadan kredi harcanmaz.
+
+---
+
 ## Kaldığımız yer (26 Aralık, ara verdik)
 
 **Sende olanlar:**

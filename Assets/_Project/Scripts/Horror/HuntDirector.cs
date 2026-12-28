@@ -18,7 +18,8 @@ using UnityEngine;
 [DefaultExecutionOrder(100)] // after MonsterPresence (animator speed) and FrozenPresence (the head it tilts)
 public class HuntDirector : MonoBehaviour
 {
-    private const string CaughtFlag = "hunt_caught_once";
+    /// <summary>The first catch of an act only throws the player down. SaveSystem forgets this flag when an act begins.</summary>
+    public const string CaughtFlag = "hunt_caught_once";
     private const string FrozenEntersFlag = "beat_frozen_enters";
     private const string FlickerId = "house_hunt";
     private const string MirrorFlickerId = "hunt_mirror";
@@ -98,6 +99,11 @@ public class HuntDirector : MonoBehaviour
     [SerializeField, Tooltip("Multiplies all of the above while the stove is dead.")] private float _deadStovePressure = 1.6f;
     [SerializeField, Tooltip("Multiplies all of the above with the torch off in a dark house, away from the fire.")]
     private float _darkPressure = 1.35f;
+
+    [Header("Story mode")]
+    [SerializeField, Tooltip("Pressure needed for a self-started hunt, times this.")] private float _storyThreshold = 1.8f;
+    [SerializeField, Tooltip("Quiet after a hunt, times this.")] private float _storyGap = 1.6f;
+    [SerializeField, Tooltip("Seconds added to the warning.")] private float _storyWarning = 2.5f;
 
     [Header("Announcement (the player has this long to choose a hiding place)")]
     [SerializeField, Tooltip("From the first sound until the hunter is there.")]
@@ -430,7 +436,8 @@ public class HuntDirector : MonoBehaviour
     }
 
     private float NewThreshold() =>
-        Random.Range(_pressureThreshold.x, _pressureThreshold.y) * (_hunted ? 1f : _firstHuntShare);
+        Mathf.Min(PressureCap, Random.Range(_pressureThreshold.x, _pressureThreshold.y) * (_hunted ? 1f : _firstHuntShare)
+            * (GameSettings.StoryMode ? _storyThreshold : 1f));
 
     private void UpdatePressure(float handiwork)
     {
@@ -801,7 +808,7 @@ public class HuntDirector : MonoBehaviour
             if (!TrySpawnPoint(from, out spawn)) { Finish(true); yield break; }
 
             // Two sounds, the second one nearer in kind, before anything is there to see.
-            float warning = Random.Range(_warningSeconds.x, _warningSeconds.y);
+            float warning = Random.Range(_warningSeconds.x, _warningSeconds.y) + (GameSettings.StoryMode ? _storyWarning : 0f);
             Announce(spawn, false);
             yield return new WaitForSeconds(warning * 0.5f);
             Announce(spawn, true);
@@ -1028,7 +1035,7 @@ public class HuntDirector : MonoBehaviour
 
         yield return Grab();
 
-        if (GameFlags.Has(CaughtFlag))
+        if (GameFlags.Has(CaughtFlag) && !GameSettings.StoryMode)
         {
             if (_flashlight != null) _flashlight.Suppress(3f);
             if (_hud != null) _hud.SetFade(1f);
@@ -1127,7 +1134,8 @@ public class HuntDirector : MonoBehaviour
         if (_flashlight != null) _flashlight.Dim = 1f;
     }
 
-    // The first time it only throws the player down: they come round on the living-room floor, cold, the stove low.
+    // The first time in an act (every time in story mode) it only throws the player down: they come round on the
+    // living-room floor, cold, the stove low.
     private IEnumerator ThrowDown()
     {
         HoldPlayer();
@@ -1235,6 +1243,7 @@ public class HuntDirector : MonoBehaviour
         ReleaseThrow();
 
         float ward = GameFlags.Has("house_warded_combs") ? 1.3f : 1f;
+        if (GameSettings.StoryMode) ward *= _storyGap;
         _nextAllowedAt = Time.time + (neverAppeared ? 20f : Mathf.Max(90f, Random.Range(_gap.x, _gap.y) * ward));
         // Nowhere unseen to come from: the request stays queued (a story hunt must not get lost).
         _pending = neverAppeared;

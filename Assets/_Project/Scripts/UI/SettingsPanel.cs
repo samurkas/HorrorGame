@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Unified, single-column scrollable PC settings menu (Audio, Sensitivity, Brightness, FOV, Language,
-/// Voices, Subtitles, Accessibility, Display Mode, Resolution, VSync/FPS, Quality).
+/// Voices, Subtitles, Story Mode, Accessibility, Display Mode, Resolution, VSync/FPS, Quality).
 /// Replaces legacy scattered static controls with a single framed ScrollRect + visible Scrollbar so
 /// labels, sliders, and buttons NEVER overlap on any resolution or aspect ratio.
 /// </summary>
@@ -290,6 +290,9 @@ public class SettingsPanel : MonoBehaviour
         AddToggleRow(contentRt, font, "#settings.language", () => Loc.T("#settings.language_name"), ToggleLanguage);
         AddToggleRow(contentRt, font, "#settings.voice_language", FormatVoiceLabel, CycleVoice);
         AddToggleRow(contentRt, font, "#settings.subtitles", FormatSubtitlesLabel, ToggleSubtitles, () => !LocalizedAudio.RequiresSubtitlesForTranslation);
+        AddToggleRow(contentRt, font, "#settings.story_mode",
+            () => Loc.T(GameSettings.StoryMode ? "#settings.on" : "#settings.off"),
+            () => { GameSettings.StoryMode = !GameSettings.StoryMode; RefreshAllLabels(); });
         AddToggleRow(contentRt, font, "#settings.invert_y",
             () => Loc.T(GameSettings.InvertY ? "#settings.on" : "#settings.off"),
             () => { GameSettings.InvertY = !GameSettings.InvertY; if (_input != null) _input.ReloadSettings(); RefreshAllLabels(); });

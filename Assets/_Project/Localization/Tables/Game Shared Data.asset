@@ -2815,6 +2815,14 @@ MonoBehaviour:
     m_Key: end.door_false.body
     m_Metadata:
       m_Items: []
+  - m_Id: 4612490129309714
+    m_Key: menu.last_act
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129309715
+    m_Key: settings.story_mode
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

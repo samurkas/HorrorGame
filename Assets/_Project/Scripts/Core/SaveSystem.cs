@@ -8,13 +8,14 @@ using UnityEngine;
 /// <summary>
 /// Steam Cloud compatible JSON save store (<c>Application.persistentDataPath/save.json</c>).
 /// Persists unified single-chapter progress (current act, story flags, carried inventory items)
-/// separately from persistent profile data (unlocked endings + collected Village Cards).
+/// separately from persistent profile data (unlocked endings + collected Village Cards + how the last act began).
 /// </summary>
 [NoAutoStaticsCleanup]
 public static class SaveSystem
 {
     public const string MenuScene = "MainMenu";
     public const string GameScene = "House_Blockout";
+    private const int LastActIndex = 4;
     private static readonly int[] DefaultNightNumbers = { 1, 2, 3, 4, 5 };
 
     [Serializable]
@@ -35,6 +36,9 @@ public static class SaveSystem
         public bool HasSpot;                      // where the player last stood with control in their hands
         public Vector3 Spot;
         public float SpotYaw;
+        public List<string> LastActFlags = new List<string>();   // how act 5 began; kept after an ending
+        public List<string> LastActInventoryItemIds = new List<string>();
+        public float LastActStoveFuel = -1f;
     }
 
     private static SaveData _data;
@@ -121,8 +125,11 @@ public static class SaveSystem
         get { EnsureLoaded(); return _data.InventoryItemIds; }
     }
 
-    // A retry of an act never begins in front of a nearly dead stove: with no wood left it could not be won.
+    // A retry of an act never begins in front of a nearly dead stove, and with no wood in hand it needs more still:
+    // finding some takes time.
     private const float RetryFuelFloor = 0.35f;
+    private const float RetryFuelFloorNoWood = 0.6f;
+    private const string WoodItemId = "Item_Wood";
 
     /// <summary>How much was left in the stove when the game was last saved, or the given amount in a new run.</summary>
     public static float StoveFuel(float fresh)
@@ -238,6 +245,12 @@ public static class SaveSystem
     public static void NewGame()
     {
         EnsureLoaded();
+        if (_data.NightIndex >= LastActIndex && _data.NightStartFlags.Count > 0)
+        {
+            Copy(_data.NightStartFlags, _data.LastActFlags);
+            Copy(_data.NightStartInventoryItemIds, _data.LastActInventoryItemIds);
+            _data.LastActStoveFuel = _data.NightStartStoveFuel;
+        }
         _data.NightIndex = 0;
         _data.Flags.Clear();
         _data.NightStartFlags.Clear();
@@ -305,12 +318,37 @@ public static class SaveSystem
     internal static void SnapshotNightStartFlags()
     {
         EnsureLoaded();
+        // Each act forgives one catch again.
+        if (_flagSet.Remove(HuntDirector.CaughtFlag)) _data.Flags.Remove(HuntDirector.CaughtFlag);
         _data.NightStartFlags.Clear();
         _data.NightStartFlags.AddRange(_data.Flags);
         _data.NightStartInventoryItemIds.Clear();
         _data.NightStartInventoryItemIds.AddRange(_data.InventoryItemIds);
         _data.NightStartStoveFuel = _data.StoveFuel;
         Write();
+    }
+
+    private static void Copy(List<string> from, List<string> to)
+    {
+        to.Clear();
+        to.AddRange(from);
+    }
+
+    /// <summary>True after an ending, until a new run begins: the last act of that run can be played again.</summary>
+    public static bool CanReturnToLastAct
+    {
+        get { EnsureLoaded(); return !HasSave && _data.LastActFlags.Count > 0; }
+    }
+
+    /// <summary>Puts the run back to how its last act began, so that another ending does not cost a whole night.</summary>
+    public static void ReturnToLastAct()
+    {
+        if (!CanReturnToLastAct) return;
+        _data.NightIndex = LastActIndex;
+        Copy(_data.LastActFlags, _data.NightStartFlags);
+        Copy(_data.LastActInventoryItemIds, _data.NightStartInventoryItemIds);
+        _data.NightStartStoveFuel = _data.LastActStoveFuel;
+        RestoreNightStartFlags();
     }
 
     /// <summary>False until the first act of a run has begun.</summary>
@@ -328,9 +366,11 @@ public static class SaveSystem
         _data.Flags.AddRange(_data.NightStartFlags);
         foreach (string flag in kept)
             if (!_data.Flags.Contains(flag)) _data.Flags.Add(flag);
+        _data.Flags.Remove(HuntDirector.CaughtFlag);   // saves from before the catch was counted per act still hold it
         _data.InventoryItemIds.Clear();
         _data.InventoryItemIds.AddRange(_data.NightStartInventoryItemIds);
-        _data.StoveFuel = _data.NightStartStoveFuel < 0f ? -1f : Mathf.Max(RetryFuelFloor, _data.NightStartStoveFuel);
+        float floor = _data.InventoryItemIds.Contains(WoodItemId) ? RetryFuelFloor : RetryFuelFloorNoWood;
+        _data.StoveFuel = _data.NightStartStoveFuel < 0f ? -1f : Mathf.Max(floor, _data.NightStartStoveFuel);
         ForgetHouseState();
         RebuildSets();
         Write();
@@ -411,6 +451,8 @@ public static class SaveSystem
         if (d.UnlockedEndings == null) d.UnlockedEndings = new List<string>();
         if (d.CollectedCards == null) d.CollectedCards = new List<string>();
         if (d.OpenDoors == null) d.OpenDoors = new List<string>();
+        if (d.LastActFlags == null) d.LastActFlags = new List<string>();
+        if (d.LastActInventoryItemIds == null) d.LastActInventoryItemIds = new List<string>();
     }
 
     private static void RebuildSets()

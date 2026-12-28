@@ -2982,7 +2982,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4612490129305615
-    m_Localized: All night you kept quiet. Now you will speak.
+    m_Localized: All night you would not answer me. Now you will.
     m_Metadata:
       m_Items: []
   - m_Id: 4612490129305616
@@ -2995,6 +2995,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4612490129305618
     m_Localized: "His hands were empty.\nThe winter let itself in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129309714
+    m_Localized: Return to the Last Act
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129309715
+    m_Localized: Story Mode (a gentler night)
     m_Metadata:
       m_Items: []
   references:

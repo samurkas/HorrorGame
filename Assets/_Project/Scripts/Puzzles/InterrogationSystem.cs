@@ -12,7 +12,7 @@ using UnityEngine.UI;
 /// marked HideWhenLocked). Each question presses: the longer the player hesitates, the closer it leans,
 /// the darker it gets and the louder it breathes; running out of time on the first question counts as
 /// answering "Deniz", on the second or third as a wrong answer. Whoever answered a borrowed voice during the night is
-/// told so first and gets less time; whoever kept silent gets more (InterrogationData.KnowsVoice / SilentNight).
+/// told so first and gets less time; whoever never answered it gets more (InterrogationData.KnowsVoice / SilentNight).
 /// "Deniz" and "Yusuf" end the questions at once. Otherwise all three are asked: a wrong 2nd or 3rd
 /// answer is the comb ending, "Husrev" with both right is the elder brother's, no name with both right
 /// is the true one. <see cref="EndingEpilogue"/> plays the closing before the card; "Yusuf" has its own
@@ -46,6 +46,7 @@ public class InterrogationSystem : MonoBehaviour
 
     [Header("Pressure")]
     [SerializeField, Tooltip("Used when the data sets no time of its own.")] private float _questionSeconds = 20f;
+    [SerializeField, Tooltip("Time for each answer in story mode, times this.")] private float _storyModeTime = 1.6f;
     [SerializeField] private float _leanMetres = 0.7f;
     [SerializeField] private float _leanDegrees = 14f;
     [SerializeField] private Vector2 _dimAlpha = new Vector2(0.24f, 0.72f);
@@ -278,6 +279,7 @@ public class InterrogationSystem : MonoBehaviour
     {
         InterrogationOpening opening = DoorVoiceSystem.ImitationKnowsVoice ? _data.KnowsVoice : _data.SilentNight;
         _secondsToAnswer = opening != null && opening.QuestionSeconds > 0f ? opening.QuestionSeconds : _questionSeconds;
+        if (GameSettings.StoryMode) _secondsToAnswer *= _storyModeTime;
         if (opening != null && !string.IsNullOrEmpty(opening.LineKey))
         {
             _question.text = string.Empty;

@@ -84,7 +84,7 @@ public class InterrogationData : ScriptableObject
     [Header("What the night has taught it")]
     [Tooltip("The player answered a borrowed voice at the door or on the phone.")]
     [SerializeField] private InterrogationOpening _knowsVoice = new InterrogationOpening();
-    [Tooltip("The player gave it nothing all night.")]
+    [Tooltip("The player never answered it, at the door or on the phone.")]
     [SerializeField] private InterrogationOpening _silentNight = new InterrogationOpening();
 
     [Header("Endings")]

@@ -581,6 +581,8 @@ public static class SceneHealthCheck
             VerifyEnding(idata.Brother, idata.name + ".Brother");
             VerifyEnding(idata.Comb, idata.name + ".Comb");
             VerifyEnding(idata.Yusuf, idata.name + ".Yusuf");
+            Verify(idata.KnowsVoice.LineKey, idata.name + ".KnowsVoice");
+            Verify(idata.SilentNight.LineKey, idata.name + ".SilentNight");
             if (idata.Questions != null)
             {
                 foreach (InterrogationQuestion q in idata.Questions)

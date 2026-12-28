@@ -28,6 +28,7 @@ public static class GameSettings
     private const string ToggleSprintKey = "zemheri_toggle_sprint";
     private const string SubtitleSizeKey = "zemheri_subtitle_size";
     private const string HapticsKey = "zemheri_haptics";
+    private const string StoryModeKey = "zemheri_story_mode";
     private const string PlainPagesKey = "zemheri_plain_pages";
     public const string FirstRunDoneKey = "zemheri_first_run_done";
     private const string FovKey = "zemheri_fov";
@@ -46,6 +47,7 @@ public static class GameSettings
     {
         SettingsChanged = null;
         _reducedFlashingCache = -1;
+        _storyModeCache = -1;
     }
 
     public static float Volume
@@ -163,6 +165,27 @@ public static class GameSettings
         {
             _reducedFlashingCache = value ? 1 : 0;
             PlayerPrefs.SetInt(ReducedFlashingKey, _reducedFlashingCache);
+            Notify();
+        }
+    }
+
+    private static int _storyModeCache = -1;   // the stove asks every frame
+
+    /// <summary>
+    /// For players who are here for the story: hunts come less often and are announced earlier, being caught never
+    /// restarts the act, the stove burns slower and the last questions wait longer. The story itself is the same.
+    /// </summary>
+    public static bool StoryMode
+    {
+        get
+        {
+            if (_storyModeCache < 0) _storyModeCache = PlayerPrefs.GetInt(StoryModeKey, 0);
+            return _storyModeCache == 1;
+        }
+        set
+        {
+            _storyModeCache = value ? 1 : 0;
+            PlayerPrefs.SetInt(StoryModeKey, _storyModeCache);
             Notify();
         }
     }
