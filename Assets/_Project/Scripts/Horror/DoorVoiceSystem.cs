@@ -173,7 +173,8 @@ public class DoorVoiceSystem : MonoBehaviour
         float knockBeat = angryKnocks * knockInterval + 1.2f;
 
         AudioClip angry = _angryKnockClip != null ? _angryKnockClip : ProceduralAudio.Knock(angryKnocks, knockInterval);
-        _voiceSource.PlayOneShot(angry);
+        // Knocks are not a voice: they follow the effects volume.
+        AudioRouting.PlayOneShotAt(angry, _voiceSource.transform.position, AudioRouting.Bus.Sfx, _voiceSource.volume, _voiceSource.minDistance, _voiceSource.maxDistance);
         HapticsService.Knocks(angryKnocks, knockInterval, 0.9f);
         if (_door != null) _door.Rattle(1.55f);
         if (_hands != null) _hands.SetFearSource("door_voice", _data.FearOnAnswer);
