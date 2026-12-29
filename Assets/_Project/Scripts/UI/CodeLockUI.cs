@@ -10,6 +10,19 @@ using UnityEngine.UI;
 public class CodeLockUI : MonoBehaviour
 {
     private const string LockOwner = "code_lock";
+    private const float RollSeconds = 0.12f;
+    private const float RollTravel = 34f;
+
+    private static readonly string[] DigitChars = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+    private static readonly Color SelectedDigitColor = new Color(1.0f, 0.90f, 0.58f);
+    private static readonly Color NormalDigitColor = new Color(0.95f, 0.92f, 0.85f);
+    private static readonly Color SelectedNeighbourColor = new Color(0.86f, 0.78f, 0.58f, 0.46f);
+    private static readonly Color NormalNeighbourColor = new Color(0.82f, 0.79f, 0.72f, 0.36f);
+    private static readonly Color InactiveWheelTint = new Color(0.76f, 0.74f, 0.71f, 1f);
+    private static readonly Color IronBtnTint = new Color(0.42f, 0.39f, 0.36f, 0.96f);
+    private static readonly Color UnlockBtnTint = new Color(0.74f, 0.54f, 0.32f, 0.98f);
+    private static readonly Color CloseBtnTint = new Color(0.40f, 0.38f, 0.37f, 0.96f);
+    private static readonly Color SelectorTickColor = new Color(0.84f, 0.68f, 0.36f, 0.88f);
 
     [SerializeField] private PlayerInputReader _input;
     [SerializeField] private HudMessages _hud;
@@ -19,7 +32,14 @@ public class CodeLockUI : MonoBehaviour
 
     private readonly int[] _d = new int[4];
     private readonly TMP_Text[] _dialLabels = new TMP_Text[4];
+    private readonly TMP_Text[] _dialAbove = new TMP_Text[4];
+    private readonly TMP_Text[] _dialBelow = new TMP_Text[4];
+    private readonly RectTransform[] _wheelStrips = new RectTransform[4];
     private readonly Image[] _dialFrames = new Image[4];
+    private readonly GameObject[] _dialSelectors = new GameObject[4];
+    private readonly float[] _rollTimer = new float[4];
+    private readonly float[] _rollStart = new float[4];
+    private PuzzleSkin.Scope _skin;
     private TMP_Text _hintLabel;
     private TMP_Text _submitLabel;
     private TMP_Text _closeLabel;
@@ -35,6 +55,12 @@ public class CodeLockUI : MonoBehaviour
     {
         BuildInteractiveDialUi();
         if (_panel != null) _panel.SetActive(false);
+    }
+
+    private void OnDestroy()
+    {
+        _skin?.Dispose();
+        _skin = null;
     }
 
     private void OnEnable()
@@ -71,6 +97,7 @@ public class CodeLockUI : MonoBehaviour
         _open = true;
         _restore = false;
         _openedFrame = Time.frameCount;
+        ResetRolls();
         _panel.SetActive(true);
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         _input.PushLock(LockOwner, Close);
@@ -102,6 +129,22 @@ public class CodeLockUI : MonoBehaviour
         if (_input != null) _input.PopLock(LockOwner);
     }
 
+    private void Update()
+    {
+        if (!_open) return;
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+        for (int i = 0; i < 4; i++)
+        {
+            if (_rollTimer[i] <= 0f) continue;
+            _rollTimer[i] = Mathf.Max(0f, _rollTimer[i] - dt);
+            float t = 1f - _rollTimer[i] / RollSeconds;
+            float inv = 1f - t;
+            float eased = 1f - inv * inv * inv;
+            if (_wheelStrips[i] != null)
+                _wheelStrips[i].anchoredPosition = new Vector2(0f, Mathf.Lerp(_rollStart[i], 0f, eased));
+        }
+    }
+
     private void LateUpdate()
     {
         if (!_restore) return;
@@ -112,8 +155,16 @@ public class CodeLockUI : MonoBehaviour
     public void EnterDigit(int n)
     {
         if (!_open || Time.frameCount == _openedFrame) return;
-        _d[_pos] = Mathf.Clamp(n, 0, 9);
+        int idx = _pos;
+        int prev = _d[idx];
+        int next = Mathf.Clamp(n, 0, 9);
+        _d[idx] = next;
         TurnSound();
+        if (next != prev)
+        {
+            int diff = (next - prev + 10) % 10;
+            StartRoll(idx, diff <= 5 ? 1 : -1);
+        }
         _pos = Mathf.Min(3, _pos + 1);
         Draw();
     }
@@ -124,6 +175,7 @@ public class CodeLockUI : MonoBehaviour
         _pos = index;
         _d[index] = (_d[index] + delta + 10) % 10;
         TurnSound();
+        StartRoll(index, delta);
         Draw();
     }
 
@@ -132,7 +184,33 @@ public class CodeLockUI : MonoBehaviour
         if (!_open || Time.frameCount == _openedFrame) return;
         _d[_pos] = (_d[_pos] + delta + 10) % 10;
         TurnSound();
+        StartRoll(_pos, delta);
         Draw();
+    }
+
+    private void StartRoll(int index, int delta)
+    {
+        if (delta == 0 || _wheelStrips[index] == null) return;
+        if (GameSettings.ReducedMotion)
+        {
+            _rollTimer[index] = 0f;
+            _wheelStrips[index].anchoredPosition = Vector2.zero;
+            return;
+        }
+        // Incrementing brings the upper neighbour down into center; decrementing rolls the lower neighbour up.
+        _rollStart[index] = delta > 0 ? RollTravel : -RollTravel;
+        _rollTimer[index] = RollSeconds;
+        _wheelStrips[index].anchoredPosition = new Vector2(0f, _rollStart[index]);
+    }
+
+    private void ResetRolls()
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            _rollTimer[i] = 0f;
+            _rollStart[i] = 0f;
+            if (_wheelStrips[i] != null) _wheelStrips[i].anchoredPosition = Vector2.zero;
+        }
     }
 
     private void TurnSound() => FoleyBank.Play(Foley.LockWheel, _lock.transform.position, 0.8f);
@@ -187,6 +265,7 @@ public class CodeLockUI : MonoBehaviour
             }
             for (int i = 0; i < 4; i++) _d[i] = 0;
             _pos = 0;
+            ResetRolls();
             Draw();
         }
     }
@@ -206,42 +285,119 @@ public class CodeLockUI : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             bool sel = i == _pos;
+            int d = (_d[i] % 10 + 10) % 10;
             if (_dialLabels[i] != null)
             {
-                _dialLabels[i].text = _d[i].ToString();
-                _dialLabels[i].color = sel ? new Color(0.95f, 0.78f, 0.42f) : new Color(0.92f, 0.90f, 0.84f);
+                _dialLabels[i].text = DigitChars[d];
+                _dialLabels[i].color = sel ? SelectedDigitColor : NormalDigitColor;
+            }
+            Color neighbourColor = sel ? SelectedNeighbourColor : NormalNeighbourColor;
+            if (_dialAbove[i] != null)
+            {
+                _dialAbove[i].text = DigitChars[(d + 1) % 10];
+                _dialAbove[i].color = neighbourColor;
+            }
+            if (_dialBelow[i] != null)
+            {
+                _dialBelow[i].text = DigitChars[(d + 9) % 10];
+                _dialBelow[i].color = neighbourColor;
             }
             if (_dialFrames[i] != null)
-                _dialFrames[i].color = sel ? new Color(0.24f, 0.19f, 0.12f, 0.96f) : new Color(0.11f, 0.10f, 0.10f, 0.92f);
+                _dialFrames[i].color = sel ? Color.white : InactiveWheelTint;
+            if (_dialSelectors[i] != null)
+                _dialSelectors[i].SetActive(sel);
         }
     }
 
     private void BuildInteractiveDialUi()
     {
         if (_panel == null || _title == null) return;
+        _skin ??= new PuzzleSkin.Scope();
         TMP_FontAsset font = _title.font;
         Transform root = _panel.transform;
+
+        // Soft torchlit vignette behind the iron lock plate
+        Image backdrop = _panel.GetComponent<Image>();
+        if (backdrop != null)
+        {
+            backdrop.sprite = _skin.Get(PuzzleSkin.Kind.Vignette);
+            backdrop.type = Image.Type.Simple;
+            backdrop.color = Color.white;
+        }
 
         // Hide legacy single text digits so interactive 4-column dials replace it cleanly
         if (_digits != null) _digits.gameObject.SetActive(false);
 
-        // Card frame behind dials
-        GameObject card = new GameObject("LockCard", typeof(RectTransform), typeof(Image), typeof(Outline));
+        // Soft shadow behind the forged iron plate
+        GameObject shadowGo = new GameObject("LockShadow", typeof(RectTransform), typeof(Image));
+        shadowGo.transform.SetParent(root, false);
+        shadowGo.transform.SetSiblingIndex(0);
+        RectTransform shrt = shadowGo.GetComponent<RectTransform>();
+        shrt.anchorMin = shrt.anchorMax = new Vector2(0.5f, 0.5f);
+        shrt.anchoredPosition = new Vector2(8f, -12f);
+        shrt.sizeDelta = new Vector2(936f, 706f);
+        Image shImg = shadowGo.GetComponent<Image>();
+        shImg.sprite = _skin.Get(PuzzleSkin.Kind.SoftShadow);
+        shImg.type = Image.Type.Sliced;
+        shImg.color = new Color(0f, 0f, 0f, 0.72f);
+        shImg.raycastTarget = false;
+
+        // Dark wrought iron plate with worn edges
+        GameObject card = new GameObject("LockCard", typeof(RectTransform), typeof(Image));
         card.transform.SetParent(root, false);
-        card.transform.SetAsFirstSibling();
+        card.transform.SetSiblingIndex(1);
         RectTransform crt = card.GetComponent<RectTransform>();
         crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.5f);
         crt.sizeDelta = new Vector2(880f, 650f);
-        card.GetComponent<Image>().color = new Color(0.07f, 0.064f, 0.060f, 0.96f);
-        Outline co = card.GetComponent<Outline>();
-        co.effectColor = new Color(0.50f, 0.38f, 0.24f, 0.65f);
-        co.effectDistance = new Vector2(1.5f, -1.5f);
+        Image cardImg = card.GetComponent<Image>();
+        cardImg.sprite = _skin.Get(PuzzleSkin.Kind.IronPlate);
+        cardImg.type = Image.Type.Simple;
+        cardImg.color = Color.white;
+        cardImg.raycastTarget = false;
+
+        // Four corner iron rivets with slightly varied hammered angles
+        Sprite rivetSprite = _skin.Get(PuzzleSkin.Kind.Rivet);
+        Vector2[] rivetPos =
+        {
+            new Vector2(-394f, 280f),
+            new Vector2(394f, 280f),
+            new Vector2(-394f, -280f),
+            new Vector2(394f, -280f),
+        };
+        float[] rivetAngles = { 18f, -34f, 52f, -15f };
+        for (int i = 0; i < 4; i++)
+        {
+            GameObject rGo = new GameObject("Rivet_" + i, typeof(RectTransform), typeof(Image));
+            rGo.transform.SetParent(card.transform, false);
+            RectTransform rrt = rGo.GetComponent<RectTransform>();
+            rrt.anchorMin = rrt.anchorMax = new Vector2(0.5f, 0.5f);
+            rrt.anchoredPosition = rivetPos[i];
+            rrt.sizeDelta = new Vector2(34f, 34f);
+            rrt.localRotation = Quaternion.Euler(0f, 0f, rivetAngles[i]);
+            Image rImg = rGo.GetComponent<Image>();
+            rImg.sprite = rivetSprite;
+            rImg.color = Color.white;
+            rImg.raycastTarget = false;
+        }
+
+        // Recessed iron housing behind the four brass number wheels
+        GameObject wellGo = new GameObject("DialWell", typeof(RectTransform), typeof(Image));
+        wellGo.transform.SetParent(card.transform, false);
+        RectTransform wrt = wellGo.GetComponent<RectTransform>();
+        wrt.anchorMin = wrt.anchorMax = new Vector2(0.5f, 0.5f);
+        wrt.anchoredPosition = new Vector2(0f, 16f);
+        wrt.sizeDelta = new Vector2(616f, 156f);
+        Image wellImg = wellGo.GetComponent<Image>();
+        wellImg.sprite = _skin.Get(PuzzleSkin.Kind.DialWell);
+        wellImg.type = Image.Type.Sliced;
+        wellImg.color = Color.white;
+        wellImg.raycastTarget = false;
 
         // Title cleanly at top of card
         RectTransform trt = _title.rectTransform;
         trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0.5f);
         trt.anchoredPosition = new Vector2(0f, 255f);
-        trt.sizeDelta = new Vector2(800f, 64f);
+        trt.sizeDelta = new Vector2(740f, 62f);
         _title.fontSize = 38f;
         _title.enableAutoSizing = true;
         _title.fontSizeMin = 24f;
@@ -257,27 +413,31 @@ public class CodeLockUI : MonoBehaviour
         _hintLabel.fontSizeMin = 16f;
         _hintLabel.fontSizeMax = 22f;
         _hintLabel.alignment = TextAlignmentOptions.Center;
-        _hintLabel.color = new Color(0.82f, 0.76f, 0.64f, 0.9f);
+        _hintLabel.color = new Color(0.86f, 0.80f, 0.68f, 0.94f);
         _hintLabel.textWrappingMode = TextWrappingModes.Normal;
         _hintLabel.raycastTarget = false;
         RectTransform hrt = _hintLabel.rectTransform;
         hrt.anchorMin = hrt.anchorMax = new Vector2(0.5f, 0.5f);
-        hrt.anchoredPosition = new Vector2(0f, 188f);
-        hrt.sizeDelta = new Vector2(780f, 56f);
+        hrt.anchoredPosition = new Vector2(0f, 190f);
+        hrt.sizeDelta = new Vector2(760f, 52f);
 
         // 4 interactive digit columns
         GameObject dialsRow = new GameObject("DialsRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
         dialsRow.transform.SetParent(root, false);
         RectTransform drt = dialsRow.GetComponent<RectTransform>();
         drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f);
-        drt.anchoredPosition = new Vector2(0f, 24f);
-        drt.sizeDelta = new Vector2(560f, 224f);
+        drt.anchoredPosition = new Vector2(0f, 16f);
+        drt.sizeDelta = new Vector2(584f, 248f);
         HorizontalLayoutGroup hlg = dialsRow.GetComponent<HorizontalLayoutGroup>();
         hlg.spacing = 24f;
         hlg.childControlWidth = true;
         hlg.childControlHeight = true;
         hlg.childForceExpandWidth = true;
         hlg.childForceExpandHeight = true;
+
+        Sprite wheelSprite = _skin.Get(PuzzleSkin.Kind.BrassWheel);
+        Sprite shadeSprite = _skin.Get(PuzzleSkin.Kind.WheelShade);
+        Sprite btnSprite = _skin.Get(PuzzleSkin.Kind.IronButton);
 
         for (int i = 0; i < 4; i++)
         {
@@ -291,29 +451,52 @@ public class CodeLockUI : MonoBehaviour
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
 
-            MakeDialBtn(col.transform, "Up", "\u25B2", font, 48f, () => StepDigitAt(idx, 1));
+            MakeDialBtn(col.transform, "Up", "\u25B2", font, btnSprite, 48f, () => StepDigitAt(idx, 1));
 
-            GameObject box = new GameObject("ValueBox", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+            GameObject box = new GameObject("ValueBox", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement), typeof(RectMask2D));
             box.transform.SetParent(col.transform, false);
-            box.GetComponent<LayoutElement>().preferredHeight = 108f;
-            _dialFrames[i] = box.GetComponent<Image>();
+            box.GetComponent<LayoutElement>().preferredHeight = 136f;
+            Image wheelImg = box.GetComponent<Image>();
+            wheelImg.sprite = wheelSprite;
+            wheelImg.type = Image.Type.Simple;
+            wheelImg.color = Color.white;
+            _dialFrames[i] = wheelImg;
             Button boxBtn = box.GetComponent<Button>();
             boxBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             boxBtn.onClick.AddListener(() => { _pos = idx; Draw(); ClearSelection(); });
 
-            GameObject txtGo = new GameObject("Digit", typeof(RectTransform));
-            txtGo.transform.SetParent(box.transform, false);
-            TextMeshProUGUI dt = txtGo.AddComponent<TextMeshProUGUI>();
-            if (font != null) dt.font = font;
-            dt.fontSize = 72f;
-            dt.alignment = TextAlignmentOptions.Center;
-            dt.raycastTarget = false;
-            RectTransform dtrt = dt.rectTransform;
-            dtrt.anchorMin = Vector2.zero; dtrt.anchorMax = Vector2.one;
-            dtrt.offsetMin = Vector2.zero; dtrt.offsetMax = Vector2.zero;
-            _dialLabels[i] = dt;
+            // Rolling digit strip clipped inside the brass cylinder window
+            GameObject stripGo = new GameObject("WheelStrip", typeof(RectTransform));
+            stripGo.transform.SetParent(box.transform, false);
+            RectTransform stripRt = stripGo.GetComponent<RectTransform>();
+            stripRt.anchorMin = Vector2.zero;
+            stripRt.anchorMax = Vector2.one;
+            stripRt.offsetMin = Vector2.zero;
+            stripRt.offsetMax = Vector2.zero;
+            _wheelStrips[i] = stripRt;
 
-            MakeDialBtn(col.transform, "Down", "\u25BC", font, 48f, () => StepDigitAt(idx, -1));
+            _dialAbove[i] = MakeWheelDigit(stripRt, "DigitAbove", font, 30f, 48f, new Vector3(0.90f, 0.72f, 1f), FontStyles.Normal);
+            _dialLabels[i] = MakeWheelDigit(stripRt, "Digit", font, 68f, 0f, Vector3.one, FontStyles.Bold);
+            _dialBelow[i] = MakeWheelDigit(stripRt, "DigitBelow", font, 30f, -48f, new Vector3(0.90f, 0.72f, 1f), FontStyles.Normal);
+
+            // Cylindrical top/bottom curvature shadow + subtle middle sheen over the digits
+            GameObject shadeGo = new GameObject("WheelShade", typeof(RectTransform), typeof(Image));
+            shadeGo.transform.SetParent(box.transform, false);
+            RectTransform shdRt = shadeGo.GetComponent<RectTransform>();
+            shdRt.anchorMin = Vector2.zero;
+            shdRt.anchorMax = Vector2.one;
+            shdRt.offsetMin = Vector2.zero;
+            shdRt.offsetMax = Vector2.zero;
+            Image shdImg = shadeGo.GetComponent<Image>();
+            shdImg.sprite = shadeSprite;
+            shdImg.type = Image.Type.Simple;
+            shdImg.color = Color.white;
+            shdImg.raycastTarget = false;
+
+            // Subtle tarnished brass index ticks marking the active wheel
+            _dialSelectors[i] = MakeWheelSelector(box.transform);
+
+            MakeDialBtn(col.transform, "Down", "\u25BC", font, btnSprite, 48f, () => StepDigitAt(idx, -1));
         }
 
         // Action buttons row (Unlock + Close)
@@ -328,8 +511,8 @@ public class CodeLockUI : MonoBehaviour
         ahlg.childControlWidth = true; ahlg.childControlHeight = true;
         ahlg.childForceExpandWidth = true; ahlg.childForceExpandHeight = true;
 
-        _submitLabel = MakeActionBtn(actionsRow.transform, "SubmitBtn", "#ui.unlock_btn", font, new Color(0.32f, 0.22f, 0.12f, 0.96f), Submit);
-        _closeLabel = MakeActionBtn(actionsRow.transform, "CloseBtn", "#ui.close", font, new Color(0.14f, 0.13f, 0.13f, 0.95f), CloseInternal);
+        _submitLabel = MakeActionBtn(actionsRow.transform, "SubmitBtn", "#ui.unlock_btn", font, btnSprite, UnlockBtnTint, Submit);
+        _closeLabel = MakeActionBtn(actionsRow.transform, "CloseBtn", "#ui.close", font, btnSprite, CloseBtnTint, CloseInternal);
 
         // Footer cleanly at bottom of card
         Transform footerTr = root.Find("Footer");
@@ -338,11 +521,59 @@ public class CodeLockUI : MonoBehaviour
             RectTransform frt = footerTr.GetComponent<RectTransform>();
             frt.anchorMin = frt.anchorMax = new Vector2(0.5f, 0.5f);
             frt.anchoredPosition = new Vector2(0f, -268f);
-            frt.sizeDelta = new Vector2(820f, 44f);
+            frt.sizeDelta = new Vector2(740f, 44f);
             _footer = footerTr.GetComponent<LocText>();
             TMP_Text ft = footerTr.GetComponent<TMP_Text>();
             if (ft != null) { ft.fontSize = 20f; ft.enableAutoSizing = true; ft.fontSizeMin = 14f; ft.fontSizeMax = 21f; }
         }
+    }
+
+    private static TMP_Text MakeWheelDigit(RectTransform parent, string name, TMP_FontAsset font, float size, float y, Vector3 scale, FontStyles style)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
+        if (font != null) tmp.font = font;
+        tmp.fontSize = size;
+        tmp.fontStyle = style;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.raycastTarget = false;
+        RectTransform rt = tmp.rectTransform;
+        rt.anchorMin = new Vector2(0f, 0.5f);
+        rt.anchorMax = new Vector2(1f, 0.5f);
+        rt.anchoredPosition = new Vector2(0f, y);
+        rt.sizeDelta = new Vector2(0f, size * 1.25f);
+        rt.localScale = scale;
+        return tmp;
+    }
+
+    private static GameObject MakeWheelSelector(Transform parent)
+    {
+        GameObject sel = new GameObject("DialSelector", typeof(RectTransform));
+        sel.transform.SetParent(parent, false);
+        RectTransform srt = sel.GetComponent<RectTransform>();
+        srt.anchorMin = Vector2.zero;
+        srt.anchorMax = Vector2.one;
+        srt.offsetMin = Vector2.zero;
+        srt.offsetMax = Vector2.zero;
+
+        MakeSelectorTick(srt, "TickL", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(3f, 0f));
+        MakeSelectorTick(srt, "TickR", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-3f, 0f));
+        return sel;
+    }
+
+    private static void MakeSelectorTick(RectTransform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 offset)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = anchor;
+        rt.pivot = pivot;
+        rt.anchoredPosition = offset;
+        rt.sizeDelta = new Vector2(5f, 20f);
+        Image img = go.GetComponent<Image>();
+        img.color = SelectorTickColor;
+        img.raycastTarget = false;
     }
 
     private static void ClearSelection()
@@ -350,12 +581,15 @@ public class CodeLockUI : MonoBehaviour
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
 
-    private static void MakeDialBtn(Transform parent, string name, string sym, TMP_FontAsset font, float height, UnityEngine.Events.UnityAction onClick)
+    private static void MakeDialBtn(Transform parent, string name, string sym, TMP_FontAsset font, Sprite sprite, float height, UnityEngine.Events.UnityAction onClick)
     {
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
         go.transform.SetParent(parent, false);
         go.GetComponent<LayoutElement>().preferredHeight = height;
-        go.GetComponent<Image>().color = new Color(0.16f, 0.14f, 0.12f, 0.95f);
+        Image img = go.GetComponent<Image>();
+        img.sprite = sprite;
+        img.type = Image.Type.Sliced;
+        img.color = IronBtnTint;
         Button btn = go.GetComponent<Button>();
         btn.navigation = new Navigation { mode = Navigation.Mode.None };
         btn.onClick.AddListener(() => { onClick?.Invoke(); ClearSelection(); });
@@ -373,11 +607,14 @@ public class CodeLockUI : MonoBehaviour
         rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
     }
 
-    private static TMP_Text MakeActionBtn(Transform parent, string name, string key, TMP_FontAsset font, Color bg, UnityEngine.Events.UnityAction onClick)
+    private static TMP_Text MakeActionBtn(Transform parent, string name, string key, TMP_FontAsset font, Sprite sprite, Color bg, UnityEngine.Events.UnityAction onClick)
     {
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
-        go.GetComponent<Image>().color = bg;
+        Image img = go.GetComponent<Image>();
+        img.sprite = sprite;
+        img.type = Image.Type.Sliced;
+        img.color = bg;
         Button btn = go.GetComponent<Button>();
         btn.navigation = new Navigation { mode = Navigation.Mode.None };
         btn.onClick.AddListener(() => { onClick?.Invoke(); ClearSelection(); });

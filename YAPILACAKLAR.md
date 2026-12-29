@@ -137,8 +137,8 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - [x] Bütün yazıların son yazım denetimi yapıldı (İngilizce ve Türkçe).
 - [x] Gecenin korku ritmi incelemesi (26 Aralık). Oyunun gerçek değerleriyle yüzlerce gece bilgisayarda canlandırıldı. Yavaş oynanan gecede korkular 4. bölümde bitiyordu (5 dakikaya varan boşluklar). Artık bir korku, son gelişinden 15 dakika sonra geri dönebiliyor; en uzun boşluk yaklaşık 2 dakikaya indi. Bu bir hesap, gerçek oyunda ölçülmedi: Unity içinde en az 20 dakika oynarsan `playtest_log.csv` dosyasından ölçülebilir (.exe bu dosyayı yazmıyor).
 - [x] 4. bölümde, telefon hattı kesildikten sonra anneden gelen bir arama.
-- [ ] Avlu kapısı açık bırakılırsa rüzgâr onu çarpsın, mumlar titresin.
-- [ ] Kod kilidi ve fotoğraf bulmacası ekranları düz kutu gibi duruyor, güzelleşebilir.
+- [x] Avlu kapısını açık bırakırsan 25–45 saniye sonra rüzgâr onu çarpıyor, yakındaki mumlar titriyor (29 Aralık). En az 2,5 dakikada bir olur; kapı kilitlenmez.
+- [x] Kod kilidi demir plaka ve pirinç tekerlekler, fotoğraf bulmacası ahşap masa üstünde (29 Aralık).
 
 ## 8. Temizlik
 

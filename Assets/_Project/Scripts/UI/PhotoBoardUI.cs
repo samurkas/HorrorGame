@@ -32,19 +32,34 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
     private static readonly int[] GridMap = { 0, 3, 2, 1 };
     private static readonly float[] LooseAngles = { 11f, -8f, -13f, 9f };
 
+    private static readonly Color FlipBtnTint = new Color(0.68f, 0.54f, 0.36f, 0.98f);
+    private static readonly Color CloseBtnTint = new Color(0.44f, 0.39f, 0.34f, 0.96f);
+    private static readonly Vector2 LoosePenumbraOffset = new Vector2(10f, -12f);
+    private static readonly Vector2 FittedPenumbraOffset = new Vector2(3f, -4f);
+    private static readonly Vector2 LooseContactOffset = new Vector2(5f, -6f);
+    private static readonly Vector2 FittedContactOffset = new Vector2(1.5f, -2f);
+    private static readonly Vector2 LooseSoftOffset = new Vector2(8f, -10f);
+    private static readonly Vector2 FittedSoftOffset = new Vector2(2f, -3f);
+
     [SerializeField] private Texture2D[] _pieces = new Texture2D[4];
     // Each piece's place inside the whole print, normalised 0..1, origin bottom left.
     [SerializeField] private Rect[] _pieceRects = new Rect[4];
 
     private PlayerInputReader _input;
     private HudMessages _hud;
+    private PuzzleSkin.Scope _skin;
 
     private GameObject _panel;
     private readonly Image[] _slotImages = new Image[4];
+    private readonly Image[] _plainShadows = new Image[4];
     private readonly TMP_Text[] _slotLabels = new TMP_Text[4];
     private readonly Outline[] _slotOutlines = new Outline[4];
     private readonly GameObject[] _selectFrames = new GameObject[4];
     private readonly GameObject[] _labelBacks = new GameObject[4];
+    private readonly RectTransform[] _pieceRoots = new RectTransform[4];
+    private readonly Image[] _pieceSoftShadows = new Image[4];
+    private readonly RawImage[] _piecePenumbras = new RawImage[4];
+    private readonly RawImage[] _pieceContacts = new RawImage[4];
     private readonly RawImage[] _pieceImages = new RawImage[4];   // null = no texture, plain slot look
     private readonly bool[] _placed = new bool[4];
     private readonly bool[] _sliding = new bool[4];
@@ -93,6 +108,12 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
             _restore = false;
             _input.PopLock(LockOwner);
         }
+    }
+
+    private void OnDestroy()
+    {
+        _skin?.Dispose();
+        _skin = null;
     }
 
     private void EnsureInputSubscribed()
@@ -313,23 +334,27 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
     private void RefreshPiece(int i, bool has)
     {
         RawImage piece = _pieceImages[i];
+        RectTransform root = _pieceRoots[i] != null ? _pieceRoots[i] : piece.rectTransform;
         bool loose = has && !_placed[i];
 
         if (_placed[i])
         {
+            SetPieceShadowsActive(i, true);
             SetPiecePose(i, _sliding[i] ? Mathf.SmoothStep(0f, 1f, _slide[i]) : 1f);
         }
         else if (loose)
         {
+            SetPieceShadowsActive(i, true);
             SetPiecePose(i, 0f);
-            piece.rectTransform.SetAsLastSibling();   // loose pieces lie on top of the rest
+            root.SetAsLastSibling();   // loose pieces lie on top of the rest
         }
         else
         {
-            piece.rectTransform.anchoredPosition = PieceHome(i);
+            SetPieceShadowsActive(i, false);
+            root.anchoredPosition = PieceHome(i);
             piece.rectTransform.localRotation = Quaternion.identity;
             piece.color = SilhouetteTint;
-            piece.rectTransform.SetAsFirstSibling();
+            root.SetAsFirstSibling();
         }
 
         if (_labelBacks[i] != null) _labelBacks[i].SetActive(loose);
@@ -343,20 +368,28 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         }
     }
 
+    private void SetPieceShadowsActive(int i, bool active)
+    {
+        if (_pieceSoftShadows[i] != null) _pieceSoftShadows[i].gameObject.SetActive(active);
+        if (_piecePenumbras[i] != null) _piecePenumbras[i].gameObject.SetActive(active);
+        if (_pieceContacts[i] != null) _pieceContacts[i].gameObject.SetActive(active);
+    }
+
     private void RefreshPlainSlot(int i, bool has, string caption)
     {
+        if (_plainShadows[i] != null) _plainShadows[i].gameObject.SetActive(has);
         if (_slotImages[i] != null)
         {
             _slotImages[i].color = _placed[i]
-                ? new Color(0.68f, 0.62f, 0.50f, 1f)
-                : (has ? new Color(0.28f, 0.24f, 0.18f, 0.96f) : new Color(0.08f, 0.08f, 0.09f, 0.88f));
+                ? new Color(0.84f, 0.78f, 0.65f, 1f)
+                : (has ? new Color(0.38f, 0.33f, 0.25f, 0.96f) : new Color(0.10f, 0.09f, 0.08f, 0.74f));
         }
         if (_slotLabels[i] != null)
         {
             _slotLabels[i].text = _placed[i]
                 ? caption
                 : (has ? Loc.T(Loc.ForDevice("#ui.photo_click_place")) + "\n(" + (i + 1) + ")" : "??? (" + (i + 1) + "/4)");
-            _slotLabels[i].color = _placed[i] ? new Color(0.10f, 0.08f, 0.06f) : LightText;
+            _slotLabels[i].color = _placed[i] ? new Color(0.12f, 0.09f, 0.07f) : LightText;
         }
     }
 
@@ -379,9 +412,31 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         if (piece == null) return;
         Vector2 home = PieceHome(i);
         Vector2 loose = home + (home - PrintCentre).normalized * LooseDistance;
-        piece.rectTransform.anchoredPosition = Vector2.Lerp(loose, home, t);
-        piece.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(LooseAngles[i], 0f, t));
+        Quaternion rot = Quaternion.Euler(0f, 0f, Mathf.Lerp(LooseAngles[i], 0f, t));
+
+        RectTransform root = _pieceRoots[i] != null ? _pieceRoots[i] : piece.rectTransform;
+        root.anchoredPosition = Vector2.Lerp(loose, home, t);
+        piece.rectTransform.localRotation = rot;
         piece.color = Color.Lerp(LooseTint, Color.white, t);
+
+        if (_pieceSoftShadows[i] != null)
+        {
+            _pieceSoftShadows[i].rectTransform.anchoredPosition = Vector2.Lerp(LooseSoftOffset, FittedSoftOffset, t);
+            _pieceSoftShadows[i].rectTransform.localRotation = rot;
+            _pieceSoftShadows[i].color = new Color(0.02f, 0.015f, 0.01f, Mathf.Lerp(0.32f, 0.14f, t));
+        }
+        if (_piecePenumbras[i] != null)
+        {
+            _piecePenumbras[i].rectTransform.anchoredPosition = Vector2.Lerp(LoosePenumbraOffset, FittedPenumbraOffset, t);
+            _piecePenumbras[i].rectTransform.localRotation = rot;
+            _piecePenumbras[i].color = new Color(0.015f, 0.010f, 0.008f, Mathf.Lerp(0.25f, 0.14f, t));
+        }
+        if (_pieceContacts[i] != null)
+        {
+            _pieceContacts[i].rectTransform.anchoredPosition = Vector2.Lerp(LooseContactOffset, FittedContactOffset, t);
+            _pieceContacts[i].rectTransform.localRotation = rot;
+            _pieceContacts[i].color = new Color(0.010f, 0.008f, 0.006f, Mathf.Lerp(0.38f, 0.24f, t));
+        }
     }
 
     private void EnsureUi()
@@ -389,6 +444,7 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         if (_panel != null) return;
         GameObject hud = GameObject.Find("HUD");
         if (hud == null) return;
+        _skin ??= new PuzzleSkin.Scope();
         TMP_FontAsset font = hud.GetComponentInChildren<TMP_Text>(true)?.font;
 
         _panel = new GameObject("PhotoBoardPanel", typeof(RectTransform), typeof(Image));
@@ -399,22 +455,37 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         else if (fade != null) _panel.transform.SetSiblingIndex(fade.GetSiblingIndex());
         RectTransform prt = _panel.GetComponent<RectTransform>();
         prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one; prt.offsetMin = Vector2.zero; prt.offsetMax = Vector2.zero;
-        _panel.GetComponent<Image>().color = new Color(0.02f, 0.02f, 0.025f, 0.90f);
+        Image panelBg = _panel.GetComponent<Image>();
+        panelBg.sprite = _skin.Get(PuzzleSkin.Kind.Vignette);
+        panelBg.type = Image.Type.Simple;
+        panelBg.color = Color.white;
 
-        GameObject card = new GameObject("Board", typeof(RectTransform), typeof(Image), typeof(Outline));
+        // Soft shadow grounding the wooden table slab against the vignette
+        Image boardShadow = MakeSlicedImage(_panel.transform, "BoardShadow", new Vector2(8f, 44f), new Vector2(936f, 796f),
+            _skin.Get(PuzzleSkin.Kind.SoftShadow), new Color(0f, 0f, 0f, 0.72f));
+        boardShadow.raycastTarget = false;
+
+        // Dark weathered wooden kitchen table surface
+        GameObject card = new GameObject("Board", typeof(RectTransform), typeof(Image));
         card.transform.SetParent(_panel.transform, false);
         RectTransform crt = card.GetComponent<RectTransform>();
         crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.5f);
         crt.sizeDelta = new Vector2(880f, 740f);
         crt.anchoredPosition = new Vector2(0f, 56f);   // clear of the subtitle bar
-        card.GetComponent<Image>().color = new Color(0.11f, 0.09f, 0.07f, 0.98f);
-        card.GetComponent<Outline>().effectColor = new Color(0.56f, 0.44f, 0.28f, 0.72f);
+        Image boardImg = card.GetComponent<Image>();
+        boardImg.sprite = _skin.Get(PuzzleSkin.Kind.WoodTable);
+        boardImg.type = Image.Type.Simple;
+        boardImg.color = Color.white;
 
         _titleLabel = MakeTxt(card.transform, "Title", font, 32f, new Vector2(0f, 330f), new Vector2(700f, 48f), new Color(0.95f, 0.84f, 0.60f));
         _titleLabel.text = Loc.T("#ui.photo_board_title");
-        _statusLabel = MakeTxt(card.transform, "Status", font, 20f, new Vector2(0f, 288f), new Vector2(700f, 38f), new Color(0.84f, 0.80f, 0.72f));
+        _statusLabel = MakeTxt(card.transform, "Status", font, 20f, new Vector2(0f, 288f), new Vector2(700f, 38f), new Color(0.86f, 0.81f, 0.72f));
 
         BuildPrint(card.transform);
+
+        Sprite btnSprite = _skin.Get(PuzzleSkin.Kind.IronButton);
+        Sprite shadowSprite = _skin.Get(PuzzleSkin.Kind.SoftShadow);
+        Sprite paperPieceSprite = _skin.Get(PuzzleSkin.Kind.AgedPaperPiece);
 
         // Clickable quadrants over the print
         for (int i = 0; i < 4; i++)
@@ -424,13 +495,23 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
             int row = GridMap[i] / 2;
             bool art = _pieceImages[i] != null;
             Vector2 quadrant = PrintSize * 0.5f;
+            Vector2 slotPos = PrintCentre + new Vector2((col == 0 ? -0.5f : 0.5f) * quadrant.x, (row == 0 ? 0.5f : -0.5f) * quadrant.y);
+            Vector2 slotSize = art ? quadrant : quadrant - new Vector2(16f, 14f);
+
+            if (!art)
+            {
+                Image ps = MakeSlicedImage(card.transform, "SlotShadow_" + i, slotPos + new Vector2(5f, -7f),
+                    slotSize + new Vector2(36f, 36f), shadowSprite, new Color(0f, 0f, 0f, 0.52f));
+                ps.gameObject.SetActive(false);
+                _plainShadows[i] = ps;
+            }
 
             GameObject slot = new GameObject("Slot_" + i, typeof(RectTransform), typeof(Image), typeof(Button), typeof(Outline));
             slot.transform.SetParent(card.transform, false);
             RectTransform srt = slot.GetComponent<RectTransform>();
             srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f);
-            srt.anchoredPosition = PrintCentre + new Vector2((col == 0 ? -0.5f : 0.5f) * quadrant.x, (row == 0 ? 0.5f : -0.5f) * quadrant.y);
-            srt.sizeDelta = art ? quadrant : quadrant - new Vector2(16f, 14f);
+            srt.anchoredPosition = slotPos;
+            srt.sizeDelta = slotSize;
             _slotImages[i] = slot.GetComponent<Image>();
             _slotOutlines[i] = slot.GetComponent<Outline>();
             _slotOutlines[i].effectColor = SlotEdge;
@@ -446,31 +527,41 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
                     col == 0 ? -HitMargin : 0f, row == 1 ? -HitMargin : 0f,
                     col == 1 ? -HitMargin : 0f, row == 0 ? -HitMargin : 0f);
                 _selectFrames[i] = MakeFrame(slot.transform);
-                Image back = MakeImage(slot.transform, "LabelBack", Vector2.zero, new Vector2(250f, 34f), new Color(0.05f, 0.04f, 0.03f, 0.82f));
+                Image back = MakeSlicedImage(slot.transform, "LabelBack", Vector2.zero, new Vector2(250f, 34f),
+                    btnSprite, new Color(0.16f, 0.13f, 0.10f, 0.88f));
                 _labelBacks[i] = back.gameObject;
                 _labelBacks[i].SetActive(false);
+            }
+            else
+            {
+                _slotImages[i].sprite = paperPieceSprite;
+                _slotImages[i].type = Image.Type.Sliced;
             }
 
             _slotLabels[i] = MakeTxt(slot.transform, "Lbl", font, 20f, Vector2.zero, new Vector2(256f, 140f), Color.white);
         }
 
-        // Flipped back-of-photo overlay revealing the handwritten 1985 pencil secret
-        _backView = new GameObject("PhotoBack", typeof(RectTransform), typeof(Image), typeof(Outline));
+        // Flipped back-of-photo overlay revealing the handwritten 1985 pencil secret on aged paper
+        _backView = new GameObject("PhotoBack", typeof(RectTransform));
         _backView.transform.SetParent(card.transform, false);
         RectTransform brt = _backView.GetComponent<RectTransform>();
         brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f);
         brt.anchoredPosition = PrintCentre;
         brt.sizeDelta = PrintSize;
-        _backView.GetComponent<Image>().color = new Color(0.82f, 0.78f, 0.68f, 0.99f);
-        _backView.GetComponent<Outline>().effectColor = new Color(0.32f, 0.24f, 0.16f, 1f);
-        _backNoteLabel = MakeTxt(_backView.transform, "BackNote", font, 26f, Vector2.zero, new Vector2(580f, 320f), new Color(0.12f, 0.10f, 0.08f));
+        MakeSlicedImage(_backView.transform, "BackShadow", new Vector2(7f, -10f), PrintSize + new Vector2(60f, 60f),
+            shadowSprite, new Color(0f, 0f, 0f, 0.64f));
+        Image backPaper = MakeImage(_backView.transform, "BackPaper", Vector2.zero, PrintSize, Color.white);
+        backPaper.sprite = _skin.Get(PuzzleSkin.Kind.PhotoBackPaper);
+        backPaper.type = Image.Type.Simple;
+        backPaper.raycastTarget = true;
+        _backNoteLabel = MakeTxt(_backView.transform, "BackNote", font, 26f, Vector2.zero, new Vector2(580f, 320f), new Color(0.14f, 0.11f, 0.08f));
         _backNoteLabel.text = Loc.T("#ui.photo_back_text");
         _backView.SetActive(false);
 
         // Flip & Close buttons
-        GameObject flipGo = MakeBtn(card.transform, "Flip", Loc.T("#ui.photo_flip"), font, new Vector2(-115f, -304f), new Vector2(240f, 50f), FlipPhoto, out _flipLabel);
+        GameObject flipGo = MakeBtn(card.transform, "Flip", Loc.T("#ui.photo_flip"), font, btnSprite, FlipBtnTint, new Vector2(-115f, -304f), new Vector2(240f, 50f), FlipPhoto, out _flipLabel);
         _flipButton = flipGo.GetComponent<Button>();
-        MakeBtn(card.transform, "Close", Loc.T("#ui.close"), font, new Vector2(145f, -304f), new Vector2(160f, 50f), Close, out _closeLabel);
+        MakeBtn(card.transform, "Close", Loc.T("#ui.close"), font, btnSprite, CloseBtnTint, new Vector2(145f, -304f), new Vector2(160f, 50f), Close, out _closeLabel);
 
         _panel.SetActive(false);
     }
@@ -478,12 +569,17 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
     /// <summary>The torn pieces (below the clickable quadrants) and the glow that plays once all are fitted.</summary>
     private void BuildPrint(Transform card)
     {
+        Sprite shadowSprite = _skin.Get(PuzzleSkin.Kind.SoftShadow);
+        Sprite matSprite = _skin.Get(PuzzleSkin.Kind.AgedPaperMat);
+
+        // Soft drop shadow and slightly aged photographic paper border/mount on the wooden table
+        MakeSlicedImage(card, "PrintMatShadow", PrintCentre + new Vector2(5f, -7f), PrintSize + new Vector2(74f, 74f),
+            shadowSprite, new Color(0f, 0f, 0f, 0.56f));
+        MakeSlicedImage(card, "PrintMat", PrintCentre, PrintSize + new Vector2(38f, 38f), matSprite, Color.white);
+
         bool anyArt = HasPieceArt(0) || HasPieceArt(1) || HasPieceArt(2) || HasPieceArt(3);
         if (anyArt)
         {
-            // A slightly lighter mat, so the dark silhouettes of missing pieces can be seen.
-            MakeImage(card, "PrintMat", PrintCentre, PrintSize + new Vector2(12f, 12f), new Color(0.22f, 0.185f, 0.135f, 1f));
-
             GameObject layer = new GameObject("Pieces", typeof(RectTransform));
             layer.transform.SetParent(card, false);
             RectTransform lrt = layer.GetComponent<RectTransform>();
@@ -494,21 +590,53 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
             for (int i = 0; i < 4; i++)
             {
                 if (!HasPieceArt(i)) continue;
-                GameObject go = new GameObject("Piece_" + i, typeof(RectTransform), typeof(RawImage));
-                go.transform.SetParent(layer.transform, false);
-                RectTransform rt = go.GetComponent<RectTransform>();
-                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-                rt.anchoredPosition = PieceHome(i);
-                rt.sizeDelta = Vector2.Scale(_pieceRects[i].size, PrintSize);
-                RawImage raw = go.GetComponent<RawImage>();
-                raw.texture = _pieces[i];
-                raw.raycastTarget = false;
-                _pieceImages[i] = raw;
+                Vector2 pieceSize = Vector2.Scale(_pieceRects[i].size, PrintSize);
+
+                GameObject group = new GameObject("PieceGroup_" + i, typeof(RectTransform));
+                group.transform.SetParent(layer.transform, false);
+                RectTransform grt = group.GetComponent<RectTransform>();
+                grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 0.5f);
+                grt.anchoredPosition = PieceHome(i);
+                grt.sizeDelta = pieceSize;
+                _pieceRoots[i] = grt;
+
+                // Three-layer soft shadow: broad ambient drop + scaled torn penumbra + tight contact silhouette
+                _pieceSoftShadows[i] = MakeSlicedImage(group.transform, "SoftDrop", Vector2.zero, pieceSize * 0.88f,
+                    shadowSprite, new Color(0.02f, 0.015f, 0.01f, 0.24f));
+                _piecePenumbras[i] = MakeRawLayer(group.transform, "Penumbra", _pieces[i], pieceSize * 1.035f,
+                    new Color(0.015f, 0.010f, 0.008f, 0.20f));
+                _pieceContacts[i] = MakeRawLayer(group.transform, "Contact", _pieces[i], pieceSize * 1.008f,
+                    new Color(0.010f, 0.008f, 0.006f, 0.30f));
+
+                _pieceImages[i] = MakeRawLayer(group.transform, "Piece_" + i, _pieces[i], pieceSize, Color.white);
             }
         }
 
         _pulse = MakeImage(card, "Pulse", PrintCentre, PrintSize, new Color(1f, 0.95f, 0.82f, 0f));
         _pulse.gameObject.SetActive(false);
+    }
+
+    private static RawImage MakeRawLayer(Transform parent, string name, Texture2D tex, Vector2 sz, Color col)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(RawImage));
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = sz;
+        RawImage raw = go.GetComponent<RawImage>();
+        raw.texture = tex;
+        raw.color = col;
+        raw.raycastTarget = false;
+        return raw;
+    }
+
+    private static Image MakeSlicedImage(Transform parent, string name, Vector2 pos, Vector2 sz, Sprite sprite, Color col)
+    {
+        Image image = MakeImage(parent, name, pos, sz, col);
+        image.sprite = sprite;
+        image.type = Image.Type.Sliced;
+        return image;
     }
 
     private static Image MakeImage(Transform parent, string name, Vector2 pos, Vector2 sz, Color col)
@@ -562,14 +690,17 @@ public class PhotoBoardUI : MonoBehaviour, IInteractable
         return t;
     }
 
-    private static GameObject MakeBtn(Transform parent, string id, string label, TMP_FontAsset font, Vector2 pos, Vector2 sz, UnityEngine.Events.UnityAction onClick, out TMP_Text textOut)
+    private static GameObject MakeBtn(Transform parent, string id, string label, TMP_FontAsset font, Sprite sprite, Color bg, Vector2 pos, Vector2 sz, UnityEngine.Events.UnityAction onClick, out TMP_Text textOut)
     {
         GameObject go = new GameObject("Btn_" + id, typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = pos; rt.sizeDelta = sz;
-        go.GetComponent<Image>().color = new Color(0.24f, 0.18f, 0.12f, 0.96f);
+        Image img = go.GetComponent<Image>();
+        img.sprite = sprite;
+        img.type = Image.Type.Sliced;
+        img.color = bg;
         Button btn = go.GetComponent<Button>();
         btn.navigation = new Navigation { mode = Navigation.Mode.None };
         btn.onClick.AddListener(() => { onClick?.Invoke(); if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null); });
