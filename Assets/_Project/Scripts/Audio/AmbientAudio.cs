@@ -24,6 +24,9 @@ public class AmbientAudio : MonoBehaviour
     private float _volume;
     private float _droneVolume;
     private float _duckUntil;
+    private bool _windHeld;
+    private float _windHoldFactor = 1f;
+    private float _windReleaseSeconds = 3f;
 
     /// <summary>Storm strength 0..1, set by the night manager.</summary>
     public float Storm { get; set; } = 0.35f;
@@ -32,6 +35,16 @@ public class AmbientAudio : MonoBehaviour
     public void DuckForScare(float seconds)
     {
         _duckUntil = Mathf.Max(_duckUntil, Time.time + Mathf.Max(0.2f, seconds));
+    }
+
+    /// <summary>
+    /// Sinks the storm wind away while a quiet moment (such as a voice at the door) lasts, then brings
+    /// it back smoothly over <paramref name="releaseSeconds"/> once released.
+    /// </summary>
+    public void SetWindDuck(bool duck, float releaseSeconds = 3f)
+    {
+        _windHeld = duck;
+        if (!duck && releaseSeconds > 0f) _windReleaseSeconds = releaseSeconds;
     }
 
     private void Awake()
@@ -82,6 +95,8 @@ public class AmbientAudio : MonoBehaviour
     {
         NightEvents.NightLoaded -= OnNightLoaded;
         NightEvents.StormUpdated -= OnStormUpdated;
+        _windHeld = false;
+        _windHoldFactor = 1f;
     }
 
     private void OnNightLoaded(NightData night)
@@ -100,7 +115,11 @@ public class AmbientAudio : MonoBehaviour
 
         // Mute house wind during New Game Intro cinematic (IntroCinematicPlayer plays its own wind track).
         float windTarget = introPlaying ? 0f : Mathf.Lerp(_minVolume, _maxVolume, Mathf.Clamp01(Storm)) * (outdoors ? 1.35f : 0.78f);
-        if (ducking) windTarget *= 0.12f;
+        float holdRate = _windHeld ? (1f / 1.2f) : (1f / Mathf.Max(0.1f, _windReleaseSeconds));
+        _windHoldFactor = Mathf.MoveTowards(_windHoldFactor, _windHeld ? 0f : 1f, holdRate * Time.deltaTime);
+        float windDuck = Mathf.SmoothStep(0.12f, 1f, _windHoldFactor);
+        if (ducking) windDuck = Mathf.Min(windDuck, 0.12f);
+        windTarget *= windDuck;
         bool hush = _tension != null && _tension.IsHush && !outdoors;
         if (hush) windTarget *= 0.55f;
         _volume = Mathf.MoveTowards(_volume, windTarget, (introPlaying || ducking ? 3.0f : _smoothing) * Time.deltaTime);

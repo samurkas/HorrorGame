@@ -12,6 +12,8 @@ public class CodeLockUI : MonoBehaviour
     private const string LockOwner = "code_lock";
     private const float RollSeconds = 0.12f;
     private const float RollTravel = 34f;
+    private const float ShakeSeconds = 0.24f;
+    private const float ShakeAmplitude = 10f;
 
     private static readonly string[] DigitChars = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
     private static readonly Color SelectedDigitColor = new Color(1.0f, 0.90f, 0.58f);
@@ -39,6 +41,11 @@ public class CodeLockUI : MonoBehaviour
     private readonly GameObject[] _dialSelectors = new GameObject[4];
     private readonly float[] _rollTimer = new float[4];
     private readonly float[] _rollStart = new float[4];
+    private RectTransform _plate;
+    private RectTransform _plateShadow;
+    private Vector2 _plateRestPos;
+    private Vector2 _plateShadowRestPos;
+    private float _shakeTimer;
     private PuzzleSkin.Scope _skin;
     private TMP_Text _hintLabel;
     private TMP_Text _submitLabel;
@@ -79,6 +86,7 @@ public class CodeLockUI : MonoBehaviour
         _input.UiNavigate -= OnNavigate;
         _input.UiBackspacePressed -= OnBackspace;
         _input.UiSubmitPressed -= OnSubmit;
+        ResetShake();
         if (_open || _restore) { _open = false; _restore = false; _input.PopLock(LockOwner); }
     }
 
@@ -98,6 +106,7 @@ public class CodeLockUI : MonoBehaviour
         _restore = false;
         _openedFrame = Time.frameCount;
         ResetRolls();
+        ResetShake();
         _panel.SetActive(true);
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         _input.PushLock(LockOwner, Close);
@@ -114,6 +123,7 @@ public class CodeLockUI : MonoBehaviour
     {
         if (!_open) return;
         _open = false;
+        ResetShake();
         if (_panel != null) _panel.SetActive(false);
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         _restore = true;
@@ -124,6 +134,7 @@ public class CodeLockUI : MonoBehaviour
         if (!_open && !_restore) return;
         _open = false;
         _restore = false;
+        ResetShake();
         if (_panel != null) _panel.SetActive(false);
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         if (_input != null) _input.PopLock(LockOwner);
@@ -142,6 +153,30 @@ public class CodeLockUI : MonoBehaviour
             float eased = 1f - inv * inv * inv;
             if (_wheelStrips[i] != null)
                 _wheelStrips[i].anchoredPosition = new Vector2(0f, Mathf.Lerp(_rollStart[i], 0f, eased));
+        }
+
+        if (_shakeTimer > 0f)
+        {
+            if (GameSettings.ReducedMotion)
+            {
+                ResetShake();
+            }
+            else
+            {
+                _shakeTimer = Mathf.Max(0f, _shakeTimer - dt);
+                if (_shakeTimer <= 0f)
+                {
+                    ResetShake();
+                }
+                else
+                {
+                    float u = 1f - _shakeTimer / ShakeSeconds;
+                    float offset = Mathf.Sin(u * Mathf.PI * 5f) * (1f - u) * ShakeAmplitude;
+                    Vector2 delta = new Vector2(offset, 0f);
+                    if (_plate != null) _plate.anchoredPosition = _plateRestPos + delta;
+                    if (_plateShadow != null) _plateShadow.anchoredPosition = _plateShadowRestPos + delta;
+                }
+            }
         }
     }
 
@@ -213,6 +248,24 @@ public class CodeLockUI : MonoBehaviour
         }
     }
 
+    private void StartShake()
+    {
+        if (_plate == null) return;
+        if (GameSettings.ReducedMotion)
+        {
+            ResetShake();
+            return;
+        }
+        _shakeTimer = ShakeSeconds;
+    }
+
+    private void ResetShake()
+    {
+        _shakeTimer = 0f;
+        if (_plate != null) _plate.anchoredPosition = _plateRestPos;
+        if (_plateShadow != null) _plateShadow.anchoredPosition = _plateShadowRestPos;
+    }
+
     private void TurnSound() => FoleyBank.Play(Foley.LockWheel, _lock.transform.position, 0.8f);
 
     public void MoveCursor(int delta)
@@ -266,6 +319,7 @@ public class CodeLockUI : MonoBehaviour
             for (int i = 0; i < 4; i++) _d[i] = 0;
             _pos = 0;
             ResetRolls();
+            StartShake();
             Draw();
         }
     }
@@ -336,6 +390,8 @@ public class CodeLockUI : MonoBehaviour
         shrt.anchorMin = shrt.anchorMax = new Vector2(0.5f, 0.5f);
         shrt.anchoredPosition = new Vector2(8f, -12f);
         shrt.sizeDelta = new Vector2(936f, 706f);
+        _plateShadow = shrt;
+        _plateShadowRestPos = shrt.anchoredPosition;
         Image shImg = shadowGo.GetComponent<Image>();
         shImg.sprite = _skin.Get(PuzzleSkin.Kind.SoftShadow);
         shImg.type = Image.Type.Sliced;
@@ -349,6 +405,8 @@ public class CodeLockUI : MonoBehaviour
         RectTransform crt = card.GetComponent<RectTransform>();
         crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.5f);
         crt.sizeDelta = new Vector2(880f, 650f);
+        _plate = crt;
+        _plateRestPos = crt.anchoredPosition;
         Image cardImg = card.GetComponent<Image>();
         cardImg.sprite = _skin.Get(PuzzleSkin.Kind.IronPlate);
         cardImg.type = Image.Type.Simple;

@@ -22,6 +22,10 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
     private const float CrouchHeight = 1.05f;
     private const float CrouchCenterY = 0.525f;
     private const float CrouchEyeHeight = 0.90f;
+    private const float LowBreathThreshold = 0.35f;
+    private const float HunterNearRadius = 4.5f;
+    private const float BreathInhaleStopTime = 0.74f;
+    private const float BreathExhaleStartTime = 0.84f;
 
     public static bool IsPlayerHidden { get; private set; }
     public static bool IsHoldingBreath { get; private set; }
@@ -104,6 +108,18 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
 
     private bool _hasDoors;
     private bool _doorsChecked;
+
+    // Breath cues, low-breath heartbeat and close-hunter tremor/haptic feedback.
+    private AudioSource _breathAudio;
+    private AudioSource _heartAudio;
+    private AudioClip _breathClip;
+    private AudioClip _heartClip;
+    private bool _wasHoldingBreath;
+    private float _breathStopAt;
+    private float _nextBreathSoundAt;
+    private float _heartTimer;
+    private float _hunterProximity;
+    private float _hunterHapticTimer;
 
     /// <summary>True for wardrobes with swinging leaves; cached so encounters never call Find in Update.</summary>
     public bool HasDoors
@@ -262,7 +278,14 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
         ActiveSpot = this;
         _breath = 1f;
         _breathExhausted = false;
+        _wasHoldingBreath = false;
+        _breathStopAt = 0f;
+        _nextBreathSoundAt = 0f;
+        _heartTimer = 0f;
+        _hunterProximity = 0f;
+        _hunterHapticTimer = 0f;
         _enteredAt = Time.time;
+        EnsureHideAudio();
         if (_input != null) _input.PushLock(LockOwner, ExitHide);
         EnsureHud();
         if (_uiRoot != null) _uiRoot.SetActive(true);
@@ -298,7 +321,12 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
             }
         }
         if (_look != null) _look.ResetPitch();
-        if (_hands != null) _hands.SetFearSource("breath_hold", 0f);
+        if (_hands != null)
+        {
+            _hands.SetFearSource("breath_hold", 0f);
+            _hands.SetFearSource("hide_hunter", 0f);
+        }
+        StopHideFeedback();
         if (_cc != null)
         {
             // Restore crawl-out at crouch height so FirstPersonController raises the camera smoothly.
@@ -371,10 +399,18 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
             return;
         }
 
+        if (_breathStopAt > 0f && _breathAudio != null && _breathAudio.isPlaying && _breathAudio.time >= _breathStopAt)
+        {
+            _breathAudio.Stop();
+            _breathStopAt = 0f;
+        }
+
         if (Time.timeScale <= 0f) return;
 
         if (_touchRoot != null && _touchRoot.activeSelf != UsesTouch) _touchRoot.SetActive(UsesTouch);
         if (_textDevice != PlayerInputReader.CurrentDevice) RefreshTexts();
+
+        UpdateHunterProximity();
 
         if (_sliding)
         {
@@ -387,7 +423,21 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
             _peekYaw = Mathf.Clamp(_peekYaw + look.x * 0.65f, -_peekYawLimit, _peekYawLimit);
             _peekPitch = Mathf.Clamp(_peekPitch - look.y * 0.65f, _peekPitchMin, _peekPitchMax);
             if (_camRoot != null)
-                _camRoot.localRotation = Quaternion.Euler(_peekPitch, _peekYaw, 0f);
+            {
+                if (_hunterProximity > 0.001f)
+                {
+                    float amp = _hunterProximity * (GameSettings.ReducedMotion ? 0.2f : 1f);
+                    float t = Time.time * 13f;
+                    float tx = (Mathf.PerlinNoise(t, 1.7f) - 0.5f) * 2f * 0.45f * amp;
+                    float ty = (Mathf.PerlinNoise(4.3f, t) - 0.5f) * 2f * 0.45f * amp;
+                    float tz = (Mathf.PerlinNoise(t * 0.8f, 9.1f) - 0.5f) * 2f * 0.35f * amp;
+                    _camRoot.localRotation = Quaternion.Euler(_peekPitch + tx, _peekYaw + ty, tz);
+                }
+                else
+                {
+                    _camRoot.localRotation = Quaternion.Euler(_peekPitch, _peekYaw, 0f);
+                }
+            }
         }
 
         // Exit on E or Gamepad East (Escape is handled cleanly by PlayerInputReader's Cancel callback -> ExitHide)
@@ -408,6 +458,7 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
         if (wantHold && !_breathExhausted)
         {
             IsHoldingBreath = true;
+            if (!_wasHoldingBreath) PlayBreathCue(true);
             _breath = Mathf.Max(0f, _breath - Time.deltaTime / _maxBreathSeconds);
             if (_hands != null) _hands.SetFearSource("breath_hold", (1f - _breath) * 0.5f);
             if (_breath <= 0.001f)
@@ -415,6 +466,8 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
                 // Out of air -> loud desperate gasp that can give away your hiding spot!
                 _breathExhausted = true;
                 IsHoldingBreath = false;
+                if (_breathAudio != null && _breathAudio.isPlaying) _breathAudio.Stop();
+                _breathStopAt = 0f;
                 _gaspNoiseUntil = Time.time + 3.2f;
                 float gaspY = _eyeHeight > 0f ? _eyeHeight : 1.4f;
                 if (_gaspClip != null) AudioRouting.PlayOneShotAt(_gaspClip, transform.position + Vector3.up * gaspY, AudioRouting.Bus.Sfx, 0.95f);
@@ -422,11 +475,15 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
         }
         else
         {
+            if (_wasHoldingBreath && !_breathExhausted) PlayBreathCue(false);
             IsHoldingBreath = false;
             _breath = Mathf.Min(1f, _breath + _breathRegenRate * Time.deltaTime);
             if (_breathExhausted && _breath > 0.38f) _breathExhausted = false;
             if (_hands != null) _hands.SetFearSource("breath_hold", 0f);
         }
+        _wasHoldingBreath = IsHoldingBreath;
+
+        UpdateLowBreathHeartbeat();
 
         if (_breathFill != null)
         {
@@ -462,6 +519,120 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
         }
 
         if (u >= 1f) _sliding = false;
+    }
+
+    private void EnsureHideAudio()
+    {
+        if (_breathClip == null) _breathClip = ProceduralAudio.CloseBreath();
+        if (_heartClip == null) _heartClip = ProceduralAudio.Heartbeat();
+        if (_breathAudio == null)
+        {
+            _breathAudio = gameObject.AddComponent<AudioSource>();
+            _breathAudio.playOnAwake = false;
+            _breathAudio.spatialBlend = 0f;
+            AudioRouting.Route(_breathAudio, AudioRouting.Bus.Sfx);
+        }
+        if (_heartAudio == null)
+        {
+            _heartAudio = gameObject.AddComponent<AudioSource>();
+            _heartAudio.playOnAwake = false;
+            _heartAudio.spatialBlend = 0f;
+            AudioRouting.Route(_heartAudio, AudioRouting.Bus.Sfx);
+        }
+    }
+
+    private void StopHideFeedback()
+    {
+        if (_breathAudio != null) _breathAudio.Stop();
+        if (_heartAudio != null) _heartAudio.Stop();
+        _wasHoldingBreath = false;
+        _breathStopAt = 0f;
+        _heartTimer = 0f;
+        _hunterProximity = 0f;
+        _hunterHapticTimer = 0f;
+    }
+
+    // Reuses ProceduralAudio.CloseBreath(): 0..0.72 s is the inhale, 0.72..0.84 s is silence, 0.84..2.12 s is the exhale.
+    private void PlayBreathCue(bool inhale)
+    {
+        if (_breathAudio == null || _breathClip == null) return;
+        if (inhale && Time.time < _nextBreathSoundAt) return;
+        _nextBreathSoundAt = Time.time + 0.22f;
+
+        float bus = AudioRouting.GetBusVolume(AudioRouting.Bus.Sfx);
+        _breathAudio.Stop();
+        _breathAudio.clip = _breathClip;
+        if (inhale)
+        {
+            _breathAudio.time = 0f;
+            _breathAudio.pitch = Random.Range(1.06f, 1.14f);
+            _breathAudio.volume = 0.26f * bus;
+            _breathStopAt = BreathInhaleStopTime;
+        }
+        else
+        {
+            _breathAudio.time = BreathExhaleStartTime;
+            _breathAudio.pitch = Random.Range(0.92f, 1.0f);
+            _breathAudio.volume = Mathf.Lerp(0.16f, 0.30f, 1f - _breath) * bus;
+            _breathStopAt = 0f;
+        }
+        _breathAudio.Play();
+    }
+
+    private void UpdateLowBreathHeartbeat()
+    {
+        if (_breath >= LowBreathThreshold)
+        {
+            _heartTimer = 0f;
+            return;
+        }
+
+        float low = Mathf.Clamp01(1f - _breath / LowBreathThreshold);
+        _heartTimer -= Time.deltaTime;
+        if (_heartTimer > 0f) return;
+
+        if (_heartAudio != null && _heartClip != null)
+        {
+            _heartAudio.volume = AudioRouting.GetBusVolume(AudioRouting.Bus.Sfx);
+            _heartAudio.pitch = Mathf.Lerp(0.96f, 1.18f, low);
+            _heartAudio.PlayOneShot(_heartClip, Mathf.Lerp(0.22f, 0.82f, low));
+        }
+        HapticsService.Heartbeat(Mathf.Lerp(0.2f, 0.85f, low));
+        _heartTimer = Mathf.Lerp(0.95f, 0.42f, low);
+    }
+
+    private void UpdateHunterProximity()
+    {
+        float targetProx = 0f;
+        HuntDirector hunt = HuntDirector.Instance;
+        if (hunt != null && hunt.TryGetActiveHunterPosition(out Vector3 hunterPos))
+        {
+            Vector3 refPos = _fpc != null ? _fpc.transform.position : transform.position;
+            if (Mathf.Abs(hunterPos.y - refPos.y) < 2.5f)
+            {
+                float dx = hunterPos.x - refPos.x;
+                float dz = hunterPos.z - refPos.z;
+                float dist = Mathf.Sqrt(dx * dx + dz * dz);
+                if (dist < HunterNearRadius) targetProx = 1f - dist / HunterNearRadius;
+            }
+        }
+
+        _hunterProximity = Mathf.MoveTowards(_hunterProximity, targetProx, Time.deltaTime * 2.5f);
+        if (_hands != null) _hands.SetFearSource("hide_hunter", _hunterProximity * 0.55f);
+
+        if (targetProx > 0f)
+        {
+            _hunterHapticTimer -= Time.deltaTime;
+            if (_hunterHapticTimer <= 0f)
+            {
+                HapticsService.Pulse(Mathf.Lerp(0.08f, 0.28f, targetProx), Mathf.Lerp(0.02f, 0.12f, targetProx), 0.18f);
+                _hunterHapticTimer = 0.22f;
+            }
+        }
+        else
+        {
+            _hunterHapticTimer = 0f;
+        }
     }
 
     private static void EnsureHud()

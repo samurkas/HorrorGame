@@ -28,6 +28,7 @@ public class HandMirror : MonoBehaviour
     [SerializeField] private float _lowerSeconds = 0.2f;
     [SerializeField, Range(0.1f, 1f)] private float _speedMultiplier = 0.5f;
     [SerializeField, Range(0f, 1f)] private float _flashlightDim = 0.6f;
+    [SerializeField, Range(0f, 1f)] private float _monsterTremble = 0.28f;
 
     [Header("Reflection")]
     [SerializeField] private int _textureWidth = 384;
@@ -57,6 +58,7 @@ public class HandMirror : MonoBehaviour
     public float Level { get; set; }
 
     private const float LevelPitch = 7f;   // a little downwards: a child is as tall as the player's belt
+    private const string MonsterFearId = "mirror_monster";
 
     public event Action<bool> RaisedChanged;
 
@@ -74,6 +76,9 @@ public class HandMirror : MonoBehaviour
     private bool _slowed;
     private float _speedBefore;
     private float _speedWhileSlowed;
+    private int _monsterSeenFrame = -1;
+    private float _monsterTrembleWeight;
+    private bool _monsterTrembleApplied;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetDomain() => Instance = null;
@@ -136,7 +141,14 @@ public class HandMirror : MonoBehaviour
     private void OnDisable()
     {
         _pose = 0f;
-        if (_hands != null) _hands.MirrorPose = 0f;
+        _monsterSeenFrame = -1;
+        _monsterTrembleWeight = 0f;
+        if (_hands != null)
+        {
+            _hands.MirrorPose = 0f;
+            if (_monsterTrembleApplied) _hands.SetFearSource(MonsterFearId, 0f);
+        }
+        _monsterTrembleApplied = false;
         SetSlowed(false);
         ShowModel(false);
         SetRaised(false);
@@ -170,6 +182,7 @@ public class HandMirror : MonoBehaviour
         // Keep the model in the hand while the hand slides out of view, but not while that hand goes to the mouth.
         ShowModel(!handBusy && (_pose > 0.001f || (usable && _modelShown && _hands != null && _hands.LeftReveal > 0.05f)));
         SetRaised(want && _pose >= 1f);
+        UpdateMonsterTremble();
     }
 
     private void LateUpdate()
@@ -182,9 +195,16 @@ public class HandMirror : MonoBehaviour
             _flashlight.Beam.intensity *= Mathf.Lerp(1f, _flashlightDim, _pose);
     }
 
+    /// <summary>Notes that Karakoncolos is seen in the raised glass on this frame.</summary>
+    public void ReportMonsterSeen() => _monsterSeenFrame = Time.frameCount;
+
     /// <summary>The point is inside the raised mirror's picture and nothing solid is in the way.</summary>
-    public bool Shows(Vector3 worldPoint, Transform ignore = null)
+    public bool Shows(Vector3 worldPoint, Transform ignore = null) => Shows(worldPoint, ignore, out _);
+
+    /// <summary>Same as <see cref="Shows(Vector3, Transform)"/>, and also returns the distance from the eye.</summary>
+    public bool Shows(Vector3 worldPoint, Transform ignore, out float distance)
     {
+        distance = 0f;
         if (!IsRaised || _rearCam == null || _mainCam == null) return false;
         PoseRearCamera();
         Vector3 v = _rearCam.WorldToViewportPoint(worldPoint);
@@ -202,7 +222,28 @@ public class HandMirror : MonoBehaviour
             if (ignore != null && t.IsChildOf(ignore)) continue;
             return false;
         }
+        distance = dist;
         return true;
+    }
+
+    private void UpdateMonsterTremble()
+    {
+        bool seen = IsRaised && _monsterSeenFrame == Time.frameCount;
+        if (!IsRaised) _monsterTrembleWeight = 0f;
+        else _monsterTrembleWeight = Mathf.MoveTowards(_monsterTrembleWeight, seen ? 1f : 0f, Time.deltaTime / (seen ? 0.18f : 0.35f));
+
+        if (_hands == null) return;
+        float strength = _monsterTrembleWeight * _monsterTremble;
+        if (strength > 0.001f)
+        {
+            _hands.SetFearSource(MonsterFearId, strength);
+            _monsterTrembleApplied = true;
+        }
+        else if (_monsterTrembleApplied)
+        {
+            _hands.SetFearSource(MonsterFearId, 0f);
+            _monsterTrembleApplied = false;
+        }
     }
 
     // From the eye (never inside a wall), turned half a circle; looking up or down still looks up or down.

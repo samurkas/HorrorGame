@@ -29,13 +29,21 @@ public class DoorVoiceSystem : MonoBehaviour
     private DoorVoiceData _data;
     private Coroutine _routine;
     private bool _answered;
+    private AmbientAudio _ambient;
 
     public bool EncounterActive => _state == State.Calling;
 
     private void SetState(State state)
     {
+        bool wasCalling = _state == State.Calling;
+        bool calling = state == State.Calling;
         _state = state;
-        if (_door != null) _door.HandDrawsBolt = state == State.Calling;
+        if (_door != null) _door.HandDrawsBolt = calling;
+        if (calling != wasCalling)
+        {
+            if (calling && _ambient == null) _ambient = FindAnyObjectByType<AmbientAudio>();
+            if (_ambient != null) _ambient.SetWindDuck(calling, 3f);
+        }
     }
 
     private void Awake()
@@ -62,6 +70,8 @@ public class DoorVoiceSystem : MonoBehaviour
         }
         AudioRouting.Route(_voiceSource, AudioRouting.Bus.Voice);
     }
+
+    private void Start() => _ambient = FindAnyObjectByType<AmbientAudio>();
 
     private void OnEnable()
     {

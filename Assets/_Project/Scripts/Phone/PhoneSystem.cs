@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum PhoneState { Idle, Ringing, Talking }
@@ -25,18 +26,33 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     [Tooltip("Handset that lifts off the cradle while a call is going on (optional).")]
     [SerializeField] private Transform _handset;
 
+    private const float OccludedCutoffHz = 1800f;   // duller, but never too dull to be noticed: a call has to be answered
+    private const float ClearCutoffHz = 22000f;
+    private const float OcclusionCheckInterval = 0.12f;
+    private const float OcclusionSmoothSeconds = 0.2f;
+
     private AudioSource _ringSource;
     private AudioSource _voiceSource;
+    private AudioLowPassFilter _occlusionFilter;
     private AudioClip _ringClip;
     private PhoneState _state = PhoneState.Idle;
     private PhoneCallData _current;
     private Coroutine _routine;
     private float _fearUntil;
     private float _answeredAt = -10f;
-    private readonly System.Collections.Generic.HashSet<PhoneCallData> _pendingRedials = new System.Collections.Generic.HashSet<PhoneCallData>();
+    private readonly HashSet<PhoneCallData> _pendingRedials = new HashSet<PhoneCallData>();
     private InterrogationSystem _interrogation;
     private Vector3 _handsetRest;
     private Quaternion _handsetRestRot;
+
+    private Transform _player;
+    private Camera _cam;
+    private readonly Dictionary<Collider, Door> _doorColliders = new Dictionary<Collider, Door>();
+    private readonly HashSet<Collider> _wallColliders = new HashSet<Collider>();
+    private readonly RaycastHit[] _occlusionHits = new RaycastHit[16];
+    private bool _occluded;
+    private float _occlusion;
+    private float _nextOcclusionCheckAt;
 
     /// <summary>True while the landline call banner should be displayed.</summary>
     public bool ScreenOn => _state != PhoneState.Idle;
@@ -50,10 +66,60 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         AudioRouting.Route(_ringSource, AudioRouting.Bus.Sfx);
         _voiceSource = MakeSource(1.5f, 14f, 1f);
         AudioRouting.Route(_voiceSource, AudioRouting.Bus.Voice);
+        _occlusionFilter = GetComponent<AudioLowPassFilter>();
+        if (_occlusionFilter == null) _occlusionFilter = gameObject.AddComponent<AudioLowPassFilter>();
+        _occlusionFilter.cutoffFrequency = ClearCutoffHz;
+        _occlusionFilter.lowpassResonanceQ = 1f;
         _ringClip = _ringAsset != null ? _ringAsset : ProceduralAudio.PhoneRing();
         if (_cold == null) _cold = FindAnyObjectByType<ColdSystem>();
         _interrogation = FindAnyObjectByType<InterrogationSystem>();
         if (_handset != null) { _handsetRest = _handset.localPosition; _handsetRestRot = _handset.localRotation; }
+    }
+
+    private void Start()
+    {
+        _cam = Camera.main;
+        FirstPersonController fpc = FindAnyObjectByType<FirstPersonController>();
+        if (fpc != null) _player = fpc.transform;
+
+        Door[] doors = FindObjectsByType<Door>(FindObjectsInactive.Include);
+        for (int i = 0; i < doors.Length; i++)
+        {
+            Door door = doors[i];
+            if (door == null) continue;
+            Collider[] cols = door.GetComponentsInChildren<Collider>(true);
+            for (int k = 0; k < cols.Length; k++)
+                if (cols[k] != null) _doorColliders[cols[k]] = door;
+        }
+
+        GameObject houseRoot = GameObject.Find("HouseRoot");
+        Transform root = houseRoot != null ? houseRoot.transform : null;
+        AddWallBranch(root != null ? root.Find("Blockout") : GameObject.Find("Blockout")?.transform);
+        if (root != null)
+        {
+            AddWallBranch(root.Find("Annex"));
+            AddWallBranch(root.Find("Roof"));
+            AddWallBranch(root.Find("Attic"));
+        }
+    }
+
+    private void OnDisable()
+    {
+        _occluded = false;
+        _occlusion = 0f;
+        if (_occlusionFilter != null) _occlusionFilter.cutoffFrequency = ClearCutoffHz;
+    }
+
+    private void AddWallBranch(Transform branch)
+    {
+        if (branch == null) return;
+        Collider[] cols = branch.GetComponentsInChildren<Collider>(true);
+        for (int i = 0; i < cols.Length; i++)
+        {
+            Collider c = cols[i];
+            if (c == null || c.isTrigger || _doorColliders.ContainsKey(c)) continue;
+            _wallColliders.Add(c);
+        }
     }
 
     // 3D source: full spatial blend with a linear rolloff, so the volume rises steadily as the player approaches.
@@ -72,6 +138,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
 
     private void Update()
     {
+        UpdateOcclusion();
         if (_handset == null) return;
         bool lifted = _state == PhoneState.Talking;
         Vector3 pos = lifted ? _handsetRest + new Vector3(0f, 0.06f, 0f) : _handsetRest;
@@ -82,6 +149,84 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         _handset.localPosition = Vector3.Lerp(_handset.localPosition, pos, k);
         _handset.localRotation = Quaternion.Slerp(_handset.localRotation, rot, k);
     }
+
+    private void UpdateOcclusion()
+    {
+        if (_occlusionFilter == null || Time.timeScale <= 0f) return;
+        bool sounding = _state != PhoneState.Idle
+            || (_ringSource != null && _ringSource.isPlaying)
+            || (_voiceSource != null && _voiceSource.isPlaying);
+        if (!sounding)
+        {
+            if (_occlusion > 0f)
+            {
+                _occlusion = 0f;
+                _occluded = false;
+                _occlusionFilter.cutoffFrequency = ClearCutoffHz;
+            }
+            return;
+        }
+
+        if (Time.time >= _nextOcclusionCheckAt)
+        {
+            _nextOcclusionCheckAt = Time.time + OcclusionCheckInterval;
+            _occluded = CheckOccluded();
+        }
+
+        float target = _occluded ? 1f : 0f;
+        float prev = _occlusion;
+        _occlusion = Mathf.MoveTowards(_occlusion, target, Time.deltaTime / OcclusionSmoothSeconds);
+        if (!Mathf.Approximately(prev, _occlusion))
+            _occlusionFilter.cutoffFrequency = OcclusionCutoff(_occlusion);
+    }
+
+    private void PrimeOcclusion()
+    {
+        if (_occlusionFilter == null) return;
+        _occluded = CheckOccluded();
+        _occlusion = _occluded ? 1f : 0f;
+        _nextOcclusionCheckAt = Time.time + OcclusionCheckInterval;
+        _occlusionFilter.cutoffFrequency = OcclusionCutoff(_occlusion);
+    }
+
+    private bool CheckOccluded()
+    {
+        if (_cam == null) _cam = Camera.main;
+        if (_cam == null && _player == null) return false;
+        Vector3 listenerPos = _cam != null ? _cam.transform.position : _player.position + Vector3.up * 1.55f;
+        Vector3 from = _handset != null ? _handset.position : transform.position + Vector3.up * 0.15f;
+        Vector3 delta = listenerPos - from;
+        float dist = delta.magnitude;
+        if (dist < 0.25f) return false;
+
+        int n = Physics.RaycastNonAlloc(from, delta / dist, _occlusionHits, dist, ~0, QueryTriggerInteraction.Ignore);
+        bool hasWalls = _wallColliders.Count > 0;
+        for (int i = 0; i < n; i++)
+        {
+            Collider col = _occlusionHits[i].collider;
+            if (col == null) continue;
+            Transform t = col.transform;
+            if (t.IsChildOf(transform)) continue;
+            if (_player != null && t.IsChildOf(_player)) continue;
+            if (_doorColliders.TryGetValue(col, out Door door))
+            {
+                if (!door.IsOpen) return true;
+                continue;
+            }
+            if (hasWalls)
+            {
+                if (_wallColliders.Contains(col)) return true;
+            }
+            else
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static float OcclusionCutoff(float occlusion01) =>
+        ClearCutoffHz * Mathf.Pow(OccludedCutoffHz / ClearCutoffHz, Mathf.Clamp01(occlusion01));
 
     // ---------- IInteractable ----------
 
@@ -143,6 +288,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         }
         _current = call;
         _state = PhoneState.Ringing;
+        PrimeOcclusion();
         TellHowToAnswer(0);
         _routine = StartCoroutine(RingRoutine(call, 0));
     }
@@ -189,6 +335,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         if (!string.IsNullOrEmpty(call.DoneFlag) && GameFlags.Has(call.DoneFlag)) yield break;
         _current = call;
         _state = PhoneState.Ringing;
+        PrimeOcclusion();
         TellHowToAnswer(redial);
         _routine = StartCoroutine(RingRoutine(call, redial));
     }
@@ -207,6 +354,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
         _current = call;
         _state = PhoneState.Talking;
         _answeredAt = Time.time;
+        PrimeOcclusion();
         PlaytestLog.Write("phone_answered", NightNumber(), NightSeconds(), call.Id);
         if (call.FearOnAnswer > 0f && (call.IsFake || call == _checkCall)) Frighten(call.FearOnAnswer, call.FearSeconds);
         if (call.IsFake) GameFlags.Set("answered_fake_call");

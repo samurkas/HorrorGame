@@ -141,15 +141,16 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - [x] Kod kilidi demir plaka ve pirinç tekerlekler, fotoğraf bulmacası ahşap masa üstünde (29 Aralık).
 - [x] Kuyuda ipi erken bırakınca dedenin sesi bir daha hiç gelmiyordu; kapıdaki öfkeli vuruşlar efekt sesi ayarına uymuyordu; aynadaki fısıltının yazısı altyazı ayarına uymuyordu. Üçü de düzeltildi (29 Aralık).
 
-**Gemini Neon'un oyunu okuyup önerdikleri (29 Aralık), sırayla yapılacak:**
+**Gemini Neon'un oyunu okuyup önerdikleri (29 Aralık), yapıldı; oynarken dinle ve bak:**
 
-- [ ] Kovalayan yaklaşınca lambalar titresin; saklanırken nefes ve kalp sesi olsun.
-- [ ] İlk yakalanmadan sonra birkaç saniye topallama ve elde kan: "bir daha yakalanırsan ölürsün" anlaşılsın.
-- [ ] Kapalı kapı ve duvar ardındaki sesler boğuk gelsin.
-- [ ] Finaldeki üç soruda kalp atışı ve gerilim artsın (şu an o sahnede susuyor).
-- [ ] Kapıda ses varken rüzgâr çekilsin.
-- [ ] Kovalama sırasında açık kalan sayfa ya da kilit ekranı kendiliğinden kapansın.
-- [ ] El aynasında Karakoncolos görününce gözleri parlasın.
+- [x] Kovalayan yaklaşınca lambalar titresin; saklanırken nefes ve kalp sesi olsun.
+- [x] İlk yakalanmadan sonra birkaç saniye topallama ve elde kan: "bir daha yakalanırsan ölürsün" anlaşılsın.
+- [x] Kapalı kapı ve duvar ardındaki sesler boğuk gelsin.
+- [x] Finaldeki üç soruda kalp atışı ve gerilim artsın (şu an o sahnede susuyor).
+- [x] Kapıda ses varken rüzgâr çekilsin.
+- [x] Kovalama sırasında açık kalan sayfa: gerek yokmuş, bir ekran açıkken kovalama başlamıyor.
+- [x] Yanlış kod girince kilidin plakası kısa süre sarsılıyor.
+- [x] El aynasında Karakoncolos görününce gözleri parlasın.
 
 ## 8. Temizlik
 

@@ -37,6 +37,7 @@ public class MonsterPresence : MonoBehaviour
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static Flashlight _flashlight;
     private MaterialPropertyBlock _block;
+    private int _mirrorOnlyLayer = -1;
     private float _nextStutter;
     private float _freezeUntil;
     private float _snapUntil;
@@ -58,6 +59,7 @@ public class MonsterPresence : MonoBehaviour
         _lunging = false;
         if (_animator != null) _animator.speed = 1f;
         if (_flashlight == null) _flashlight = FindAnyObjectByType<Flashlight>();
+        _mirrorOnlyLayer = LayerMask.NameToLayer(HandMirror.LayerName);
     }
 
     /// <summary>The attack: steady, fast motion, burning eyes and the jaw dropping open.</summary>
@@ -109,17 +111,44 @@ public class MonsterPresence : MonoBehaviour
     {
         if (_eyes == null || _eyes.Length == 0) return;
         float target = _lunging ? _eyeLit * 1.2f : _eyeIdle;
-        if (!_lunging && _flashlight != null && _flashlight.IsOn && _flashlight.Beam != null && _eyes[0] != null)
+        if (!_lunging)
         {
-            Light beam = _flashlight.Beam;
-            Vector3 to = _eyes[0].transform.position - beam.transform.position;
-            float dist = to.magnitude;
-            if (dist < beam.range && Vector3.Angle(beam.transform.forward, to) < beam.spotAngle * 0.5f)
-                target = _eyeLit * Mathf.Lerp(1f, 0.45f, dist / beam.range);
+            if (_flashlight != null && _flashlight.IsOn && _flashlight.Beam != null && _eyes[0] != null)
+            {
+                Light beam = _flashlight.Beam;
+                Vector3 to = _eyes[0].transform.position - beam.transform.position;
+                float dist = to.magnitude;
+                if (dist < beam.range && Vector3.Angle(beam.transform.forward, to) < beam.spotAngle * 0.5f)
+                    target = _eyeLit * Mathf.Lerp(1f, 0.45f, dist / beam.range);
+            }
+
+            HandMirror mirror = HandMirror.Instance;
+            if (mirror != null && mirror.IsRaised && !IsScriptedMirror(mirror) && TryShowEyesInMirror(mirror, out float mirrorDist))
+            {
+                float range = _flashlight != null && _flashlight.Beam != null ? _flashlight.Beam.range : 22f;
+                if (mirrorDist < range)
+                    target = Mathf.Max(target, _eyeLit * Mathf.Lerp(1f, 0.45f, mirrorDist / range));
+                mirror.ReportMonsterSeen();
+            }
         }
         _eye = Mathf.Lerp(_eye, target, 1f - Mathf.Exp(-Time.deltaTime * (target > _eye ? 14f : 3f)));
         _block.SetColor(BaseColorId, _eyeColor * _eye);
         for (int i = 0; i < _eyes.Length; i++)
             if (_eyes[i] != null) _eyes[i].SetPropertyBlock(_block);
+    }
+
+    private bool IsScriptedMirror(HandMirror mirror) =>
+        CellarSetPiece.IsLeadingIn
+        || NightManager.MirrorPieceOwnsAct3
+        || mirror.Level > 0.001f
+        || (_mirrorOnlyLayer >= 0 && (gameObject.layer == _mirrorOnlyLayer || (_eyes[0] != null && _eyes[0].gameObject.layer == _mirrorOnlyLayer)));
+
+    private bool TryShowEyesInMirror(HandMirror mirror, out float distance)
+    {
+        for (int i = 0; i < _eyes.Length; i++)
+            if (_eyes[i] != null && mirror.Shows(_eyes[i].transform.position, transform, out distance))
+                return true;
+        distance = 0f;
+        return false;
     }
 }
