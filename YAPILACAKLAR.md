@@ -31,7 +31,7 @@ Yenilikler:
 
 ---
 
-## Kaldığımız yer (26 Aralık, ara verdik)
+## Kaldığımız yer (29 Aralık)
 
 **Sende olanlar:**
 
@@ -41,8 +41,8 @@ Yenilikler:
 
 **Bende olanlar.** Bana "YAPILACAKLAR'dan devam et" yazman yeter:
 
-- [ ] Yeni .exe almak. Son küçük düzeltme (etkileşim yazılarının zemini daha koyu) 14.08'deki sürümde yok.
-- [ ] `Builds/Windows/Zemheri.exe` dosyasını açıp denemek. Bot yalnızca deneme sürümünü oynadı; bu dosya derlendi ama henüz hiç açılmadı.
+- [x] Yeni .exe alındı (29 Aralık 17.39) ve açıldı; ana menü hatasız geliyor.
+- [ ] Yazı ve ipucu denetimi (Carbon). İki kez Gemini kotasına takıldı; bölerek verilecek.
 - [ ] Steam için en az 5 ekran görüntüsü seçmek. Adaylar çekildi, listesi `Docs/Design/Steam_Sayfasi.md` içinde.
 - [ ] Mağaza kapaklarını yeni ölçülerde hazırlamak. Fikir: açık kapıda duran Karakoncolos ve oyunun adı.
 - [ ] Oynarken yazdığın sorunları düzeltmek.
@@ -110,10 +110,10 @@ Her şey `gece-calismasi` dalında, `master` eski hâliyle duruyor. Oyunu beğen
 
 ## 4. Windows sürümü
 
-**`Builds/Windows/Zemheri.exe` 26 Aralık 14.08'de alındı.** Unity'yi açmadan çift tıklayıp oynayabilirsin. Tek eksiği son küçük düzeltme: etkileşim yazılarının zemini Unity'de biraz daha koyu.
+**`Builds/Windows/Zemheri.exe` güncel (29 Aralık 17.39).** Bütün değişiklikler içinde; Unity'yi açmadan çift tıklayıp oynayabilirsin.
 
 - **Ses gelmezse:** .exe'nin ayarları Unity'dekinden ayrı durur ve eski bir oyundan kalma: dört ses düzeyi de 0, altyazı kapalı, parlaklık +1,4. Ana menüde `Ayarlar`dan sesleri aç.
-- Bot deneme sürümünü oynadı: beş bölüm, "Kara" sonu, kovalamalar ve İngilizce hatasız. 3., 4. ve 5. bölümü yarım saat önceki sürümde oynadı; aradaki fark yalnızca yazıların okunurluğu. Hız 1920×1080'de ortalama 142 FPS, ev yaklaşık 2 saniyede açılıyor.
+- Bot 29 Aralık'ta aynı kodun deneme sürümünü oynadı: kovalamalar, rüzgâr, final ("Kara") ve menüler hatasız, 1920×1080'de ortalama 141 FPS. Beş bölümün tamamını .exe'de son kez 26 Aralık sürümünde oynadı.
 - `Builds/Test` (610 MB) botun oynadığı deneme sürümü. Kimseye verme, istersen sil.
 
 Bir şey değiştirirsen yeni sürüm al: `Zemheri > Build Windows (.exe)`. Bir iki dakika sürer; Unity o sırada donmuş gibi görünür, kapatma.
@@ -161,13 +161,26 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - [x] Bütün yazıların son yazım denetimi yapıldı (İngilizce ve Türkçe).
 - [x] Gecenin korku ritmi incelemesi (26 Aralık). Oyunun gerçek değerleriyle yüzlerce gece bilgisayarda canlandırıldı. Yavaş oynanan gecede korkular 4. bölümde bitiyordu (5 dakikaya varan boşluklar). Artık bir korku, son gelişinden 15 dakika sonra geri dönebiliyor; en uzun boşluk yaklaşık 2 dakikaya indi. Bu bir hesap, gerçek oyunda ölçülmedi: Unity içinde en az 20 dakika oynarsan `playtest_log.csv` dosyasından ölçülebilir (.exe bu dosyayı yazmıyor).
 - [x] 4. bölümde, telefon hattı kesildikten sonra anneden gelen bir arama.
-- [ ] Avlu kapısı açık bırakılırsa rüzgâr onu çarpsın, mumlar titresin.
-- [ ] Kod kilidi ve fotoğraf bulmacası ekranları düz kutu gibi duruyor, güzelleşebilir.
+- [x] Avlu kapısını açık bırakırsan 25–45 saniye sonra rüzgâr onu çarpıyor, yakındaki mumlar titriyor (29 Aralık). En az 2,5 dakikada bir olur; kapı kilitlenmez.
+- [x] Kod kilidi demir plaka ve pirinç tekerlekler, fotoğraf bulmacası ahşap masa üstünde (29 Aralık).
+- [x] Kuyuda ipi erken bırakınca dedenin sesi bir daha hiç gelmiyordu; kapıdaki öfkeli vuruşlar efekt sesi ayarına uymuyordu; aynadaki fısıltının yazısı altyazı ayarına uymuyordu. Üçü de düzeltildi (29 Aralık).
+
+**Gemini Neon'un oyunu okuyup önerdikleri (29 Aralık), yapıldı; oynarken dinle ve bak:**
+
+- [x] Kovalayan yaklaşınca lambalar titresin; saklanırken nefes ve kalp sesi olsun.
+- [x] İlk yakalanmadan sonra birkaç saniye topallama ve elde kan: "bir daha yakalanırsan ölürsün" anlaşılsın.
+- [x] Kapalı kapı ve duvar ardındaki sesler boğuk gelsin.
+- [x] Finaldeki üç soruda kalp atışı ve gerilim artsın (şu an o sahnede susuyor).
+- [x] Kapıda ses varken rüzgâr çekilsin.
+- [x] Kovalama sırasında açık kalan sayfa: gerek yokmuş, bir ekran açıkken kovalama başlamıyor.
+- [x] Yanlış kod girince kilidin plakası kısa süre sarsılıyor.
+- [x] El aynasında Karakoncolos görününce gözleri parlasın.
 
 ## 8. Temizlik
 
 - **Kayıt yedeklerin:** `Logs/SaveBackup_user_1719` (son kaydın, şu an oyunda bu var) ve `Logs/SaveBackup_night` (geceden önceki). İkisine de ihtiyacın kalmayınca silebilirsin.
 - `Logs/Shots` ve `Logs/Tour` benim deneme fotoğraflarım, silebilirsin.
 - `Logs/Bot` (676 MB) botun fotoğrafları. **Steam için aday kareler burada**; ekran görüntüleri seçilmeden silme.
+- `Logs/SaveBackup_1229`: 29 Aralık 17.26'daki kaydın (2. bölüm).
 - `Logs/SaveBackup_1226` ve `Logs/prefs_exe_before_1226.reg`: bugünkü testlerden önceki kaydın ve .exe ayarların. Testlerden sonra ikisi de eski hâlinde, bu yedekleri silebilirsin.
 - `.agents/` klasörünü ben oluşturmadım, bu yüzden dokunmadım.

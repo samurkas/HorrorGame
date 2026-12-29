@@ -1,0 +1,46 @@
+# Proves the wind takes an open yard door: leave Door_Yard open, stand back in the corridor, the candles gutter and the door slams by itself after 25-45 s; it opens again, and a second gust does not come within a minute.
+# Names: Door_Yard (HouseBlockoutBuilder.cs), YardDoorWind.cs.
+limit 260
+lang tr
+save act2_well
+menu
+until free 30
+hunts ignore
+phone off
+stove off
+until calm 60
+use Door_Yard
+until dooropen:Door_Yard 5
+go 4.2 6
+look Door_Yard
+shot wind_door_open
+wait 22
+shot wind_1
+wait 1.1
+shot wind_2
+wait 1.1
+shot wind_3
+wait 1.1
+shot wind_4
+wait 1.1
+shot wind_5
+wait 1.1
+shot wind_6
+wait 1.1
+shot wind_7
+wait 1.1
+shot wind_8
+wait 1.1
+shot wind_9
+wait 1.1
+until !dooropen:Door_Yard 90
+shot wind_slammed
+wait 1.5
+shot wind_candles_back
+use Door_Yard
+until dooropen:Door_Yard 5
+go 4.2 6
+wait 50
+until dooropen:Door_Yard 1
+shot wind_still_open
+end

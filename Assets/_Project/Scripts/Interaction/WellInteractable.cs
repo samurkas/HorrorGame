@@ -166,7 +166,6 @@ public class WellInteractable : MonoBehaviour, IInteractable
             // Kept in this loop and not in a coroutine of its own, so that letting go ends both at once.
             if (t >= TugAt && tug < 0f && !GameFlags.Has(TugFlag))
             {
-                GameFlags.Set(TugFlag);
                 tug = 0f;
                 StopRope();
                 BeginTug(player, hands);
@@ -174,7 +173,12 @@ public class WellInteractable : MonoBehaviour, IInteractable
             if (tug >= 0f)
             {
                 Jolt(tug);
-                if (answerEnds == float.MaxValue && tug >= AnswerAfter) answerEnds = tug + Answer() + AfterAnswer;
+                if (answerEnds == float.MaxValue && tug >= AnswerAfter)
+                {
+                    // Only now: letting go before the voice came must not lose it for good.
+                    GameFlags.Set(TugFlag);
+                    answerEnds = tug + Answer() + AfterAnswer;
+                }
                 tug += Time.deltaTime;
                 yield return null;
                 if (tug < answerEnds) continue;

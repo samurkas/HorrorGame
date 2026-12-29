@@ -89,6 +89,7 @@ public class MirrorEye : MonoBehaviour
         || (_doorVoice != null && _doorVoice.EncounterActive)
         || (_phone != null && _phone.Busy)
         || (_mutation != null && _mutation.IsHunting)
+        || EncounterDirector.Busy || HuntDirector.IsHunting || NightManager.StagedScene || CellarChild.IsPresent
         || Flashback1985Director.IsRunning;
 
     private bool Staring(float angle)
@@ -131,7 +132,8 @@ public class MirrorEye : MonoBehaviour
             {
                 whispered = true;
                 _whisperSource = Play(_whisper, 0.55f, 0.93f);
-                if (_hud != null) _hud.ShowSubtitle(Loc.T("#voice.N01_DOOR_MOTHER_03"), 3.2f);
+                LocalizedAudio.Resolve(_whisper, null, out string locale);
+                if (_hud != null) _hud.ShowVoiceSubtitle("#voice.N01_DOOR_MOTHER_03", 3.2f, locale, _whisper != null);
                 if (_tension != null) _tension.AddFright(0.15f);
             }
             // Look away and it is gone when you look back.

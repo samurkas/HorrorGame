@@ -23,6 +23,9 @@ public class OilLampFlicker : MonoBehaviour
     private float _phase;
     private bool _extinguished;
     private float _scareMultiplier = 1f;
+    private float _huntMultiplier = 1f;
+    private float _lastFlickerScale = 1f;
+    private float _lastRangeScale = 1f;
 
     public bool IsExtinguished => _extinguished;
 
@@ -43,14 +46,34 @@ public class OilLampFlicker : MonoBehaviour
     public void SetExtinguished(bool extinguished)
     {
         _extinguished = extinguished;
-        if (_light != null) _light.intensity = extinguished ? 0f : _baseIntensity * _scareMultiplier;
+        ApplyLight();
     }
 
-    /// <summary>Temporary multiplier (0..1) driven by ScareDirector flicker events without fighting Update().</summary>
+    /// <summary>Temporary multiplier (0..1) driven by ScareDirector and YardDoorWind without fighting Update().</summary>
     public void SetScareMultiplier(float mul)
     {
         _scareMultiplier = Mathf.Clamp01(mul);
-        if (_light != null && !_extinguished) _light.intensity = _baseIntensity * _scareMultiplier;
+        ApplyLight();
+    }
+
+    /// <summary>Separate multiplier (0..1) driven by HuntDirector; multiplies with <see cref="SetScareMultiplier"/>.</summary>
+    public void SetHuntMultiplier(float mul)
+    {
+        _huntMultiplier = Mathf.Clamp01(mul);
+        ApplyLight();
+    }
+
+    private void ApplyLight()
+    {
+        if (_light == null) return;
+        if (_extinguished)
+        {
+            _light.intensity = 0f;
+            return;
+        }
+        float mul = _scareMultiplier * _huntMultiplier;
+        _light.intensity = Mathf.Max(0.05f * mul, _baseIntensity * _lastFlickerScale * mul);
+        _light.range = _baseRange * _lastRangeScale * Mathf.Lerp(0.86f, 1f, _huntMultiplier);
     }
 
     private void Update()
@@ -83,7 +106,8 @@ public class OilLampFlicker : MonoBehaviour
             if (spike < 0.16f) dip = Mathf.Lerp(1f, 0.25f, tensionFactor);
         }
 
-        _light.intensity = Mathf.Max(0.05f * _scareMultiplier, _baseIntensity * (1f + delta * amp) * dip * _scareMultiplier);
-        _light.range = _baseRange * (1f + delta * _rangeAmplitude);
+        _lastFlickerScale = (1f + delta * amp) * dip;
+        _lastRangeScale = 1f + delta * _rangeAmplitude;
+        ApplyLight();
     }
 }

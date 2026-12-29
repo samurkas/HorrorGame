@@ -58,7 +58,25 @@ public class BloodCoughEffect : MonoBehaviour
         BuildPalmBlood();
     }
 
+    private void OnEnable()
+    {
+        NightEvents.NightFailed += OnNightFailed;
+        NightEvents.NightCompleted += OnNightCompleted;
+    }
+
     private void OnDisable()
+    {
+        NightEvents.NightFailed -= OnNightFailed;
+        NightEvents.NightCompleted -= OnNightCompleted;
+        ClearState();
+    }
+
+    private void OnNightFailed(string _, string __) => ClearState();
+
+    private void OnNightCompleted(NightData _) => ClearState();
+
+    /// <summary>Stops any running cough or drying coroutine and restores hands and palm blood.</summary>
+    public void ClearState()
     {
         StopAllCoroutines();
         _dryRoutine = null;
@@ -89,6 +107,18 @@ public class BloodCoughEffect : MonoBehaviour
         StartCoroutine(CoughRoutine(intense));
     }
 
+    /// <summary>Triggers the cough-and-blood-on-palm reaction once after surviving the first hunt catch.</summary>
+    public bool TriggerForFirstCatch()
+    {
+        if (_active || !NightEvents.IsRunning) return false;
+        if (HideSpot.IsPlayerHidden || Flashback1985Director.IsRunning) return false;
+        if (_input != null && !_input.GameplayEnabled) return false;
+
+        _nextAllowedAt = Time.time + _minCooldownSeconds;
+        StartCoroutine(CoughRoutine(true));
+        return true;
+    }
+
     private IEnumerator CoughRoutine(bool intense)
     {
         _active = true;
@@ -99,6 +129,7 @@ public class BloodCoughEffect : MonoBehaviour
 
         // 1. Hand to the mouth, cough into it.
         yield return Blend(v => { if (_hands != null) _hands.MouthPose = v; }, 0f, 1f, 0.35f);
+        if (!NightEvents.IsRunning) { ClearState(); yield break; }
         AudioClip clip = PickCoughClip();
         if (clip != null)
         {
@@ -107,16 +138,20 @@ public class BloodCoughEffect : MonoBehaviour
         }
         float coughHold = clip != null ? Mathf.Clamp(clip.length * 0.8f, 0.9f, 1.8f) : 1.2f;
         yield return Wait(coughHold);
+        if (!NightEvents.IsRunning) { ClearState(); yield break; }
 
         // 2. Lower the hand and look at the palm: the blood is there.
         if (_dryRoutine != null) { StopCoroutine(_dryRoutine); _dryRoutine = null; }
         SetBlood(true, 0.12f);
         if (_hands != null) _hands.PalmPose = 1f;
         yield return Blend(v => { if (_hands != null) _hands.MouthPose = v; }, 1f, 0f, 0.45f);
+        if (!NightEvents.IsRunning) { ClearState(); yield break; }
         yield return Wait(intense ? 2.6f : 2.1f);
+        if (!NightEvents.IsRunning) { ClearState(); yield break; }
 
         // 3. Put the hand away; the blood stays until it dries.
         yield return Blend(v => { if (_hands != null) _hands.PalmPose = v; }, 1f, 0f, 0.5f);
+        if (!NightEvents.IsRunning) { ClearState(); yield break; }
         ResetHands();
         _dryRoutine = StartCoroutine(DryRoutine());
 
@@ -128,7 +163,7 @@ public class BloodCoughEffect : MonoBehaviour
     {
         for (float t = 0f; t < seconds; t += Time.deltaTime)
         {
-            if (_input != null && !_input.GameplayEnabled) yield break;
+            if (!NightEvents.IsRunning || (_input != null && !_input.GameplayEnabled)) yield break;
             yield return null;
         }
     }

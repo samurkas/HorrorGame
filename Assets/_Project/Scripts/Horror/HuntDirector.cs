@@ -41,6 +41,25 @@ public class HuntDirector : MonoBehaviour
     private const float SpotListenMax = 3f;
     private const float MirrorSecondsNeeded = 1.6f;
     private const float MinSpawnDistance = 4f;
+    private const float LampEffectRadius = 4f;
+    private const float FirstCatchStartSpeed = 0.55f;
+    private const float FirstCatchSpeedDuration = 6f;
+    private const float FirstCatchMuffleHz = 520f;
+    private const float FirstCatchMuffleHold = 0.5f;
+    private const float FirstCatchMuffleDuration = 3f;
+    private const float FirstCatchBloodDelay = 0.35f;
+    private const float OccludedCutoffHz = 800f;
+    private const float ClearCutoffHz = 22000f;
+    private const float OcclusionCheckInterval = 0.12f;
+    private const float OcclusionSmoothSeconds = 0.2f;
+    private const int HunterSoundSlots = 4;
+
+    private struct SoundSlot
+    {
+        public Transform Transform;
+        public AudioSource Source;
+        public AudioLowPassFilter Filter;
+    }
 
     private sealed class Link
     {
@@ -148,12 +167,37 @@ public class HuntDirector : MonoBehaviour
     private EndingController _ending;
     private BehindYouDirector _behind;
     private HideSpot[] _spots;
+    private OilLampFlicker[] _lamps;
+    private float[] _lampHuntMul;
+    private BloodCoughEffect _bloodCough;
+    private AudioListener _listener;
 
     private readonly Dictionary<Collider, Door> _doorColliders = new Dictionary<Collider, Door>();
+    private readonly HashSet<Collider> _wallColliders = new HashSet<Collider>();
     private readonly Collider[] _overlap = new Collider[24];
     private readonly RaycastHit[] _rayHits = new RaycastHit[24];
+    private readonly RaycastHit[] _occlusionHits = new RaycastHit[16];
     private readonly List<Vector3> _path = new List<Vector3>();
     private readonly List<Vector3> _legs = new List<Vector3>();
+
+    // First-catch aftermath: speed ramp, short muffled hearing, and one-shot blood-on-palm cue.
+    private bool _firstCatchRecovering;
+    private float _firstCatchElapsed;
+    private bool _firstCatchBloodTriggered;
+    private AudioLowPassFilter _muffleFilter;
+    private bool _muffleFilterAdded;
+    private float _muffleBaseCutoff;
+    private bool _muffleBaseEnabled;
+
+    // Occluded 3D hunter audio (non-allocating ray check, smoothed low-pass).
+    private SoundSlot[] _soundSlots;
+    private int _nextSoundSlot;
+    private AudioLowPassFilter _mirrorFilter;
+    private Vector3 _lastHunterSoundPos;
+    private bool _hasHunterSoundPos;
+    private bool _hunterOccluded;
+    private float _hunterOcclusion;
+    private float _nextOcclusionCheckAt;
 
     // Pressure that builds up to a hunt.
     private float _pressure;
@@ -232,7 +276,12 @@ public class HuntDirector : MonoBehaviour
         _threshold = NewThreshold();
     }
 
-    private void OnEnable() => EncounterSignals.Raised += OnSignal;
+    private void OnEnable()
+    {
+        EncounterSignals.Raised += OnSignal;
+        NightEvents.NightFailed += OnNightFailed;
+        NightEvents.NightCompleted += OnNightCompleted;
+    }
 
     private void Start()
     {
@@ -256,7 +305,12 @@ public class HuntDirector : MonoBehaviour
         _interrogation = FindAnyObjectByType<InterrogationSystem>();
         _ending = FindAnyObjectByType<EndingController>();
         _behind = FindAnyObjectByType<BehindYouDirector>();
+        _bloodCough = FindAnyObjectByType<BloodCoughEffect>();
+        _listener = FindAnyObjectByType<AudioListener>();
         _spots = FindObjectsByType<HideSpot>(FindObjectsInactive.Exclude);
+        _lamps = FindObjectsByType<OilLampFlicker>(FindObjectsInactive.Include);
+        _lampHuntMul = new float[_lamps.Length];
+        for (int i = 0; i < _lampHuntMul.Length; i++) _lampHuntMul[i] = 1f;
         if (_actors == null) _actors = FindAnyObjectByType<EncounterActors>();
         _hands = FindAnyObjectByType<HandsRig>();
 
@@ -268,6 +322,7 @@ public class HuntDirector : MonoBehaviour
             for (int i = 0; i < _links.Length; i++)
                 if (_links[i].DoorName == door.name) _links[i].Door = door;
         }
+        CacheWallColliders();
 
         _drawers = FindObjectsByType<Drawer>(FindObjectsInactive.Include);
         _drawerOpen = new bool[_drawers.Length];
@@ -277,15 +332,40 @@ public class HuntDirector : MonoBehaviour
     private void OnDisable()
     {
         EncounterSignals.Raised -= OnSignal;
+        NightEvents.NightFailed -= OnNightFailed;
+        NightEvents.NightCompleted -= OnNightCompleted;
         if (IsHunting) Abort();
+        RestoreLamps();
+        ClearFirstCatchRecovery();
+        StopHunterAudio();
     }
 
     private void OnDestroy()
     {
         if (IsHunting) Abort();
+        RestoreLamps();
+        ClearFirstCatchRecovery();
+        if (_muffleFilterAdded && _muffleFilter != null) Destroy(_muffleFilter);
+        _muffleFilter = null;
         foreach (Door door in _doors)
             if (door != null) door.InteractAttempted -= OnDoorTried;
         if (Instance == this) Instance = null;
+    }
+
+    private void OnNightFailed(string _, string __) => ClearFirstCatchRecovery();
+
+    private void OnNightCompleted(NightData _) => ClearFirstCatchRecovery();
+
+    /// <summary>World position of the active hunter while it is physically present in the house.</summary>
+    public bool TryGetActiveHunterPosition(out Vector3 position)
+    {
+        if (IsHunting && _present && !_catching && _body != null && _body.gameObject.activeInHierarchy)
+        {
+            position = _body.position;
+            return true;
+        }
+        position = Vector3.zero;
+        return false;
     }
 
     // ---------------------------------------------------------------- public API
@@ -368,6 +448,8 @@ public class HuntDirector : MonoBehaviour
         UndoTilt();
         if (_player == null) return;
         if (_cam == null) _cam = Camera.main;
+        UpdateFirstCatchRecovery();
+        UpdateHunterOcclusion();
         float handiwork = ReadHandiwork();
         if (IsHunting)
         {
@@ -379,6 +461,7 @@ public class HuntDirector : MonoBehaviour
                 Sense();
                 UpdateBody();
             }
+            UpdateHuntLamps();
             UpdateMirrorFeel();
             return;
         }
@@ -626,7 +709,7 @@ public class HuntDirector : MonoBehaviour
             if (Time.time >= _nextVoiceAt)
             {
                 _nextVoiceAt = Time.time + Random.Range(4f, 9f);
-                Play(_breathShiverOld != null ? _breathShiverOld : ProceduralAudio.CloseBreath(), pos + Vector3.up * 1.6f, 0.55f, 1f, 11f);
+                PlayHunter(_breathShiverOld != null ? _breathShiverOld : ProceduralAudio.CloseBreath(), pos + Vector3.up * 1.6f, 0.55f, 1f, 11f);
             }
             return;
         }
@@ -642,14 +725,14 @@ public class HuntDirector : MonoBehaviour
         {
             _stride = 0f;
             AudioClip step = _stepWood != null && _stepWood.Length > 0 ? _stepWood[Random.Range(0, _stepWood.Length)] : null;
-            Play(step != null ? step : ProceduralAudio.Thump(), pos + Vector3.up * 0.2f, 1f, 2f, 24f);
+            PlayHunter(step != null ? step : ProceduralAudio.Thump(), pos + Vector3.up * 0.2f, 1f, 2f, 24f);
         }
 
         float dist = FlatDistance(pos, _player.position);
         if (dist < 6f && Time.time >= _nextVoiceAt)
         {
             _nextVoiceAt = Time.time + Random.Range(2.5f, 5f);
-            Play(_monsterBreathClose, pos + Vector3.up * 2f, 0.85f, 1.2f, 14f);
+            PlayHunter(_monsterBreathClose, pos + Vector3.up * 2f, 0.85f, 1.2f, 14f);
         }
         if (_flashlight != null) _flashlight.SetFlickerSource(FlickerId, Mathf.Clamp01(1f - dist / 9f) * 0.75f);
     }
@@ -674,7 +757,7 @@ public class HuntDirector : MonoBehaviour
         {
             _mirrorFelt = true;
             if (sound.clip != null) sound.Play();
-            Play(_monsterBreathClose != null ? _monsterBreathClose : ProceduralAudio.CloseBreath(), _body.position + Vector3.up * 2f, 1f, 2f, 16f);
+            PlayHunter(_monsterBreathClose != null ? _monsterBreathClose : ProceduralAudio.CloseBreath(), _body.position + Vector3.up * 2f, 1f, 2f, 16f);
         }
 
         // Flashlight and HandsRig soften these themselves for reduced flashing and reduced motion.
@@ -722,6 +805,9 @@ public class HuntDirector : MonoBehaviour
         _mirrorSound.maxDistance = 18f;
         AudioRouting.Route(_mirrorSound, AudioRouting.Bus.Sfx);
         _mirrorSound.clip = _atticCombDrag != null ? _atticCombDrag : ProceduralAudio.Scratch();
+        _mirrorFilter = host.AddComponent<AudioLowPassFilter>();
+        _mirrorFilter.cutoffFrequency = OcclusionCutoff(_hunterOcclusion);
+        _mirrorFilter.lowpassResonanceQ = 1f;
         return _mirrorSound;
     }
 
@@ -775,6 +861,7 @@ public class HuntDirector : MonoBehaviour
         _burstFlipAt = 0f;
         _lastKnown = _player.position;
         _lastSensedAt = -10f;
+        _hasHunterSoundPos = false;
 
         _frozenShownMirror = false;
         _tilt = 0f;
@@ -864,17 +951,17 @@ public class HuntDirector : MonoBehaviour
             if (!second)
             {
                 if (_ambient != null) _ambient.DuckForScare(8f);
-                Play(_floorCreak != null ? _floorCreak : ProceduralAudio.Creak(), at + Vector3.up * 0.2f, 0.85f, 3f, 30f);
+                PlayHunter(_floorCreak != null ? _floorCreak : ProceduralAudio.Creak(), at + Vector3.up * 0.2f, 0.85f, 3f, 30f);
             }
-            else Play(_breathShiverOld != null ? _breathShiverOld : ProceduralAudio.CloseBreath(), at + Vector3.up * 1.6f, 0.75f, 3f, 24f);
+            else PlayHunter(_breathShiverOld != null ? _breathShiverOld : ProceduralAudio.CloseBreath(), at + Vector3.up * 1.6f, 0.75f, 3f, 24f);
         }
         else if (!second)
         {
             AudioClip thud = _heavyThudAbove != null ? _heavyThudAbove : _atticCombDrag;
-            Play(thud != null ? thud : ProceduralAudio.Thump(), at + Vector3.up * 2.8f, 1f, 3f, 30f);
+            PlayHunter(thud != null ? thud : ProceduralAudio.Thump(), at + Vector3.up * 2.8f, 1f, 3f, 30f);
             if (_ambient != null) _ambient.DuckForScare(4f);
         }
-        else Play(_atticCombDrag != null ? _atticCombDrag : ProceduralAudio.Scratch(), at + Vector3.up * 1.6f, 1f, 3f, 30f);
+        else PlayHunter(_atticCombDrag != null ? _atticCombDrag : ProceduralAudio.Scratch(), at + Vector3.up * 1.6f, 1f, 3f, 30f);
 
         if (!second && _tension != null) _tension.AddFright(0.2f);
         // The torch notices too. Flashlight softens this for reduced flashing.
@@ -1015,8 +1102,8 @@ public class HuntDirector : MonoBehaviour
     {
         _resolving = true;
         _held = false;
-        Play(_atticCombDrag, _body.position + Vector3.up * 1.6f, 1f, 2f, 20f);
-        Play(_monsterStingDark, _body.position + Vector3.up * 2f, 0.45f, 2f, 20f);
+        PlayHunter(_atticCombDrag, _body.position + Vector3.up * 1.6f, 1f, 2f, 20f);
+        PlayHunter(_monsterStingDark, _body.position + Vector3.up * 2f, 0.45f, 2f, 20f);
         if (_flashlight != null) _flashlight.SetFlickerSource(FlickerId, 0.8f);
         PlaytestLog.Write("hunt_repelled", NightEvents.CurrentAct, NightEvents.NightSeconds, "mirror");
 
@@ -1037,6 +1124,7 @@ public class HuntDirector : MonoBehaviour
 
         if (GameFlags.Has(CaughtFlag) && !GameSettings.StoryMode)
         {
+            ClearFirstCatchRecovery();
             if (_flashlight != null) _flashlight.Suppress(3f);
             if (_hud != null) _hud.SetFade(1f);
             Play(_boneCrack != null ? _boneCrack : ProceduralAudio.Thump(), _player.position + Vector3.up, 1f, 2f, 20f);
@@ -1174,6 +1262,7 @@ public class HuntDirector : MonoBehaviour
         }
         Lie(0f, 0f);
         ReleaseThrow();
+        BeginFirstCatchRecovery();
     }
 
     private void Lie(float amount, float roll)
@@ -1220,6 +1309,7 @@ public class HuntDirector : MonoBehaviour
     private void Abort()
     {
         StopAllCoroutines();
+        ClearFirstCatchRecovery();
         Finish(false);
     }
 
@@ -1232,6 +1322,7 @@ public class HuntDirector : MonoBehaviour
         _held = false;
         _frozenShownMirror = false;
         _swingDoor = null;
+        RestoreLamps();
         EndMirrorFeel();
         if (_tiltApplied && _tiltBone != null) _tiltBone.localRotation = _tiltUndo;
         _tiltApplied = false;
@@ -1337,7 +1428,7 @@ public class HuntDirector : MonoBehaviour
         }
         else
         {
-            Play(_doorKnockAngry, door.transform.position + Vector3.up * 1.2f, 1f, 2f, 28f);
+            PlayHunter(_doorKnockAngry, door.transform.position + Vector3.up * 1.2f, 1f, 2f, 28f);
             yield return Listen(Random.Range(0.25f, 0.6f), null);
             if (Interrupted || door.IsOpen || door.IsLocked) yield break;
             door.ForceOpen(4f);
@@ -1679,6 +1770,372 @@ public class HuntDirector : MonoBehaviour
         spawn = Vector3.zero;
         return false;
     }
+
+    // ---------------------------------------------------------------- lamps, aftermath & audio occlusion
+
+    private void UpdateHuntLamps()
+    {
+        if (_lamps == null || _lamps.Length == 0 || Time.timeScale <= 0f) return;
+        if (!_present || _catching || _body == null)
+        {
+            RestoreLamps();
+            return;
+        }
+
+        Vector3 center = _body.position + Vector3.up * 1.1f;
+        float dt = Time.deltaTime;
+        bool calm = GameSettings.ReducedFlashing;
+        float radiusSqr = LampEffectRadius * LampEffectRadius;
+
+        for (int i = 0; i < _lamps.Length; i++)
+        {
+            OilLampFlicker lamp = _lamps[i];
+            if (lamp == null) { _lampHuntMul[i] = 1f; continue; }
+            if (!lamp.gameObject.activeInHierarchy || lamp.IsExtinguished)
+            {
+                if (_lampHuntMul[i] < 0.9999f)
+                {
+                    _lampHuntMul[i] = 1f;
+                    lamp.SetHuntMultiplier(1f);
+                }
+                continue;
+            }
+
+            Vector3 delta = lamp.transform.position - center;
+            float sqr = delta.sqrMagnitude;
+            if (sqr < radiusSqr)
+            {
+                float dist = Mathf.Sqrt(sqr);
+                float prox = Mathf.SmoothStep(0f, 1f, 1f - dist / LampEffectRadius);
+                float seed = (i + 1) * 17.3f;
+                if (IsFrozenHunting)
+                {
+                    float drift = Mathf.PerlinNoise(seed, Time.time * (calm ? 0.5f : 0.8f));
+                    float target = calm
+                        ? Mathf.Lerp(1f, 0.72f + 0.08f * drift, prox)
+                        : Mathf.Lerp(1f, 0.28f + 0.12f * drift, prox);
+                    _lampHuntMul[i] = Mathf.MoveTowards(_lampHuntMul[i], target, dt * (calm ? 0.35f : 0.45f));
+                }
+                else
+                {
+                    float target;
+                    float rate;
+                    if (calm)
+                    {
+                        float wave = Mathf.PerlinNoise(seed, Time.time * 2.1f);
+                        target = Mathf.Lerp(1f, 0.72f + 0.14f * wave, prox);
+                        rate = 4.5f;
+                    }
+                    else
+                    {
+                        float n1 = Mathf.PerlinNoise(seed, Time.time * 15f);
+                        float n2 = Mathf.PerlinNoise(seed + 41.7f, Time.time * 31f);
+                        float stutter = n1 * 0.55f + n2 * 0.45f;
+                        target = stutter < 0.34f
+                            ? Mathf.Lerp(1f, 0.14f, prox)
+                            : Mathf.Lerp(1f, 0.55f + 0.45f * stutter, prox);
+                        rate = 26f;
+                    }
+                    _lampHuntMul[i] = Mathf.Lerp(_lampHuntMul[i], target, 1f - Mathf.Exp(-rate * dt));
+                }
+                lamp.SetHuntMultiplier(_lampHuntMul[i]);
+            }
+            else if (_lampHuntMul[i] < 0.9999f)
+            {
+                float recover = IsFrozenHunting ? 0.55f : 2.2f;
+                _lampHuntMul[i] = Mathf.MoveTowards(_lampHuntMul[i], 1f, dt * recover);
+                lamp.SetHuntMultiplier(_lampHuntMul[i]);
+            }
+        }
+    }
+
+    private void RestoreLamps()
+    {
+        if (_lamps == null || _lampHuntMul == null) return;
+        for (int i = 0; i < _lamps.Length; i++)
+        {
+            if (_lampHuntMul[i] >= 0.9999f) continue;
+            _lampHuntMul[i] = 1f;
+            if (_lamps[i] != null) _lamps[i].SetHuntMultiplier(1f);
+        }
+    }
+
+    private void BeginFirstCatchRecovery()
+    {
+        _firstCatchRecovering = true;
+        _firstCatchElapsed = 0f;
+        _firstCatchBloodTriggered = false;
+        if (_fpc != null) _fpc.SpeedMultiplier = FirstCatchStartSpeed;
+
+        if (_listener == null && _cam != null) _listener = _cam.GetComponent<AudioListener>();
+        if (_muffleFilter == null && _listener != null)
+        {
+            _muffleFilter = _listener.GetComponent<AudioLowPassFilter>();
+            if (_muffleFilter != null)
+            {
+                _muffleFilterAdded = false;
+                _muffleBaseCutoff = _muffleFilter.cutoffFrequency;
+                _muffleBaseEnabled = _muffleFilter.enabled;
+            }
+            else
+            {
+                _muffleFilter = _listener.gameObject.AddComponent<AudioLowPassFilter>();
+                _muffleFilterAdded = true;
+                _muffleFilter.lowpassResonanceQ = 1f;
+            }
+        }
+        SetHearingMuffle(FirstCatchMuffleHz);
+    }
+
+    private void UpdateFirstCatchRecovery()
+    {
+        if (!_firstCatchRecovering) return;
+        if (MustAbort())
+        {
+            ClearFirstCatchRecovery();
+            return;
+        }
+        if (Time.timeScale <= 0f) return;
+
+        _firstCatchElapsed += Time.deltaTime;
+
+        float speedT = Mathf.Clamp01(_firstCatchElapsed / FirstCatchSpeedDuration);
+        if (_fpc != null)
+            _fpc.SpeedMultiplier = Mathf.Lerp(FirstCatchStartSpeed, 1f, Mathf.SmoothStep(0f, 1f, speedT));
+
+        if (_firstCatchElapsed < FirstCatchMuffleDuration)
+        {
+            float openT = Mathf.Clamp01((_firstCatchElapsed - FirstCatchMuffleHold) / (FirstCatchMuffleDuration - FirstCatchMuffleHold));
+            float k = Mathf.SmoothStep(0f, 1f, openT);
+            float hz = FirstCatchMuffleHz * Mathf.Pow(ClearCutoffHz / FirstCatchMuffleHz, k);
+            SetHearingMuffle(hz);
+        }
+        else
+        {
+            ClearHearingMuffle();
+        }
+
+        if (!_firstCatchBloodTriggered && _firstCatchElapsed >= FirstCatchBloodDelay)
+        {
+            if (_bloodCough != null && _bloodCough.TriggerForFirstCatch())
+                _firstCatchBloodTriggered = true;
+        }
+
+        if (_firstCatchElapsed >= FirstCatchSpeedDuration)
+            ClearFirstCatchRecovery();
+    }
+
+    private void SetHearingMuffle(float hz)
+    {
+        if (_muffleFilter == null) return;
+        if (!_muffleFilter.enabled) _muffleFilter.enabled = true;
+        _muffleFilter.cutoffFrequency = hz;
+    }
+
+    private void ClearHearingMuffle()
+    {
+        if (_muffleFilter == null) return;
+        if (_muffleFilterAdded)
+        {
+            _muffleFilter.cutoffFrequency = ClearCutoffHz;
+            _muffleFilter.enabled = false;
+        }
+        else
+        {
+            _muffleFilter.cutoffFrequency = _muffleBaseCutoff;
+            _muffleFilter.enabled = _muffleBaseEnabled;
+        }
+    }
+
+    private void ClearFirstCatchRecovery()
+    {
+        if (!_firstCatchRecovering) return;
+        _firstCatchRecovering = false;
+        _firstCatchElapsed = 0f;
+        _firstCatchBloodTriggered = false;
+        if (_fpc != null) _fpc.SpeedMultiplier = 1f;
+        ClearHearingMuffle();
+    }
+
+    private void CacheWallColliders()
+    {
+        _wallColliders.Clear();
+        GameObject houseRoot = GameObject.Find("HouseRoot");
+        Transform root = houseRoot != null ? houseRoot.transform : null;
+        AddWallBranch(root != null ? root.Find("Blockout") : GameObject.Find("Blockout")?.transform);
+        if (root != null)
+        {
+            AddWallBranch(root.Find("Annex"));
+            AddWallBranch(root.Find("Roof"));
+            AddWallBranch(root.Find("Attic"));
+        }
+    }
+
+    private void AddWallBranch(Transform branch)
+    {
+        if (branch == null) return;
+        Collider[] cols = branch.GetComponentsInChildren<Collider>(true);
+        for (int i = 0; i < cols.Length; i++)
+        {
+            Collider c = cols[i];
+            if (c == null || c.isTrigger || _doorColliders.ContainsKey(c)) continue;
+            _wallColliders.Add(c);
+        }
+    }
+
+    private void EnsureSoundSlots()
+    {
+        if (_soundSlots != null) return;
+        _soundSlots = new SoundSlot[HunterSoundSlots];
+        for (int i = 0; i < HunterSoundSlots; i++)
+        {
+            GameObject host = new GameObject("HuntSound_" + i);
+            host.transform.SetParent(transform, false);
+            AudioSource src = host.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.spatialBlend = 1f;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.dopplerLevel = 0f;
+            src.volume = 1f;
+            AudioRouting.Route(src, AudioRouting.Bus.Sfx);
+            AudioLowPassFilter filter = host.AddComponent<AudioLowPassFilter>();
+            filter.cutoffFrequency = ClearCutoffHz;
+            filter.lowpassResonanceQ = 1f;
+            _soundSlots[i] = new SoundSlot { Transform = host.transform, Source = src, Filter = filter };
+        }
+    }
+
+    private void PlayHunter(AudioClip clip, Vector3 where, float volume, float minDistance, float maxDistance)
+    {
+        if (clip == null) return;
+        EnsureSoundSlots();
+        if (!_hasHunterSoundPos)
+        {
+            _lastHunterSoundPos = where;
+            _hasHunterSoundPos = true;
+            _hunterOccluded = CheckHunterOccluded(where);
+            _hunterOcclusion = _hunterOccluded ? 1f : 0f;
+            _nextOcclusionCheckAt = Time.time + OcclusionCheckInterval;
+            ApplyHunterCutoff();
+        }
+        else
+        {
+            _lastHunterSoundPos = where;
+        }
+
+        int pick = -1;
+        for (int i = 0; i < _soundSlots.Length; i++)
+        {
+            int idx = (_nextSoundSlot + i) % _soundSlots.Length;
+            if (!_soundSlots[idx].Source.isPlaying) { pick = idx; break; }
+        }
+        if (pick < 0) pick = _nextSoundSlot;
+        _nextSoundSlot = (pick + 1) % _soundSlots.Length;
+
+        SoundSlot slot = _soundSlots[pick];
+        slot.Transform.position = where;
+        slot.Source.minDistance = minDistance;
+        slot.Source.maxDistance = maxDistance;
+        slot.Filter.cutoffFrequency = OcclusionCutoff(_hunterOcclusion);
+        slot.Source.PlayOneShot(SoundVariantBank.Pick(clip), volume);
+    }
+
+    private void UpdateHunterOcclusion()
+    {
+        if (Time.timeScale <= 0f) return;
+        if (!IsHunting && !AnyHunterSoundPlaying())
+        {
+            _hasHunterSoundPos = false;
+            return;
+        }
+
+        Vector3 sourcePos;
+        if (IsHunting && _present && _body != null)
+            sourcePos = _body.position + Vector3.up * 1.4f;
+        else if (_hasHunterSoundPos)
+            sourcePos = _lastHunterSoundPos;
+        else
+            return;
+
+        if (Time.time >= _nextOcclusionCheckAt)
+        {
+            _nextOcclusionCheckAt = Time.time + OcclusionCheckInterval;
+            _hunterOccluded = CheckHunterOccluded(sourcePos);
+        }
+
+        float target = _hunterOccluded ? 1f : 0f;
+        float prev = _hunterOcclusion;
+        _hunterOcclusion = Mathf.MoveTowards(_hunterOcclusion, target, Time.deltaTime / OcclusionSmoothSeconds);
+        if (!Mathf.Approximately(prev, _hunterOcclusion)) ApplyHunterCutoff();
+    }
+
+    private bool CheckHunterOccluded(Vector3 sourcePos)
+    {
+        Vector3 listenerPos = _cam != null ? _cam.transform.position : (_player != null ? _player.position + Vector3.up * 1.55f : sourcePos);
+        Vector3 from = new Vector3(sourcePos.x, sourcePos.y < 0.6f ? sourcePos.y + 1f : sourcePos.y, sourcePos.z);
+        Vector3 delta = listenerPos - from;
+        float dist = delta.magnitude;
+        if (dist < 0.25f) return false;
+
+        int n = Physics.RaycastNonAlloc(from, delta / dist, _occlusionHits, dist, ~0, QueryTriggerInteraction.Ignore);
+        bool hasWalls = _wallColliders.Count > 0;
+        for (int i = 0; i < n; i++)
+        {
+            Collider col = _occlusionHits[i].collider;
+            if (col == null) continue;
+            Transform t = col.transform;
+            if (_player != null && t.IsChildOf(_player)) continue;
+            if (_body != null && t.IsChildOf(_body)) continue;
+            if (_doorColliders.TryGetValue(col, out Door door))
+            {
+                if (!door.IsOpen) return true;
+                continue;
+            }
+            if (hasWalls)
+            {
+                if (_wallColliders.Contains(col)) return true;
+            }
+            else
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private bool AnyHunterSoundPlaying()
+    {
+        if (_mirrorSound != null && _mirrorSound.isPlaying) return true;
+        if (_soundSlots == null) return false;
+        for (int i = 0; i < _soundSlots.Length; i++)
+            if (_soundSlots[i].Source != null && _soundSlots[i].Source.isPlaying) return true;
+        return false;
+    }
+
+    private void ApplyHunterCutoff()
+    {
+        float hz = OcclusionCutoff(_hunterOcclusion);
+        if (_mirrorFilter != null) _mirrorFilter.cutoffFrequency = hz;
+        if (_soundSlots == null) return;
+        for (int i = 0; i < _soundSlots.Length; i++)
+            if (_soundSlots[i].Filter != null) _soundSlots[i].Filter.cutoffFrequency = hz;
+    }
+
+    private void StopHunterAudio()
+    {
+        _hasHunterSoundPos = false;
+        _hunterOccluded = false;
+        _hunterOcclusion = 0f;
+        if (_soundSlots == null) return;
+        for (int i = 0; i < _soundSlots.Length; i++)
+        {
+            if (_soundSlots[i].Source != null) _soundSlots[i].Source.Stop();
+            if (_soundSlots[i].Filter != null) _soundSlots[i].Filter.cutoffFrequency = ClearCutoffHz;
+        }
+    }
+
+    private static float OcclusionCutoff(float occlusion01) =>
+        ClearCutoffHz * Mathf.Pow(OccludedCutoffHz / ClearCutoffHz, Mathf.Clamp01(occlusion01));
 
     // ---------------------------------------------------------------- helpers
 

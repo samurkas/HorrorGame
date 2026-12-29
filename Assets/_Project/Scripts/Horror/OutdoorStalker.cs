@@ -76,6 +76,8 @@ public class OutdoorStalker : MonoBehaviour
         _shockClip = _stingClipAsset != null ? _stingClipAsset : ProceduralAudio.HorrorSting();
         _scratchClip = _scratchClipAsset != null ? _scratchClipAsset : ProceduralAudio.Scratch();
         _breathClip = _breathClipAsset != null ? _breathClipAsset : ProceduralAudio.CloseBreath();
+        if (GetComponent<YardDoorWind>() == null)
+            gameObject.AddComponent<YardDoorWind>().Configure(_yardDoor, _player, _figure);
     }
 
     private void OnDisable() => Vanish();

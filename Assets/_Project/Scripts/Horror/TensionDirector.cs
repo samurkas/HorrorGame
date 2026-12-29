@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -12,6 +13,8 @@ using UnityEngine.Rendering.Universal;
 /// After a relax phase the house sometimes falls into a hush: a stretch of near silence with no pool events,
 /// a softer drone and no heartbeat, so the sounds that follow land harder.
 /// </summary>
+// After FirstPersonController (0) so interrogation FOV creep layers cleanly before CinemachineBrain LateUpdate.
+[DefaultExecutionOrder(50)]
 public class TensionDirector : MonoBehaviour
 {
     public enum Phase { Build, Peak, Relax }
@@ -52,6 +55,12 @@ public class TensionDirector : MonoBehaviour
     [Tooltip("Optional real heartbeat SFX; falls back to cached procedural heartbeat.")]
     [SerializeField] private AudioClip _heartbeatClip;
 
+    [Header("Interrogation Climax")]
+    [SerializeField, Tooltip("Maximum lens distortion at peak interrogation pressure (disabled with Reduced Motion).")]
+    private float _maxLensDistortion = -0.22f;
+    [SerializeField, Tooltip("Maximum FOV narrowing in degrees at peak interrogation pressure (disabled with Reduced Motion).")]
+    private float _maxFovCreep = 8f;
+
     [Header("Debug (read only)")]
     [SerializeField, Range(0f, 1f)] private float _tension;
     [SerializeField] private Phase _phase = Phase.Build;
@@ -74,6 +83,18 @@ public class TensionDirector : MonoBehaviour
     private bool _wasHunt;
     private ChromaticAberration _chromatic;
     private float _baseChromatic = 0.03f;
+    private LensDistortion _lensDistortion;
+    private float _baseLensDistortion;
+    private float _baseLensScale = 1f;
+    private bool _baseLensActive;
+    private CinemachineCamera _vcam;
+    private float _baseFov = 70f;
+    private float _fovCreep;
+    private bool _fovModified;
+    private bool _reducedMotion;
+    private bool _reducedFlashing;
+    private bool _interrogationActive;
+    private float _interrogationPressure;
     private BehindYouDirector _behindDirector;
     private HouseMutationDirector _houseMutation;
 
@@ -93,6 +114,26 @@ public class TensionDirector : MonoBehaviour
     public void AddFright(float amount) => _fright = Mathf.Clamp01(_fright + amount);
     public Phase CurrentPhase => _phase;
 
+    /// <summary>
+    /// Drives heartbeat, lens effects and FOV creep during the finale interrogation, when
+    /// <see cref="NightEvents.IsRunning"/> is false.
+    /// </summary>
+    public void SetInterrogationPressure(float pressure01)
+    {
+        _interrogationActive = true;
+        _interrogationPressure = Mathf.Clamp01(pressure01);
+    }
+
+    /// <summary>Clears interrogation climax pressure and restores lens effects and FOV.</summary>
+    public void ClearInterrogationPressure()
+    {
+        bool hadState = _interrogationActive || _fovModified;
+        _interrogationActive = false;
+        _interrogationPressure = 0f;
+        if (!hadState) return;
+        ResetClimaxEffects();
+    }
+
     private void Awake()
     {
         _heart = gameObject.AddComponent<AudioSource>();
@@ -107,6 +148,15 @@ public class TensionDirector : MonoBehaviour
     {
         _behindDirector = FindAnyObjectByType<BehindYouDirector>();
         _houseMutation = FindAnyObjectByType<HouseMutationDirector>();
+        _vcam = FindAnyObjectByType<CinemachineCamera>();
+        ApplySettings();
+    }
+
+    private void ApplySettings()
+    {
+        _baseFov = GameSettings.FieldOfView;
+        _reducedMotion = GameSettings.ReducedMotion;
+        _reducedFlashing = GameSettings.ReducedFlashing;
     }
 
     private void CachePostFx()
@@ -119,13 +169,94 @@ public class TensionDirector : MonoBehaviour
             {
                 _chromatic = ca;
                 _baseChromatic = ca.intensity.value;
+                if (v.profile.TryGet(out LensDistortion ld))
+                {
+                    _lensDistortion = ld;
+                    _baseLensActive = ld.active;
+                    _baseLensDistortion = ld.intensity.overrideState ? ld.intensity.value : 0f;
+                    _baseLensScale = ld.scale.overrideState ? ld.scale.value : 1f;
+                }
+                else
+                {
+                    ld = v.profile.Add<LensDistortion>(false);
+                    ld.intensity.overrideState = true;
+                    ld.intensity.value = 0f;
+                    ld.scale.overrideState = true;
+                    ld.scale.value = 1f;
+                    _lensDistortion = ld;
+                    _baseLensActive = true;
+                    _baseLensDistortion = 0f;
+                    _baseLensScale = 1f;
+                }
                 return;
             }
         }
     }
 
-    private void OnEnable() => _director.EventFired += OnEventFired;
-    private void OnDisable() => _director.EventFired -= OnEventFired;
+    private void OnEnable()
+    {
+        if (_director != null) _director.EventFired += OnEventFired;
+        GameSettings.SettingsChanged += ApplySettings;
+        NightEvents.NightFailed += OnNightFailed;
+        NightEvents.NightCompleted += OnNightCompleted;
+        ApplySettings();
+    }
+
+    private void OnDisable()
+    {
+        if (_director != null) _director.EventFired -= OnEventFired;
+        GameSettings.SettingsChanged -= ApplySettings;
+        NightEvents.NightFailed -= OnNightFailed;
+        NightEvents.NightCompleted -= OnNightCompleted;
+        _interrogationActive = false;
+        _interrogationPressure = 0f;
+        ResetClimaxEffects();
+    }
+
+    private void OnNightFailed(string _, string __)
+    {
+        _interrogationActive = false;
+        _interrogationPressure = 0f;
+        ResetClimaxEffects();
+    }
+
+    private void OnNightCompleted(NightData _)
+    {
+        _interrogationActive = false;
+        _interrogationPressure = 0f;
+        ResetClimaxEffects();
+    }
+
+    private void ResetClimaxEffects()
+    {
+        _fright = 0f;
+        _acute = 0f;
+        _tension = 0f;
+        _heartTimer = 0f;
+        if (_heart != null) _heart.Stop();
+        if (_chromatic != null) _chromatic.intensity.value = _baseChromatic;
+        if (_lensDistortion != null)
+        {
+            _lensDistortion.intensity.value = _baseLensDistortion;
+            _lensDistortion.scale.value = _baseLensScale;
+            _lensDistortion.active = _baseLensActive;
+        }
+        RestoreFov();
+        if (_hands != null) _hands.TensionTremble = 0f;
+    }
+
+    private void RestoreFov()
+    {
+        if (!_fovModified) return;
+        _fovModified = false;
+        _fovCreep = 0f;
+        if (_vcam != null)
+        {
+            var lens = _vcam.Lens;
+            lens.FieldOfView = _baseFov;
+            _vcam.Lens = lens;
+        }
+    }
 
     private void OnEventFired(ScareEventData e)
     {
@@ -145,19 +276,37 @@ public class TensionDirector : MonoBehaviour
 
     private void Update()
     {
-        NightData night = NightEvents.CurrentNight;
-        if (night == null) return;
-        if (_pool == null) { _pool = night.AmbientPool; ScheduleNext(); }
-
         if (InterrogationSystem.IsDawnPlaying)
         {
+            if (_interrogationActive || _fovModified) ClearInterrogationPressure();
             _fright = Mathf.MoveTowards(_fright, 0f, _frightDecayPerSecond * 4f * Time.deltaTime);
             _tension = Mathf.MoveTowards(_tension, 0f, 0.5f * Time.deltaTime);
-            if (_chromatic != null) _chromatic.intensity.value = Mathf.Lerp(_chromatic.intensity.value, _baseChromatic, 1f - Mathf.Exp(-2f * Time.deltaTime));
+            _acute = Mathf.MoveTowards(_acute, 0f, 0.5f * Time.deltaTime);
+            float relax = 1f - Mathf.Exp(-2f * Time.deltaTime);
+            if (_chromatic != null) _chromatic.intensity.value = Mathf.Lerp(_chromatic.intensity.value, _baseChromatic, relax);
+            if (_lensDistortion != null) _lensDistortion.intensity.value = Mathf.Lerp(_lensDistortion.intensity.value, _baseLensDistortion, relax);
             if (_hands != null) _hands.TensionTremble = 0f;
             return;
         }
-        if (!NightEvents.IsRunning) return;
+
+        if (_interrogationActive)
+        {
+            UpdateInterrogationClimax();
+            return;
+        }
+
+        if (!NightEvents.IsRunning)
+        {
+            float relax = 1f - Mathf.Exp(-4f * Time.deltaTime);
+            if (_chromatic != null) _chromatic.intensity.value = Mathf.Lerp(_chromatic.intensity.value, _baseChromatic, relax);
+            if (_lensDistortion != null) _lensDistortion.intensity.value = Mathf.Lerp(_lensDistortion.intensity.value, _baseLensDistortion, relax);
+            RestoreFov();
+            return;
+        }
+
+        NightData night = NightEvents.CurrentNight;
+        if (night == null) return;
+        if (_pool == null) { _pool = night.AmbientPool; ScheduleNext(); }
 
         UpdateTension();
         UpdateHeartbeat();
@@ -300,16 +449,75 @@ public class TensionDirector : MonoBehaviour
         {
             // Acute, not total: the act baseline alone used to keep the screen permanently distorted late on.
             float spike = Mathf.Clamp01(Mathf.Max(_fright * 0.90f, Mathf.InverseLerp(0.55f, 1f, _acute)));
-            _chromatic.intensity.value = Mathf.Lerp(_baseChromatic, 0.38f, spike);
+            float maxCa = _reducedFlashing ? Mathf.Max(_baseChromatic, 0.10f) : 0.38f;
+            _chromatic.intensity.value = Mathf.Lerp(_baseChromatic, maxCa, spike);
         }
     }
 
-    private void UpdateHeartbeat()
+    private void UpdateInterrogationClimax()
+    {
+        if (Time.timeScale <= 0f) return;
+        float dt = Time.deltaTime;
+        float p = Mathf.Clamp01(_interrogationPressure);
+        float k = 1f - Mathf.Exp(-3f * dt);
+        _acute = Mathf.Lerp(_acute, p, k);
+        _tension = Mathf.Lerp(_tension, Mathf.Max(0.5f, p), k);
+
+        UpdateHeartbeat(ignoreGameplayLock: true);
+        ApplyClimaxLensEffects(p, dt);
+        ApplyClimaxFovCreep(p, dt);
+    }
+
+    private void ApplyClimaxLensEffects(float intensity01, float dt)
+    {
+        float eased = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(intensity01));
+        float k = 1f - Mathf.Exp(-3.5f * dt);
+        if (_chromatic != null)
+        {
+            float maxCa = _reducedFlashing ? Mathf.Max(_baseChromatic, 0.10f) : 0.38f;
+            float targetCa = Mathf.Lerp(_baseChromatic, maxCa, eased);
+            _chromatic.intensity.value = Mathf.Lerp(_chromatic.intensity.value, targetCa, k);
+        }
+        if (_lensDistortion != null)
+        {
+            if (_reducedMotion)
+            {
+                _lensDistortion.intensity.value = _baseLensDistortion;
+                _lensDistortion.active = _baseLensActive;
+            }
+            else
+            {
+                _lensDistortion.active = true;
+                _lensDistortion.intensity.overrideState = true;
+                float targetLd = Mathf.Lerp(_baseLensDistortion, _maxLensDistortion, eased);
+                _lensDistortion.intensity.value = Mathf.Lerp(_lensDistortion.intensity.value, targetLd, k);
+            }
+        }
+    }
+
+    private void ApplyClimaxFovCreep(float intensity01, float dt)
+    {
+        if (_vcam == null) return;
+        if (_reducedMotion)
+        {
+            RestoreFov();
+            return;
+        }
+        float targetCreep = Mathf.SmoothStep(0f, _maxFovCreep, Mathf.Clamp01(intensity01));
+        _fovCreep = Mathf.Lerp(_fovCreep, targetCreep, 1f - Mathf.Exp(-2.5f * dt));
+        var lens = _vcam.Lens;
+        lens.FieldOfView = Mathf.Max(50f, _baseFov - _fovCreep);
+        _vcam.Lens = lens;
+        _fovModified = true;
+    }
+
+    private void UpdateHeartbeat(bool ignoreGameplayLock = false)
     {
         // Only when something is actually frightening now; the act baseline (0.62 in act 4) used to keep it
         // beating non-stop from the middle of the game on.
-        if (_acute < _heartbeatStart || !_input.GameplayEnabled) return;
-        if (IsHush && _acute < 0.7f) return;
+        if (Time.timeScale <= 0f || _acute < _heartbeatStart) return;
+        if (!ignoreGameplayLock && (_input == null || !_input.GameplayEnabled)) return;
+        if (!ignoreGameplayLock && IsHush && _acute < 0.7f) return;
         _heartTimer -= Time.deltaTime;
         if (_heartTimer > 0f) return;
         float k = Mathf.InverseLerp(_heartbeatStart, 1f, _acute);

@@ -31,6 +31,7 @@ public class DoorVoiceSystem : MonoBehaviour
     private DoorVoiceData _data;
     private Coroutine _routine;
     private bool _answered;
+    private AmbientAudio _ambient;
 
     public bool EncounterActive => _state == State.Calling;
 
@@ -39,8 +40,15 @@ public class DoorVoiceSystem : MonoBehaviour
 
     private void SetState(State state)
     {
+        bool wasCalling = _state == State.Calling;
+        bool calling = state == State.Calling;
         _state = state;
-        if (_door != null) _door.HandDrawsBolt = state == State.Calling;
+        if (_door != null) _door.HandDrawsBolt = calling;
+        if (calling != wasCalling)
+        {
+            if (calling && _ambient == null) _ambient = FindAnyObjectByType<AmbientAudio>();
+            if (_ambient != null) _ambient.SetWindDuck(calling, 3f);
+        }
     }
 
     private void Awake()
@@ -67,6 +75,8 @@ public class DoorVoiceSystem : MonoBehaviour
         }
         AudioRouting.Route(_voiceSource, AudioRouting.Bus.Voice);
     }
+
+    private void Start() => _ambient = FindAnyObjectByType<AmbientAudio>();
 
     private void OnEnable()
     {
@@ -243,7 +253,8 @@ public class DoorVoiceSystem : MonoBehaviour
         float knockBeat = angryKnocks * knockInterval + 1.2f;
 
         AudioClip angry = _angryKnockClip != null ? _angryKnockClip : ProceduralAudio.Knock(angryKnocks, knockInterval);
-        _voiceSource.PlayOneShot(angry);
+        // Knocks are not a voice: they follow the effects volume.
+        AudioRouting.PlayOneShotAt(angry, _voiceSource.transform.position, AudioRouting.Bus.Sfx, _voiceSource.volume, _voiceSource.minDistance, _voiceSource.maxDistance);
         HapticsService.Knocks(angryKnocks, knockInterval, 0.9f);
         if (_door != null) _door.Rattle(1.55f);
         if (_hands != null) _hands.SetFearSource("door_voice", _data.FearOnAnswer);

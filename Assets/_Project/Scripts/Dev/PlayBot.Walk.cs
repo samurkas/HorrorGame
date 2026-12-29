@@ -276,7 +276,7 @@ public partial class PlayBot
     // By name, or as Parent/Name where the name alone says too little.
     private static GameObject Find(string name)
     {
-        GameObject found = null;
+        GameObject found = null, active = null;
         int slash = name.IndexOf('/');
         if (slash > 0)
         {
@@ -287,10 +287,12 @@ public partial class PlayBot
         foreach (Transform t in Resources.FindObjectsOfTypeAll<Transform>())
         {
             if (t.name != name || !t.gameObject.scene.IsValid() || t.hideFlags != HideFlags.None) continue;
-            if (t.gameObject.activeInHierarchy) return t.gameObject;
-            found = t.gameObject;
+            if (!t.gameObject.activeInHierarchy) { found = t.gameObject; continue; }
+            // Sound anchors share the names of the doors they belong to, and the order of the search is not fixed.
+            if (TargetOf(t.gameObject) != null) return t.gameObject;
+            active = t.gameObject;
         }
-        return found;
+        return active != null ? active : found;
     }
 
     private static IInteractable TargetOf(GameObject go) => go.GetComponentInChildren<IInteractable>() ?? go.GetComponentInParent<IInteractable>();

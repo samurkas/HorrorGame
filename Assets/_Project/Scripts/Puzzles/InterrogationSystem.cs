@@ -79,12 +79,14 @@ public class InterrogationSystem : MonoBehaviour
     private Color _ambientEquator;
     private Color _ambientGround;
     private Flashlight _flashlight;
+    private TensionDirector _tension;
     private AudioSource _breathSource;
     private AudioSource _voiceSource;
     private HandsRig _hands;
     private EncounterActors _actors;
     private Vector3 _childPos;
     private Vector3 _childFacing;
+    private float _climaxPressure;
 
     public bool IsActive => _active;
     public int QuestionIndex => _questionIndex;
@@ -242,6 +244,7 @@ public class InterrogationSystem : MonoBehaviour
     {
         IsDawnPlaying = false;
         ReleasePressure();
+        if (_tension != null) _tension.ClearInterrogationPressure();
         if (_input == null) return;
         _input.InteractPressed -= OnConfirm;
         _input.UiSubmitPressed -= OnConfirm;
@@ -340,11 +343,13 @@ public class InterrogationSystem : MonoBehaviour
     {
         _pressure = 0f;
         _advance = 0f;
+        _climaxPressure = 0f;
         _ambientSky = RenderSettings.ambientSkyColor;
         _ambientEquator = RenderSettings.ambientEquatorColor;
         _ambientGround = RenderSettings.ambientGroundColor;
         _flashlight = FindAnyObjectByType<Flashlight>();
         _hands = FindAnyObjectByType<HandsRig>();
+        if (_tension == null) _tension = FindAnyObjectByType<TensionDirector>();
 
         if (_breathSource == null) _breathSource = FinaleAudio.CreateSource(transform, "FinaleBreath", AudioRouting.Bus.Sfx, 1f, 0f);
         if (_voiceSource == null) _voiceSource = FinaleAudio.CreateSource(transform, "FinaleVoice", AudioRouting.Bus.Voice, 1f, 1f);
@@ -353,17 +358,20 @@ public class InterrogationSystem : MonoBehaviour
         _breathSource.volume = 0f;
         _breathSource.Play();
         _confronting = true;
+        if (_tension != null) _tension.SetInterrogationPressure(0f);
     }
 
     private void ReleasePressure()
     {
         if (!_confronting) return;
         _confronting = false;
+        _climaxPressure = 0f;
         RenderSettings.ambientSkyColor = _ambientSky;
         RenderSettings.ambientEquatorColor = _ambientEquator;
         RenderSettings.ambientGroundColor = _ambientGround;
         if (_flashlight != null) _flashlight.SetFlickerSource("interrogation", 0f);
         if (_hands != null) _hands.SetFearSource("interrogation", 0f);
+        if (_tension != null) _tension.ClearInterrogationPressure();
         if (_breathSource != null) _breathSource.Stop();
         SetDim(0f);
     }
@@ -398,6 +406,17 @@ public class InterrogationSystem : MonoBehaviour
         if (_flashlight != null) _flashlight.SetFlickerSource("interrogation", _pressure * 0.7f);
         if (_hands != null) _hands.SetFearSource("interrogation", Mathf.Lerp(0.35f, 0.9f, _pressure));
         SetDim(_pressure);
+        if (_tension != null)
+        {
+            int count = _data != null && _data.Questions != null ? Mathf.Max(1, _data.Questions.Count) : 3;
+            float questionStep = count > 1 ? Mathf.Clamp01((float)_questionIndex / (count - 1)) : 1f;
+            float floor = Mathf.Lerp(0.44f, 0.80f, questionStep);
+            float ceiling = Mathf.Lerp(0.74f, 1f, questionStep);
+            float targetClimax = Mathf.Lerp(floor, ceiling, Mathf.SmoothStep(0f, 1f, _pressure));
+            float rate = targetClimax > _climaxPressure ? 0.35f : 0.45f;
+            _climaxPressure = Mathf.MoveTowards(_climaxPressure, targetClimax, rate * Time.deltaTime);
+            _tension.SetInterrogationPressure(_climaxPressure);
+        }
         _breathSource.volume = Mathf.Lerp(0.08f, 1f, _pressure) * AudioRouting.GetBusVolume(AudioRouting.Bus.Sfx);
         _breathSource.pitch = Mathf.Lerp(0.9f, 1.15f, _pressure);
 
