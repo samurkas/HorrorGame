@@ -7,7 +7,7 @@ Gece neyin değiştiği `Docs/Design/Gece_Raporu.md` içinde. Hikâye `Docs/Lore
 
 ---
 
-## Kaldığımız yer (26 Aralık, ara verdik)
+## Kaldığımız yer (29 Aralık)
 
 **Sende olanlar:**
 
@@ -17,8 +17,8 @@ Gece neyin değiştiği `Docs/Design/Gece_Raporu.md` içinde. Hikâye `Docs/Lore
 
 **Bende olanlar.** Bana "YAPILACAKLAR'dan devam et" yazman yeter:
 
-- [ ] Yeni .exe almak. Son küçük düzeltme (etkileşim yazılarının zemini daha koyu) 14.08'deki sürümde yok.
-- [ ] `Builds/Windows/Zemheri.exe` dosyasını açıp denemek. Bot yalnızca deneme sürümünü oynadı; bu dosya derlendi ama henüz hiç açılmadı.
+- [x] Yeni .exe alındı (29 Aralık 17.39) ve açıldı; ana menü hatasız geliyor.
+- [ ] Yazı ve ipucu denetimi (Carbon). İki kez Gemini kotasına takıldı; bölerek verilecek.
 - [ ] Steam için en az 5 ekran görüntüsü seçmek. Adaylar çekildi, listesi `Docs/Design/Steam_Sayfasi.md` içinde.
 - [ ] Mağaza kapaklarını yeni ölçülerde hazırlamak. Fikir: açık kapıda duran Karakoncolos ve oyunun adı.
 - [ ] Oynarken yazdığın sorunları düzeltmek.
@@ -86,10 +86,10 @@ Her şey `gece-calismasi` dalında, `master` eski hâliyle duruyor. Oyunu beğen
 
 ## 4. Windows sürümü
 
-**`Builds/Windows/Zemheri.exe` 26 Aralık 14.08'de alındı.** Unity'yi açmadan çift tıklayıp oynayabilirsin. Tek eksiği son küçük düzeltme: etkileşim yazılarının zemini Unity'de biraz daha koyu.
+**`Builds/Windows/Zemheri.exe` güncel (29 Aralık 17.39).** Bütün değişiklikler içinde; Unity'yi açmadan çift tıklayıp oynayabilirsin.
 
 - **Ses gelmezse:** .exe'nin ayarları Unity'dekinden ayrı durur ve eski bir oyundan kalma: dört ses düzeyi de 0, altyazı kapalı, parlaklık +1,4. Ana menüde `Ayarlar`dan sesleri aç.
-- Bot deneme sürümünü oynadı: beş bölüm, "Kara" sonu, kovalamalar ve İngilizce hatasız. 3., 4. ve 5. bölümü yarım saat önceki sürümde oynadı; aradaki fark yalnızca yazıların okunurluğu. Hız 1920×1080'de ortalama 142 FPS, ev yaklaşık 2 saniyede açılıyor.
+- Bot 29 Aralık'ta aynı kodun deneme sürümünü oynadı: kovalamalar, rüzgâr, final ("Kara") ve menüler hatasız, 1920×1080'de ortalama 141 FPS. Beş bölümün tamamını .exe'de son kez 26 Aralık sürümünde oynadı.
 - `Builds/Test` (610 MB) botun oynadığı deneme sürümü. Kimseye verme, istersen sil.
 
 Bir şey değiştirirsen yeni sürüm al: `Zemheri > Build Windows (.exe)`. Bir iki dakika sürer; Unity o sırada donmuş gibi görünür, kapatma.
@@ -157,5 +157,6 @@ Hiçbiri oyunun bitirilmesini engellemiyor:
 - **Kayıt yedeklerin:** `Logs/SaveBackup_user_1719` (son kaydın, şu an oyunda bu var) ve `Logs/SaveBackup_night` (geceden önceki). İkisine de ihtiyacın kalmayınca silebilirsin.
 - `Logs/Shots` ve `Logs/Tour` benim deneme fotoğraflarım, silebilirsin.
 - `Logs/Bot` (676 MB) botun fotoğrafları. **Steam için aday kareler burada**; ekran görüntüleri seçilmeden silme.
+- `Logs/SaveBackup_1229`: 29 Aralık 17.26'daki kaydın (2. bölüm).
 - `Logs/SaveBackup_1226` ve `Logs/prefs_exe_before_1226.reg`: bugünkü testlerden önceki kaydın ve .exe ayarların. Testlerden sonra ikisi de eski hâlinde, bu yedekleri silebilirsin.
 - `.agents/` klasörünü ben oluşturmadım, bu yüzden dokunmadım.
