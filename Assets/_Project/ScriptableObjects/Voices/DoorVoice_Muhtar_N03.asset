@@ -16,27 +16,33 @@ MonoBehaviour:
   _knockCount: 3
   _lines:
   - Id: N03_DOOR_MUHTAR_01
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 9cd2f0991680d80a1d55f731a2d23175, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 3dc22128250ff8dfd49a458f1a2f47a1, type: 3}
     Text: '#voice.N03_DOOR_MUHTAR_01'
     FallbackSeconds: 4.4
     PauseAfter: 1.4
     OnlyIfFlag: 
     NotIfFlag: 
   - Id: N03_DOOR_MUHTAR_02
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 62c244e47fceb568da0e7eb9699b43ce, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 6fde79cef4bdefcc52c5c789eb6f98bb, type: 3}
     Text: '#voice.N03_DOOR_MUHTAR_02'
     FallbackSeconds: 3.4
     PauseAfter: 1.4
     OnlyIfFlag: 
     NotIfFlag: 
   - Id: N03_DOOR_MUHTAR_03
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: d92f811dbb38789fba05e859ae9ee02e, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 4d868be6fd85a574ca95ecf1440b97f1, type: 3}
     Text: '#voice.N03_DOOR_MUHTAR_03'
     FallbackSeconds: 3.2
     PauseAfter: 1
@@ -59,18 +65,22 @@ MonoBehaviour:
   _knockLower: 0
   _answeredLines:
   - Id: N03_DOOR_MUHTAR_04
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: cda3e377ea131d80f6902dbe69cf8e02, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 4ba3ad46f528a650d9bfd2b2c063e323, type: 3}
     Text: '#voice.N03_DOOR_MUHTAR_04'
     FallbackSeconds: 4.8
     PauseAfter: 1.6
     OnlyIfFlag: 
     NotIfFlag: 
   - Id: N03_DOOR_MUHTAR_05
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: d8b90db3f9f23e789afb58478e21c73b, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 5d15e18a678c2ee72dd02a5cf29c9480, type: 3}
     Text: '#voice.N03_DOOR_MUHTAR_05'
     FallbackSeconds: 5.4
     PauseAfter: 1.2
@@ -78,9 +88,11 @@ MonoBehaviour:
     NotIfFlag: 
   _silentLines:
   - Id: N03_DOOR_MUHTAR_06
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: a70d7e7d7bcebf5d033fb9d66a264c7e, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: c97182a26d4550376daf0d9147fcbb42, type: 3}
     Text: '#voice.N03_DOOR_MUHTAR_06'
     FallbackSeconds: 4.2
     PauseAfter: 1

@@ -148,16 +148,20 @@ MonoBehaviour:
   _knowsVoice:
     LineKey: '#voice.N12_DOOR_KNOWN'
     Voice:
-      Clip: {fileID: 0}
+      Clip: {fileID: 8300000, guid: 8a6ae3353e00d90af82ba52f2b6e41de, type: 3}
       Localized:
-        _overrides: []
+        _overrides:
+        - LocaleCode: en
+          Clip: {fileID: 8300000, guid: 2c7edea042c372ca53f675dcefd0c1d4, type: 3}
     QuestionSeconds: 14
   _silentNight:
     LineKey: '#voice.N12_DOOR_SILENT'
     Voice:
-      Clip: {fileID: 0}
+      Clip: {fileID: 8300000, guid: 5f02deec3a2caf2b066b804aee741ed6, type: 3}
       Localized:
-        _overrides: []
+        _overrides:
+        - LocaleCode: en
+          Clip: {fileID: 8300000, guid: 5ab4a747618a20c0f58524fe3141cd23, type: 3}
     QuestionSeconds: 24
   _kara:
     TitleKey: '#end.kara.title'

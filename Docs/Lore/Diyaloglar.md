@@ -181,8 +181,8 @@ Klasördeki mevcut numaralı varyantlar (`_1.._4`, eksik numaralar üretilmeyen/
 
 ## Kapıya gelenler (28 Aralık 2026, `gelistirme` dalı)
 
-Durum: **metinler oyunda, sesler henüz üretilmedi.** Sesi olmayan replik oyunda her zaman altyazıyla görünür. Üretmeden önce İsmail metinleri ve krediyi onaylar.
-Ses dosyası `Voice/tr/<ID>.mp3` ve `Voice/en/<ID>.mp3` olarak eklenince asset'teki `Clip` alanına bağlanır. Kurallar: `Zemheri_Hikaye.md`, "Kapıya gelenler".
+Durum: **seslendirildi** (28 Aralık 2026, İsmail'in onayıyla; `eleven_v4`, her cümle 1 deneme, iki dilde toplam 24 dosya, yaklaşık 745 kredi).
+Dosyalar: `Voice/tr/<ID>.mp3` ve `Voice/en/<ID>.mp3`. Asset'ler bunlara bağlı, ama ses dosyaları henüz dalda değil: `kapi_sesleri.zip` proje klasörüne çıkarılınca yerlerine gelir. O zamana kadar cümleler altyazıyla görünür. Ton etiketleri: gerçek Muhtar `[breathless]`, `[firmly]`, `[softly]`, `[relieved]`, `[worried]`, `[tired]`; sahte Muhtar `[flat, cold]` ve `[eerie, slowly]`; Karakoncolos `[slowly]`. Kurallar: `Zemheri_Hikaye.md`, "Kapıya gelenler".
 
 | ID | Konuşan | TR | EN | Ses |
 |---|---|---|---|---|

@@ -16,36 +16,44 @@ MonoBehaviour:
   _knockCount: 3
   _lines:
   - Id: N11_DOOR_MUHTAR_01
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 8641cbbd777de12d1ef2ca7ba6bcdfda, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: 38bbb4478778b20fa698c27a5f2f32b7, type: 3}
     Text: '#voice.N11_DOOR_MUHTAR_01'
     FallbackSeconds: 3.4
     PauseAfter: 1.8
     OnlyIfFlag: 
     NotIfFlag: 
   - Id: N11_DOOR_MUHTAR_02
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 15548c1b5e9af9ec04556fdc905dcab5, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: f34e11fc4a0132b66e9aa40199426844, type: 3}
     Text: '#voice.N11_DOOR_MUHTAR_02'
     FallbackSeconds: 3.6
     PauseAfter: 2.2
     OnlyIfFlag: 
     NotIfFlag: 
   - Id: N11_DOOR_MUHTAR_03
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 37fcf70c460c72d6ceb62391fbd66133, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: bbd316c085e6425ee1587520be2ca2c8, type: 3}
     Text: '#voice.N11_DOOR_MUHTAR_03'
     FallbackSeconds: 3.8
     PauseAfter: 2.4
     OnlyIfFlag: answered_door_muhtar
     NotIfFlag: 
   - Id: N11_DOOR_MUHTAR_04
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 3a2753fd575b81c57d2391cef06302ee, type: 3}
     LocalizedClip:
-      _overrides: []
+      _overrides:
+      - LocaleCode: en
+        Clip: {fileID: 8300000, guid: def4fa215af8b5434fcf4aa7e5d38a7c, type: 3}
     Text: '#voice.N11_DOOR_MUHTAR_04'
     FallbackSeconds: 4.2
     PauseAfter: 2.4

@@ -27,7 +27,7 @@ Yenilikler:
 | Her bölümün ilk yakalanması affedilir (eskiden bütün gecede bir kez) | - |
 | Odun tükenip kilitlenme düzeltildi: ahırda üç odun daha, Muhtar'dan üç odun, tekrar denemede daha dolu ocak | - |
 
-Bekleyen: 12 yeni repliğin seslendirilmesi (`Docs/Lore/Diyaloglar.md`, "Kapıya gelenler"). Onayın olmadan kredi harcanmaz.
+12 yeni replik iki dilde seslendirildi, ama ses dosyaları henüz bu dalda değil (Git LFS'e buluttan yüklenemedi). `kapi_sesleri.zip` proje klasörüne çıkarılınca yerlerine gelirler. O zamana kadar cümleler altyazıyla görünür, sağlık denetimi de eksik ses bağlantısı gösterebilir. Dinle: kapının arkasından gelen kısık cümleler anlaşılıyor mu? Beğenmediğin cümleyi söyle, yeniden üretilir.
 
 ---
 
