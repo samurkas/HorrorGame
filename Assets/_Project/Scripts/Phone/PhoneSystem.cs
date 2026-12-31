@@ -343,7 +343,7 @@ public class PhoneSystem : MonoBehaviour, IInteractable
     // Until the first call has been answered, and again whenever one has just gone unanswered.
     private void TellHowToAnswer(int redial)
     {
-        if (_hud == null || (redial == 0 && GameFlags.Has(AnsweredFlag))) return;
+        if (_hud == null || !GameSettings.Hints || (redial == 0 && GameFlags.Has(AnsweredFlag))) return;
         _hud.ShowSystemMessage(Loc.ForDevice("#tut.phone"), 7f);
     }
 

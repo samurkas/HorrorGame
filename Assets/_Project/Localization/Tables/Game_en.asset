@@ -550,7 +550,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118663
-    m_Localized: '[W/S] choose   [E] answer'
+    m_Localized: '[{forward}/{back}] choose   [{use}] answer'
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118664
@@ -672,15 +672,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34108497432576
-    m_Localized: 'Move: W A S D   Look: mouse   Run: Shift   Crouch: Ctrl'
+    m_Localized: 'Move: {forward} {left} {back} {right}   Look: mouse   Run: {run}   Crouch: {crouch}'
     m_Metadata:
       m_Items: []
   - m_Id: 34108581318656
-    m_Localized: 'The house is dark. Flashlight: F'
+    m_Localized: 'The house is dark. Flashlight: {torch}'
     m_Metadata:
       m_Items: []
   - m_Id: 34108581318657
-    m_Localized: Look at things and press E to use them
+    m_Localized: Look at things and press {use} to use them
     m_Metadata:
       m_Items: []
   - m_Id: 34108581318658
@@ -696,7 +696,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358528
-    m_Localized: 'J: close    Left / Right: switch page'
+    m_Localized: '{journal}: close    Left / Right: switch page'
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358529
@@ -1289,7 +1289,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999433
-    m_Localized: The phone is ringing somewhere in the house. Follow the sound and press E to answer
+    m_Localized: The phone is ringing somewhere in the house. Follow the sound and press {use} to answer
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999434
@@ -1381,11 +1381,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94587560386560
-    m_Localized: The stove is dying. Pick up wood (one piece in the living room, one in the kitchen) and feed it with E
+    m_Localized: The stove is dying. Pick up wood (one piece in the living room, one in the kitchen) and feed it with {use}
     m_Metadata:
       m_Items: []
   - m_Id: 94587656855552
-    m_Localized: 'R: answer from where you stand. Or stay silent.'
+    m_Localized: '{answer}: answer from where you stand. Or stay silent.'
     m_Metadata:
       m_Items: []
   - m_Id: 328829380845568
@@ -1555,7 +1555,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 358972577013761
-    m_Localized: '[R] Hear question again'
+    m_Localized: '[{answer}] Hear question again'
     m_Metadata:
       m_Items: []
   - m_Id: 358972577013762
@@ -2104,7 +2104,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941057
-    m_Localized: "[SPACE] Hold Breath  \u2022  [E / ESC] Exit"
+    m_Localized: "[SPACE] Hold Breath  \u2022  [{use} / ESC] Exit"
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941058
@@ -2365,7 +2365,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2188707695157248
-    m_Localized: Items you find go into your pockets. Press Tab or I to check them
+    m_Localized: Items you find go into your pockets. Press {pockets} to check them
     m_Metadata:
       m_Items: []
   - m_Id: 2188707841957888
@@ -2512,7 +2512,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2441838282661888
-    m_Localized: "Hover an item to read it  \xB7  Tab / Esc to close"
+    m_Localized: "Hover an item to read it  \xB7  {pockets} / Esc to close"
     m_Metadata:
       m_Items: []
   - m_Id: 2441838282661889
@@ -2634,7 +2634,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3734165185880082
-    m_Localized: '[R] Answer'
+    m_Localized: '[{answer}] Answer'
     m_Metadata:
       m_Items: []
   - m_Id: 3734165185880083
@@ -2646,7 +2646,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3734165185880085
-    m_Localized: Hold the right mouse button to raise the mirror and look behind you
+    m_Localized: Hold {mirror} to raise the mirror and look behind you
     m_Metadata:
       m_Items: []
   - m_Id: 3734165185880086
@@ -3003,6 +3003,90 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4612490129309715
     m_Localized: Story Mode (a gentler night)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313811
+    m_Localized: Music Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313812
+    m_Localized: Control Hints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313813
+    m_Localized: Keys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313814
+    m_Localized: Restore the default keys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313815
+    m_Localized: 'Press a key...  (Esc: cancel)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313816
+    m_Localized: 'Key: walk forward'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313817
+    m_Localized: 'Key: walk back'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313818
+    m_Localized: 'Key: step left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313819
+    m_Localized: 'Key: step right'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313820
+    m_Localized: 'Key: run'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313821
+    m_Localized: 'Key: crouch'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313822
+    m_Localized: 'Key: use'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313823
+    m_Localized: 'Key: flashlight'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313824
+    m_Localized: 'Key: raise the mirror'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313825
+    m_Localized: 'Key: answer a voice'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313826
+    m_Localized: 'Key: notes'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313827
+    m_Localized: 'Key: pockets'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313828
+    m_Localized: right mouse button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313829
+    m_Localized: middle mouse button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313830
+    m_Localized: mouse forward button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313831
+    m_Localized: mouse back button
     m_Metadata:
       m_Items: []
   references:

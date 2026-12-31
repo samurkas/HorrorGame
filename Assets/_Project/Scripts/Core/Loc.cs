@@ -23,6 +23,7 @@ public static class Loc
     // their labels from the same event and could still read the old language.)
     private static readonly Dictionary<string, string> Cache = new Dictionary<string, string>();
     private static Locale _cacheLocale;
+    private static int _cacheKeys;   // KeyBindings.Version the cached texts were written for
 
     // Base key -> key to show on a gamepad / touch screen. Shared table data is the same for every
     // locale, so these never need clearing on a language change.
@@ -45,10 +46,11 @@ public static class Loc
         if (db == null) return textOrKey;
 
         Locale locale = LocalizationSettings.SelectedLocale;
-        if (!ReferenceEquals(locale, _cacheLocale))
+        if (!ReferenceEquals(locale, _cacheLocale) || _cacheKeys != KeyBindings.Version)
         {
             Cache.Clear();
             _cacheLocale = locale;
+            _cacheKeys = KeyBindings.Version;
         }
         if (Cache.TryGetValue(textOrKey, out string cached)) return cached;
 
@@ -56,6 +58,7 @@ public static class Loc
         string result = op.IsDone ? op.Result : op.WaitForCompletion();
         if (string.IsNullOrEmpty(result)) return textOrKey;   // never cache a miss: the table may still be loading
 
+        result = KeyBindings.FillIn(result);
         Cache[textOrKey] = result;
         return result;
     }

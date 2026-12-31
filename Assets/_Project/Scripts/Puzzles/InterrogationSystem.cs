@@ -636,7 +636,7 @@ public class InterrogationSystem : MonoBehaviour
         else if (_saidHusrev)
         {
             yield return Close(EpilogueKind.Brother);
-            Finish(_data.Brother, true, null);
+            Finish(_data.Brother, true, "ENDING_BROTHER");
         }
         else
         {

@@ -440,9 +440,9 @@ public class HideSpot : MonoBehaviour, IInteractable, IBackgroundTarget
             }
         }
 
-        // Exit on E or Gamepad East (Escape is handled cleanly by PlayerInputReader's Cancel callback -> ExitHide)
+        // Exit on the use key or Gamepad East (Escape is handled cleanly by PlayerInputReader's Cancel callback -> ExitHide)
         bool exitKey = Time.time - _enteredAt > 0.35f
-            && ((Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+            && (KeyBindings.WasPressed(GameKey.Use)
                 || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame));
         if (exitKey)
         {

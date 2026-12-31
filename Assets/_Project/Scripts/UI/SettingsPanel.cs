@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Unified, single-column scrollable PC settings menu (Audio, Sensitivity, Brightness, FOV, Language,
-/// Voices, Subtitles, Story Mode, Accessibility, Display Mode, Resolution, VSync/FPS, Quality).
+/// Voices, Subtitles, Story Mode, Hints, Accessibility, Display Mode, Resolution, VSync/FPS, Quality, Keys).
 /// Replaces legacy scattered static controls with a single framed ScrollRect + visible Scrollbar so
 /// labels, sliders, and buttons NEVER overlap on any resolution or aspect ratio.
 /// </summary>
@@ -45,6 +45,12 @@ public class SettingsPanel : MonoBehaviour
     private int _focusIndex = -1;
     private bool _pointerDriven;
 
+    // The key row that waits for a new key, if any.
+    private bool _listening;
+    private GameKey _listeningFor;
+    private int _listenStarted;
+    private int _listenEnded = -10;
+
     private void Awake()
     {
         BuildResolutionList();
@@ -64,8 +70,18 @@ public class SettingsPanel : MonoBehaviour
         ShowFocus(IndexOfSelected());
     }
 
+    private void OnDisable()
+    {
+        StopListening();
+        if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = true;
+    }
+
     private void Update()
     {
+        if (_listening) { ListenForKey(); return; }
+        // One frame late, so that the key just chosen does not also move or press something in the menu.
+        if (Time.frameCount == _listenEnded + 1 && EventSystem.current != null) EventSystem.current.sendNavigationEvents = true;
+
         bool wasPointer = _pointerDriven;
         bool navigating = NavigationUsed();
         if (navigating) _pointerDriven = false;
@@ -157,9 +173,57 @@ public class SettingsPanel : MonoBehaviour
 
     public void Close()
     {
+        // Escape while a row waits for its key only stops the waiting. The menus call this in the same frame.
+        if (_listening) { StopListening(); return; }
+        if (Time.frameCount <= _listenEnded) return;
+
         GameSettings.Save();
         gameObject.SetActive(false);
         Closed?.Invoke();
+    }
+
+    // ---------- Keys ----------
+
+    private void StartListening(GameKey key)
+    {
+        if (_listening || Time.frameCount <= _listenEnded + 1) return;
+        _listening = true;
+        _listeningFor = key;
+        _listenStarted = Time.frameCount;
+        if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = false;
+        RefreshAllLabels();
+    }
+
+    private void ListenForKey()
+    {
+        if (Time.frameCount <= _listenStarted) return;   // the press that opened the row
+        Keyboard keyboard = Keyboard.current;
+        Mouse mouse = Mouse.current;
+        Gamepad pad = Gamepad.current;
+        bool cancelled = (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            || (mouse != null && mouse.leftButton.wasPressedThisFrame)
+            || (pad != null && (pad.buttonEast.wasPressedThisFrame || pad.buttonSouth.wasPressedThisFrame));
+        if (cancelled) { StopListening(); return; }
+
+        string path = KeyBindings.PressedPath();
+        if (path == null) return;
+        KeyBindings.Set(_listeningFor, path);
+        StopListening();
+    }
+
+    private void StopListening()
+    {
+        if (!_listening) return;
+        _listening = false;
+        _listenEnded = Time.frameCount;
+        RefreshAllLabels();
+    }
+
+    private void AddKeyRow(Transform parent, TMP_FontAsset font, GameKey key, string labelKey)
+    {
+        AddToggleRow(parent, font, labelKey,
+            () => _listening && _listeningFor == key ? Loc.T("#settings.key_press") : KeyBindings.Label(key),
+            () => StartListening(key));
     }
 
     private void BuildResolutionList()
@@ -280,6 +344,7 @@ public class SettingsPanel : MonoBehaviour
         AddSliderRow(contentRt, font, "#settings.sfx_volume", 0f, 1f, () => GameSettings.SfxVolume, v => GameSettings.SfxVolume = v, v => Mathf.RoundToInt(v * 100f) + "%");
         AddSliderRow(contentRt, font, "#settings.voice_volume", 0f, 1f, () => GameSettings.VoiceVolume, v => GameSettings.VoiceVolume = v, v => Mathf.RoundToInt(v * 100f) + "%");
         AddSliderRow(contentRt, font, "#settings.ambience_volume", 0f, 1f, () => GameSettings.AmbienceVolume, v => GameSettings.AmbienceVolume = v, v => Mathf.RoundToInt(v * 100f) + "%");
+        AddSliderRow(contentRt, font, "#settings.music_volume", 0f, 1f, () => GameSettings.MusicVolume, v => GameSettings.MusicVolume = v, v => Mathf.RoundToInt(v * 100f) + "%");
 
         AddSliderRow(contentRt, font, "#settings.sensitivity", 0.3f, 2.0f, () => GameSettings.Sensitivity,
             v => { GameSettings.Sensitivity = v; if (_input != null) _input.ReloadSettings(); },
@@ -293,6 +358,9 @@ public class SettingsPanel : MonoBehaviour
         AddToggleRow(contentRt, font, "#settings.story_mode",
             () => Loc.T(GameSettings.StoryMode ? "#settings.on" : "#settings.off"),
             () => { GameSettings.StoryMode = !GameSettings.StoryMode; RefreshAllLabels(); });
+        AddToggleRow(contentRt, font, "#settings.hints",
+            () => Loc.T(GameSettings.Hints ? "#settings.on" : "#settings.off"),
+            () => { GameSettings.Hints = !GameSettings.Hints; RefreshAllLabels(); });
         AddToggleRow(contentRt, font, "#settings.invert_y",
             () => Loc.T(GameSettings.InvertY ? "#settings.on" : "#settings.off"),
             () => { GameSettings.InvertY = !GameSettings.InvertY; if (_input != null) _input.ReloadSettings(); RefreshAllLabels(); });
@@ -327,6 +395,24 @@ public class SettingsPanel : MonoBehaviour
             GameSettings.QualityLevel = (GameSettings.QualityLevel + 1) % count;
             RefreshAllLabels();
         });
+
+        if (!Application.isMobilePlatform)
+        {
+            AddKeyRow(contentRt, font, GameKey.Forward, "#key.forward");
+            AddKeyRow(contentRt, font, GameKey.Back, "#key.back");
+            AddKeyRow(contentRt, font, GameKey.Left, "#key.left");
+            AddKeyRow(contentRt, font, GameKey.Right, "#key.right");
+            AddKeyRow(contentRt, font, GameKey.Run, "#key.run");
+            AddKeyRow(contentRt, font, GameKey.Crouch, "#key.crouch");
+            AddKeyRow(contentRt, font, GameKey.Use, "#key.use");
+            AddKeyRow(contentRt, font, GameKey.Torch, "#key.torch");
+            AddKeyRow(contentRt, font, GameKey.Mirror, "#key.mirror");
+            AddKeyRow(contentRt, font, GameKey.Answer, "#key.answer");
+            AddKeyRow(contentRt, font, GameKey.Journal, "#key.journal");
+            AddKeyRow(contentRt, font, GameKey.Pockets, "#key.pockets");
+            AddToggleRow(contentRt, font, "#settings.keys", () => Loc.T("#settings.keys_reset"),
+                () => { KeyBindings.ResetAll(); RefreshAllLabels(); }, () => KeyBindings.AnyChanged);
+        }
 
         AddBackFocus();
         WireNavigation();

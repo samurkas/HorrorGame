@@ -5,13 +5,13 @@ using UnityEngine.Audio;
 
 /// <summary>
 /// Sends AudioSources into the groups of "ZemheriMixer" (Resources) and applies per-bus volumes
-/// (Sfx / Voice / Ambience) both through exposed mixer parameters (when available) and as a fallback
+/// (Sfx / Voice / Ambience / Music) both through exposed mixer parameters (when available) and as a fallback
 /// gain tracker so separate audio sliders work immediately without rebuilding the mixer asset.
 /// </summary>
 [NoAutoStaticsCleanup]
 public static class AudioRouting
 {
-    public enum Bus { Sfx, Voice, Ambience }
+    public enum Bus { Sfx, Voice, Ambience, Music }
 
     private struct RoutedEntry
     {
@@ -22,7 +22,7 @@ public static class AudioRouting
 
     private static AudioMixer _mixer;
     private static bool _loaded;
-    private static readonly float[] BusGains = { 1f, 1f, 1f };
+    private static readonly float[] BusGains = { 1f, 1f, 1f, 1f };
     private static readonly List<RoutedEntry> Routed = new List<RoutedEntry>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -33,6 +33,7 @@ public static class AudioRouting
         BusGains[0] = 1f;
         BusGains[1] = 1f;
         BusGains[2] = 1f;
+        BusGains[3] = 1f;
         Routed.Clear();
     }
 

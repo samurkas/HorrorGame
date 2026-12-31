@@ -1132,6 +1132,7 @@ public class HuntDirector : MonoBehaviour
             PlaytestLog.Write("hunt_caught", NightEvents.CurrentAct, NightEvents.NightSeconds, "ending");
             EndingController ending = _ending;
             Finish(false);
+            SteamService.Unlock("ENDING_HUNTED");
             if (ending != null) ending.Trigger("#end.hunted.title", "#end.hunted.body", false);
             yield break;
         }

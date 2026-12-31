@@ -491,7 +491,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118663
-    m_Localized: "[W/S] se\xE7   [E] cevap ver"
+    m_Localized: "[{forward}/{back}] se\xE7   [{use}] cevap ver"
     m_Metadata:
       m_Items: []
   - m_Id: 2466475118664
@@ -607,15 +607,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34108497432576
-    m_Localized: "Y\xFCr\xFC: W A S D   Bak: fare   Ko\u015F: Shift   E\u011Fil: Ctrl"
+    m_Localized: "Y\xFCr\xFC: {forward} {left} {back} {right}   Bak: fare   Ko\u015F: {run}   E\u011Fil: {crouch}"
     m_Metadata:
       m_Items: []
   - m_Id: 34108581318656
-    m_Localized: "Ev karanl\u0131k. El feneri: F"
+    m_Localized: "Ev karanl\u0131k. El feneri: {torch}"
     m_Metadata:
       m_Items: []
   - m_Id: 34108581318657
-    m_Localized: "Bir \u015Feye bak\u0131p E'ye basarak kullan"
+    m_Localized: "Bir \u015Feye bak\u0131p {use} tu\u015Funa basarak kullan"
     m_Metadata:
       m_Items: []
   - m_Id: 34108581318658
@@ -631,7 +631,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358528
-    m_Localized: "J: kapat    Sol / Sa\u011F: sayfa de\u011Fi\u015Ftir"
+    m_Localized: "{journal}: kapat    Sol / Sa\u011F: sayfa de\u011Fi\u015Ftir"
     m_Metadata:
       m_Items: []
   - m_Id: 48669230358529
@@ -1179,7 +1179,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999433
-    m_Localized: "Evin bir yerinde telefon \xE7al\u0131yor. Sesi takip et, a\xE7mak i\xE7in E'ye bas"
+    m_Localized: "Evin bir yerinde telefon \xE7al\u0131yor. Sesi takip et, a\xE7mak i\xE7in {use} tu\u015Funa bas"
     m_Metadata:
       m_Items: []
   - m_Id: 68390528999434
@@ -1271,11 +1271,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 94587560386560
-    m_Localized: "Ocak s\xF6n\xFCyor. Odun al (biri oturma odas\u0131nda, biri mutfakta), E ile oca\u011Fa at"
+    m_Localized: "Ocak s\xF6n\xFCyor. Odun al (biri oturma odas\u0131nda, biri mutfakta), {use} ile oca\u011Fa at"
     m_Metadata:
       m_Items: []
   - m_Id: 94587656855552
-    m_Localized: "R: oldu\u011Fun yerden cevap ver. Ya da sus."
+    m_Localized: "{answer}: oldu\u011Fun yerden cevap ver. Ya da sus."
     m_Metadata:
       m_Items: []
   - m_Id: 328829380845568
@@ -1443,7 +1443,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 358972577013761
-    m_Localized: '[R] Soruyu tekrar dinle'
+    m_Localized: '[{answer}] Soruyu tekrar dinle'
     m_Metadata:
       m_Items: []
   - m_Id: 358972577013762
@@ -1959,7 +1959,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941057
-    m_Localized: "[SPACE] Nefesini Tut  \u2022  [E / ESC] \xC7\u0131k"
+    m_Localized: "[SPACE] Nefesini Tut  \u2022  [{use} / ESC] \xC7\u0131k"
     m_Metadata:
       m_Items: []
   - m_Id: 1737877904941058
@@ -2211,7 +2211,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2188707695157248
-    m_Localized: "Buldu\u011Fun e\u015Fyalar cebine girer. Bakmak i\xE7in Tab ya da I'ya bas"
+    m_Localized: "Buldu\u011Fun e\u015Fyalar cebine girer. Bakmak i\xE7in {pockets} tu\u015Funa bas"
     m_Metadata:
       m_Items: []
   - m_Id: 2188707841957888
@@ -2355,7 +2355,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2441838282661888
-    m_Localized: "\u0130ncelemek i\xE7in e\u015Fyan\u0131n \xFCst\xFCne gel  \xB7  Kapatmak i\xE7in Tab / Esc"
+    m_Localized: "\u0130ncelemek i\xE7in e\u015Fyan\u0131n \xFCst\xFCne gel  \xB7  Kapatmak i\xE7in {pockets} / Esc"
     m_Metadata:
       m_Items: []
   - m_Id: 2441838282661889
@@ -2459,7 +2459,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3734165185880082
-    m_Localized: '[R] Cevap ver'
+    m_Localized: '[{answer}] Cevap ver'
     m_Metadata:
       m_Items: []
   - m_Id: 3734165185880083
@@ -2471,7 +2471,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3734165185880085
-    m_Localized: "Aynay\u0131 kald\u0131r\u0131p arkana bakmak i\xE7in sa\u011F fare tu\u015Funu bas\u0131l\u0131 tut"
+    m_Localized: "Aynay\u0131 kald\u0131r\u0131p arkana bakmak i\xE7in {mirror} tu\u015Funu bas\u0131l\u0131 tut"
     m_Metadata:
       m_Items: []
   - m_Id: 3734165185880086
@@ -2824,6 +2824,90 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4612490129309715
     m_Localized: "Hik\xE2ye Modu (daha yumu\u015Fak gece)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313811
+    m_Localized: "M\xFCzik Sesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313812
+    m_Localized: "Kontrol \u0130pu\xE7lar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313813
+    m_Localized: "Tu\u015Flar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313814
+    m_Localized: "Varsay\u0131lan tu\u015Flara d\xF6n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313815
+    m_Localized: "Bir tu\u015Fa bas...  (Esc: vazge\xE7)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313816
+    m_Localized: "Tu\u015F: ileri y\xFCr\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313817
+    m_Localized: "Tu\u015F: geri y\xFCr\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313818
+    m_Localized: "Tu\u015F: sola y\xFCr\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313819
+    m_Localized: "Tu\u015F: sa\u011Fa y\xFCr\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313820
+    m_Localized: "Tu\u015F: ko\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313821
+    m_Localized: "Tu\u015F: e\u011Fil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313822
+    m_Localized: "Tu\u015F: kullan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313823
+    m_Localized: "Tu\u015F: el feneri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313824
+    m_Localized: "Tu\u015F: aynay\u0131 kald\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313825
+    m_Localized: "Tu\u015F: sese cevap ver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313826
+    m_Localized: "Tu\u015F: notlar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313827
+    m_Localized: "Tu\u015F: cepler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313828
+    m_Localized: "sa\u011F fare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313829
+    m_Localized: orta fare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313830
+    m_Localized: ileri fare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4612490129313831
+    m_Localized: geri fare
     m_Metadata:
       m_Items: []
   references:

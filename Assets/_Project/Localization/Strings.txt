@@ -154,7 +154,7 @@ answer.q3.home | Back into the snow. | Yeniden karın içine.
 answer.q3.stove | To the stove, where it is warm. | Ocağa, sıcak olan yere.
 answer.q3.nowhere | Nowhere. I stay here. | Hiçbir yere. Burada kalıyorum.
 answer.locked | ... | ...
-ui.choose | [W/S] choose   [E] answer | [W/S] seç   [E] cevap ver
+ui.choose | [{forward}/{back}] choose   [{use}] answer | [{forward}/{back}] seç   [{use}] cevap ver
 ui.choose.pad | [Left stick / D-pad] choose   [A / ×] answer | [Sol çubuk / Yön tuşları] seç   [A / ×] cevap ver
 ui.choose.touch | Tap an answer | Bir cevaba dokun
 
@@ -191,13 +191,13 @@ credits.title | Credits | Emeği Geçenler
 credits.body | ZEMHERI\n\nDesign, code and story: İsmail Samurkaş\n\nBased on the Anatolian folklore of the Karakoncolos.\n\nVoices, many sound effects and the old photograph: AI-generated (ElevenLabs)\n\nTextures, models and HDRIs: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nAdditional textures: ambientCG.com (CC0)\nCreature model: HorrorGameMaker.com, via OpenGameArt (CC0)\nHand model: WebXR Input Profiles generic hand, © 2019 Amazon (MIT License)\nFonts: Inter, © The Inter Project Authors; Cormorant Garamond, © The Cormorant Project Authors; Marck Script, © Denis Masharov, Marck Fogel; Caveat, © The Caveat Project Authors; Bad Script, © The Bad Script Project Authors; Kalam, © Indian Type Foundry; Courier Prime, © The Courier Prime Project Authors; Old Standard, © The Old Standard Project Authors (all SIL Open Font License 1.1)\nFull license texts: StreamingAssets/ThirdPartyNotices.txt in the game folder\n\nBuilt with Unity.\n\nThank you for playing. | ZEMHERİ\n\nTasarım, kod ve hikâye: İsmail Samurkaş\n\nAnadolu folklorundaki Karakoncolos inanışından esinlenilmiştir.\n\nSesler, birçok ses efekti ve eski fotoğraf: Yapay zekâ ile üretilmiştir (ElevenLabs)\n\nDokular, modeller ve HDRI'lar: Poly Haven (CC0), polyhaven.com\nPowered by Poly Haven\nEk dokular: ambientCG.com (CC0)\nYaratık modeli: HorrorGameMaker.com, OpenGameArt üzerinden (CC0)\nEl modeli: WebXR Input Profiles genel el modeli, © 2019 Amazon (MIT Lisansı)\nYazı tipleri: Inter, © The Inter Project Authors; Cormorant Garamond, © The Cormorant Project Authors; Marck Script, © Denis Masharov, Marck Fogel; Caveat, © The Caveat Project Authors; Bad Script, © The Bad Script Project Authors; Kalam, © Indian Type Foundry; Courier Prime, © The Courier Prime Project Authors; Old Standard, © The Old Standard Project Authors (hepsi SIL Open Font License 1.1)\nLisans metinlerinin tamamı: oyun klasöründe StreamingAssets/ThirdPartyNotices.txt\n\nUnity ile yapılmıştır.\n\nOynadığın için teşekkürler.
 
 # ---- Phase 5: tutorial hints ----
-tut.move | Move: W A S D   Look: mouse   Run: Shift   Crouch: Ctrl | Yürü: W A S D   Bak: fare   Koş: Shift   Eğil: Ctrl
+tut.move | Move: {forward} {left} {back} {right}   Look: mouse   Run: {run}   Crouch: {crouch} | Yürü: {forward} {left} {back} {right}   Bak: fare   Koş: {run}   Eğil: {crouch}
 tut.move.pad | Move: left stick   Look: right stick   Run: press the left stick   Crouch: B / ○ | Yürü: sol çubuk   Bak: sağ çubuk   Koş: sol çubuğa bas   Eğil: B / ○
 tut.move.touch | Move: the stick on the left (push it all the way to run)   Look: drag on the right side of the screen | Yürü: soldaki çubuk (koşmak için sonuna kadar it)   Bak: ekranın sağ yanında sürükle
-tut.flashlight | The house is dark. Flashlight: F | Ev karanlık. El feneri: F
+tut.flashlight | The house is dark. Flashlight: {torch} | Ev karanlık. El feneri: {torch}
 tut.flashlight.pad | The house is dark. Flashlight: X / □ | Ev karanlık. El feneri: X / □
 tut.flashlight.touch | The house is dark. Tap Light for the flashlight | Ev karanlık. El feneri için Fener'e dokun
-tut.interact | Look at things and press E to use them | Bir şeye bakıp E'ye basarak kullan
+tut.interact | Look at things and press {use} to use them | Bir şeye bakıp {use} tuşuna basarak kullan
 tut.interact.pad | Look at things and press A / × to use them | Bir şeye bakıp A / × tuşuyla kullan
 tut.interact.touch | Look at things and tap Use | Bir şeye bakıp Kullan'a dokun
 tut.cold | The house is freezing over. Keep the stove burning | Ev buz kesiyor. Ocağı yanık tut
@@ -205,7 +205,7 @@ tut.cold | The house is freezing over. Keep the stove burning | Ev buz kesiyor. 
 sys.baby | Somewhere in the house, a baby cries. | Evin bir yerinde bir bebek ağlıyor.
 # ---- Case file (Dava Defteri) ----
 ui.journal_updated | Journal updated (J) | Not defteri güncellendi (J)
-case.footer | J: close    Left / Right: switch page | J: kapat    Sol / Sağ: sayfa değiştir
+case.footer | {journal}: close    Left / Right: switch page | {journal}: kapat    Sol / Sağ: sayfa değiştir
 case.footer.pad | B / ○: close    Left / Right: switch page | B / ○: kapat    Sol / Sağ: sayfa değiştir
 case.footer.touch | Tap a heading to switch page | Sayfa değiştirmek için başlığa dokun
 case.tab.q1 | WHAT WAS GRANDFATHER AFRAID OF? | DEDEM NEDEN KORKUYORDU?
@@ -354,7 +354,7 @@ phone.redial | Call dropped - press T near a signal to call back | Arama koptu -
 phone.nosignal | No signal. Only the landline works | Çekim yok. Yalnızca sabit telefon çalışıyor
 phone.dropped | The line drops. | Hat koptu.
 phone.missed | The phone stops ringing. | Telefon susar.
-tut.phone | The phone is ringing somewhere in the house. Follow the sound and press E to answer | Evin bir yerinde telefon çalıyor. Sesi takip et, açmak için E'ye bas
+tut.phone | The phone is ringing somewhere in the house. Follow the sound and press {use} to answer | Evin bir yerinde telefon çalıyor. Sesi takip et, açmak için {use} tuşuna bas
 tut.phone.pad | The phone is ringing somewhere in the house. Follow the sound and press A / × to answer | Evin bir yerinde telefon çalıyor. Sesi takip et, açmak için A / × tuşuna bas
 tut.phone.touch | The phone is ringing somewhere in the house. Follow the sound and tap Use to answer | Evin bir yerinde telefon çalıyor. Sesi takip et, açmak için Kullan'a dokun
 phone.check_hint | The voice at the door is not your mother. | Kapıdaki ses annen değil.
@@ -379,13 +379,13 @@ ui.phone_answer | Answer the phone | Telefonu aç
 ui.phone_hangup | Hang up | Telefonu kapat
 ui.phone_call_mother | Call Mother | Annemi ara
 phone.landline_ring | The landline is ringing | Sabit telefon çalıyor
-tut.wood | The stove is dying. Pick up wood (one piece in the living room, one in the kitchen) and feed it with E | Ocak sönüyor. Odun al (biri oturma odasında, biri mutfakta), E ile ocağa at
+tut.wood | The stove is dying. Pick up wood (one piece in the living room, one in the kitchen) and feed it with {use} | Ocak sönüyor. Odun al (biri oturma odasında, biri mutfakta), {use} ile ocağa at
 tut.wood.pad | The stove is dying. Pick up wood (one piece in the living room, one in the kitchen) and feed it with A / × | Ocak sönüyor. Odun al (biri oturma odasında, biri mutfakta), A / × tuşuyla ocağa at
 tut.wood.touch | The stove is dying. Pick up wood (one piece in the living room, one in the kitchen) and feed it with Use | Ocak sönüyor. Odun al (biri oturma odasında, biri mutfakta), Kullan ile ocağa at
-tut.door | R: answer from where you stand. Or stay silent. | R: olduğun yerden cevap ver. Ya da sus.
+tut.door | {answer}: answer from where you stand. Or stay silent. | {answer}: olduğun yerden cevap ver. Ya da sus.
 tut.door.pad | RB / R1: answer from where you stand. Or stay silent. | RB / R1: olduğun yerden cevap ver. Ya da sus.
 tut.door.touch | Answer: reply from where you stand. Or stay silent. | Cevap Ver: olduğun yerden cevap ver. Ya da sus.
-tut.inventory | Items you find go into your pockets. Press Tab or I to check them | Bulduğun eşyalar cebine girer. Bakmak için Tab ya da I'ya bas
+tut.inventory | Items you find go into your pockets. Press {pockets} to check them | Bulduğun eşyalar cebine girer. Bakmak için {pockets} tuşuna bas
 tut.inventory.pad | Items you find go into your pockets. Open them with LB | Bulduğun eşyalar cebine girer. LB ile aç
 tut.inventory.touch | Items you find go into your pockets. Tap Items to open them | Bulduğun eşyalar cebine girer. Açmak için Eşyalar'a dokun
 # ---- Night pacing, stove dawn, stalker ----
@@ -436,7 +436,7 @@ touch.replay | Hear again | Tekrar dinle
 # ---- Subtitles, interrogation replay & quality profiles ----
 settings.subtitles | Subtitles | Altyazı
 settings.subtitles_required | On (Translation) | Açık (Çeviri)
-ui.interrogation_replay | [R] Hear question again | [R] Soruyu tekrar dinle
+ui.interrogation_replay | [{answer}] Hear question again | [{answer}] Soruyu tekrar dinle
 ui.interrogation_replay.pad | [X / □] Hear question again | [X / □] Soruyu tekrar dinle
 settings.quality_mobile | Mobile / Low | Düşük (Mobil)
 settings.quality_low | Low | Düşük
@@ -587,7 +587,7 @@ ui.hide_bed | Hide under the bed | Yatağın altına saklan
 ui.hide_table | Hide under the table | Masanın altına saklan
 ui.hide_exit | Step out of wardrobe | Dolaptan çık
 ui.hide_out | Crawl out | Altından çık
-ui.hide_controls | [SPACE] Hold Breath  •  [E / ESC] Exit | [SPACE] Nefesini Tut  •  [E / ESC] Çık
+ui.hide_controls | [SPACE] Hold Breath  •  [{use} / ESC] Exit | [SPACE] Nefesini Tut  •  [{use} / ESC] Çık
 sys.breath_gasp | Your breath gives out. You gasp in the dark. | Nefesin tükendi. Karanlıkta sesli bir soluk aldın.
 sys.door_rattle | Something outside tests the front door latch in the dark... | Dışarıda bir şey karanlıkta ön kapının mandalını zorluyor...
 sys.hunt_warning | Iron scrapes overhead. It is inside. Hide in the wardrobe. | Yukarıda demir sürtünüyor. İçeride. Dolaba saklan.
@@ -671,7 +671,7 @@ ui.journal_at_phone | The journal lies on the little table by the corridor phone
 ui.journal_updated_station | New note in the journal (corridor, by the phone) | Deftere yeni not düştün (koridor, telefonun yanı)
 lock.clock_early | The clock is still running. The hour to stop it at must be written down somewhere. | Saat hâlâ işliyor. Hangi vakitte durdurulacağı bir yerde yazıyor olmalı.
 ui.inv_empty_desc | You carry nothing yet. Keys, combs and food you pick up show here. | Henüz bir şey taşımıyorsun. Aldığın anahtar, tarak ve yiyecekler burada görünür.
-ui.inv_wheel_hint | Hover an item to read it  ·  Tab / Esc to close | İncelemek için eşyanın üstüne gel  ·  Kapatmak için Tab / Esc
+ui.inv_wheel_hint | Hover an item to read it  ·  {pockets} / Esc to close | İncelemek için eşyanın üstüne gel  ·  Kapatmak için {pockets} / Esc
 ui.inv_wheel_hint.pad | Stick: choose an item  ·  LB / Y: close | Çubuk: eşya seç  ·  LB / Y: kapat
 ui.inv_wheel_hint.touch | Tap an item to read it  ·  tap the middle to close | Okumak için eşyaya dokun  ·  kapatmak için ortaya dokun
 
@@ -709,10 +709,10 @@ item.mitten.desc | Small enough for a seven-year-old. Inside, in Mother's stitch
 prompt.uncover_mirror | Pull off the sheet | Örtüyü çek
 prompt.take_well_key | Pull up the string | İpi yukarı çek
 prompt.well_let_go | Let go of the string | İpi bırak
-prompt.answer_child | [R] Answer | [R] Cevap ver
+prompt.answer_child | [{answer}] Answer | [{answer}] Cevap ver
 prompt.answer_child.pad | [RB / R1] Answer | [RB / R1] Cevap ver
 prompt.answer_child.touch | Tap Answer | Cevap Ver'e dokun
-tut.mirror | Hold the right mouse button to raise the mirror and look behind you | Aynayı kaldırıp arkana bakmak için sağ fare tuşunu basılı tut
+tut.mirror | Hold {mirror} to raise the mirror and look behind you | Aynayı kaldırıp arkana bakmak için {mirror} tuşunu basılı tut
 tut.mirror.pad | Hold LT / L2 to raise the mirror and look behind you | Aynayı kaldırıp arkana bakmak için LT / L2'yi basılı tut
 tut.mirror.touch | Hold Mirror to raise it and look behind you | Aynayı kaldırıp arkana bakmak için Ayna'yı basılı tut
 speaker.child | A child | Bir çocuk
@@ -788,3 +788,26 @@ end.door_child.body | Nobody was at the door. There were small prints in the sno
 end.door_false.body | His hands were empty.\nThe winter let itself in. | Elleri boştu.\nKış eşiği geçti.
 menu.last_act | Return to the Last Act | Son Bölüme Dön
 settings.story_mode | Story Mode (a gentler night) | Hikâye Modu (daha yumuşak gece)
+
+# --- Keys, hints and music in Settings. {use}, {torch}... anywhere in this file become the player's own keys (KeyBindings). ---
+settings.music_volume | Music Volume | Müzik Sesi
+settings.hints | Control Hints | Kontrol İpuçları
+settings.keys | Keys | Tuşlar
+settings.keys_reset | Restore the default keys | Varsayılan tuşlara dön
+settings.key_press | Press a key...  (Esc: cancel) | Bir tuşa bas...  (Esc: vazgeç)
+key.forward | Key: walk forward | Tuş: ileri yürü
+key.back | Key: walk back | Tuş: geri yürü
+key.left | Key: step left | Tuş: sola yürü
+key.right | Key: step right | Tuş: sağa yürü
+key.run | Key: run | Tuş: koş
+key.crouch | Key: crouch | Tuş: eğil
+key.use | Key: use | Tuş: kullan
+key.torch | Key: flashlight | Tuş: el feneri
+key.mirror | Key: raise the mirror | Tuş: aynayı kaldır
+key.answer | Key: answer a voice | Tuş: sese cevap ver
+key.journal | Key: notes | Tuş: notlar
+key.pockets | Key: pockets | Tuş: cepler
+key.mouse_right | right mouse button | sağ fare
+key.mouse_middle | middle mouse button | orta fare
+key.mouse_forward | mouse forward button | ileri fare
+key.mouse_back | mouse back button | geri fare

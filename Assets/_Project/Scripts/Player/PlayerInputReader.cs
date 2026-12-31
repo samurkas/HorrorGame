@@ -387,7 +387,7 @@ public class PlayerInputReader : MonoBehaviour
             {
                 case InputDeviceKind.Gamepad: return "[View / Share]";
                 case InputDeviceKind.Touch: return string.Empty;
-                default: return "[J]";
+                default: return "[" + KeyBindings.Label(GameKey.Journal) + "]";
             }
         }
     }
@@ -401,7 +401,7 @@ public class PlayerInputReader : MonoBehaviour
             // prompt read "[A / \u25A1]" and sent PlayStation players to Square (the flashlight).
             case InputDeviceKind.Gamepad: return "[A / \u00D7] " + localizedAction;
             case InputDeviceKind.Touch: return localizedAction;
-            default: return "[E] " + localizedAction;
+            default: return "[" + KeyBindings.Label(GameKey.Use) + "] " + localizedAction;
         }
     }
 
@@ -424,7 +424,10 @@ public class PlayerInputReader : MonoBehaviour
         _mirror = map.FindAction("Mirror", true);
 
         BuildUiActionMap();
+        ApplyKeys();
     }
+
+    private void ApplyKeys() => KeyBindings.ApplyTo(_actions.FindActionMap("Player", true), _uiMap);
 
     private void BuildUiActionMap()
     {
@@ -510,6 +513,8 @@ public class PlayerInputReader : MonoBehaviour
 
         NightEvents.GameplayEnabledChanged += OnGameplayEnabledChanged;
         GameSettings.SettingsChanged += ReloadSettings;
+        KeyBindings.Changed += ApplyKeys;
+        ApplyKeys();   // they may have changed while this reader was off
         _actions.FindActionMap("Player", true).Enable();
         _uiMap.Enable();
 
@@ -541,6 +546,7 @@ public class PlayerInputReader : MonoBehaviour
         _uiBack.performed -= OnUiBack;
         _uiReplay.performed -= OnUiReplay;
         GameSettings.SettingsChanged -= ReloadSettings;
+        KeyBindings.Changed -= ApplyKeys;
 
         NightEvents.GameplayEnabledChanged -= OnGameplayEnabledChanged;
         _actions.FindActionMap("Player", true).Disable();
@@ -613,14 +619,21 @@ public class PlayerInputReader : MonoBehaviour
         DispatchCancel();
     }
 
+    private bool IsWalkingKey(InputControl control)
+    {
+        foreach (InputControl walking in _move.controls)
+            if (walking == control) return true;
+        return false;
+    }
+
     private void OnUiReplay(InputAction.CallbackContext ctx) { UpdateDeviceFromControl(ctx.control); if (!Paused) UiReplayPressed?.Invoke(); }
 
     private void Navigate(InputControl control, Vector2Int direction)
     {
         UpdateDeviceFromControl(control);
         if (Paused) return;
-        // The timed questions already read W/S through MoveRaw; passing them on as well would step twice.
-        if (control.device is Keyboard keys && (control == keys.wKey || control == keys.sKey) && HasLock("interrogation")) return;
+        // The timed questions already read the walking keys through MoveRaw; passing them on as well would step twice.
+        if (control.device is Keyboard && HasLock("interrogation") && IsWalkingKey(control)) return;
         UiNavigate?.Invoke(direction);
     }
 }

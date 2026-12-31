@@ -17,6 +17,7 @@ public static class GameSettings
     private const string SfxVolumeKey = "zemheri_vol_sfx";
     private const string VoiceVolumeKey = "zemheri_vol_voice";
     private const string AmbienceVolumeKey = "zemheri_vol_ambience";
+    private const string MusicVolumeKey = "zemheri_vol_music";
     private const string SensitivityKey = "zemheri_sensitivity";
     public const string LocaleKey = "zemheri_locale";              // "en" or "tr" (public: editor tools set it)
     private const string VoiceModeKey = "zemheri_voice_mode";      // "tr" or "en"; absent = follow the text language
@@ -29,6 +30,7 @@ public static class GameSettings
     private const string SubtitleSizeKey = "zemheri_subtitle_size";
     private const string HapticsKey = "zemheri_haptics";
     private const string StoryModeKey = "zemheri_story_mode";
+    private const string HintsKey = "zemheri_hints";
     private const string PlainPagesKey = "zemheri_plain_pages";
     public const string FirstRunDoneKey = "zemheri_first_run_done";
     private const string FovKey = "zemheri_fov";
@@ -72,6 +74,13 @@ public static class GameSettings
     {
         get => PlayerPrefs.GetFloat(AmbienceVolumeKey, 1f);
         set { float v = Mathf.Clamp01(value); PlayerPrefs.SetFloat(AmbienceVolumeKey, v); AudioRouting.SetBusVolume(AudioRouting.Bus.Ambience, v); Notify(); }
+    }
+
+    /// <summary>The theme of the menu and of the endings. The night itself has no music.</summary>
+    public static float MusicVolume
+    {
+        get => PlayerPrefs.GetFloat(MusicVolumeKey, 0.8f);
+        set { float v = Mathf.Clamp01(value); PlayerPrefs.SetFloat(MusicVolumeKey, v); AudioRouting.SetBusVolume(AudioRouting.Bus.Music, v); Notify(); }
     }
 
     /// <summary>Multiplier on the base look speed (0.3 - 2).</summary>
@@ -125,6 +134,16 @@ public static class GameSettings
     {
         get => PlayerPrefs.GetInt(SubtitlesKey, 0) == 1;
         set { PlayerPrefs.SetInt(SubtitlesKey, value ? 1 : 0); Notify(); }
+    }
+
+    /// <summary>
+    /// The short lines that teach the controls (default on). Prompts on the things themselves stay either way: without
+    /// them there is no telling what can be used.
+    /// </summary>
+    public static bool Hints
+    {
+        get => PlayerPrefs.GetInt(HintsKey, 1) == 1;
+        set { PlayerPrefs.SetInt(HintsKey, value ? 1 : 0); Notify(); }
     }
 
     /// <summary>Pages are set in plain print instead of their owners' handwriting.</summary>
@@ -300,6 +319,7 @@ public static class GameSettings
         AudioRouting.SetBusVolume(AudioRouting.Bus.Sfx, SfxVolume);
         AudioRouting.SetBusVolume(AudioRouting.Bus.Voice, VoiceVolume);
         AudioRouting.SetBusVolume(AudioRouting.Bus.Ambience, AmbienceVolume);
+        AudioRouting.SetBusVolume(AudioRouting.Bus.Music, MusicVolume);
         ApplyLanguage();
         ApplyBrightness();
 

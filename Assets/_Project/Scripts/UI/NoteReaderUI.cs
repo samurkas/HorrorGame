@@ -204,7 +204,7 @@ public class NoteReaderUI : MonoBehaviour
         bool keys = device == InputDeviceKind.KeyboardMouse, pad = device == InputDeviceKind.Gamepad;
         if (_closeHint != null) _closeHint.text = (keys ? "[E / ESC]  " : pad ? "[A / B]  " : string.Empty) + Loc.T("#ui.close");
         _plainHint.gameObject.SetActive(HasHand);
-        _plainHint.text = (keys ? "[R]  " : pad ? "[X]  " : string.Empty) + Loc.T(GameSettings.PlainPages ? "#ui.page_hand" : "#ui.page_print");
+        _plainHint.text = (keys ? "[" + KeyBindings.Label(GameKey.Answer) + "]  " : pad ? "[X]  " : string.Empty) + Loc.T(GameSettings.PlainPages ? "#ui.page_hand" : "#ui.page_print");
     }
 
     // ---------------------------------------------------------------- laying a page out

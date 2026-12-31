@@ -7,7 +7,7 @@ using UnityEngine;
 /// Place one instance in the first scene; duplicates on returning to the main menu are destroyed
 /// immediately so SteamAPI.Init() is never called twice.
 /// Achievement ids: NIGHT_1, NIGHT_3, NIGHT_7, NIGHT_11, ENDING_GOOD, ENDING_DENIZ, ENDING_YUSUF,
-/// ENDING_COMB, ENDING_DOOR, ENDING_FROZEN, ALL_CARDS, SILENT_HOUSE, MOTHER_CHECK, ALL_TAPES.
+/// ENDING_BROTHER, ENDING_COMB, ENDING_DOOR, ENDING_HUNTED, ENDING_FROZEN, ALL_CARDS, SILENT_HOUSE, MOTHER_CHECK, ALL_TAPES.
 /// In single-chapter mode NIGHT_1/3/7/11 unlock on reaching acts 2/3/4/5 (NightManager.UnlockActAchievements).
 /// </summary>
 [NoAutoStaticsCleanup]

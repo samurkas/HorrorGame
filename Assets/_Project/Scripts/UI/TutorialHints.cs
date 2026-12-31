@@ -93,7 +93,8 @@ public class TutorialHints : MonoBehaviour
 
     private void Show(string flag, string key)
     {
-        if (_hud == null || GameFlags.Has(flag)) return;
+        // Switched off, the flags stay clear: whoever switches the hints on later still gets them.
+        if (_hud == null || !GameSettings.Hints || GameFlags.Has(flag)) return;
         bool isDoorWarn = flag == "tut_door";
         // Non-urgent hints wait until any spoken line finishes (instead of being silently dropped and lost).
         if (!isDoorWarn && (Time.time - _lastShown < 8f || _hud.IsUrgentShowing)) return;
