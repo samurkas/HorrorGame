@@ -7,27 +7,31 @@ Gece neyin değiştiği `Docs/Design/Gece_Raporu.md` içinde. Hikâye `Docs/Lore
 
 ---
 
-## Yeni: `gelistirme` dalı (28 Aralık)
+## Yeni: `gelistirme` dalı (31 Aralık)
 
-Kod yazıldı ve derleme denetiminden geçti, ama **Unity'de henüz hiç açılmadı**. Ana dala almadan önce:
-
-- [ ] Unity'de aç. Console'da kırmızı hata var mı?
-- [ ] `Zemheri/...` sahne sağlık denetimini çalıştır: yeni metinler ve bayraklar için sorun çıkmamalı.
-- [ ] Bot planları: `door_visits.txt`, `door_visits_act4.txt`, `last_act.txt`, sonra eskilerden `act2.txt`, `act4.txt`, `hunt.txt`, `firstrun.txt`.
-- [ ] Kendin oyna ve bak: kapıya yeni gelenlerden hangisine cevap vereceğini anlayabiliyor musun?
-
-Yenilikler:
+Yayından önceki son geliştirmeler burada. Kod derleme denetiminden geçti, ama **Unity'de henüz hiç açılmadı**. Sırayla ne yapacağın: [`Docs/Unity_Deneme_Listesi.md`](Docs/Unity_Deneme_Listesi.md).
 
 | Ne | Nerede ayarlanır |
 |---|---|
-| Kapıya üç yeni ziyaret (2. bölümde iki, 4. bölümde bir) | `Resources/DoorVisits/` içindeki dosyalar: hangi bölüm, ne kadar sessizlikten sonra |
-| Son sahne kapıda verdiğin cevapları hatırlar | `ScriptableObjects/Interrogation_Night12`: cümle ve düşünme süresi |
+| Kapıya üç yeni ziyaret (2. bölümde iki, 4. bölümde bir) | `Resources/DoorVisits/` içindeki dosyalar |
+| Son sahne kapıda verdiğin cevapları hatırlar | `ScriptableObjects/Interrogation_Night12` |
 | Bir sonu gördükten sonra menüde "Son Bölüme Dön" | Kendiliğinden çıkar |
-| Hikâye Modu ve altyazı, ilk açılışta sorulur; Ayarlar'da da var | `HuntDirector` "Story mode", `Stove`, `InterrogationSystem` |
-| Her bölümün ilk yakalanması affedilir (eskiden bütün gecede bir kez) | - |
-| Odun tükenip kilitlenme düzeltildi: ahırda üç odun daha, Muhtar'dan üç odun, tekrar denemede daha dolu ocak | - |
+| Hikâye Modu ve altyazı, ilk açılışta sorulur | Ayarlar |
+| Her bölümün ilk yakalanması affedilir, odun tükenip kilitlenme düzeltildi | - |
+| Menüde ve son yazılarının altında müzik. Gecenin kendisi bilerek müziksiz | Notalar `Scripts/Audio/MusicScore.cs`, ses düzeyi Ayarlar'da |
+| Tuşları değiştirme, ipucu yazılarını kapatma, müzik sesi | Ayarlar |
+| "Düşük" grafik ayarı artık "Orta"dan gerçekten hafif | `Assets/Settings/PC_Low_RPAsset` |
+| "Ağabey" ve "Karanlıkta" sonlarına başarım (toplam 16) | `SteamService`, liste `Steam_Sayfasi.md` içinde |
+| Oyun simgesi | `Zemheri > Build > Game Icon`, kendi resmini de koyabilirsin |
+| Yayından önce eksikleri sayan denetim ve kural testi | `Zemheri > Tools > Release Check`, `Zemheri > Debug > Self Test Rules` |
 
-12 yeni replik iki dilde seslendirildi, ama ses dosyaları henüz bu dalda değil (Git LFS'e buluttan yüklenemedi). `kapi_sesleri.zip` proje klasörüne çıkarılınca yerlerine gelirler. O zamana kadar cümleler altyazıyla görünür, sağlık denetimi de eksik ses bağlantısı gösterebilir. Dinle: kapının arkasından gelen kısık cümleler anlaşılıyor mu? Beğenmediğin cümleyi söyle, yeniden üretilir.
+**Yayın için kalanlar:**
+
+- [ ] Deneme listesini bitir, oyunu baştan sona oyna.
+- [ ] Yayıncı adını seç. Şirket adı buna göre değişecek; kayıt klasörü de buna bağlı.
+- [ ] Kapı seslerinin 24 dosyası: zip'i proje klasörüne çıkarıp kendi bilgisayarından gönder.
+- [ ] Steam numarası (AppID) gelince: Steamworks.NET paketi, başarımlar, bulut kaydı.
+- [ ] Beğenince sürümü 1.0.0 yap (şimdi 0.9.0).
 
 ---
 
@@ -36,7 +40,7 @@ Yenilikler:
 **Sende olanlar:**
 
 - [ ] Oyunu oyna ve notlarını yaz (1. bölüm). En önemlisi bu.
-- [ ] Yayıncı adını ve oyun simgesini seç (5. bölüm).
+- [ ] Yayıncı adını seç (5. bölüm).
 - [ ] Beğendiysen çalışmayı ana dala al (3. bölüm).
 
 **Bende olanlar.** Bana "YAPILACAKLAR'dan devam et" yazman yeter:
@@ -129,7 +133,7 @@ Ayrıntı ve hazır metinler: `Docs/Design/Steam_Sayfasi.md`.
 - [ ] Mağaza görselleri. Eski listedeki ölçüler geçersizmiş, Steam artık daha büyüklerini istiyor: 920×430, 462×174, 1232×706, 748×896, kütüphane için 600×900 ve 3840×1240 (`Steam_Sayfasi.md` içinde).
 - [ ] En az 5 gerçek ekran görüntüsü ve kısa bir oynanış fragmanı.
 - [ ] **Yayıncı adı:** Proje hâlâ "DefaultCompany" diyor. Kullanmak istediğin adı bana söyle, değiştireyim. Kayıt klasörü de bu ada bağlı, o yüzden yayından önce yapılmalı.
-- [ ] **Oyun simgesi:** .exe'de Unity'nin kendi simgesi görünüyor. Mağaza görsellerini yaparken bir simge de seç.
+- [x] **Oyun simgesi:** `gelistirme` dalında bir öneri var; kendi resminle değiştirebilirsin.
 - [ ] AppID gelince bana söyle: Steamworks.NET paketini, başarımları ve bulut kaydını bağlayayım.
 - [ ] Yapay zekâ beyanı: metni hazır. Yeni eklenen 36 ses efekti ve yırtık fotoğraf da ElevenLabs ile üretildi, beyana dâhil.
 

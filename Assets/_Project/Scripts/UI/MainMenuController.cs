@@ -104,6 +104,7 @@ public class MainMenuController : MonoBehaviour
         Cursor.visible = true;
         GameSettings.Apply();
         MainMenuAtmosphere.EnsureInScene();
+        MusicPlayer.PlayMenu();
         ShowMain();
         // While the one-time notice is up the menu buttons are hidden, then restored.
         FirstRunNotice.ShowIfNeeded(() => { if (_mainPanel != null) _mainPanel.SetActive(false); }, ShowMain);
@@ -265,6 +266,7 @@ public class MainMenuController : MonoBehaviour
             _blackout.raycastTarget = true;
         }
         if (_diorama != null) _diorama.Extinguish(_leaveFade * 0.75f);
+        MusicPlayer.FadeOut(_leaveFade);
         for (float t = 0f; t < _leaveFade; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
         {
             SetBlackout(Mathf.SmoothStep(0f, 1f, t / _leaveFade));

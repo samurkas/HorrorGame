@@ -157,6 +157,9 @@ namespace Zemheri.Editor
 
         private static void BuildPlayer(string outputPath, BuildOptions buildOptions)
         {
+            if (!IconBuilder.IsSet) IconBuilder.Build();
+            if ((buildOptions & BuildOptions.Development) == 0) ReleaseCheck.Run();
+
             // Force Direct3D 11 only on Windows Standalone to avoid compiling duplicate DX11 + DX12 shader trees.
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64, false);
             PlayerSettings.SetGraphicsAPIs(

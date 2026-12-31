@@ -4,43 +4,43 @@
 > **Seslendirme notu:** Oyun tam Türkçe ve İngilizce seslendirme + Türkçe/İngilizce arayüz ve altyazı ile sunulur; çocuk karakteri yalnızca yazılı metinle konuşur.
 
 ## Kısa açıklama (EN, ≤300 karakter)
-The night you bury your grandfather, a blizzard traps you in his mountain house with a hand mirror and five rules—the fifth scratched out. Outside, something speaks in the voices of those you love. First-person folk horror inspired by the Anatolian legend of the Karakoncolos.
+The night you bury your grandfather, a blizzard traps you in his mountain house with a hand mirror and five rules, the fifth scratched out. Outside, something speaks in the voices of those you love. First-person folk horror inspired by the Anatolian legend of the Karakoncolos.
 
 ## Uzun açıklama (EN)
-**ZEMHERİ** is a first-person psychological folk horror game rooted in Anatolian winter legend. You are Deniz. On the night you bury your grandfather in a remote mountain village, a blizzard locks you inside his old stone-and-timber house. Two bowls of soup are still warm on the kitchen table—beside a shaving mirror and five handwritten rules, the fifth scratched out. Outside in the storm, the Karakoncolos comes to the door and calls you in the voices of the people you love.
+**ZEMHERI** is a first-person psychological folk horror game rooted in Anatolian winter legend. You are Deniz. On the night you bury your grandfather in a remote mountain village, a blizzard locks you inside his old stone and timber house. Two bowls of soup are still warm on the kitchen table, beside a shaving mirror and five handwritten rules. The fifth has been scratched out. Outside in the storm, the Karakoncolos comes to the door and calls you in the voices of the people you love.
 
-To uncover a forty-year-old family secret before 03:00, you will have to break your grandfather's rules one by one—and live with what each broken rule lets closer.
+To uncover a forty-year-old family secret before 03:00, you will have to break your grandfather's rules one by one, and live with what each broken rule lets closer.
 
-- **Five house rules, one unbroken night.** Keep the stove lit. Do not open the door. Do not uncover the mirror. Do not speak to a child in the house. The fifth rule is gouged out—and every step toward the truth forces you to break another.
-- **Grandfather's hand mirror.** Raise it to see breath on the glass and what stands behind you, reveal markings invisible to the naked eye, and hold back what cannot bear its own reflection by turning your back on it—at the cost of slower steps and a dimmer flashlight.
-- **Creature encounters that change every run.** No fixed countdown timers and no on-screen prompts explaining what you just saw. Encounters shift rooms, angles, timing, and intensity from playthrough to playthrough.
-- **Hunts driven by noise, darkness, and hiding.** Running, forcing a wrong lock code, or lingering too long in the dark draws stalkers that search room to room. Hiding spots only save you if you hold your breath while something listens outside.
-- **Keep the stove alive—no weapons.** Cold is a constant threat whenever the fire dies. Piece together the mystery through five cassette tapes, torn photographs, deductive locks, landline calls, and Anatolian winter wards such as iron wool combs and kuymak.
-- **Eight endings.** Your fate depends on how you face the cold and the hunts, whether you answer the voices at the door, and how you answer three final questions on the threshold.
-- **Full English and Turkish audio.** Complete English and Turkish voice acting, interface, and subtitles (the child in the house communicates through text only).
+- **Five house rules, one unbroken night.** Keep the stove lit. Do not open the door. Do not uncover the mirror. Do not speak to a child in the house. The fifth rule is gouged out, and every step toward the truth asks you to break another.
+- **Grandfather's hand mirror.** Raise it to see what stands behind you, find marks the naked eye misses, and hold back a creature that cannot bear its own reflection. It costs you slower steps and a dimmer flashlight.
+- **Encounters that change every run.** Rooms, angles, timing and intensity shift from one playthrough to the next.
+- **Hunts driven by noise and darkness.** Running, forcing a lock with wrong codes or staying too long in the dark draws hunters that search room by room. A hiding place only saves you if you hold your breath while something listens outside.
+- **Keep the stove alive. No weapons.** When the fire dies, the cold comes in. Piece the mystery together through five cassette tapes, torn photographs, locks, landline calls and Anatolian winter wards such as iron wool combs and kuymak.
+- **Eight endings.** How your night ends depends on the cold, the hunts, whether you open the door to a voice you love, and how you answer three final questions on the threshold.
+- **English and Turkish voice acting.** Interface, voices and subtitles in both languages. The child in the house speaks through text only.
 
 ## Kısa açıklama (TR, ≤300 karakter)
-Dedeni gömdüğün gece tipi seni dağ evine kapatır. Masada bir el aynası ve beşincisi kazınmış beş kural vardır; kapıdaki şey sevdiklerinin sesiyle seslenir. Anadolu'nun Karakoncolos inanışından esinlenen, tek gecede geçen birinci şahıs halk korkusu.
+Dedeni gömdüğün gece tipi seni onun dağ evine kapatır. Masada bir el aynası ve beşincisi kazınmış beş kural vardır; kapıdaki şey sevdiklerinin sesiyle seslenir. Anadolu'nun Karakoncolos inanışından esinlenen, tek gecede geçen birinci şahıs halk korkusu.
 
 ## Uzun açıklama (TR)
-**ZEMHERİ**, Anadolu kış folkloruna dayanan birinci şahıs psikolojik korku oyunudur. Sen Deniz'sin. Dedeni uzak bir dağ köyünde toprağa verdiğin gece bastıran tipi seni eski köy evine hapseder. Mutfak masasında iki kâse sıcak çorba, bir el aynası ve dedenin el yazısıyla bırakılmış beş kural durur; beşincisi kazınmıştır. Dışarıda, zemheri karanlığında kapıya gelen Karakoncolos sevdiklerinin sesiyle sana seslenir.
+**ZEMHERİ**, Anadolu'nun kış inanışlarına dayanan birinci şahıs psikolojik korku oyunudur. Sen Deniz'sin. Dedeni uzak bir dağ köyünde toprağa verdiğin gece bastıran tipi seni onun taş ve ahşap evine kapatır. Mutfak masasında hâlâ sıcak iki kâse çorba, bir tıraş aynası ve el yazısıyla beş kural durur. Beşincisi kazınmıştır. Dışarıda, tipinin içinde, Karakoncolos kapıya gelir ve sana sevdiklerinin sesiyle seslenir.
 
-Saat 03.00'e varmadan kırk yıllık aile sırrını çözmek için dedenin kurallarını tek tek bozmak ve her bozulan kuralın bedeliyle yüzleşmek zorundasın.
+Saat 03.00 olmadan kırk yıllık aile sırrını çözmek için dedenin kurallarını tek tek bozman gerekecek. Bozduğun her kural bir şeyi biraz daha yaklaştırır.
 
-- **Beş ev kuralı, kesintisiz tek gece.** Ocak sönmeyecek. Kapıyı açma. Örtülü aynanın örtüsünü kaldırma. Evde bir çocuk görürsen konuşma. Beşinci kural kazınmıştır ve gerçeğe giden her adım seni bir kuralı daha çiğnemeye zorlar.
-- **Dedenin el aynası.** Aynayı kaldırarak camdaki nefesi ve arkanda ne olduğunu gör, çıplak gözün seçemediği izleri ortaya çıkar ve kendi yansımasına dayanamayan varlığı sırtını dönerek uzak tut; üstelik yavaşlayan adımlar ve kısılan fener pahasına.
-- **Her oynayışta değişen karşılaşmalar.** Sabit geri sayımlar ya da ekranda korkuyu açıklayan uyarı yazıları yok. Varlık karşılaşmaları her seferinde farklı odalarda, farklı açılarda ve beklenmedik anlarda gerçekleşir.
-- **Ses, karanlık ve saklanmaya dayalı avlar.** Koşmak, kilitleri üst üste yanlış zorlamak ya da karanlıkta fazla oyalanmak odaları tek tek arayan avcıları harekete geçirir. Saklanma noktaları ancak yakınında bir şey dinlerken nefesini tutarsan seni korur.
-- **Silahsız hayatta kalma ve kırk yıllık sır.** Ocak söndüğünde soğuk içeri çöker. Beş kaset, yırtık fotoğraflar, şifreli kilitler, sabit telefon aramaları ve demir yün tarağı ile kuymak gibi Anadolu kış ritüelleriyle gerçeği birleştir.
-- **Sekiz farklı son.** Soğukla ve avlarla nasıl başa çıktığın, kapıdaki seslere cevap verip vermediğin ve eşikteki son üç soruya verdiğin yanıtlar gecenin nasıl biteceğini belirler.
-- **Tam Türkçe ve İngilizce seslendirme.** Türkçe ve İngilizce tam seslendirme, arayüz ve altyazı desteği (evdeki çocuk yalnızca yazılı metinle iletişim kurar).
+- **Beş ev kuralı, kesintisiz tek gece.** Ocak sönmeyecek. Kapıyı açma. Örtülü aynanın örtüsünü kaldırma. Evde bir çocuk görürsen konuşma. Beşinci kural kazınmıştır ve gerçeğe giden her adım senden bir kural daha ister.
+- **Dedenin el aynası.** Kaldırıp arkanda ne durduğunu gör, çıplak gözün kaçırdığı izleri bul, kendi yansımasına dayanamayan varlığı uzak tut. Karşılığında adımların yavaşlar, fenerin kısılır.
+- **Her oynayışta değişen karşılaşmalar.** Oda, açı, zaman ve şiddet bir oynayıştan ötekine değişir.
+- **Sese ve karanlığa gelen avcılar.** Koşmak, kilitleri yanlış şifreyle zorlamak ya da karanlıkta fazla kalmak, evi oda oda arayan avcıları çeker. Saklandığın yer ancak dışarıda bir şey dinlerken nefesini tutarsan seni korur.
+- **Ocağı canlı tut. Silah yok.** Ateş sönünce soğuk içeri girer. Sırrı beş kaset, yırtık fotoğraflar, kilitler, sabit telefon aramaları ve demir yün tarağı ile kuymak gibi kış âdetleriyle çöz.
+- **Sekiz son.** Gecenin nasıl biteceğini soğuk, avlar, kapıyı sevdiğin bir sese açıp açmaman ve eşikteki son üç soruya verdiğin cevaplar belirler.
+- **Türkçe ve İngilizce seslendirme.** Arayüz, ses ve altyazı iki dilde. Evdeki çocuk yalnızca yazıyla konuşur.
 
 ## Etiketler
 Horror, Psychological Horror, Atmospheric, First-Person, Singleplayer, Folklore, Story Rich, Survival Horror
 
 ## Steam Cloud yapılandırması
 - **Kayıt dosyası:** `Application.persistentDataPath/save.json`
-- **Windows Steam Cloud yolu (Auto-Cloud):** `WinAppDataLocalLow/<CompanyName>/ZEMHERI/save.json`
+- **Windows Steam Cloud yolu (Auto-Cloud):** kök `WinAppDataLocalLow`, alt klasör `<CompanyName>/Zemheri`, dosya `save.json` (CompanyName yayından önce değişecek, şu an `DefaultCompany`)
 - **Ayrım:** Oturum ilerlemesi (`NightIndex`, `Flags`) Yeni Oyun'da sıfırlanır; açılan sonlar (`UnlockedEndings`) ve toplanan Köy Kartları (`CollectedCards`) kalıcı profilde korunur.
 
 ## Başarımlar (Steamworks ID'leri)
@@ -50,6 +50,8 @@ Horror, Psychological Horror, Atmospheric, First-Person, Singleplayer, Folklore,
 | `ENDING_GOOD` | Gerçek son ("Kara") |
 | `ENDING_DENIZ` | Karanlık son ("Kırk Kış Daha" — "Deniz" cevabı) |
 | `ENDING_YUSUF` | Döngü sonu ("Yusuf") |
+| `ENDING_BROTHER` | "Ağabey" sonu |
+| `ENDING_HUNTED` | Avlanırken yakalanmak ("Karanlıkta" sonu) |
 | `ENDING_COMB` | Tarak sonu (yanlış 2./3. cevap) |
 | `ENDING_DOOR` | Ön kapıyı erken açmak ("Kapı" sonu) |
 | `ENDING_FROZEN` | Ocak sönükken soğuğa yenik düşmek ("Donma" sonu) |
@@ -62,7 +64,8 @@ Horror, Psychological Horror, Atmospheric, First-Person, Singleplayer, Folklore,
 > This game uses pre-generated AI content and AI-assisted development tools:
 > - **Voices & Sound Effects:** Full English and Turkish character voice performances and select sound effects were generated with ElevenLabs. All voices were designed from scratch (no real person's voice was cloned); the child character has no voice audio and is text-only.
 > - **Image:** The old photograph of the two brothers was generated with ElevenLabs (it shows no real person) and then edited.
-> - **Code & 3D Model:** Game code and the 3D child character model were created with AI assistance.
+> - **Music, 3D model and textures:** The music, the icon, the 3D model of the child and some textures were made in code or modelled with AI assistance.
+> - **Texts:** The story is the developer's own; AI tools assisted with writing the in-game texts and with the English translation.
 
 (Not: Steam formunda "pre-generated content" olarak işaretlenir. Oyun içi çalışma anında üretim yoktur.)
 
@@ -91,4 +94,4 @@ Mağazaya yazmadan önce en az bir eski bilgisayarda dene.
    - Kaynak: [mağaza görselleri](https://partner.steamgames.com/doc/store/assets/standard), [kütüphane görselleri](https://partner.steamgames.com/doc/store/assets/libraryassets). Yüklemeden önce oradan bir kez daha bak.
    - **Ekran görüntüsü adayları** (`Logs/Bot` altında, yalnızca bu bilgisayarda; 3840×2160, 1920×1080'e küçültülecek): `1226_125923_act3/026`, `1226_130122_well/007`, `1226_121312_hunt/013`, `1226_132349_hide_new/007` ve `012`, `1226_115628_act5/003`, `004`, `006`, `008`. İngilizce ayarla çekilen 11 kare daha `1226_141904_store_a` içinde; onlara henüz bakılmadı.
    - **Kapak fikri:** `1226_115628_act5/011` (açık ön kapıda duran Karakoncolos). Bu karede yazı ve el var, kapak için temiz bir çekim gerekiyor.
-3. Steamworks.NET paketini ekle, `STEAMWORKS_NET` define'ını aç, `SteamService._appId` ve `steam_appid.txt` değerini gir, yukarıdaki 14 başarımı ve Auto-Cloud `save.json` yolunu Steamworks panelinde tanımla.
+3. Steamworks.NET paketini ekle, `STEAMWORKS_NET` define'ını aç, `SteamService._appId` ve `steam_appid.txt` değerini gir, yukarıdaki 16 başarımı ve Auto-Cloud `save.json` yolunu Steamworks panelinde tanımla.

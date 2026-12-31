@@ -46,6 +46,7 @@ public class EndingController : MonoBehaviour
         SaveSystem.RecordEnding(title);
         PlaytestLog.Write("ending", night != null ? night.NightNumber : 0, NightEvents.NightSeconds, title);
         _running = true;
+        MusicPlayer.PlayEnding(title, resetProgress);
         Unwind(resetProgress);   // now, so that closing the game on the ending card cannot keep the failed attempt
         StartCoroutine(Run(title, body, resetProgress));
     }

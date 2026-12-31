@@ -128,6 +128,12 @@ Made with NumPy by the scripts in `Tools/AudioSynth/` (fixed random seeds, so re
 | tv_static_loop, tv_power_on, tv_power_off (.wav) | Assets/_Project/Audio/SFX/ | Tools/AudioSynth/generate_tv_sfx.py |
 | candle_puff, door_knock_wood, door_knock_angry, door_handle_rattle, clock_tick, clock_gong, tape_motor_click, tape_hiss_loop, well_echo_eerie, breath_hold_gasp, attic_comb_drag, dawn_wind_calm (.wav) | Assets/_Project/Audio/SFX/ | Tools/AudioSynth/generate_phase1_5_sfx.py |
 
+## Music and icon (made in code, no recordings, samples or generative-AI models)
+| Asset | Path | Notes |
+|---|---|---|
+| Menu theme and the three ending cues | Composed and synthesized at run time by `Scripts/Audio/MusicScore.cs` (plucked strings, reed, drone; hicaz and rast scales) | Original work. The code and the notes were written by Claude, so the Steam AI statement mentions them |
+| Game icon (`Textures/Icon/Zemheri_Icon.png`) | Drawn by `Editor/IconArt.cs` | Original work, code written by Claude |
+
 ## Textures and meshes made by our own scripts (no third-party images, no generative AI)
 
 | Asset | Path | Script |
